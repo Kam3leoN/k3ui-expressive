@@ -23,9 +23,10 @@
   body {
     margin: 0;
     font-family: var(--k3-ref-typeface-plain);
-    font-size: var(--k3-sys-typescale-body-medium-size);
-    line-height: var(--k3-sys-typescale-body-medium-line-height);
-    letter-spacing: var(--k3-sys-typescale-body-medium-tracking);
+    /* Default reading size — body-large (16) matches M3 docs / card surface prose */
+    font-size: var(--k3-sys-typescale-body-large-size);
+    line-height: var(--k3-sys-typescale-body-large-line-height);
+    letter-spacing: var(--k3-sys-typescale-body-large-tracking);
     background: var(--k3-sys-color-background);
     color: var(--k3-sys-color-on-background);
   }

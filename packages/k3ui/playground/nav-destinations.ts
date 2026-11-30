@@ -27,6 +27,16 @@ export interface ResourcePage {
   labelKey: string;
 }
 
+/**
+ * First leaf under Composants (like Sponsors under Démarrage) — catalog hub.
+ * Hash `#/overview` · connected card grids per category.
+ */
+export const COMPONENTS_OVERVIEW_PAGE = {
+  id: 'overview',
+  icon: 'grid_view',
+  labelKey: 'playground.nav.overview',
+} as const;
+
 export const COMPONENT_MENU_GROUPS: ComponentMenuGroup[] = [
   { category: 'Buttons', icon: 'touch_app', labelKey: 'doc.nav.buttons' },
   { category: 'Actions', icon: 'bolt', labelKey: 'doc.nav.actions' },
@@ -316,6 +326,10 @@ export function destinationForPage(
   pageId: string,
   categoryOf: (id: string) => string | undefined,
 ): NavDestination | null {
+  /* Components → Overview hub (first leaf, before category groups). */
+  if (pageId === COMPONENTS_OVERVIEW_PAGE.id) {
+    return NAV_DESTINATIONS.find((d) => d.id === 'components') ?? null;
+  }
   /* Accueil (#/home) lives under Démarrage — keep the primary pill armed. */
   if (isStartHubPage(pageId)) {
     return NAV_DESTINATIONS.find((d) => d.id === 'quick-start') ?? null;

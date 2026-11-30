@@ -82,6 +82,9 @@ export function drawFlatBar(
  * Wavy stroke along [x0,x1] — round caps (never a flat clipped start).
  * Endpoints are geometric centers of the round caps; keep x0/x1 inset by
  * thickness/2 from the canvas edge so caps are not truncated.
+ *
+ * Optional tip taper (`taperPx`) fades amplitude near x1 (Android Squiggly /
+ * mahozad transition), so the wave joins the track cleanly.
  */
 export function drawWavyBar(
   ctx: CanvasRenderingContext2D,
@@ -93,6 +96,7 @@ export function drawWavyBar(
   wavelength: number,
   phase: number,
   color: string,
+  taperPx = 0,
 ): void {
   const w = x1 - x0;
   if (w <= 0) return;
@@ -100,16 +104,26 @@ export function drawWavyBar(
     drawFlatBar(ctx, x0, x1, cy, thickness, color);
     return;
   }
+  const wl = Math.max(1, wavelength);
   ctx.strokeStyle = color;
   ctx.lineWidth = thickness;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.beginPath();
-  const steps = Math.max(16, Math.ceil(w / 1.5));
+  /* ~4 samples per wave crest — smooth without oversampling. */
+  const steps = Math.max(24, Math.ceil((w / wl) * 8));
+  const taper = Math.max(0, taperPx);
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const x = x0 + w * t;
-    const y = cy + amp * Math.sin(2 * Math.PI * (x / wavelength) + phase);
+    let localAmp = amp;
+    if (taper > 0) {
+      const distFromTip = x1 - x;
+      if (distFromTip < taper) {
+        localAmp *= Math.max(0, distFromTip / taper);
+      }
+    }
+    const y = cy + localAmp * Math.sin((2 * Math.PI * x) / wl + phase);
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   }

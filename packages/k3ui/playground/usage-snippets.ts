@@ -464,11 +464,18 @@ cal.addEventListener("k3-change", (e) => console.log(e.detail));`,
 <k3-progress value="0.65" label="Downloading" show-percent layout="default"
   supporting-text="About 2 minutes left"></k3-progress>
 
-<!-- Shapes: flat · wavy · oscillation (PCM) -->
+<!-- Shapes: flat · wavy (linear + circular) -->
 <k3-progress shape="flat" value="0.65" show-percent></k3-progress>
 <k3-progress shape="wavy" value="0.65" show-percent></k3-progress>
-<k3-progress shape="oscillation" src="/sounds/hello.mp3" value="0.42" show-percent
-  ></k3-progress>
+<k3-progress
+  variant="circular"
+  shape="wavy"
+  value="0.7"
+  wave-direction="reverse"
+  incremental
+  show-percent
+  percent-position="inside"
+></k3-progress>
 
 <!-- Linear top / bottom -->
 <k3-progress value="0.65" label="Uploading" show-percent layout="top"></k3-progress>
@@ -857,30 +864,61 @@ tags.addEventListener('k3-change', () => console.log(tags.value));`,
 ></k3-doc-nav>`,
   },
   stepper: {
-    components: ['k3-stepper', 'k3-step'],
-    html: `<k3-stepper orientation="horizontal" linear label="Checkout">
-  <k3-step label="Cart" completed>
-    <p>Review your cart.</p>
-  </k3-step>
-  <k3-step label="Shipping">
-    <span slot="supporting">Required</span>
-    <p>Enter your address.</p>
-  </k3-step>
-  <k3-step label="Pay" optional>
-    <p>Payment method.</p>
-  </k3-step>
+    components: [
+      'k3-stepper',
+      'k3-step',
+      'k3-step-panel',
+      'k3-stepper-next',
+      'k3-stepper-previous',
+      'k3-stepper-reset',
+      'k3-button',
+    ],
+    html: `<k3-stepper>
+  <k3-step for="step1">Fill out your name</k3-step>
+  <k3-step for="step2">Fill out your address</k3-step>
+  <k3-step for="step3">Done</k3-step>
+  <k3-step-panel id="step1">
+    <p>Name</p>
+    <div slot="actions" end>
+      <k3-button variant="filled"><k3-stepper-next>Next</k3-stepper-next></k3-button>
+    </div>
+  </k3-step-panel>
+  <k3-step-panel id="step2">
+    <p>Address</p>
+    <div slot="actions" end>
+      <k3-button><k3-stepper-previous>Back</k3-stepper-previous></k3-button>
+      <k3-button variant="filled"><k3-stepper-next>Next</k3-stepper-next></k3-button>
+    </div>
+  </k3-step-panel>
+  <k3-step-panel id="step3">
+    Done
+    <div slot="actions" end>
+      <k3-button><k3-stepper-previous>Back</k3-stepper-previous></k3-button>
+      <k3-button variant="tonal"><k3-stepper-reset>Reset</k3-stepper-reset></k3-button>
+    </div>
+  </k3-step-panel>
 </k3-stepper>`,
   },
   tree: {
     components: ['k3-tree', 'k3-tree-item'],
-    html: `<k3-tree selection="single" label="Files">
-  <k3-tree-item label="src" value="src" expanded>
-    <k3-tree-item label="components" value="components" expanded>
-      <k3-tree-item label="tree.ts" value="tree.ts"></k3-tree-item>
+    html: `<k3-tree label="Docs">
+  <k3-tree-item open>
+    <span slot="label">Getting Started</span>
+    <k3-tree-item selected>
+      <span slot="label">Overview</span>
+    </k3-tree-item>
+    <k3-tree-item>
+      <span slot="label">Installation</span>
     </k3-tree-item>
   </k3-tree-item>
-  <k3-tree-item label="README.md" value="readme"></k3-tree-item>
 </k3-tree>`,
+  },
+  'split-pane': {
+    components: ['k3-split-pane'],
+    html: `<k3-split-pane value="40" detents="0 25 50 75 100" wrap-detents>
+  <div slot="start">Start pane</div>
+  <div slot="end">End pane</div>
+</k3-split-pane>`,
   },
   'expansion-panel': {
     components: ['k3-accordion', 'k3-expansion-panel'],

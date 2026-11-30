@@ -681,6 +681,13 @@ export const DOC_COMPONENTS: DocComponent[] = [
     blurbKey: 'doc.tree.blurb',
   },
   {
+    id: 'split-pane',
+    category: 'Containment',
+    title: 'Split pane',
+    titleKey: 'doc.split-pane.title',
+    blurbKey: 'doc.split-pane.blurb',
+  },
+  {
     id: 'expansion-panel',
     category: 'Containment',
     title: 'Expansion panel',

@@ -21,9 +21,8 @@ export const menuGroupStyles = css`
     );
     background: var(--k3-menu-bg, var(--k3-sys-color-surface-container-low));
     color: var(--k3-menu-fg, var(--k3-sys-color-on-surface));
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.08),
-      0 2px 10px rgb(0 0 0 / 0.1);
+    /* Same elev as parent panel / flyout / nav-rail */
+    box-shadow: var(--k3-menu-elev, var(--k3-sys-elevation-level1));
     min-width: var(--k3-menu-min-w, 7rem);
   }
   .inner {

@@ -60,6 +60,7 @@ import {
   NAV_DESTINATIONS,
   navDestinationsForProduct,
   COMPONENT_MENU_GROUPS,
+  COMPONENTS_OVERVIEW_PAGE,
   START_HUB_PAGES,
   destinationForPage,
   iconForComponent,
@@ -77,6 +78,10 @@ import {
   isThemeAwayFromDefaults,
 } from './theme-defaults.js';
 import { mountSponsors } from './sponsors.js';
+import {
+  mountComponentsOverview,
+  syncComponentsOverviewI18n,
+} from './components-overview.js';
 import { enhanceAllDemos } from './demo-enhance.js';
 import { wireNavRailLab } from './nav-rail-lab.js';
 import {
@@ -482,6 +487,7 @@ function wirePinSuccessDemo(): void {
 function applyPlaygroundI18n(): void {
   /* Ensure sponsors DOM exists before translating data-i18n nodes */
   mountSponsors();
+  syncComponentsOverviewI18n();
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
     if (!key || el.children.length > 0) return;
@@ -1085,7 +1091,6 @@ function setLocale(locale: PlaygroundLocale): void {
   docStore.set(DocKeys.uiLocale, locale);
   document.documentElement.lang = meta.htmlLang;
   syncLocaleMenu();
-  void import('./shell-chrome.js').then((m) => m.remountShellPosterClock(meta.htmlLang));
 }
 
 function navMode(): 'bar' | 'rail' {
@@ -1161,9 +1166,38 @@ function syncShellNavChromeInset(): void {
   }
 }
 
+/** Resolved shell rail chrome (`layout` wins; `appearance` / `spatial` aliases). */
+function shellNavRailLayout(rail: Element | null = document.getElementById('nav-rail')): string {
+  const layout = rail?.getAttribute('layout');
+  if (layout === 'spatial') return 'xr';
+  if (layout) return layout;
+  const appearance = rail?.getAttribute('appearance');
+  if (appearance === 'spatial') return 'xr';
+  if (appearance) return appearance;
+  return 'modal';
+}
+
+/** Painted `.rail` surface in shadow (modal/standard overlay / column chrome). */
+function shellNavRailSurface(rail: Element | null): HTMLElement | null {
+  return rail?.shadowRoot?.querySelector('.rail') as HTMLElement | null;
+}
+
+/** Compact column width for modal overlay (host never tracks overlay expand). */
+function shellModalRailCompactInlineSize(rail: Element | null): string {
+  if (rail?.hasAttribute('narrow')) {
+    return getComputedStyle(rail).getPropertyValue('--k3-nav-rail-narrow').trim() || '5rem';
+  }
+  return (
+    getComputedStyle(rail ?? document.documentElement)
+      .getPropertyValue('--k3-nav-rail-compact')
+      .trim() || '6rem'
+  );
+}
+
 /**
  * Publish rail width on <html> so fixed sticky players stay in the content band
  * (compact 96dp · expanded 280dp) — never over the navigation-rail.
+ * Modal / XR report the in-flow footprint only (overlay expand must not push).
  */
 function syncShellRailInlineSize(): void {
   const root = document.documentElement;
@@ -1172,20 +1206,20 @@ function syncShellRailInlineSize(): void {
     return;
   }
   const rail = document.getElementById('nav-rail');
-  /*
-   * XR orbiter — compact footprint only. Expand overlays the spatial panel
-   * (M3 XR) so chrome / sticky docks must not track the expanded width.
-   */
-  if (rail?.getAttribute('layout') === 'xr') {
+  const layout = shellNavRailLayout(rail);
+  if (layout === 'xr') {
     const app = document.querySelector('.app');
     const gutter = app
       ? getComputedStyle(app).getPropertyValue('--k3-shell-xr-rail-gutter').trim()
       : '';
-    /* Compact orbiter footprint only — expand overlays, does not push chrome */
     root.style.setProperty(
       '--k3-shell-rail-inline-size',
       gutter || 'calc(1.5rem + 6rem + 0.75rem)',
     );
+    return;
+  }
+  if (layout === 'modal') {
+    root.style.setProperty('--k3-shell-rail-inline-size', shellModalRailCompactInlineSize(rail));
     return;
   }
   const w = rail?.getBoundingClientRect().width ?? 0;
@@ -1423,6 +1457,28 @@ function syncShellSecondarySurface(mode: 'bar' | 'rail' = navMode()): void {
 }
 
 /**
+ * Horizontal edge for side menus — the painted rail surface.
+ * Modal expand keeps the host compact while absolute `.rail` overlays wider;
+ * anchoring to the host puts the menu on top of the expanded chrome.
+ */
+function shellNavRailEdge(): HTMLElement | null {
+  const rail = document.getElementById('nav-rail');
+  if (!rail) return null;
+  const layout = shellNavRailLayout(rail);
+  if (layout === 'modal' || layout === 'standard') {
+    return shellNavRailSurface(rail) ?? rail;
+  }
+  return rail;
+}
+
+/** Observe host + painted `.rail` so modal overlay width refits menus. */
+function observeShellNavRailSurfaces(ro: ResizeObserver, rail: Element): void {
+  ro.observe(rail);
+  const surface = shellNavRailSurface(rail);
+  if (surface) ro.observe(surface);
+}
+
+/**
  * Bind the shell secondary menu to a rail item + rail edge, then refit.
  * Prefer live `positioningAnchor` / `positioningEdge` over host top/left —
  * `hide()` clears those fields, so callers must re-bind after every show.
@@ -1431,9 +1487,8 @@ function bindShellNavMenuAnchor(item: HTMLElement | null): void {
   const menu = shellNavMenu();
   if (!menu) return;
   menu.position = 'end-start';
-  const rail = document.getElementById('nav-rail');
   menu.positioningAnchor = item;
-  menu.positioningEdge = rail;
+  menu.positioningEdge = shellNavRailEdge();
   /* Clear legacy host offsets — panel fit owns placement */
   menu.style.top = '';
   menu.style.left = '';
@@ -1548,11 +1603,36 @@ function buildNavSheet(destId: string): void {
   nav.setAttribute('aria-label', label);
 
   if (openDest.id === 'components') {
+    /* Overview first (like Sponsors under Démarrage), then category groups */
+    const top = document.createElement('ul');
+    top.className = 'shell-sheet-nav';
+    const overviewLi = document.createElement('li');
+    const overviewA = document.createElement('a');
+    overviewA.className = 'shell-sheet-link';
+    overviewA.href = `#/${COMPONENTS_OVERVIEW_PAGE.id}`;
+    overviewA.dataset.value = COMPONENTS_OVERVIEW_PAGE.id;
+    if (selectCurrent && pageId === COMPONENTS_OVERVIEW_PAGE.id) {
+      overviewA.classList.add('is-active');
+      overviewA.setAttribute('aria-current', 'page');
+    }
+    const overviewIcon = document.createElement('span');
+    overviewIcon.className = 'ms';
+    setMsIcon(overviewIcon, COMPONENTS_OVERVIEW_PAGE.icon);
+    overviewA.append(overviewIcon, sheetLabel(COMPONENTS_OVERVIEW_PAGE.labelKey));
+    overviewLi.append(overviewA);
+    top.append(overviewLi);
+    nav.append(top);
+
+    let firstGroup = true;
     for (const group of COMPONENT_MENU_GROUPS.filter(
       (g) => componentsInCategory(g.category).length > 0,
     )) {
       const groupEl = document.createElement('div');
       groupEl.className = 'shell-sheet-group';
+      if (firstGroup) {
+        groupEl.classList.add('shell-sheet-divider');
+        firstGroup = false;
+      }
       groupEl.dataset.category = group.category;
       if (pageCat === group.category) groupEl.classList.add('is-open');
 
@@ -1854,44 +1934,61 @@ function fillNavMenu(destId?: string | null): {
   menu.setAttribute('aria-label', t(openDest.labelKey));
 
   if (openDest.id === 'components') {
-    menu.replaceChildren(
-      ...COMPONENT_MENU_GROUPS.filter(
-        (group) => componentsInCategory(group.category).length > 0,
-      ).map((group) => {
-        const parent = document.createElement('k3-menu-item');
-        parent.setAttribute('value', `cat-${group.category}`);
-        parent.setAttribute('has-submenu', '');
-        parent.append(menuItemIcon(group.icon), t(group.labelKey));
-        appendEnSupporting(parent, group.labelKey);
-
-        if (group.category === 'Containment' && cardSubpagesForProduct().length) {
-          /* Flat peers except card variants → nested flyout under Cartes (k3ux) */
-          const peers = componentsInCategory('Containment').filter(
-            (c) => !CARD_VARIANT_IDS.has(c.id),
-          );
-          const cardsItem = makeCardsFamilyMenuItem(pageId, selectCurrent);
-          let cardsInserted = false;
-          for (const c of peers) {
-            /* Keep alpha order: insert Cards before the first title after "Cards" */
-            if (!cardsInserted && c.title.localeCompare('Cards', 'en', { sensitivity: 'base' }) > 0) {
-              parent.appendChild(cardsItem);
-              cardsInserted = true;
-            }
-            parent.appendChild(
-              leafMenuItem(c, pageId, { slot: 'submenu', selectCurrent }),
-            );
-          }
-          if (!cardsInserted) parent.appendChild(cardsItem);
-        } else {
-          for (const c of componentsInCategory(group.category)) {
-            parent.appendChild(
-              leafMenuItem(c, pageId, { slot: 'submenu', selectCurrent }),
-            );
-          }
-        }
-        return parent;
-      }),
+    const overviewItem = document.createElement('k3-menu-item');
+    overviewItem.setAttribute('value', COMPONENTS_OVERVIEW_PAGE.id);
+    overviewItem.append(
+      menuItemIcon(COMPONENTS_OVERVIEW_PAGE.icon),
+      t(COMPONENTS_OVERVIEW_PAGE.labelKey),
     );
+    appendEnSupporting(overviewItem, COMPONENTS_OVERVIEW_PAGE.labelKey);
+    if (selectCurrent && pageId === COMPONENTS_OVERVIEW_PAGE.id) {
+      overviewItem.setAttribute('selected', '');
+    }
+
+    const groupItems = COMPONENT_MENU_GROUPS.filter(
+      (group) => componentsInCategory(group.category).length > 0,
+    ).map((group) => {
+      const parent = document.createElement('k3-menu-item');
+      parent.setAttribute('value', `cat-${group.category}`);
+      parent.setAttribute('has-submenu', '');
+      parent.append(menuItemIcon(group.icon), t(group.labelKey));
+      appendEnSupporting(parent, group.labelKey);
+
+      if (group.category === 'Containment' && cardSubpagesForProduct().length) {
+        /* Flat peers except card variants → nested flyout under Cartes (k3ux) */
+        const peers = componentsInCategory('Containment').filter(
+          (c) => !CARD_VARIANT_IDS.has(c.id),
+        );
+        const cardsItem = makeCardsFamilyMenuItem(pageId, selectCurrent);
+        let cardsInserted = false;
+        for (const c of peers) {
+          /* Keep alpha order: insert Cards before the first title after "Cards" */
+          if (!cardsInserted && c.title.localeCompare('Cards', 'en', { sensitivity: 'base' }) > 0) {
+            parent.appendChild(cardsItem);
+            cardsInserted = true;
+          }
+          parent.appendChild(
+            leafMenuItem(c, pageId, { slot: 'submenu', selectCurrent }),
+          );
+        }
+        if (!cardsInserted) parent.appendChild(cardsItem);
+      } else {
+        for (const c of componentsInCategory(group.category)) {
+          parent.appendChild(
+            leafMenuItem(c, pageId, { slot: 'submenu', selectCurrent }),
+          );
+        }
+      }
+      return parent;
+    });
+
+    /*
+     * Empty gap marker only — `divider="gap"` on a real item (e.g. Boutons)
+     * is consumed by normalizeMenuGaps and removes that leaf from the menu.
+     */
+    const gap = document.createElement('k3-menu-item');
+    gap.setAttribute('divider', 'gap');
+    menu.replaceChildren(overviewItem, gap, ...groupItems);
   } else if (openDest.id === 'utilities') {
     const links = componentsInCategory('Utilities');
     const resolved = articlePageId(pageId);
@@ -1985,7 +2082,7 @@ function fillNavMenu(destId?: string | null): {
 /**
  * Secondary destinations in an M3E menu (rail / tablet+):
  * - Démarrage → Quick Start · Pack · Showcase · Material Symbols · Sponsors
- * - Components → parent categories with child pages as submenu
+ * - Components → Overview · then parent categories with child pages as submenu
  * - Utilities → flat list; Keyboard expands to Basics / Media
  * - Animations → flat list (text-bounce, icons-burst, …)
  * - Styles → flat list; Color expands to Roles / Palettes / Additional
@@ -2527,12 +2624,25 @@ function syncDocNav(pageId: string): void {
     return;
   }
 
+  if (pageId === COMPONENTS_OVERVIEW_PAGE.id) {
+    docNav.previousHref = '#/home';
+    docNav.previousTitle = t('playground.rail.home');
+    const firstGroup = COMPONENT_MENU_GROUPS.find(
+      (g) => componentsInCategory(g.category).length > 0,
+    );
+    const first = firstGroup
+      ? componentsInCategory(firstGroup.category)[0]
+      : orderedComponents()[0];
+    docNav.nextHref = first ? `#/${first.id}` : '';
+    docNav.nextTitle = first ? t(first.titleKey) : '';
+    return;
+  }
+
   if (pageId === 'pack') {
     docNav.previousHref = '#/quick-start';
     docNav.previousTitle = t('doc.quick-start.title');
-    const first = orderedComponents()[0];
-    docNav.nextHref = first ? `#/${first.id}` : '';
-    docNav.nextTitle = first ? t(first.titleKey) : '';
+    docNav.nextHref = `#/${COMPONENTS_OVERVIEW_PAGE.id}`;
+    docNav.nextTitle = t(COMPONENTS_OVERVIEW_PAGE.labelKey);
     return;
   }
 
@@ -2545,10 +2655,14 @@ function syncDocNav(pageId: string): void {
   }
 
   const { prev, next } = neighborComponents(pageId);
-  docNav.previousHref = prev ? `#/${prev.id}` : '#/';
-  docNav.previousTitle = prev ? t(prev.titleKey) : t('doc.catalog.title');
-  docNav.nextHref = next ? `#/${next.id}` : '#/';
-  docNav.nextTitle = next ? t(next.titleKey) : t('doc.catalog.title');
+  docNav.previousHref = prev ? `#/${prev.id}` : `#/${COMPONENTS_OVERVIEW_PAGE.id}`;
+  docNav.previousTitle = prev
+    ? t(prev.titleKey)
+    : t(COMPONENTS_OVERVIEW_PAGE.labelKey);
+  docNav.nextHref = next ? `#/${next.id}` : `#/${COMPONENTS_OVERVIEW_PAGE.id}`;
+  docNav.nextTitle = next
+    ? t(next.titleKey)
+    : t(COMPONENTS_OVERVIEW_PAGE.labelKey);
 }
 
 async function fillShapes(): Promise<void> {
@@ -3836,6 +3950,7 @@ async function boot(): Promise<void> {
     await yieldToMain();
     /* Hero morph ASAP — CSS d keyframes must start on first home paint. */
     void import('./hero-morph/mount.js').then((m) => m.mountHomeHeroMorph());
+    void import('./home-orbits/mount.js').then((m) => m.mountHomeOrbits());
     void import('./home-stats/mount.js').then((m) => m.mountHomeStats());
     void import('./home-lift-cta/mount.js').then((m) => m.mountHomeLiftCta());
     void import('./home-about/mount.js').then((m) => m.mountHomeAbout());
@@ -3913,6 +4028,10 @@ async function boot(): Promise<void> {
       if (!page) return;
       if (articleId === 'sponsors') {
         mountSponsors();
+        return;
+      }
+      if (articleId === COMPONENTS_OVERVIEW_PAGE.id) {
+        await mountComponentsOverview();
         return;
       }
       if (isShowcasePage(articleId)) {
@@ -4143,7 +4262,9 @@ async function boot(): Promise<void> {
       if (overFab && openMenuDestId === 'quick-start') return true;
       if (!anchor?.isConnected) return false;
       const ir = anchor.getBoundingClientRect();
-      const rr = rail.getBoundingClientRect();
+      /* Use painted surface (modal overlay), not the compact host box */
+      const edge = shellNavRailEdge() ?? rail;
+      const rr = edge.getBoundingClientRect();
       const yOk = e.clientY >= ir.top - 8 && e.clientY <= ir.bottom + 8;
       const xOk = e.clientX >= ir.right - 4 && e.clientX <= rr.right + 12;
       return yOk && xOk;
@@ -4222,10 +4343,26 @@ async function boot(): Promise<void> {
       syncShellRailInlineSize();
       requestAnimationFrame(() => syncShellRailInlineSize());
     };
-    shellRail?.addEventListener('k3-expand', syncRailSizeSoon);
+    const refitShellNavMenuToRailEdge = (): void => {
+      if (!openMenuDestId) return;
+      const menu = shellNavMenu();
+      const anchor = menu?.positioningAnchor ?? null;
+      if (anchor?.isConnected) bindShellNavMenuAnchor(anchor);
+    };
+    shellRail?.addEventListener('k3-expand', () => {
+      syncRailSizeSoon();
+      /* Expanded overlay width changed — side menu must sit past the painted .rail */
+      requestAnimationFrame(refitShellNavMenuToRailEdge);
+    });
     if (shellRail && typeof ResizeObserver === 'function') {
-      const railRo = new ResizeObserver(() => syncShellRailInlineSize());
-      railRo.observe(shellRail);
+      const railRo = new ResizeObserver(() => {
+        syncShellRailInlineSize();
+        refitShellNavMenuToRailEdge();
+      });
+      observeShellNavRailSurfaces(railRo, shellRail);
+      void customElements.whenDefined('k3-nav-rail').then(() => {
+        requestAnimationFrame(() => observeShellNavRailSurfaces(railRo, shellRail));
+      });
     }
     if (shellRail && typeof MutationObserver === 'function') {
       new MutationObserver(syncRailSizeSoon).observe(shellRail, {
@@ -6794,7 +6931,8 @@ function wireProgressLab(): void {
         value: number;
         size: number;
         wavy: boolean;
-        src: string;
+        waveDirection: string;
+        incremental: boolean;
       })
     | null;
   if (!lab || !el || lab.dataset.progressWired) return;
@@ -6804,8 +6942,10 @@ function wireProgressLab(): void {
   type SwitchEl = HTMLElement & { selected: boolean; localName: string };
   const radioValue = (name: string): string => {
     const radios = [...lab.querySelectorAll<RadioEl>(`k3-radio[name="${name}"]`)];
-    const on = radios.find((r) => !!r.checked);
-    return on?.value ?? radios[0]?.value ?? '';
+    const on = radios.find((r) => !!r.checked || r.hasAttribute('checked'));
+    const pick = on ?? radios[0];
+    if (!pick) return '';
+    return pick.value || pick.getAttribute('value') || '';
   };
   const switchOn = (id: string): boolean => {
     const sw = document.getElementById(id) as SwitchEl | null;
@@ -6818,7 +6958,7 @@ function wireProgressLab(): void {
   const layoutField = document.getElementById('progress-lab-layout-field');
   const pctPosField = document.getElementById('progress-lab-pct-pos-field');
   const sizeField = document.getElementById('progress-lab-size-field');
-  const srcField = document.getElementById('progress-lab-src-field');
+  const waveField = document.getElementById('progress-lab-wave-field');
   const pctLabel = document.getElementById('progress-lab-value-pct');
   const slider = document.getElementById('progress-lab-slider') as
     | (HTMLElement & { value: number; disabled: boolean })
@@ -6829,28 +6969,34 @@ function wireProgressLab(): void {
     const shape = radioValue('prog-shape') || 'flat';
     const behavior = radioValue('prog-behavior') || 'determinate';
     const thickness = Number(radioValue('prog-thickness') || '4');
-    const stopOn = radioValue('prog-stop') === 'on';
+    /* Default on — empty / unknown must not wipe the M3 end stop. */
+    const stopOn = radioValue('prog-stop') !== 'off';
     const layout = radioValue('prog-layout') || 'default';
-    const pctPos = radioValue('prog-pct-pos') || 'trailing';
+    const pctPos = radioValue('prog-pct-pos') || 'inside';
     const sizeRaw = Number(radioValue('prog-size') || '0');
+    const waveDir = radioValue('prog-wave-dir') || 'forward';
     /* Three independent chrome toggles — never couple label ↔ value %. */
     const labelOn = switchOn('prog-sw-label');
     const percentOn = switchOn('prog-sw-percent');
     const supportingOn = switchOn('prog-sw-supporting');
-    const pcmSrcOn = switchOn('prog-sw-src');
+    const incrementalOn = switchOn('prog-sw-incremental');
+    /* Indeterminate wins — never force determinate when Value % is on. */
     const indeterminate = behavior === 'indeterminate';
-    const oscillation = shape === 'oscillation' && variant === 'linear';
+    const wavy = shape === 'wavy';
 
     el.variant = variant;
     el.shape = shape;
-    el.wavy = shape === 'wavy';
-    el.src = oscillation && pcmSrcOn ? '/sounds/hello.mp3' : '';
+    el.wavy = wavy;
+    el.waveDirection = waveDir;
+    el.incremental = wavy && incrementalOn;
     el.indeterminate = indeterminate;
     el.thickness = thickness;
     el.size = Number.isFinite(sizeRaw) ? sizeRaw : 0;
-    el.showStop = stopOn && variant === 'linear' && !indeterminate && !oscillation;
+    /* Linear determinate only — property + reflect (never toggleAttribute). */
+    el.showStop = stopOn && variant === 'linear' && !indeterminate;
     el.layout = layout;
-    el.percentPosition = pctPos;
+    /* Circular defaults to inside (ring center); linear ignores this. */
+    el.percentPosition = variant === 'circular' ? pctPos : 'trailing';
     /*
      * String props only via JS — do NOT removeAttribute('label'): Lit then
      * sets the property to null, render's .trim() throws, and the old
@@ -6863,14 +7009,14 @@ function wireProgressLab(): void {
     el.setAttribute('variant', variant);
     el.setAttribute('shape', shape);
     el.setAttribute('layout', layout);
-    el.setAttribute('percent-position', pctPos);
-    el.toggleAttribute('wavy', shape === 'wavy');
+    el.setAttribute('percent-position', el.percentPosition);
+    el.setAttribute('wave-direction', waveDir);
+    el.toggleAttribute('wavy', wavy);
+    el.toggleAttribute('incremental', el.incremental);
     el.toggleAttribute('indeterminate', indeterminate);
-    el.toggleAttribute('show-stop', el.showStop);
+    /* reflect writes "" / "false" — do not removeAttribute (default-true). */
     el.toggleAttribute('show-percent', el.showPercent);
     el.removeAttribute('show-label');
-    if (el.src) el.setAttribute('src', el.src);
-    else el.setAttribute('src', '');
     if (el.size > 0) el.setAttribute('size', String(el.size));
     else el.removeAttribute('size');
     /* Keep attributes in sync without remove→null (use empty string). */
@@ -6880,12 +7026,11 @@ function wireProgressLab(): void {
     else el.setAttribute('supporting-text', '');
 
     if (stopField) {
-      (stopField as HTMLElement).hidden =
-        variant !== 'linear' || indeterminate || oscillation;
+      (stopField as HTMLElement).hidden = variant !== 'linear' || indeterminate;
     }
     if (layoutField) (layoutField as HTMLElement).hidden = variant !== 'linear';
     if (sizeField) (sizeField as HTMLElement).hidden = variant !== 'circular';
-    if (srcField) (srcField as HTMLElement).hidden = !oscillation;
+    if (waveField) (waveField as HTMLElement).hidden = !wavy;
     if (pctPosField) {
       (pctPosField as HTMLElement).hidden = variant !== 'circular' || !percentOn || indeterminate;
     }

@@ -1,6 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { init } from '../../src/index.js';
-import * as waveformPcm from '../../src/components/media/waveform-pcm.js';
 
 describe('k3-progress', () => {
   let host: HTMLElement;
@@ -13,8 +12,6 @@ describe('k3-progress', () => {
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
-    waveformPcm.clearWaveformPeakCache();
     host.remove();
   });
 
@@ -82,14 +79,13 @@ describe('k3-progress', () => {
     );
   });
 
-  it('circular puts label top and percent inside or below', async () => {
+  it('circular puts label top and percent inside (default) or below', async () => {
     host.innerHTML = `
       <k3-progress
         variant="circular"
         value="0.65"
         label="Battery"
         show-percent
-        percent-position="inside"
       ></k3-progress>
     `;
     const el = host.querySelector('k3-progress') as HTMLElement & {
@@ -100,9 +96,12 @@ describe('k3-progress', () => {
     const root = el.shadowRoot!.querySelector('.root')!;
     expect(root.classList.contains('circular')).toBe(true);
     expect(el.shadowRoot!.querySelector('.leading')!.textContent).toContain('Battery');
+    /* Default percent-position is inside — value sits in the ring */
+    expect(el.percentPosition).toBe('inside');
     expect(el.shadowRoot!.querySelector('.percent.inside')!.classList.contains('has')).toBe(
       true,
     );
+    expect(el.shadowRoot!.querySelector('.percent.inside')!.textContent).toContain('65%');
     expect(el.shadowRoot!.querySelector('.trailing')!.classList.contains('has')).toBe(false);
 
     el.percentPosition = 'below';
@@ -222,71 +221,61 @@ describe('k3-progress', () => {
     expect(el.getAttribute('variant')).toBe('linear');
   });
 
-  it('oscillation shape reflects and clears wavy alias', async () => {
+  it('wavy alias syncs with shape; legacy oscillation coerces to flat', async () => {
     host.innerHTML = `<k3-progress value="0.42" shape="wavy" wavy></k3-progress>`;
     const el = host.querySelector('k3-progress') as HTMLElement & {
       updateComplete: Promise<unknown>;
       shape: string;
       wavy: boolean;
-      src: string;
+      waveDirection: string;
+      incremental: boolean;
+      waveSpeed: number;
     };
     await el.updateComplete;
     expect(el.shape).toBe('wavy');
     expect(el.wavy).toBe(true);
 
-    el.shape = 'oscillation';
+    el.shape = 'oscillation' as 'flat';
     await el.updateComplete;
-    expect(el.getAttribute('shape')).toBe('oscillation');
+    expect(el.shape).toBe('flat');
     expect(el.wavy).toBe(false);
-    expect(el.hasAttribute('wavy')).toBe(false);
   });
 
-  it('oscillation without src skips PCM load (placeholder only)', async () => {
-    const loadSpy = vi.spyOn(waveformPcm, 'loadWaveformPeaks');
-    host.innerHTML = `<k3-progress shape="oscillation" value="0.5" show-percent></k3-progress>`;
-    const el = host.querySelector('k3-progress') as HTMLElement & {
-      updateComplete: Promise<unknown>;
-      shape: string;
-      src: string;
-    };
-    await el.updateComplete;
-    await Promise.resolve();
-    expect(el.shape).toBe('oscillation');
-    expect(el.src).toBe('');
-    expect(loadSpy).not.toHaveBeenCalled();
-    expect(el.shadowRoot!.querySelector('.value-text')?.textContent).toContain('50%');
-  });
-
-  it('oscillation with src loads PCM peaks via shared waveform cache', async () => {
-    const peaks = new Float32Array([0.2, 0.9, 0.4, 0.7]);
-    const loadSpy = vi
-      .spyOn(waveformPcm, 'loadWaveformPeaks')
-      .mockResolvedValue(peaks);
+  it('wavy options reflect (direction · incremental · speed)', async () => {
     host.innerHTML = `<k3-progress
-      shape="oscillation"
-      src="/sounds/hello.mp3"
-      value="0.42"
+      shape="wavy"
+      value="0.7"
+      wave-direction="reverse"
+      incremental
+      wave-height="8"
+      wave-speed="0"
     ></k3-progress>`;
     const el = host.querySelector('k3-progress') as HTMLElement & {
       updateComplete: Promise<unknown>;
       shape: string;
-      src: string;
+      waveDirection: string;
+      incremental: boolean;
+      waveHeight: number;
+      waveSpeed: number;
     };
     await el.updateComplete;
-    await vi.waitFor(() => {
-      expect(loadSpy).toHaveBeenCalled();
-    });
-    expect(loadSpy.mock.calls[0]![0]).toBe('/sounds/hello.mp3');
-    expect(el.getAttribute('src')).toBe('/sounds/hello.mp3');
+    expect(el.shape).toBe('wavy');
+    expect(el.waveDirection).toBe('reverse');
+    expect(el.incremental).toBe(true);
+    expect(el.waveHeight).toBe(8);
+    expect(el.waveSpeed).toBe(0);
   });
 
-  it('circular ignores oscillation paint path (shape still set)', async () => {
-    const loadSpy = vi.spyOn(waveformPcm, 'loadWaveformPeaks');
+  it('circular wavy keeps ring chrome', async () => {
     host.innerHTML = `<k3-progress
       variant="circular"
-      shape="oscillation"
-      src="/sounds/hello.mp3"
+      shape="wavy"
       value="0.5"
+      wave-direction="reverse"
+      incremental
+      size="64"
+      show-percent
+      percent-position="inside"
     ></k3-progress>`;
     const el = host.querySelector('k3-progress') as HTMLElement & {
       updateComplete: Promise<unknown>;
@@ -294,13 +283,103 @@ describe('k3-progress', () => {
       variant: string;
     };
     await el.updateComplete;
-    await Promise.resolve();
     expect(el.variant).toBe('circular');
-    expect(el.shape).toBe('oscillation');
-    /* isOscillation requires linear — no PCM fetch */
-    expect(loadSpy).not.toHaveBeenCalled();
+    expect(el.shape).toBe('wavy');
     expect(el.shadowRoot!.querySelector('.root')!.classList.contains('circular')).toBe(
       true,
     );
+    expect(el.shadowRoot!.querySelector('.percent.inside.has')).toBeTruthy();
+  });
+
+  it('show-stop defaults on and toggles via property / show-stop="false"', async () => {
+    host.innerHTML = `<k3-progress value="0.65"></k3-progress>`;
+    const el = host.querySelector('k3-progress') as HTMLElement & {
+      updateComplete: Promise<unknown>;
+      showStop: boolean;
+    };
+    await el.updateComplete;
+    expect(el.showStop).toBe(true);
+
+    el.showStop = false;
+    await el.updateComplete;
+    expect(el.showStop).toBe(false);
+    expect(el.getAttribute('show-stop')).toBe('false');
+
+    el.showStop = true;
+    await el.updateComplete;
+    expect(el.showStop).toBe(true);
+    /* Reflect: empty string attribute when on (default-true converter). */
+    expect(el.hasAttribute('show-stop')).toBe(true);
+    expect(el.getAttribute('show-stop')).toBe('');
+
+    /* HTML off — must not flip back to true after removeAttribute. */
+    el.setAttribute('show-stop', 'false');
+    await el.updateComplete;
+    expect(el.showStop).toBe(false);
+
+    /* removeAttribute must keep default-on (unlike Lit Boolean converter). */
+    el.removeAttribute('show-stop');
+    await el.updateComplete;
+    expect(el.showStop).toBe(true);
+  });
+
+  it('show-stop stays on across lab-style circular↔linear toggles', async () => {
+    host.innerHTML = `<k3-progress value="0.65" show-stop></k3-progress>`;
+    const el = host.querySelector('k3-progress') as HTMLElement & {
+      updateComplete: Promise<unknown>;
+      showStop: boolean;
+      variant: string;
+      indeterminate: boolean;
+    };
+    await el.updateComplete;
+    expect(el.showStop).toBe(true);
+
+    /* Lab: circular hides stop */
+    el.variant = 'circular';
+    el.showStop = false;
+    await el.updateComplete;
+    expect(el.showStop).toBe(false);
+
+    /* Lab: back to linear determinate with stop on — property only (no toggleAttribute). */
+    el.variant = 'linear';
+    el.indeterminate = false;
+    el.showStop = true;
+    await el.updateComplete;
+    expect(el.showStop).toBe(true);
+    expect(el.getAttribute('show-stop')).not.toBe('false');
+  });
+
+  it('indeterminate reflects, hides percent, and keeps aria-valuenow unset', async () => {
+    host.innerHTML = `<k3-progress value="0.65" show-percent indeterminate></k3-progress>`;
+    const el = host.querySelector('k3-progress') as HTMLElement & {
+      updateComplete: Promise<unknown>;
+      indeterminate: boolean;
+      showPercent: boolean;
+    };
+    await el.updateComplete;
+    expect(el.indeterminate).toBe(true);
+    expect(el.hasAttribute('indeterminate')).toBe(true);
+    expect(el.shadowRoot!.querySelector('.trailing')!.classList.contains('has')).toBe(
+      false,
+    );
+    const root = el.shadowRoot!.querySelector('.root')!;
+    expect(root.getAttribute('aria-valuenow')).toBeNull();
+    expect(el.shadowRoot!.querySelector('canvas')).toBeTruthy();
+  });
+
+  it('toggling indeterminate on/off restarts the paint loop', async () => {
+    host.innerHTML = `<k3-progress value="0.4"></k3-progress>`;
+    const el = host.querySelector('k3-progress') as HTMLElement & {
+      updateComplete: Promise<unknown>;
+      indeterminate: boolean;
+    };
+    await el.updateComplete;
+    el.indeterminate = true;
+    await el.updateComplete;
+    expect(el.indeterminate).toBe(true);
+    el.indeterminate = false;
+    await el.updateComplete;
+    expect(el.indeterminate).toBe(false);
+    expect(el.shadowRoot!.querySelector('canvas')).toBeTruthy();
   });
 });

@@ -67,7 +67,7 @@ test('home: hero + stats ready, every doc page stamped after boot', async ({ pag
   expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.05);
 });
 
-test('Modal shell: rail docked, app-bar bleed tracks expand', async ({ page }) => {
+test('Modal shell: full-bleed content, rail overlays without a gutter column', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await ready(page, 'home');
@@ -79,41 +79,59 @@ test('Modal shell: rail docked, app-bar bleed tracks expand', async ({ page }) =
   const before = await page.evaluate(() => {
     const r = document.getElementById('nav-rail') as HTMLElement & { size: string };
     const railBox = r.getBoundingClientRect();
-    const token = getComputedStyle(document.documentElement)
-      .getPropertyValue('--k3-shell-rail-inline-size')
-      .trim();
+    const surface = r.shadowRoot?.querySelector('.rail') as HTMLElement | null;
+    const content = document.querySelector('.shell-content') as HTMLElement | null;
+    const app = document.querySelector('.app') as HTMLElement | null;
     return {
       railLeft: railBox.left,
-      railWidth: railBox.width,
+      hostWidth: railBox.width,
+      surfaceWidth: surface?.getBoundingClientRect().width ?? 0,
       railPos: getComputedStyle(r).position,
       size: r.size,
-      token,
+      contentLeft: content?.getBoundingClientRect().left ?? 0,
+      contentWidth: content?.getBoundingClientRect().width ?? 0,
+      appWidth: app?.getBoundingClientRect().width ?? 0,
+      appbarWidth: document.getElementById('shell-appbar')?.getBoundingClientRect().width ?? 0,
     };
   });
-  /* Modal docks flush to the start edge (not XR float) */
+  /* Full-bleed content under absolute overlay rail */
   expect(before.railLeft).toBeLessThanOrEqual(2);
-  expect(before.railPos).toBe('sticky');
+  expect(before.railPos).toBe('absolute');
   expect(before.size).toBe('compact');
-  expect(before.railWidth).toBeGreaterThanOrEqual(80);
-  expect(parseFloat(before.token)).toBeGreaterThanOrEqual(80);
+  expect(before.hostWidth).toBeGreaterThanOrEqual(80);
+  expect(before.contentLeft).toBeLessThanOrEqual(2);
+  expect(before.contentWidth).toBeGreaterThan(before.appWidth - 4);
+  expect(before.appbarWidth).toBeGreaterThan(before.appWidth - 4);
 
   await rail.locator('.toggle').click();
   await page.waitForFunction(
     () => (document.getElementById('nav-rail') as HTMLElement & { size: string }).size === 'large',
   );
+  await page.waitForFunction(() => {
+    const r = document.getElementById('nav-rail');
+    const surface = r?.shadowRoot?.querySelector('.rail') as HTMLElement | null;
+    return (surface?.getBoundingClientRect().width ?? 0) > 160;
+  });
   const after = await page.evaluate(() => {
     const r = document.getElementById('nav-rail')!;
-    const token = getComputedStyle(document.documentElement)
-      .getPropertyValue('--k3-shell-rail-inline-size')
-      .trim();
+    const surface = r.shadowRoot?.querySelector('.rail') as HTMLElement | null;
+    const content = document.querySelector('.shell-content') as HTMLElement | null;
+    const app = document.querySelector('.app') as HTMLElement | null;
     return {
-      railWidth: r.getBoundingClientRect().width,
-      token: parseFloat(token),
+      hostWidth: r.getBoundingClientRect().width,
+      surfaceWidth: surface?.getBoundingClientRect().width ?? 0,
+      surfacePos: surface ? getComputedStyle(surface).position : '',
+      contentLeft: content?.getBoundingClientRect().left ?? 0,
+      contentWidth: content?.getBoundingClientRect().width ?? 0,
+      appWidth: app?.getBoundingClientRect().width ?? 0,
     };
   });
-  /* Expand grows the rail and the published shell token (app-bar bleed) */
-  expect(after.railWidth).toBeGreaterThan(before.railWidth + 40);
-  expect(after.token).toBeGreaterThan(parseFloat(before.token) + 40);
+  /* Content stays full-bleed; overlay .rail grows over it */
+  expect(after.hostWidth).toBeLessThanOrEqual(before.hostWidth + 2);
+  expect(after.surfaceWidth).toBeGreaterThan(before.hostWidth + 40);
+  expect(after.surfacePos).toBe('absolute');
+  expect(after.contentLeft).toBeLessThanOrEqual(2);
+  expect(after.contentWidth).toBeGreaterThan(after.appWidth - 4);
 });
 
 test('sponsors page: Démarrage hub stays active on the cells grid', async ({ page }) => {
@@ -127,6 +145,31 @@ test('sponsors page: Démarrage hub stays active on the cells grid', async ({ pa
   await expect(page.locator('#sponsors-root .sponsor-wall-cell--mega-sm')).toHaveCount(10);
   /* First primary item = Démarrage (hub) */
   await expect(page.locator('#nav-rail > k3-nav-item:not([slot])').first()).toHaveAttribute(
+    'active',
+    '',
+  );
+});
+
+test('components overview: Composants hub with connected card grids', async ({ page }) => {
+  await page.goto('/#/overview');
+  await ready(page, 'overview');
+  await expect(page.locator('#page-overview')).toBeVisible();
+  await expect(page.locator('#components-overview-root .comp-overview-section')).not.toHaveCount(0);
+  await expect(page.locator('#components-overview-root k3-card-set.comp-overview-set').first()).toHaveAttribute(
+    'variant',
+    'connected',
+  );
+  await expect(page.locator('#components-overview-root k3-card-set.comp-overview-set').first()).toHaveAttribute(
+    'columns',
+    /^(1|2|3)$/,
+  );
+  await expect(page.locator('#components-overview-root k3-card.comp-overview-card').first()).toBeVisible();
+  /* Category title carries a count badge (components in that group) */
+  const firstBadge = page.locator('#components-overview-root k3-badge.comp-overview-section__badge').first();
+  await expect(firstBadge).toBeVisible();
+  await expect(firstBadge).toHaveAttribute('value', /^[1-9]\d*$/);
+  /* Second primary item = Composants */
+  await expect(page.locator('#nav-rail > k3-nav-item:not([slot])').nth(1)).toHaveAttribute(
     'active',
     '',
   );

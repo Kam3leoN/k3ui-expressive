@@ -74,8 +74,16 @@ const PAGE_TAGS: Record<string, string[]> = {
   'app-bar': ['k3-top-app-bar'],
   'footer-bar': ['k3-footer-bar'],
   tabs: ['k3-tabs'],
-  stepper: ['k3-stepper', 'k3-step'],
+  stepper: [
+    'k3-stepper',
+    'k3-step',
+    'k3-step-panel',
+    'k3-stepper-next',
+    'k3-stepper-previous',
+    'k3-stepper-reset',
+  ],
   tree: ['k3-tree', 'k3-tree-item'],
+  'split-pane': ['k3-split-pane'],
   'expansion-panel': ['k3-expansion-panel', 'k3-accordion'],
   'navigation-bar': ['k3-nav-bar', 'k3-nav-item'],
   'navigation-rail': ['k3-nav-rail', 'k3-nav-item'],
@@ -161,6 +169,7 @@ export const PENDING_PAGES: string[] = CATALOG_IDS.filter(
     id !== 'tabs' &&
     id !== 'stepper' &&
     id !== 'tree' &&
+    id !== 'split-pane' &&
     id !== 'expansion-panel' &&
     id !== 'navigation-bar' &&
     id !== 'navigation-rail' &&

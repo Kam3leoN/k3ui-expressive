@@ -306,11 +306,8 @@ export const menuItemStyles: CSSResultGroup = [
     border-radius: var(--k3-menu-surface-radius, var(--k3-sys-shape-corner-large)); /* 16 */
     background: var(--k3-menu-bg, var(--k3-sys-color-surface-container-low));
     color: var(--k3-menu-fg, var(--k3-sys-color-on-surface));
-    box-shadow: var(
-      --k3-menu-elev,
-      0 1px 2px rgb(0 0 0 / 0.3),
-      0 2px 6px 2px rgb(0 0 0 / 0.15)
-    );
+    /* Inherit --k3-menu-elev from root menu (nav-rail level1) */
+    box-shadow: var(--k3-menu-elev, var(--k3-sys-elevation-level1));
     /* Always flex — display:none kills enter/exit transitions */
     display: flex;
     flex-direction: column;

@@ -37,11 +37,8 @@ export const menuStyles: CSSResultGroup = [
     --k3-menu-item-selected-bg: var(--k3-sys-color-tertiary-container);
     --k3-menu-item-selected-fg: var(--k3-sys-color-on-tertiary-container);
     --k3-menu-item-icon-fg: var(--k3-sys-color-on-surface-variant);
-    --k3-menu-elev: var(
-      --k3-sys-elevation-level2,
-      0 1px 2px rgb(0 0 0 / 0.3),
-      0 2px 6px 2px rgb(0 0 0 / 0.15)
-    );
+    /* Same plate as nav-rail (level1) — parent panel + flyouts share this token */
+    --k3-menu-elev: var(--k3-sys-elevation-level1);
   }
   /* Open host above sibling fields (stacked selects) while panel is absolute */
   :host([open]) {

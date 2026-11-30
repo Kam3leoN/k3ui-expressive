@@ -380,7 +380,8 @@ export class K3Sheet extends K3Element {
         overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: contain;
-        font-size: var(--k3-sys-typescale-body-medium-size);
+        font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+        line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
         color: var(--k3-sys-color-on-surface-variant);
       }
       /* Side — edge scrollbar utility (.k3-scroll); slightly thicker for tall panes */

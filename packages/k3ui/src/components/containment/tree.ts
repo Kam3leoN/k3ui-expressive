@@ -1,210 +1,373 @@
-import { html, nothing } from 'lit';
-import { property, state } from 'lit/decorators.js';
+import { html } from 'lit';
+import { property } from 'lit/decorators.js';
+import type { PropertyValues } from 'lit';
 import { K3Element } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
-import K3TreeItem from './tree-item.js';
-import type { K3TreeItem as K3TreeItemType } from './tree-item.js';
 import { treeStyles } from './tree.styles.js';
+import { K3TreeItem } from './tree-item.js';
 
-if (!customElements.get('k3-tree-item')) customElements.define('k3-tree-item', K3TreeItem);
-
-export type TreeSelection = 'none' | 'single' | 'multiple';
-
-interface FlatNode {
-  item: K3TreeItemType;
-  level: number;
-  parent: K3TreeItemType | null;
-  indexInParent: number;
-  setSize: number;
+if (!customElements.get('k3-tree-item')) {
+  customElements.define('k3-tree-item', K3TreeItem);
 }
 
 /**
- * Hierarchical tree with WAI-ARIA tree keyboard support.
+ * Hierarchical tree — API aligned with M3E `m3e-tree`
+ * (@see https://matraic.github.io/m3e/#/components/tree.html).
+ *
+ * - `multi` — multi-select (+ checkboxes on items)
+ * - `cascade` — with `multi`, selection propagates to descendants / ancestors
  */
 export class K3Tree extends K3Element {
-  static override styles = [hostReset, treeStyles];
+  static override styles = [hostReset, ...treeStyles];
 
-  @property({ reflect: true }) selection: TreeSelection = 'none';
+  /** Whether multiple items can be selected. */
+  @property({ type: Boolean, reflect: true }) multi = false;
+  /** Whether multi selection cascades to children / ancestors. */
+  @property({ type: Boolean, reflect: true }) cascade = false;
+
+  /**
+   * @deprecated use `multi` — `selection="multiple"` still maps.
+   */
+  @property({ reflect: true })
+  get selection(): 'none' | 'single' | 'multiple' {
+    return this.multi ? 'multiple' : 'single';
+  }
+  set selection(v: 'none' | 'single' | 'multiple') {
+    this.multi = v === 'multiple';
+  }
+
+  /** Optional accessible name (aria-label). */
   @property() label = '';
 
-  @state() private typeahead = '';
-  private typeaheadTimer: number | undefined;
+  /**
+   * Row height density — `0` (48) · `-1`/`compact` (40) · `-2` (36) · `-3` (32).
+   * Applied via attribute for `:host-context` item styles.
+   */
+  @property({ reflect: true }) density: '0' | '-1' | '-2' | '-3' | 'compact' = '0';
 
-  private rootItems(): K3TreeItemType[] {
-    return [...this.querySelectorAll(':scope > k3-tree-item')] as K3TreeItemType[];
-  }
-
-  private itemChildren(item: K3TreeItemType): K3TreeItemType[] {
-    return [...item.querySelectorAll(':scope > k3-tree-item')] as K3TreeItemType[];
-  }
-
-  private flatVisible(): FlatNode[] {
-    const out: FlatNode[] = [];
-    const walk = (items: K3TreeItemType[], level: number, parent: K3TreeItemType | null) => {
-      const size = items.length;
-      items.forEach((item, indexInParent) => {
-        out.push({ item, level, parent, indexInParent, setSize: size });
-        if (item.expanded) {
-          walk(this.itemChildren(item), level + 1, item);
-        }
-      });
-    };
-    walk(this.rootItems(), 1, null);
-    return out;
-  }
-
-  private syncTreeAria(): void {
-    const assign = (items: K3TreeItemType[], level: number) => {
-      const size = items.length;
-      items.forEach((item, pos) => {
-        const row = item.focusRow;
-        if (row) {
-          row.setAttribute('aria-level', String(level));
-          row.setAttribute('aria-setsize', String(size));
-          row.setAttribute('aria-posinset', String(pos + 1));
-        }
-        if (item.expanded) assign(this.itemChildren(item), level + 1);
-      });
-    };
-    assign(this.rootItems(), 1);
-  }
-
-  private itemLabel(item: K3TreeItemType): string {
-    return (item.label || item.textContent || '').replace(/\s+/g, ' ').trim();
-  }
-
-  private focusItem(item: K3TreeItemType | undefined): void {
-    item?.focusRow?.focus();
-  }
-
-  private onSelectRequest = (e: Event) => {
-    const detail = (e as CustomEvent).detail as { item: K3TreeItemType; value: string };
-    const item = detail?.item;
-    if (!item || item.disabled || this.selection === 'none') return;
-    if (this.selection === 'single') {
-      this.flatVisible().forEach(({ item: n }) => {
-        n.selected = n === item;
-      });
-    } else {
-      item.selected = !item.selected;
-    }
-    this.emit('k3-change', {
-      values: this.flatVisible().filter(({ item: n }) => n.selected).map(({ item: n }) => n.value),
-      item,
-    });
+  private itemsCache: K3TreeItem[] = [];
+  private active: K3TreeItem | null = null;
+  private selectedSet = new Set<K3TreeItem>();
+  private typeahead = '';
+  private typeaheadTimer = 0;
+  private ignoreFocusVisible = false;
+  private readonly onKeyDown = (e: KeyboardEvent) => this.handleKeyDown(e);
+  private readonly onPointerDown = () => {
+    this.ignoreFocusVisible = true;
+    this.syncFocusVisual();
   };
+  private readonly onFocusIn = () => this.syncFocusVisual();
+  private readonly onFocusOut = () => this.syncFocusVisual();
 
-  private onTreeKey = (e: Event) => {
-    const ev = (e as CustomEvent).detail as { event: KeyboardEvent; item: K3TreeItemType };
-    const keyEv = ev.event;
-    const current = ev.item;
-    const flat = this.flatVisible();
-    const idx = flat.findIndex((n) => n.item === current);
-    if (idx < 0) return;
+  /** Selected items (M3E `selected`). */
+  get selected(): readonly K3TreeItem[] {
+    return [...this.selectedSet];
+  }
 
-    const node = flat[idx]!;
+  /** All items in document order. */
+  get items(): readonly K3TreeItem[] {
+    return this.itemsCache;
+  }
 
-    if (keyEv.key.length === 1 && !keyEv.ctrlKey && !keyEv.metaKey && !keyEv.altKey) {
-      keyEv.preventDefault();
-      this.typeahead += keyEv.key.toLowerCase();
+  /** Visible items (ancestors open). */
+  private visibleItems(): K3TreeItem[] {
+    return this.itemsCache.filter((i) => i.visible && !i.disabled);
+  }
+
+  expand(itemsOrDescendants?: K3TreeItem[] | boolean, maybeDescendants = false): void {
+    const items = Array.isArray(itemsOrDescendants) ? itemsOrDescendants : this.itemsCache;
+    const descendants = typeof itemsOrDescendants === 'boolean' ? itemsOrDescendants : maybeDescendants;
+    items.forEach((x) => x.expand(descendants));
+  }
+
+  collapse(itemsOrDescendants?: K3TreeItem[] | boolean, maybeDescendants = false): void {
+    const items = Array.isArray(itemsOrDescendants) ? itemsOrDescendants : this.itemsCache;
+    const descendants = typeof itemsOrDescendants === 'boolean' ? itemsOrDescendants : maybeDescendants;
+    items.forEach((x) => x.collapse(descendants));
+    if (this.active && !this.active.visible) {
+      for (let p = this.active.parentItem; p; p = p.parentItem) {
+        if (p.visible) {
+          this.setActiveItem(p);
+          break;
+        }
+      }
+    }
+  }
+
+  /** Expand every node (legacy helper). */
+  expandAll(): void {
+    this.expand(true);
+  }
+
+  select(item: K3TreeItem, activate = false): void {
+    if (!this.multi) {
+      for (const s of [...this.selectedSet]) {
+        if (s !== item) {
+          s.selected = false;
+          this.selectedSet.delete(s);
+        }
+      }
+    }
+    item.selected = true;
+    item.indeterminate = false;
+    this.selectedSet.add(item);
+    if (this.multi && this.cascade) {
+      if (item.hasChildItems) item.childItems.forEach((c) => this.select(c));
+      this.cascadeAncestors(item);
+    }
+    if (activate) this.activateItem(item);
+    this.emitChange(item);
+  }
+
+  deselect(item: K3TreeItem): void {
+    item.selected = false;
+    item.indeterminate = false;
+    this.selectedSet.delete(item);
+    if (this.multi && this.cascade) {
+      if (item.hasChildItems) item.childItems.forEach((c) => this.deselect(c));
+      this.cascadeAncestors(item);
+    }
+    this.emitChange(item);
+  }
+
+  activateItem(item: K3TreeItem): void {
+    this.setActiveItem(item);
+  }
+
+  private setActiveItem(item: K3TreeItem | null): void {
+    this.active = item;
+    if (item) {
+      this.setAttribute('aria-activedescendant', item.id);
+      const row = item.labelEl;
+      if (row && typeof row.scrollIntoView === 'function') {
+        row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    } else {
+      this.removeAttribute('aria-activedescendant');
+    }
+    this.syncFocusVisual();
+  }
+
+  private cascadeAncestors(item: K3TreeItem): void {
+    for (let parent = item.parentItem; parent; parent = parent.parentItem) {
+      const descendants = [...parent.querySelectorAll('k3-tree-item')] as K3TreeItem[];
+      let hasSelected = false;
+      let hasDeselected = false;
+      for (const child of descendants) {
+        hasSelected = hasSelected || child.selected;
+        hasDeselected = hasDeselected || !child.selected;
+        if (hasSelected && hasDeselected) break;
+      }
+      if (hasDeselected) {
+        parent.selected = false;
+        this.selectedSet.delete(parent);
+        parent.indeterminate = hasSelected;
+      } else {
+        parent.selected = true;
+        parent.indeterminate = false;
+        this.selectedSet.add(parent);
+      }
+    }
+  }
+
+  private emitChange(item: K3TreeItem): void {
+    this.dispatchEvent(new Event('change', { bubbles: true }));
+    this.emit('k3-change', {
+      item,
+      values: this.selected.map((s) => s.value).filter(Boolean),
+      selected: this.selected,
+    });
+  }
+
+  private refreshItems(): void {
+    this.itemsCache = [...this.querySelectorAll('k3-tree-item')] as K3TreeItem[];
+    this.selectedSet = new Set(this.itemsCache.filter((i) => i.selected));
+    /* M3E: show toggle column for every row when any node is expandable */
+    const anyExpandable = this.itemsCache.some((i) => i.hasChildItems);
+    this.style.setProperty(
+      '--k3-tree-toggle-display',
+      anyExpandable ? 'inline-flex' : 'none',
+    );
+    if (this.active && !this.itemsCache.includes(this.active)) {
+      this.setActiveItem(this.itemsCache.find((i) => i.visible) ?? null);
+    } else if (!this.active) {
+      const first = this.itemsCache.find((i) => i.visible && !i.disabled);
+      if (first) this.setActiveItem(first);
+    }
+    this.syncFocusVisual();
+  }
+
+  private syncFocusVisual(): void {
+    const focused = this.matches(':focus-within') || this.matches(':focus');
+    const focusVisible =
+      focused &&
+      !this.ignoreFocusVisible &&
+      (this.matches(':focus-visible') || focused);
+    for (const item of this.itemsCache) {
+      const active = item === this.active;
+      item.setActiveVisual(active && focused, active && focusVisible);
+    }
+  }
+
+  private handleKeyDown(e: KeyboardEvent): void {
+    this.ignoreFocusVisible = false;
+    this.syncFocusVisual();
+    const item = this.active;
+    if (e.defaultPrevented || !item || item.disabled) return;
+    const rtl = getComputedStyle(this).direction === 'rtl';
+
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== ' ') {
+      e.preventDefault();
+      this.typeahead += e.key.toLowerCase();
       window.clearTimeout(this.typeaheadTimer);
       this.typeaheadTimer = window.setTimeout(() => {
         this.typeahead = '';
       }, 500);
-      const rest = flat.slice(idx + 1).concat(flat.slice(0, idx + 1));
-      const match = rest.find((n) =>
-        this.itemLabel(n.item).toLowerCase().startsWith(this.typeahead),
-      );
-      if (match) this.focusItem(match.item);
+      const vis = this.visibleItems();
+      const idx = vis.indexOf(item);
+      const rest = vis.slice(idx + 1).concat(vis.slice(0, idx + 1));
+      const match = rest.find((n) => n.typeaheadLabel.toLowerCase().startsWith(this.typeahead));
+      if (match) this.setActiveItem(match);
       return;
     }
 
-    if (keyEv.key === 'ArrowDown') {
-      keyEv.preventDefault();
-      if (flat[idx + 1]) this.focusItem(flat[idx + 1]!.item);
-    } else if (keyEv.key === 'ArrowUp') {
-      keyEv.preventDefault();
-      if (flat[idx - 1]) this.focusItem(flat[idx - 1]!.item);
-    } else if (keyEv.key === 'ArrowRight') {
-      keyEv.preventDefault();
-      const kids = this.itemChildren(current);
-      if (kids.length && !current.expanded) void current.requestExpand();
-      else if (kids[0]) this.focusItem(kids[0]);
-    } else if (keyEv.key === 'ArrowLeft') {
-      keyEv.preventDefault();
-      if (current.expanded) current.collapse();
-      else if (node.parent) this.focusItem(node.parent);
-    } else if (keyEv.key === 'Home') {
-      keyEv.preventDefault();
-      this.focusItem(flat[0]?.item);
-    } else if (keyEv.key === 'End') {
-      keyEv.preventDefault();
-      this.focusItem(flat[flat.length - 1]?.item);
-    } else if (keyEv.key === '*') {
-      keyEv.preventDefault();
-      const siblings = node.parent
-        ? this.itemChildren(node.parent)
-        : this.rootItems();
-      siblings.forEach((s) => {
-        if (!s.expanded) void s.requestExpand();
-      });
-    } else if (keyEv.key === 'Enter' || keyEv.key === ' ') {
-      keyEv.preventDefault();
-      current.dispatchEvent(
-        new CustomEvent('k3-select-request', {
-          detail: { item: current, value: current.value },
-          bubbles: true,
-          composed: true,
-        }),
-      );
+    switch (e.key) {
+      case 'ArrowDown': {
+        e.preventDefault();
+        const vis = this.visibleItems();
+        const i = vis.indexOf(item);
+        if (vis[i + 1]) this.setActiveItem(vis[i + 1]!);
+        break;
+      }
+      case 'ArrowUp': {
+        e.preventDefault();
+        const vis = this.visibleItems();
+        const i = vis.indexOf(item);
+        if (vis[i - 1]) this.setActiveItem(vis[i - 1]!);
+        break;
+      }
+      case 'Home': {
+        e.preventDefault();
+        const vis = this.visibleItems();
+        if (vis[0]) this.setActiveItem(vis[0]);
+        break;
+      }
+      case 'End': {
+        e.preventDefault();
+        const vis = this.visibleItems();
+        if (vis[vis.length - 1]) this.setActiveItem(vis[vis.length - 1]!);
+        break;
+      }
+      case '*': {
+        e.preventDefault();
+        item.expand(true);
+        break;
+      }
+      case 'Enter': {
+        if (!this.multi) {
+          if (!item.selected) this.select(item);
+          item.link?.click();
+        } else {
+          item.link?.click();
+        }
+        break;
+      }
+      case ' ': {
+        e.preventDefault();
+        if (this.multi) {
+          if (item.selected) this.deselect(item);
+          else this.select(item);
+        } else {
+          this.select(item);
+          item.link?.click();
+        }
+        break;
+      }
+      case 'ArrowLeft':
+      case 'Left': {
+        e.preventDefault();
+        if (!rtl) {
+          if (item.hasChildItems && item.open) item.collapse();
+          else if (item.parentItem) this.setActiveItem(item.parentItem);
+        } else if (item.hasChildItems && !item.open) {
+          item.expand();
+        } else {
+          this.activateFirstChild(item);
+        }
+        break;
+      }
+      case 'ArrowRight':
+      case 'Right': {
+        e.preventDefault();
+        if (rtl) {
+          if (item.hasChildItems && item.open) item.collapse();
+          else if (item.parentItem) this.setActiveItem(item.parentItem);
+        } else if (item.hasChildItems && !item.open) {
+          item.expand();
+        } else {
+          this.activateFirstChild(item);
+        }
+        break;
+      }
+      default:
+        break;
     }
-  };
+  }
 
-  expandAll(): void {
-    const walk = (items: K3TreeItemType[]) => {
-      items.forEach((item) => {
-        void item.requestExpand('api');
-        walk(this.itemChildren(item));
-      });
-    };
-    walk(this.rootItems());
+  private activateFirstChild(item: K3TreeItem): void {
+    if (!item.hasChildItems || !item.open) return;
+    const child = item.childItems.find((c) => !c.disabled);
+    if (child) this.setActiveItem(child);
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.addEventListener('k3-select-request', this.onSelectRequest);
-    this.addEventListener('k3-tree-key', this.onTreeKey);
-    this.addEventListener('slotchange', this.syncTreeAria);
+    this.setAttribute('role', 'tree');
+    this.setAttribute('tabindex', '0');
+    this.classList.add('k3-scroll');
+    this.addEventListener('keydown', this.onKeyDown);
+    this.addEventListener('pointerdown', this.onPointerDown);
+    this.addEventListener('focusin', this.onFocusIn);
+    this.addEventListener('focusout', this.onFocusOut);
   }
 
   override disconnectedCallback(): void {
-    this.removeEventListener('k3-select-request', this.onSelectRequest);
-    this.removeEventListener('k3-tree-key', this.onTreeKey);
-    this.removeEventListener('slotchange', this.syncTreeAria);
+    this.removeEventListener('keydown', this.onKeyDown);
+    this.removeEventListener('pointerdown', this.onPointerDown);
+    this.removeEventListener('focusin', this.onFocusIn);
+    this.removeEventListener('focusout', this.onFocusOut);
     window.clearTimeout(this.typeaheadTimer);
     super.disconnectedCallback();
   }
 
-  override firstUpdated(): void {
-    this.syncTreeAria();
-    const first = this.flatVisible()[0]?.item;
-    if (first?.focusRow) first.focusRow.tabIndex = 0;
+  override willUpdate(changed: PropertyValues): void {
+    if (changed.has('multi')) {
+      if (this.multi) this.setAttribute('aria-multiselectable', 'true');
+      else this.removeAttribute('aria-multiselectable');
+      this.itemsCache.forEach((i) => i.requestUpdate());
+    }
+    if (changed.has('label')) {
+      if (this.label) this.setAttribute('aria-label', this.label);
+      else this.removeAttribute('aria-label');
+    }
   }
 
-  override updated(): void {
-    queueMicrotask(() => this.syncTreeAria());
+  override firstUpdated(): void {
+    this.refreshItems();
   }
+
+  private onSlotChange = (): void => {
+    this.refreshItems();
+    /* Notify items of multi / tree attachment */
+    this.itemsCache.forEach((i) => {
+      i.requestUpdate();
+    });
+  };
 
   override render() {
     return html`
-      <div
-        class="tree"
-        part="tree"
-        role="tree"
-        aria-label=${this.label || nothing}
-        aria-multiselectable=${this.selection === 'multiple' ? 'true' : nothing}
-      >
-        <slot @slotchange=${this.syncTreeAria}></slot>
+      <div class="base" part="tree">
+        <slot @slotchange=${this.onSlotChange}></slot>
       </div>
     `;
   }

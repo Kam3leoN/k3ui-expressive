@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Host chrome for `k3-progress` — drawing is canvas (M3E flat / wavy / oscillation).
+ * Host chrome for `k3-progress` — drawing is canvas (M3E flat / wavy).
  *
  * Slot contract:
  * - `leading` → label (± icon)
@@ -14,6 +14,7 @@ import { css } from 'lit';
  * supporting locks to the bar when there is no leading label.
  *
  * Linear `layout`: `default` (inline) · `top` · `bottom`.
+ * Typography: label + value = label-large emphasized · supporting = body-small emph.
  */
 export const progressStyles = css`
   :host {
@@ -183,12 +184,16 @@ export const progressStyles = css`
     display: none;
   }
 
+  /* Label + value — always label-large emphasized (M3E) */
   .label,
   .label-text,
-  .value-text {
+  .value-text,
+  .trailing.has {
+    font-family: var(--k3-ref-typeface-plain);
     font-size: var(--k3-sys-typescale-label-large-size, 0.875rem);
     line-height: var(--k3-sys-typescale-label-large-line-height, 1.25rem);
-    font-weight: var(--k3-sys-typescale-label-large-weight, 500);
+    font-weight: var(--k3-sys-typescale-label-large-emphasized-weight, 600);
+    letter-spacing: var(--k3-sys-typescale-label-large-tracking, 0.00625rem);
     color: var(--k3-sys-color-on-surface);
   }
   .leading {
@@ -204,10 +209,6 @@ export const progressStyles = css`
   .trailing.has {
     display: inline-flex;
     align-items: center;
-    font-size: var(--k3-sys-typescale-label-large-size, 0.875rem);
-    line-height: var(--k3-sys-typescale-label-large-line-height, 1.25rem);
-    font-weight: var(--k3-sys-typescale-label-large-weight, 500);
-    color: var(--k3-sys-color-on-surface);
   }
 
   .indicator {
@@ -231,9 +232,6 @@ export const progressStyles = css`
   :host([variant='linear']) .indicator {
     width: 100%;
   }
-  :host([variant='linear'][shape='oscillation']) .indicator {
-    min-height: 2.25rem;
-  }
   :host([variant='linear']) canvas {
     width: 100% !important; /* override leftover circular inline size */
   }
@@ -243,7 +241,7 @@ export const progressStyles = css`
     max-width: none;
   }
 
-  /* Circular value centered in the ring */
+  /* Circular value centered in the ring — label-large emphasized */
   .percent.inside {
     display: none;
     grid-area: 1 / 1;
@@ -252,21 +250,33 @@ export const progressStyles = css`
     width: 100%;
     height: 100%;
     pointer-events: none;
+    font-family: var(--k3-ref-typeface-plain);
+    color: var(--k3-sys-color-on-surface);
     font-size: clamp(
-      0.5rem,
-      calc(var(--k3-progress-size) * 0.2),
-      0.875rem
+      0.625rem,
+      calc(var(--k3-progress-size) * 0.22),
+      1.25rem
     );
+    font-weight: var(--k3-sys-typescale-label-large-emphasized-weight, 600);
+    font-variant-numeric: tabular-nums;
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--k3-sys-typescale-label-large-tracking, 0.00625rem);
   }
   .percent.inside.has {
     display: grid;
   }
 
-  .supporting {
+  /*
+   * Supporting — body-small metrics + emphasized weight.
+   * (No body-small-emphasized token in the type scale → body-medium emph 500.)
+   */
+  .supporting,
+  .supporting-text {
+    font-family: var(--k3-ref-typeface-plain);
     font-size: var(--k3-sys-typescale-body-small-size, 0.75rem);
     line-height: var(--k3-sys-typescale-body-small-line-height, 1rem);
+    font-weight: var(--k3-sys-typescale-body-medium-emphasized-weight, 500);
+    letter-spacing: var(--k3-sys-typescale-body-small-tracking, 0.025rem);
     color: var(--k3-sys-color-on-surface-variant);
   }
   .supporting:not(.has) {

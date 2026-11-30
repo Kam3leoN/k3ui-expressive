@@ -580,7 +580,10 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     theming: [
       ['--k3-sys-color-primary', 'sys', 'Active indicator'],
       ['thickness / size', '4dp · 40/48', 'Stroke · circular diameter'],
-      ['shape', 'flat|wavy|oscillation', 'Track paint style'],
+      ['shape', 'flat|wavy', 'Track paint style'],
+      ['wave-*', 'length · height · speed · direction', 'Wavy (mahozad / Android 13)'],
+      ['incremental', 'boolean', 'Amplitude grows with progress'],
+      ['track-thickness', 'number', 'Track vs active stroke'],
     ],
     keyboard: [
       ['Arrow / Home / End', 'Seek when interactive (linear determinate)'],
@@ -1323,8 +1326,10 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
   },
   stepper: {
     theming: [
-      ['orientation', 'horizontal|vertical', 'Header layout'],
-      ['states', 'completed · optional · error', 'Per k3-step'],
+      ['orientation', 'horizontal|vertical|auto', 'Layout'],
+      ['header-position', 'above|below', 'Horizontal header'],
+      ['label-position', 'end|below', 'Horizontal labels'],
+      ['states', 'completed · optional · editable · invalid', 'Per k3-step'],
     ],
     keyboard: [
       ['Arrows', 'Move between step tabs'],
@@ -1348,6 +1353,22 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     motion: { na: 'Chevron rotate only' },
     a11y: 'doc.tree.a11y',
     versions: 'doc.tree.versions.blurb',
+  },
+  'split-pane': {
+    theming: [
+      ['--k3-split-pane-drag-handle-*', 'width · height · color · shape', 'Handle chrome'],
+      ['orientation', 'horizontal|vertical|auto', 'Axis'],
+    ],
+    keyboard: [
+      ['← / →', 'Nudge (horizontal) or detent step'],
+      ['↑ / ↓', 'Nudge (vertical) or detent step'],
+      ['Home / End', 'Min / max'],
+      ['Enter / Space', 'Next detent'],
+    ],
+    focus: 'doc.split-pane.focus',
+    motion: { na: 'Handle morph on press · detent snap' },
+    a11y: 'doc.split-pane.a11y',
+    versions: 'doc.split-pane.versions.blurb',
   },
   'expansion-panel': {
     theming: [

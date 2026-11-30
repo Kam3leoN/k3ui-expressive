@@ -107,14 +107,14 @@ describe('k3-nav-rail', () => {
     );
   });
 
-  it('uses scheme-aware spatial on expand and effects on collapse', () => {
+  it('uses scheme-aware spatial overshoot on expand and collapse', () => {
     const sheet = (K3NavRail as unknown as { styles: Array<{ cssText?: string }> }).styles;
     const cssText = sheet.map((s) => s.cssText ?? '').join('\n');
-    /* Compact / collapse destination */
+    /* Compact / collapse destination — elastic settle */
     expect(cssText).toMatch(
-      /:host\s*\{[\s\S]*?--k3-nav-rail-ease:\s*var\(\s*--k3-sys-motion-easing-effects/,
+      /:host\s*\{[\s\S]*?--k3-nav-rail-ease:\s*var\(\s*--k3-sys-motion-easing-spatial/,
     );
-    /* Expanded / expand destination — scheme spatial (fluid / expressive) */
+    /* Expanded / expand destination — same spatial spring */
     expect(cssText).toMatch(
       /size='large'[\s\S]*?--k3-nav-rail-ease:\s*var\(\s*--k3-sys-motion-easing-spatial/,
     );
@@ -246,12 +246,34 @@ describe('k3-nav-rail', () => {
   it('modal expanded CSS docks to the start edge (end radii + elev-1)', () => {
     const sheet = (K3NavRail as unknown as { styles: Array<{ cssText?: string }> }).styles;
     const cssText = sheet.map((s) => s.cssText ?? '').join('\n');
-    /* Compact is non-modal; radii are longhands so they ease with width */
+    /* Compact is non-modal; radii ease with width via shared end-radius token */
     expect(cssText).toMatch(/layout='modal'/);
+    expect(cssText).toContain('--k3-nav-rail-modal-end-radius');
     expect(cssText).toContain('border-start-end-radius');
     expect(cssText).toContain('border-end-end-radius');
     expect(cssText).toContain('--k3-sys-elevation-level1');
     expect(cssText).not.toContain('--k3-sys-elevation-level2');
+  });
+
+  it('modal host stays transparent (only .rail paints — no ghost gutter strip)', () => {
+    const sheet = (K3NavRail as unknown as { styles: Array<{ cssText?: string }> }).styles;
+    const cssText = sheet.map((s) => s.cssText ?? '').join('\n');
+    expect(cssText).toMatch(
+      /layout='modal'[\s\S]*?background:\s*transparent/,
+    );
+  });
+
+  it('modal expand keeps host compact and paints absolute overlay .rail (no content push)', () => {
+    const sheet = (K3NavRail as unknown as { styles: Array<{ cssText?: string }> }).styles;
+    const cssText = sheet.map((s) => s.cssText ?? '').join('\n');
+    expect(cssText).toMatch(/--k3-nav-rail-overlay-width/);
+    expect(cssText).toMatch(/--k3-nav-rail-flight-from/);
+    expect(cssText).toMatch(/layout='modal'[\s\S]*?position:\s*absolute/);
+    expect(cssText).toMatch(
+      /layout='modal'[\s\S]*?width:\s*var\(--k3-nav-rail-compact\)/,
+    );
+    expect(cssText).not.toMatch(/\.scrim|\.backdrop/);
+    expect(cssText).not.toMatch(/scaleX\(var\(--k3-nav-rail-scale-from\)\)/);
   });
 
   it('centers collapsed destinations; expanded keeps compact-track inset', async () => {
@@ -320,7 +342,7 @@ describe('k3-nav-rail', () => {
     expect(items.every((i) => i.layout === 'vertical')).toBe(true);
   });
 
-  it('expand morph holds data-expanding until items have painted horizontal', async () => {
+  it('expand morph releases data-expanding without waiting on item paint', async () => {
     el.collapsible = true;
     el.layout = 'modal';
     el.size = 'compact';
@@ -333,23 +355,38 @@ describe('k3-nav-rail', () => {
 
     const toggle = el.shadowRoot!.querySelector('.toggle') as HTMLButtonElement;
     toggle.click();
-    /* Sync: expanding flag + horizontal before release */
+    /* Sync: expanding flag before release */
     expect(el.hasAttribute('data-expanding')).toBe(true);
     expect(el.getAttribute('data-morphing')).toBe('in');
     await el.updateComplete;
-    await Promise.all(items.map((i) => i.updateComplete));
-    expect(items.every((i) => i.layout === 'horizontal')).toBe(true);
 
     await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
     expect(el.hasAttribute('data-expanding')).toBe(false);
-    /* Full width spring still morphing (fluid jelly / scheme settle). */
+    /* Width spring still morphing; items may finish painting in parallel. */
     expect(el.getAttribute('data-morphing')).toBe('in');
     expect(el.size).toBe('large');
+    await Promise.all(items.map((i) => i.updateComplete));
+    expect(items.every((i) => i.layout === 'horizontal')).toBe(true);
 
     const end = new Event('transitionend');
     Object.defineProperty(end, 'propertyName', { value: 'width' });
     el.dispatchEvent(end);
     expect(el.hasAttribute('data-morphing')).toBe(false);
+  });
+
+  it('modal end radii ease with width and stay 0 while tucked', () => {
+    const sheet = (K3NavRail as unknown as { styles: Array<{ cssText?: string }> }).styles;
+    const cssText = sheet.map((s) => s.cssText ?? '').join('\n');
+    expect(cssText).toMatch(
+      /layout='modal'[\s\S]*?size='large'[\s\S]*?border-start-end-radius/,
+    );
+    expect(cssText).toMatch(
+      /border-start-end-radius var\(--k3-nav-rail-motion\) var\(--k3-nav-rail-ease\)/,
+    );
+    /* Tucked flight — square end, not XL on a compact strip */
+    expect(cssText).toMatch(
+      /data-expanding[\s\S]*?data-collapsing[\s\S]*?\.rail\s*\{[\s\S]*?border-start-end-radius:\s*0/,
+    );
   });
 
   it.each(['modal', 'standard', 'xr'] as const)(

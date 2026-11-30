@@ -40,6 +40,9 @@ body {
   min-height: 100%;
   overflow: hidden;
   font-family: var(--k3-ref-typeface-plain, 'Google Sans', system-ui, sans-serif);
+  font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+  line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
+  letter-spacing: var(--k3-sys-typescale-body-large-tracking, 0.03125rem);
   background: var(--k3-sys-color-background, #fbf8fe);
   color: var(--k3-sys-color-on-surface, #31323b);
   transition:
@@ -457,10 +460,54 @@ html:has(.app[data-nav='rail']) {
   /* Retract under fixed k3-banner — same token as sticky app bars / sheets */
   top: var(--k3-banner-offset, 0px);
   height: 100%;
+  min-height: 100%;
   max-height: 100%;
+  align-self: stretch;
   grid-column: 1;
   grid-row: 1;
   z-index: 30;
+  overflow: visible;
+  background: var(--k3-nav-rail-bg, var(--k3-sys-color-surface));
+}
+/*
+ * Modal shell — full-bleed content (app bar + surface + main = 100% width).
+ * Rail is an absolute overlay on the start edge — never a grid column that
+ * leaves a white strip the width of the collapsed rail.
+ */
+.app[data-nav='rail']:has(#nav-rail[layout='modal']) {
+  --doc-rail: 0px;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+}
+.app[data-nav='rail']:has(#nav-rail[layout='modal']) .shell-rail {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  inset-block: 0;
+  top: var(--k3-banner-offset, 0px);
+  height: calc(100% - var(--k3-banner-offset, 0px));
+  max-height: none;
+  width: auto;
+  margin: 0;
+  align-self: stretch;
+  z-index: 30;
+  pointer-events: auto;
+  background: transparent;
+}
+.app[data-nav='rail']:has(#nav-rail[layout='modal']) .shell-scroll > .main {
+  padding-inline-start: max(
+    var(--k3-layout-full-gap, 1.25rem),
+    var(--k3-shell-rail-inline-size, 6rem)
+  );
+}
+.app[data-nav='rail']:has(#nav-rail[layout='modal']) .shell-appbar {
+  z-index: 20 !important;
+}
+/* Snackbar clears the compact overlay ( --doc-rail is 0 for full-bleed ambient ) */
+body:has(.app[data-nav='rail']:has(#nav-rail[layout='modal'])) {
+  --k3-snackbar-inset-inline-start: calc(
+    var(--k3-shell-rail-inline-size, 6rem) + var(--k3-snackbar-inset)
+  );
 }
 /*
  * XR / Spatial shell — M3 XR orbiters float over a full-bleed spatial panel
@@ -533,14 +580,16 @@ body:has(.app[data-nav='rail']:has(#nav-rail[layout='xr'])) {
   min-width: 0;
   min-height: 0;
   height: 100%;
-  /*
-   * Visible — modal expanded rail has end-side radii; the app bar surface
-   * bleeds under that curve (see .shell-appbar below). Scroll stays on
-   * .shell-scroll (min-height: 0 + overflow).
-   */
   overflow: visible;
   display: flex;
   flex-direction: column;
+}
+/* Modal — after default grid-column:2 so full-bleed content wins under overlay */
+.app[data-nav='rail']:has(#nav-rail[layout='modal']) .shell-content {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
 }
 /* Body text clears the compact XR orbiter; expand overlays without reflow */
 .app[data-nav='rail']:has(#nav-rail[layout='xr']) .shell-scroll > .main {
@@ -672,6 +721,8 @@ k3-fab-menu.shell-github-menu {
   width: 0;
   height: 0;
   overflow: visible;
+  /* Match nav-rail plate — parent + nested flyouts */
+  --k3-menu-elev: var(--k3-sys-elevation-level1);
   /* top / left set in JS from the clicked rail item */
 }
 .shell-nav-menu[hidden] {
@@ -1027,25 +1078,6 @@ k3-top-app-bar.shell-appbar[blur] {
   overflow: visible;
 }
 
-/*
- * Modal rail — bleed the app-bar surface under the live rail width so the
- * end-side radius never reveals a hard bar edge (compact ↔ expanded spring).
- * --k3-shell-rail-inline-size tracks getBoundingClientRect via ResizeObserver.
- */
-.app[data-nav='rail']:has(#nav-rail[layout='modal']) .shell-appbar::part(container) {
-  --k3-shell-appbar-modal-bleed: var(--k3-shell-rail-inline-size, 6rem);
-  margin-inline-start: calc(-1 * var(--k3-shell-appbar-modal-bleed));
-  width: calc(100% + var(--k3-shell-appbar-modal-bleed));
-  box-sizing: border-box;
-  padding-inline-start: calc(0.25rem + var(--k3-shell-appbar-modal-bleed));
-  transition:
-    margin-inline-start var(--k3-sys-motion-duration-spatial-default, 500ms)
-      var(--k3-sys-motion-easing-spatial, var(--k3-sys-motion-easing-expressive-spatial)),
-    padding-inline-start var(--k3-sys-motion-duration-spatial-default, 500ms)
-      var(--k3-sys-motion-easing-spatial, var(--k3-sys-motion-easing-expressive-spatial)),
-    width var(--k3-sys-motion-duration-spatial-default, 500ms)
-      var(--k3-sys-motion-easing-spatial, var(--k3-sys-motion-easing-expressive-spatial));
-}
 .shell-appbar::part(titles) {
   min-width: 0;
   width: 100%;
@@ -1099,107 +1131,6 @@ k3-top-app-bar.shell-appbar[blur] {
   display: inline-flex;
   align-items: center;
   gap: 0.15rem;
-}
-
-/*
- * Shell poster clock — under the app bar, top-end (Barlow OFL).
- * Same scale as lucid-clock-m3: clamp figures, line-height 0.8.
- */
-@font-face {
-  font-family: 'Barlow';
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url('./fonts/Barlow-Light.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Barlow';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('./fonts/Barlow-Regular.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Barlow';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('./fonts/Barlow-Bold.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Barlow';
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-  src: url('./fonts/Barlow-Black.ttf') format('truetype');
-}
-.shell-poster-clock.poster-clock {
-  position: absolute;
-  z-index: 18;
-  top: calc(var(--k3-banner-offset, 0px) + 4.25rem);
-  inset-inline-end: max(var(--k3-layout-full-gap, 1.25rem), 1rem);
-  margin: 0;
-  pointer-events: none;
-  color: var(--k3-sys-color-primary);
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 0;
-}
-.shell-poster-clock .poster-clock__time {
-  display: grid;
-  justify-items: center;
-  font-family: 'Barlow', var(--k3-ref-typeface-brand, system-ui, sans-serif);
-  font-size: clamp(4rem, 9vw, 7rem);
-  line-height: 0.8;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
-}
-.shell-poster-clock .poster-clock__row {
-  display: flex;
-}
-.shell-poster-clock .poster-clock__digit {
-  display: inline-grid;
-  overflow: hidden;
-  padding-block: 0.04em;
-}
-.shell-poster-clock .poster-clock__glyph {
-  grid-area: 1 / 1;
-}
-.shell-poster-clock .poster-clock__glyph.is-entering {
-  animation: k3-poster-digit-in var(--k3-sys-motion-duration-spatial-default, 500ms)
-    var(--k3-sys-motion-easing-spatial, var(--k3-sys-motion-easing-expressive-spatial)) both;
-}
-.shell-poster-clock .poster-clock__glyph.is-leaving {
-  animation: k3-poster-digit-out 200ms
-    var(--k3-sys-motion-easing-emphasized-accelerate, cubic-bezier(0.3, 0, 0.8, 0.15)) both;
-}
-.shell-poster-clock .poster-clock__date {
-  display: none;
-}
-@keyframes k3-poster-digit-in {
-  from {
-    transform: translateY(-0.55em);
-    opacity: 0;
-  }
-}
-@keyframes k3-poster-digit-out {
-  to {
-    transform: translateY(0.45em);
-    opacity: 0;
-  }
-}
-@media (max-width: 599px) {
-  .shell-poster-clock.poster-clock {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .shell-poster-clock .poster-clock__glyph.is-entering,
-  .shell-poster-clock .poster-clock__glyph.is-leaving {
-    animation: none !important;
-  }
 }
 
 /* Settings side sheet — edge scrollbar + balanced button grids */
@@ -1581,7 +1512,8 @@ k3-top-app-bar.shell-appbar[blur] {
 .skeleton-card-demo p {
   margin: 0;
   color: var(--k3-sys-color-on-surface-variant);
-  font-size: var(--k3-sys-typescale-body-medium-size, 0.875rem);
+  font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+  line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
 }
 
 /* Utilities · Scrollbar demo — edge thumb on a framed panel */
@@ -1808,6 +1740,7 @@ k3-avatar [slot='badge'].ms {
   isolation: isolate;
   box-sizing: border-box;
   position: relative;
+  z-index: 0;
   overflow: visible;
   display: grid;
   gap: var(--k3-sys-spacing-space400, 1.5rem);
@@ -1819,10 +1752,160 @@ k3-avatar [slot='badge'].ms {
 .home-hero-banner__copy {
   max-width: 36rem;
   position: relative;
-  z-index: 1;
+  /* Above orbits (bg+1) — title / CTAs never under chips */
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+}
+
+/* —— Home · solar orbits (behind title · Bulma-inspired) —— */
+.home-hero-orbits {
+  position: absolute;
+  inset: 0;
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  /* Just above page bg, under every foreground surface */
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+/*
+ * Orbit stage — 4 rings, even 240px diameter steps, Bulma-style centering
+ * `calc(0.5 * (100% - d))` (no JS size, no shrink-on-scroll).
+ */
+.home-hero-orbits__stage {
+  --d: 1440px;
+  position: absolute;
+  z-index: 0;
+  width: var(--d);
+  height: var(--d);
+  left: calc(0.5 * (100% - var(--d)));
+  top: calc(0.5 * (100% - var(--d)));
+}
+.home-hero-orbit-ring {
+  /* Same centering formula as Bulma `.bd-circle` */
+  position: absolute;
+  left: calc(0.5 * (100% - var(--d)));
+  top: calc(0.5 * (100% - var(--d)));
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  border-style: solid;
+  border-width: 2.5px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+/* 720 · 960 · 1200 · 1440 — step 240 · low-opacity strokes */
+.home-hero-orbit-ring--a {
+  --d: 720px;
+  border-color: color-mix(in srgb, var(--k3-sys-color-primary) 10%, transparent);
+}
+.home-hero-orbit-ring--b {
+  --d: 960px;
+  border-color: color-mix(in srgb, var(--k3-sys-color-secondary) 8%, transparent);
+}
+.home-hero-orbit-ring--c {
+  --d: 1200px;
+  border-color: color-mix(in srgb, var(--k3-sys-color-tertiary) 7%, transparent);
+}
+.home-hero-orbit-ring--d {
+  --d: 1440px;
+  border-color: color-mix(in srgb, var(--k3-sys-color-outline) 9%, transparent);
+}
+.home-hero-orbit-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  z-index: 0;
+  will-change: transform;
+}
+/* Stock k3-chip — corner-small (8dp), inset outline, no drop shadow */
+k3-chip.home-hero-orbit-chip {
+  max-width: 12rem;
+  pointer-events: none;
+}
+
+/* —— Bulma `.bd-bubble` clone — content · arrow · author(avatar + name) —— */
+.home-hero-orbit-bubble {
+  --home-orbit-bubble-bg: var(--k3-sys-color-primary-container);
+  --home-orbit-bubble-fg: var(--k3-sys-color-on-primary-container);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 17rem; /* ~272px like Bulma */
+  max-width: min(17rem, 72vw);
+  pointer-events: none;
+}
+.home-hero-orbit-bubble--primary {
+  --home-orbit-bubble-bg: var(--k3-sys-color-primary-container);
+  --home-orbit-bubble-fg: var(--k3-sys-color-on-primary-container);
+}
+.home-hero-orbit-bubble--secondary {
+  --home-orbit-bubble-bg: var(--k3-sys-color-secondary-container);
+  --home-orbit-bubble-fg: var(--k3-sys-color-on-secondary-container);
+}
+.home-hero-orbit-bubble--tertiary {
+  --home-orbit-bubble-bg: var(--k3-sys-color-tertiary-container);
+  --home-orbit-bubble-fg: var(--k3-sys-color-on-tertiary-container);
+}
+.home-hero-orbit-bubble__content {
+  box-sizing: border-box;
+  width: calc(100% + 1.5rem); /* Bulma overhang (~296 on 272) */
+  margin-inline-start: -0.75rem; /* -12px toward start like Bulma -24 on wider */
+  padding: 0.984375rem 1.125rem; /* 15.75 · 18 */
+  border-radius: 0.84375rem; /* 13.5 */
+  background: var(--home-orbit-bubble-bg);
+  color: var(--home-orbit-bubble-fg);
+  font-size: 1.125rem; /* 18 */
+  font-weight: 500;
+  line-height: 1.25; /* ~22.5/18 */
+}
+.home-hero-orbit-bubble__arrow {
+  width: 0;
+  height: 0;
+  margin-block-start: -1px;
+  /* Center over 24dp avatar: (24 - 24_arrow_base) / 2 ≈ 0; Bulma uses ~0–6 */
+  margin-inline-start: 0;
+  border-style: solid;
+  border-width: 0.5rem 0.75rem 0; /* 8 · 12 · 0 — Bulma triangle */
+  border-color: var(--home-orbit-bubble-bg) transparent transparent;
+}
+.home-hero-orbit-bubble__author {
+  display: flex;
+  align-items: center;
+  gap: var(--k3-sys-spacing-space100, 0.5rem); /* 8 */
+  margin: 0;
+  min-width: 0;
+  color: var(--k3-sys-color-on-surface);
+}
+.home-hero-orbit-bubble__avatar {
+  flex: 0 0 auto;
+}
+.home-hero-orbit-bubble__author strong {
+  font-size: 0.875rem; /* 14 */
+  font-weight: 600;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (width < 600px) {
+  .home-hero-orbit-ring--c,
+  .home-hero-orbit-ring--d,
+  .home-hero-orbit-dot[data-ring='c'],
+  .home-hero-orbit-dot[data-ring='d'] {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-orbit-dot {
+    will-change: auto;
+  }
+}
+html[data-k3-reduce-motion] .home-hero-orbit-dot {
+  will-change: auto;
 }
 .home-hero-banner__chips {
   display: flex;
@@ -1957,13 +2040,15 @@ k3-avatar [slot='badge'].ms {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: clamp(18rem, 48vw, 28rem);
-  z-index: 0;
+  min-height: clamp(12rem, 28vw, 18rem);
+  z-index: 2;
+  align-self: center;
 }
 .home-hero-morph {
   position: relative;
   aspect-ratio: 1 / 1;
-  width: clamp(22rem, 54vw, 40rem);
+  /* Half of previous clamp(22rem, 54vw, 40rem) */
+  width: clamp(11rem, 27vw, 20rem);
   justify-self: center;
   z-index: 1;
 }
@@ -1975,6 +2060,7 @@ k3-avatar [slot='badge'].ms {
   height: 100%;
   color: inherit;
   transform-origin: 50% 50%;
+  --home-hero-morph-oy: 0%;
   animation: home-hero-morph-turn var(--home-hero-morph-turn, 120s) linear infinite;
   will-change: transform;
 }
@@ -1987,22 +2073,25 @@ k3-avatar [slot='badge'].ms {
   /* Scale on SVG so it does not fight the rotate animation on the shape wrapper */
   transform: scale(var(--home-hero-morph-scale, 1));
 }
-/* Depth: 1er plan (front) < 2e (mid) < 3e (back) — écart modeste */
+/* Depth: back → mid → front, more spread so all three silhouettes read */
 .home-hero-morph__shape--back {
   color: var(--k3-sys-color-tertiary);
   opacity: 0.92;
   --home-hero-morph-turn: 150s;
   --home-hero-morph-scale: 1;
+  --home-hero-morph-oy: 12%;
 }
 .home-hero-morph__shape--mid {
   color: var(--k3-sys-color-primary);
   --home-hero-morph-turn: 110s;
-  --home-hero-morph-scale: 0.9;
+  --home-hero-morph-scale: 0.7;
+  --home-hero-morph-oy: 0%;
 }
 .home-hero-morph__shape--front {
   color: var(--k3-sys-color-secondary-container);
   --home-hero-morph-turn: 90s;
-  --home-hero-morph-scale: 0.82;
+  --home-hero-morph-scale: 0.46;
+  --home-hero-morph-oy: -12%;
 }
 .home-hero-morph__still {
   display: none;
@@ -2014,10 +2103,12 @@ k3-avatar [slot='badge'].ms {
   place-items: center;
   color: var(--k3-sys-color-on-secondary-container);
   pointer-events: none;
+  z-index: 2;
 }
 .home-hero-morph__k {
   font-family: var(--k3-sys-typescale-display-large-font, inherit);
-  font-size: clamp(4rem, 14vw, 6.5rem);
+  /* Half of previous clamp(4rem, 14vw, 6.5rem) */
+  font-size: clamp(2rem, 7vw, 3.25rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -2025,23 +2116,32 @@ k3-avatar [slot='badge'].ms {
   color: var(--k3-sys-color-on-secondary-container);
 }
 @keyframes home-hero-morph-turn {
+  from {
+    transform: translateY(var(--home-hero-morph-oy, 0%)) rotate(0deg);
+  }
   to {
-    transform: rotate(360deg);
+    transform: translateY(var(--home-hero-morph-oy, 0%)) rotate(360deg);
   }
 }
 @media (width >= 905px) {
   .home-hero-banner {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-rows: 1fr;
     align-items: center;
+    align-content: center;
     gap: 3rem;
-    padding-block: 3rem 2rem;
-    min-height: min(70svh, 42rem);
+    padding-block: 4rem;
+    min-height: min(72svh, 44rem);
   }
   .home-hero-banner .hero-title {
     font-size: clamp(3.75rem, 6.5vw, 5.75rem);
   }
+  .home-hero-banner__copy,
   .home-hero-banner__visual {
-    min-height: 32rem;
+    align-self: center;
+  }
+  .home-hero-banner__visual {
+    min-height: 18rem;
   }
 }
 @media (width < 905px) {
@@ -2065,7 +2165,7 @@ k3-avatar [slot='badge'].ms {
     padding-block: 1rem;
   }
   .home-hero-morph {
-    width: min(22rem, 78vw);
+    width: min(11rem, 42vw);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2087,6 +2187,16 @@ html[data-k3-reduce-motion] .home-hero-morph__animated {
 }
 html[data-k3-reduce-motion] .home-hero-morph__still {
   display: block;
+}
+
+/* Sections after hero paint above overflowing orbit chips */
+#page-home > .home-stats,
+#page-home > .home-thoughtful,
+#page-home > .home-about,
+#page-home > .home-lift-cta,
+#page-home > .home-gallery {
+  position: relative;
+  z-index: 1;
 }
 
 /* —— Home · stats banner (connected cards · corner blob · count-up copy) —— */
@@ -2372,6 +2482,7 @@ html[data-k3-color-mode='dark'][data-k3-amoled] .home-ambient {
 html:has(.app[data-nav='rail']) .home-ambient {
   left: auto;
   right: auto;
+  /* Compact column only — modal expand overlays, does not grow the gutter */
   inset-inline-start: var(--doc-rail);
   inset-inline-end: 0;
 }
@@ -2555,7 +2666,8 @@ html[data-k3-reduce-motion] .home-ambient__spin {
 .section-head p {
   margin: 0.35rem 0 0;
   color: var(--k3-sys-color-on-surface-variant);
-  font-size: var(--k3-sys-typescale-body-medium-size);
+  font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+  line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
   /* Full-width 1-col in the doc container (no prose measure) */
   max-width: none;
   width: 100%;
@@ -3753,8 +3865,8 @@ html[data-k3-color-mode='dark'] .demo-frame {
 .qs-card-head p {
   margin: 0;
   color: var(--k3-sys-color-on-surface-variant);
-  font-size: var(--k3-sys-typescale-body-medium-size, 0.875rem);
-  line-height: var(--k3-sys-typescale-body-medium-line-height, 1.25rem);
+  font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+  line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
 }
 .qs-card-icon {
   flex: 0 0 auto;
@@ -3883,7 +3995,8 @@ html[data-k3-color-mode='dark'] .demo-frame {
 .dlg-body {
   margin: 0;
   color: var(--k3-sys-color-on-surface-variant);
-  font-size: var(--k3-sys-typescale-body-medium-size);
+  font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+  line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
 }
 
 .hint {
@@ -5205,7 +5318,8 @@ html[data-k3-reduce-motion] .home-lift-cta__spin {
 .showcase-nav-card__tag {
   margin: 0;
   color: var(--k3-sys-color-on-surface-variant);
-  font: var(--k3-sys-typescale-body-medium);
+  font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+  line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
   min-block-size: 2.75em;
 }
 
@@ -5295,6 +5409,83 @@ html[data-k3-reduce-motion] .home-lift-cta__spin {
 .showcase-live {
   position: relative;
   z-index: 1;
+}
+
+/* ─── Components Overview (Aperçu) — connected cards · 3 cols ─── */
+.components-overview-root {
+  width: 100%;
+  padding-block: var(--k3-sys-spacing-space200) var(--k3-sys-spacing-space600);
+  box-sizing: border-box;
+}
+
+.comp-overview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k3-sys-spacing-space600);
+}
+
+.comp-overview-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k3-sys-spacing-space300);
+  min-width: 0;
+}
+
+.comp-overview-section__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k3-sys-spacing-space100);
+  max-width: none;
+}
+
+/* Shrink-wrap the title so the count badge sits at its top-end corner */
+.comp-overview-section__badge {
+  display: inline-block;
+  width: max-content;
+  max-width: 100%;
+  /* Room for the floating count so it isn’t clipped by the section */
+  padding-inline-end: var(--k3-sys-spacing-space300);
+  padding-block-start: var(--k3-sys-spacing-space50, 0.25rem);
+  box-sizing: content-box;
+}
+
+.comp-overview-section__title {
+  margin: 0;
+  font: var(--k3-sys-typescale-title-large-font, inherit);
+  font-size: var(--k3-sys-typescale-title-large-size, 1.375rem);
+  font-weight: var(--k3-sys-typescale-title-large-weight, 500);
+  line-height: var(--k3-sys-typescale-title-large-line-height, 1.75rem);
+  letter-spacing: var(--k3-sys-typescale-title-large-tracking, 0);
+  color: var(--k3-sys-color-on-surface);
+}
+
+.comp-overview-section__blurb {
+  margin: 0;
+  font: var(--k3-sys-typescale-body-large-font, inherit);
+  font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+  line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
+  color: var(--k3-sys-color-on-surface-variant);
+}
+
+.comp-overview-set {
+  width: 100%;
+  min-width: 0;
+}
+
+.comp-overview-card {
+  min-width: 0;
+  cursor: pointer;
+}
+
+.comp-overview-card::part(supporting) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.comp-overview-card__pkg {
+  pointer-events: none;
 }
 
 /* ─── Sponsors page (title + one row of cells) ─── */
@@ -6742,8 +6933,8 @@ k3-fab .ms-fill-icon {
 .home-thoughtful-card__list dd {
   margin: 0;
   color: var(--k3-sys-color-on-surface-variant);
-  font-size: var(--k3-sys-typescale-body-medium-size, 0.875rem);
-  line-height: 1.45;
+  font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+  line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
 }
 .home-thoughtful-card__link {
   align-self: flex-start;
@@ -6778,8 +6969,8 @@ k3-fab .ms-fill-icon {
 }
 .home-thoughtful__banner-copy p {
   margin: 0;
-  font-size: var(--k3-sys-typescale-body-medium-size, 0.875rem);
-  line-height: 1.5;
+  font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+  line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
   color: inherit;
   opacity: 0.92;
 }
@@ -6849,4 +7040,29 @@ k3-fab .ms-fill-icon {
 
 .tf-stepper-field .tf-step--reset[hidden] {
   display: none !important;
+}
+
+/* Split pane demos — fixed stage height so the handle is usable */
+.demo-split-pane {
+  width: 100%;
+  height: 14rem;
+  min-block-size: 14rem;
+  border-radius: var(--k3-sys-shape-corner-large, 1rem);
+  background: var(--k3-sys-color-surface-container-high);
+  overflow: hidden;
+}
+.demo-split-pane-panel {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 100%;
+  padding: var(--k3-sys-spacing-space200, 1rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: var(--k3-sys-typescale-body-large-font);
+  color: var(--k3-sys-color-on-surface);
+  background: var(--k3-sys-color-surface-container);
+}
+.demo-split-pane [slot='end'].demo-split-pane-panel {
+  background: var(--k3-sys-color-surface-container-lowest);
 }

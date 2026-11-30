@@ -330,6 +330,23 @@ pip install fonttools brotli
 python3 scripts/subset-icons.py path/to/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].woff2
 ```
 
+## Agent skill (AI / Cursor)
+
+Cursor Agent Skill that teaches models how to install, init, and compose k3ui
+(and when to open the longer refs). Source of truth:
+
+```
+packages/k3ui/skills/k3ui/
+  SKILL.md          # entry — auto-discovered via .cursor/skills/k3ui in this repo
+  components.md     # tag catalog
+  patterns.md       # init / forms / overlays / tokens
+  contributing.md   # monorepo + playground conventions
+```
+
+In another project: copy `skills/k3ui/` into that repo’s `.cursor/skills/k3ui/`,
+or point the agent at this folder. Not an MCP server — a **skill** (markdown
+playbook the agent loads when the task mentions k3ui / `<k3-*>`).
+
 ## License
 
 MIT © Kam3leoN

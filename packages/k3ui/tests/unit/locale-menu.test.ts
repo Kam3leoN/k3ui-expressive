@@ -85,4 +85,15 @@ describe('playground locale menu', () => {
     expect(styles).toMatch(/\.list\s*\{[\s\S]*?padding:\s*var\(--k3-menu-pad\)/);
     expect(styles).toContain('--k3-scroll-track-inset: var(--k3-menu-radius)');
   });
+
+  it('shares elevation level1 with nav-rail via --k3-menu-elev', () => {
+    const styles = fs.readFileSync(
+      path.join(root, 'src/components/containment/menu.styles.ts'),
+      'utf8',
+    );
+    expect(styles).toMatch(
+      /--k3-menu-elev:\s*var\(--k3-sys-elevation-level1\)/,
+    );
+    expect(styles).not.toMatch(/--k3-menu-elev:\s*var\(--k3-sys-elevation-level2\)/);
+  });
 });

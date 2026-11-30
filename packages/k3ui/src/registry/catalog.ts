@@ -105,6 +105,7 @@ export const catalog: ComponentDef[] = [
     tag: 'k3-avatar-group-count',
     load: () => import('../components/containment/avatar-group-count.js'),
   },
+  { tag: 'k3-split-pane', load: () => import('../components/containment/split-pane.js') },
   // navigation
   { tag: 'k3-top-app-bar', load: () => import('../components/navigation/top-app-bar.js') },
   { tag: 'k3-footer-bar', load: () => import('../components/navigation/footer-bar.js') },
@@ -116,6 +117,19 @@ export const catalog: ComponentDef[] = [
   { tag: 'k3-tabs', load: () => import('../components/navigation/tabs.js') },
   { tag: 'k3-stepper', load: () => import('../components/navigation/stepper.js') },
   { tag: 'k3-step', load: () => import('../components/navigation/step.js') },
+  { tag: 'k3-step-panel', load: () => import('../components/navigation/step-panel.js') },
+  {
+    tag: 'k3-stepper-next',
+    load: () => import('../components/navigation/stepper-actions.js'),
+  },
+  {
+    tag: 'k3-stepper-previous',
+    load: () => import('../components/navigation/stepper-actions.js'),
+  },
+  {
+    tag: 'k3-stepper-reset',
+    load: () => import('../components/navigation/stepper-actions.js'),
+  },
   { tag: 'k3-toolbar', load: () => import('../components/navigation/toolbar.js') },
   { tag: 'k3-doc-nav', load: () => import('../components/navigation/doc-nav.js') },
   { tag: 'k3-breadcrumb', load: () => import('../components/navigation/breadcrumb.js') },

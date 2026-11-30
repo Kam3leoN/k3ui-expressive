@@ -268,16 +268,6 @@
           </div>
         </k3-top-app-bar>
 
-        <!-- Shell poster clock (Barlow) — persistent under the app bar (top-end) -->
-        <figure class="poster-clock shell-poster-clock" id="shell-poster-clock">
-          <time class="poster-clock__time" data-clock-time>
-            <span class="poster-clock__row" data-clock-hours aria-hidden="true"></span>
-            <span class="poster-clock__row" data-clock-minutes aria-hidden="true"></span>
-          </time>
-          <!-- data-clock-date kept for PosterClock API; hidden in shell CSS -->
-          <figcaption class="poster-clock__date" data-clock-date hidden></figcaption>
-        </figure>
-
         <!-- Scrollport only — keeps app bar above sheet/scrim (fixed) -->
         <div class="shell-scroll k3-scroll">
         <!-- Boot + SPA page load — first paint is this veil; app clears it when ready -->
@@ -306,6 +296,8 @@
         <!-- HOME — component index -->
         <article class="comp-page home-page is-active" data-page="home" id="page-home">
                     <section class="home-hero-banner" aria-labelledby="home-hero-title">
+            <!-- Solar orbits (Bulma-inspired) — behind title · home-orbits/mount.ts -->
+            <div class="home-hero-orbits" id="home-hero-orbits" aria-hidden="true"></div>
             <div class="home-hero-banner__copy">
               <div class="home-hero-banner__chips" role="list" aria-label="Highlights">
                 <k3-chip role="listitem">
@@ -776,6 +768,18 @@
         <!-- SPONSORS — title + one row of placeholder cells (playground/sponsors.ts) -->
         <article class="comp-page" data-page="sponsors" id="page-sponsors" hidden>
           <div id="sponsors-root" class="sponsors-root"></div>
+        </article>
+
+        <!-- COMPONENTS OVERVIEW — connected cards · 3 cols per category -->
+        <article class="comp-page" data-page="overview" id="page-overview" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.components">Components</p>
+            <h1 data-i18n="playground.overview.title">Overview</h1>
+            <p data-i18n="playground.overview.blurb">
+              Browse every component by category — open a card for demos and API details.
+            </p>
+          </header>
+          <div id="components-overview-root" class="components-overview-root"></div>
         </article>
 
         <!-- PACK BUILDER (shell page — same rail / app bar as the rest of the docs) -->
@@ -8003,14 +8007,14 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             <p class="comp-category" data-i18n="doc.nav.feedback">Feedback</p>
             <h1 data-i18n="doc.progress.title">Progress</h1>
             <p data-i18n="doc.progress.blurb">
-              Determinate · wavy · oscillation (PCM).
+              Determinate · flat · wavy (linear + circular).
             </p>
             <p class="doc-intro" data-i18n="doc.progress.intro">
               Progress indicators communicate ongoing work. Prefer determinate bars when you know
               completion percentage; use indeterminate or wavy expressive motion when duration is
-              unknown. Oscillation (linear) decodes real PCM from src — same peaks cache as the audio
-              seek. Keep them near the content they describe and announce status changes to assistive
-              tech.
+              unknown. Wavy follows Android 13 squiggly / mahozad options (length · height · speed ·
+              direction · track · incremental). Keep them near the content they describe and announce
+              status changes to assistive tech.
             </p>
           </header>
 
@@ -8021,11 +8025,14 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             <header class="section-head sub">
               <h3 data-i18n="doc.progress.option.shape">shape</h3>
               <p data-i18n="doc.progress.option.shape.desc">
-                Flat · wavy (M3 Expressive) · oscillation (real PCM via src).
+                Flat · wavy (M3 Expressive) — linear and circular.
               </p>
             </header>
             <div class="demo-block" id="progress-shapes">
-              <div class="demo-frame demo-frame--cases grid-3">
+              <div
+                class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2"
+                data-demo-enhance="off"
+              >
                 <div class="demo-case">
                   <div class="demo-case-stage">
                     <k3-progress
@@ -8036,7 +8043,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                       label="Flat"
                     ></k3-progress>
                   </div>
-                  <span class="demo-case-num">1</span>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
                 </div>
                 <div class="demo-case">
                   <div class="demo-case-stage">
@@ -8048,35 +8055,79 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                       label="Wavy"
                     ></k3-progress>
                   </div>
-                  <span class="demo-case-num">2</span>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num" aria-hidden="true">1</span>
+                  <span class="variant-label" data-i18n="doc.progress.shape.flat">Flat</span>
+                </li>
+                <li>
+                  <span class="pill-num" aria-hidden="true">2</span>
+                  <span class="variant-label" data-i18n="doc.progress.shape.wavy">Wavy</span>
+                </li>
+              </ol>
+            </div>
+
+            <header class="section-head sub">
+              <h3 data-i18n="doc.progress.option.wavy">wavy options</h3>
+              <p data-i18n="doc.progress.option.wavy.desc">
+                Height · speed · reverse · incremental · thick track (linear + circular).
+              </p>
+            </header>
+            <div class="demo-block" id="progress-wavy-opts">
+              <div
+                class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2"
+                data-demo-enhance="off"
+              >
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-progress
+                      class="progress-shape-demo"
+                      shape="wavy"
+                      value="0.7"
+                      wave-height="8"
+                      wave-length="28"
+                      wave-speed="40"
+                      track-thickness="12"
+                      thickness="4"
+                      show-percent
+                      label="Tall wave"
+                    ></k3-progress>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
                 </div>
                 <div class="demo-case">
                   <div class="demo-case-stage">
                     <k3-progress
                       class="progress-shape-demo"
-                      shape="oscillation"
-                      src="/sounds/hello.mp3"
-                      value="0.42"
+                      variant="circular"
+                      shape="wavy"
+                      value="0.7"
+                      wave-height="3"
+                      wave-direction="reverse"
+                      incremental
+                      size="64"
                       show-percent
-                      label="Oscillation"
+                      percent-position="inside"
+                      label="Circular"
                     ></k3-progress>
                   </div>
-                  <span class="demo-case-num">3</span>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
                 </div>
               </div>
               <ol class="variant-guide">
                 <li>
-                  <span class="pill-num">1</span>
-                  <span class="variant-label" data-i18n="doc.progress.shape.flat">Flat</span>
+                  <span class="pill-num" aria-hidden="true">1</span>
+                  <span class="variant-label" data-i18n="doc.progress.guide.wavy.tall"
+                    >tall · thick track</span
+                  >
                 </li>
                 <li>
-                  <span class="pill-num">2</span>
-                  <span class="variant-label" data-i18n="doc.progress.shape.wavy">Wavy</span>
-                </li>
-                <li>
-                  <span class="pill-num">3</span>
-                  <span class="variant-label" data-i18n="doc.progress.shape.oscillation"
-                    >Oscillation</span
+                  <span class="pill-num" aria-hidden="true">2</span>
+                  <span class="variant-label" data-i18n="doc.progress.guide.wavy.circular"
+                    >circular · reverse · incremental</span
                   >
                 </li>
               </ol>
@@ -8085,7 +8136,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             <header class="section-head sub">
               <h3 data-i18n="doc.progress.option.playground">variant / layout / size</h3>
               <p data-i18n="doc.progress.option.playground.desc">
-                Tune variant, shape (incl. oscillation + PCM src), size, percent, label, and value live.
+                Tune variant, shape, wavy options, size, percent, label, and value live.
               </p>
             </header>
             <div class="demo-block" id="progress-lab">
@@ -8120,21 +8171,21 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                     <k3-radio name="prog-shape" value="wavy"
                       ><span data-i18n="doc.progress.shape.wavy">Wavy</span></k3-radio
                     >
-                    <k3-radio name="prog-shape" value="oscillation"
-                      ><span data-i18n="doc.progress.shape.oscillation">Oscillation</span></k3-radio
-                    >
                   </div>
                 </fieldset>
-                <fieldset class="progress-lab-field" id="progress-lab-src-field" hidden>
-                  <legend data-i18n="doc.progress.control.src">Waveform src</legend>
-                  <k3-switch
-                    id="prog-sw-src"
-                    selected
-                    aria-label="Use demo audio for PCM"
-                  ></k3-switch>
-                  <p class="progress-lab-hint" data-i18n="doc.progress.control.src.hint">
-                    Decode /sounds/hello.mp3 peaks (same cache as audio seek).
-                  </p>
+                <fieldset class="progress-lab-field" id="progress-lab-wave-field" hidden>
+                  <legend data-i18n="doc.progress.control.wave">Wave</legend>
+                  <div class="progress-lab-radios">
+                    <k3-radio name="prog-wave-dir" value="forward" checked
+                      ><span data-i18n="doc.progress.wave.forward">Forward</span></k3-radio
+                    >
+                    <k3-radio name="prog-wave-dir" value="reverse"
+                      ><span data-i18n="doc.progress.wave.reverse">Reverse</span></k3-radio
+                    >
+                  </div>
+                  <k3-switch id="prog-sw-incremental" aria-label="Incremental wave"
+                    ><span data-i18n="doc.progress.control.incremental">Incremental</span></k3-switch
+                  >
                 </fieldset>
                 <fieldset class="progress-lab-field">
                   <legend data-i18n="doc.progress.control.behavior">Behavior</legend>
@@ -8168,8 +8219,8 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                 <fieldset class="progress-lab-field" id="progress-lab-pct-pos-field" hidden>
                   <legend data-i18n="doc.progress.control.percentPos">Percent</legend>
                   <div class="progress-lab-radios">
-                    <k3-radio name="prog-pct-pos" value="trailing" checked>Below</k3-radio>
-                    <k3-radio name="prog-pct-pos" value="inside">Inside</k3-radio>
+                    <k3-radio name="prog-pct-pos" value="inside" checked>Inside</k3-radio>
+                    <k3-radio name="prog-pct-pos" value="trailing">Below</k3-radio>
                   </div>
                 </fieldset>
                 <fieldset class="progress-lab-field" id="progress-lab-size-field" hidden>
@@ -11713,7 +11764,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               Mid / expanded (≥600dp). Modal/standard/xr · leading/trailing · position start/center/bottom.
             </p>
             <p class="doc-intro" data-i18n="doc.nav-rail.intro">
-              Navigation rails suit mid-width and expanded layouts (≥600 dp). Collapse or expand destinations, optionally lead with a FAB, and use menu / menu_open when the rail can hide. Expanded layout defaults to modal (edge-docked, end-side radii, elevation-1); use layout="standard" for a flush rail with no inset sheet, or layout="xr" for a spatial floating pill. Put secondary actions in slot="trailing" (divider). Align the leading group with position="start|center|bottom". On XR, fab-placement="contained|spatialized" places the FAB inside the pill or as a separate orbiter above it.
+              Navigation rails suit mid-width and expanded layouts (≥600 dp). Collapse or expand destinations, optionally lead with a FAB, and use the open / close toggle when the rail can hide. Expanded layout defaults to modal (sheet-style scaleX overlay without page scrim, end-side radii, elevation-1); use layout="standard" for a flush rail with no inset sheet, or layout="xr" for a spatial floating pill. Put secondary actions in slot="trailing" (divider). Align the leading group with position="start|center|bottom". On XR, fab-placement="contained|spatialized" places the FAB inside the pill or as a separate orbiter above it.
             </p>
           </header>
 
@@ -16306,16 +16357,24 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
           <header class="section-head">
             <p class="comp-category" data-i18n="doc.nav.navigation">Navigation</p>
             <h1 data-i18n="doc.stepper.title">Stepper</h1>
-            <p data-i18n="doc.stepper.blurb">Horizontal or vertical steps — linear mode · tab pattern.</p>
+            <p data-i18n="doc.stepper.blurb">
+              Wizard workflow — horizontal · vertical · linear · editable (M3E).
+            </p>
             <p class="doc-intro" data-i18n="doc.stepper.intro">
-              Guides users through a sequence with `k3-step` children. Use linear to block skipping
-              ahead until prior steps are completed. Headers use tablist/tab; panels use tabpanel.
+              Connect each `k3-step` to a `k3-step-panel` with `for`. Navigate with
+              `k3-stepper-next` · `previous` · `reset` nested in buttons. Use `linear` to require
+              order; mark completed steps `editable` to allow return.
             </p>
           </header>
 
           <div class="surface surface-flush stack gap-lg" data-doc-examples>
             <header class="section-head sub">
               <h2 data-i18n="doc.section.examples">Examples</h2>
+            </header>
+
+            <!-- 1–2 · Basic horizontal · vertical -->
+            <header class="section-head sub">
+              <h3 data-i18n="doc.stepper.ex.basic">Basic · vertical</h3>
             </header>
             <div class="demo-block">
               <div
@@ -16324,24 +16383,244 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
               >
                 <div class="demo-case">
                   <div class="demo-case-stage">
-                    <k3-stepper id="demo-stepper-h" orientation="horizontal" linear label="Checkout">
-                      <k3-step label="Cart" completed><p>Review items.</p></k3-step>
-                      <k3-step label="Shipping"><span slot="supporting">Required</span><p>Address.</p></k3-step>
-                      <k3-step label="Pay" optional><p>Payment.</p></k3-step>
+                    <k3-stepper id="demo-stepper-basic">
+                      <k3-step for="demo-basic-1">Fill out your name</k3-step>
+                      <k3-step for="demo-basic-2">Fill out your address</k3-step>
+                      <k3-step for="demo-basic-3">Done</k3-step>
+                      <k3-step-panel id="demo-basic-1">
+                        <p data-i18n="doc.stepper.demo.name">Enter your name to continue.</p>
+                        <div slot="actions" end>
+                          <k3-button variant="filled"
+                            ><k3-stepper-next data-i18n="doc.stepper.action.next"
+                              >Next</k3-stepper-next
+                            ></k3-button
+                          >
+                        </div>
+                      </k3-step-panel>
+                      <k3-step-panel id="demo-basic-2">
+                        <p data-i18n="doc.stepper.demo.address">Enter your address.</p>
+                        <div slot="actions" end>
+                          <k3-button
+                            ><k3-stepper-previous data-i18n="doc.stepper.action.back"
+                              >Back</k3-stepper-previous
+                            ></k3-button
+                          >
+                          <k3-button variant="filled"
+                            ><k3-stepper-next data-i18n="doc.stepper.action.next"
+                              >Next</k3-stepper-next
+                            ></k3-button
+                          >
+                        </div>
+                      </k3-step-panel>
+                      <k3-step-panel id="demo-basic-3">
+                        <p data-i18n="doc.stepper.demo.done">All steps complete.</p>
+                        <div slot="actions" end>
+                          <k3-button
+                            ><k3-stepper-previous data-i18n="doc.stepper.action.back"
+                              >Back</k3-stepper-previous
+                            ></k3-button
+                          >
+                          <k3-button variant="tonal"
+                            ><k3-stepper-reset data-i18n="doc.stepper.action.reset"
+                              >Reset</k3-stepper-reset
+                            ></k3-button
+                          >
+                        </div>
+                      </k3-step-panel>
                     </k3-stepper>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">1</span>
                 </div>
                 <div class="demo-case">
                   <div class="demo-case-stage">
-                    <k3-stepper id="demo-stepper-v" orientation="vertical" label="Onboarding">
-                      <k3-step label="Welcome" completed><p>Intro.</p></k3-step>
-                      <k3-step label="Profile"><p>Your name.</p></k3-step>
+                    <k3-stepper id="demo-stepper-vertical" orientation="vertical">
+                      <k3-step for="demo-v-1">Fill out your name</k3-step>
+                      <k3-step for="demo-v-2">Fill out your address</k3-step>
+                      <k3-step for="demo-v-3">Done</k3-step>
+                      <k3-step-panel id="demo-v-1">
+                        <p data-i18n="doc.stepper.demo.name">Enter your name to continue.</p>
+                        <div slot="actions" end>
+                          <k3-button variant="filled"
+                            ><k3-stepper-next data-i18n="doc.stepper.action.next"
+                              >Next</k3-stepper-next
+                            ></k3-button
+                          >
+                        </div>
+                      </k3-step-panel>
+                      <k3-step-panel id="demo-v-2">
+                        <p data-i18n="doc.stepper.demo.address">Enter your address.</p>
+                        <div slot="actions" end>
+                          <k3-button
+                            ><k3-stepper-previous data-i18n="doc.stepper.action.back"
+                              >Back</k3-stepper-previous
+                            ></k3-button
+                          >
+                          <k3-button variant="filled"
+                            ><k3-stepper-next data-i18n="doc.stepper.action.next"
+                              >Next</k3-stepper-next
+                            ></k3-button
+                          >
+                        </div>
+                      </k3-step-panel>
+                      <k3-step-panel id="demo-v-3">
+                        <p data-i18n="doc.stepper.demo.done">All steps complete.</p>
+                        <div slot="actions" end>
+                          <k3-button
+                            ><k3-stepper-previous data-i18n="doc.stepper.action.back"
+                              >Back</k3-stepper-previous
+                            ></k3-button
+                          >
+                          <k3-button variant="tonal"
+                            ><k3-stepper-reset data-i18n="doc.stepper.action.reset"
+                              >Reset</k3-stepper-reset
+                            ></k3-button
+                          >
+                        </div>
+                      </k3-step-panel>
                     </k3-stepper>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">2</span>
                 </div>
               </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num">1</span
+                  ><span class="variant-label" data-i18n="doc.stepper.guide.basic"
+                    >Basic horizontal</span
+                  >
+                </li>
+                <li>
+                  <span class="pill-num">2</span
+                  ><span class="variant-label" data-i18n="doc.stepper.guide.vertical"
+                    >orientation vertical</span
+                  >
+                </li>
+              </ol>
+            </div>
+
+            <!-- 3 · Linear + editable -->
+            <header class="section-head sub">
+              <h3 data-i18n="doc.stepper.ex.linear">Linear · editable</h3>
+            </header>
+            <div class="demo-block">
+              <div
+                class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2"
+                data-demo-enhance="off"
+              >
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-stepper id="demo-stepper-linear" linear>
+                      <k3-step for="demo-lin-1" editable>Fill out your name</k3-step>
+                      <k3-step for="demo-lin-2" editable>Fill out your address</k3-step>
+                      <k3-step for="demo-lin-3">Done</k3-step>
+                      <k3-step-panel id="demo-lin-1">
+                        <p data-i18n="doc.stepper.demo.name">Enter your name to continue.</p>
+                        <div slot="actions" end>
+                          <k3-button variant="filled"
+                            ><k3-stepper-next data-i18n="doc.stepper.action.next"
+                              >Next</k3-stepper-next
+                            ></k3-button
+                          >
+                        </div>
+                      </k3-step-panel>
+                      <k3-step-panel id="demo-lin-2">
+                        <p data-i18n="doc.stepper.demo.address">Enter your address.</p>
+                        <div slot="actions" end>
+                          <k3-button
+                            ><k3-stepper-previous data-i18n="doc.stepper.action.back"
+                              >Back</k3-stepper-previous
+                            ></k3-button
+                          >
+                          <k3-button variant="filled"
+                            ><k3-stepper-next data-i18n="doc.stepper.action.next"
+                              >Next</k3-stepper-next
+                            ></k3-button
+                          >
+                        </div>
+                      </k3-step-panel>
+                      <k3-step-panel id="demo-lin-3">
+                        <p data-i18n="doc.stepper.demo.done">All steps complete.</p>
+                        <div slot="actions" end>
+                          <k3-button
+                            ><k3-stepper-previous data-i18n="doc.stepper.action.back"
+                              >Back</k3-stepper-previous
+                            ></k3-button
+                          >
+                          <k3-button variant="tonal"
+                            ><k3-stepper-reset data-i18n="doc.stepper.action.reset"
+                              >Reset</k3-stepper-reset
+                            ></k3-button
+                          >
+                        </div>
+                      </k3-step-panel>
+                    </k3-stepper>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-stepper
+                      id="demo-stepper-positions"
+                      header-position="below"
+                      label-position="below"
+                    >
+                      <k3-step for="demo-pos-1">Name</k3-step>
+                      <k3-step for="demo-pos-2" optional>Address</k3-step>
+                      <k3-step for="demo-pos-3">Done</k3-step>
+                      <k3-step-panel id="demo-pos-1">
+                        <p data-i18n="doc.stepper.demo.name">Enter your name to continue.</p>
+                        <div slot="actions" end>
+                          <k3-button variant="filled"
+                            ><k3-stepper-next data-i18n="doc.stepper.action.next"
+                              >Next</k3-stepper-next
+                            ></k3-button
+                          >
+                        </div>
+                      </k3-step-panel>
+                      <k3-step-panel id="demo-pos-2">
+                        <p data-i18n="doc.stepper.demo.address">Enter your address.</p>
+                        <div slot="actions" end>
+                          <k3-button
+                            ><k3-stepper-previous data-i18n="doc.stepper.action.back"
+                              >Back</k3-stepper-previous
+                            ></k3-button
+                          >
+                          <k3-button variant="filled"
+                            ><k3-stepper-next data-i18n="doc.stepper.action.next"
+                              >Next</k3-stepper-next
+                            ></k3-button
+                          >
+                        </div>
+                      </k3-step-panel>
+                      <k3-step-panel id="demo-pos-3">
+                        <p data-i18n="doc.stepper.demo.done">All steps complete.</p>
+                        <div slot="actions" end>
+                          <k3-button variant="tonal"
+                            ><k3-stepper-reset data-i18n="doc.stepper.action.reset"
+                              >Reset</k3-stepper-reset
+                            ></k3-button
+                          >
+                        </div>
+                      </k3-step-panel>
+                    </k3-stepper>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num">1</span
+                  ><span class="variant-label" data-i18n="doc.stepper.guide.linear"
+                    >linear · editable</span
+                  >
+                </li>
+                <li>
+                  <span class="pill-num">2</span
+                  ><span class="variant-label" data-i18n="doc.stepper.guide.positions"
+                    >header below · label below</span
+                  >
+                </li>
+              </ol>
             </div>
           </div>
 
@@ -16349,19 +16628,24 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
             <header class="section-head sub">
               <h2 data-i18n="doc.section.states">States</h2>
             </header>
-            <p data-i18n="doc.stepper.states.blurb">completed · optional · error · disabled on each step.</p>
+            <p data-i18n="doc.stepper.states.blurb">
+              completed · optional · editable · invalid · disabled · selected on each step.
+            </p>
           </div>
         </article>
 
-        <!-- CONTAINMENT: TREE -->
+        <!-- CONTAINMENT: TREE (M3E parity — multi · cascade · icons · density) -->
         <article class="comp-page" data-page="tree" id="page-tree" hidden>
           <header class="section-head">
             <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
             <h1 data-i18n="doc.tree.title">Tree</h1>
-            <p data-i18n="doc.tree.blurb">Nested tree view — expand · select · typeahead.</p>
+            <p data-i18n="doc.tree.blurb">
+              Hierarchical data — nest items, expand, select (single · multi · cascade).
+            </p>
             <p class="doc-intro" data-i18n="doc.tree.intro">
-              Hierarchical lists with full WAI-ARIA tree keyboard support. Nest `k3-tree-item`
-              elements; set selection on the host. Lazy expands fire cancelable `k3-expand-start`.
+              `k3-tree` + nested `k3-tree-item` (M3E-compatible). Label via the `label` slot;
+              `open` expands children. Host `multi` / `cascade` for multi-select; icon slots and
+              density scale match Material 3 Expressive trees.
             </p>
           </header>
 
@@ -16369,25 +16653,197 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
             <header class="section-head sub">
               <h2 data-i18n="doc.section.examples">Examples</h2>
             </header>
+
+            <!-- 1 · Basic -->
+            <header class="section-head sub">
+              <h3 data-i18n="doc.tree.ex.basic">Basic usage</h3>
+            </header>
             <div class="demo-block">
-              <div class="demo-frame demo-frame--cases" data-demo-enhance="off">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2" data-demo-enhance="off">
                 <div class="demo-case">
                   <div class="demo-case-stage">
-                    <k3-tree id="demo-tree" selection="single" label="Project">
-                      <k3-tree-item label="src" value="src" expanded>
-                        <k3-tree-item label="navigation" value="nav" expanded>
-                          <k3-tree-item label="stepper.ts" value="stepper"></k3-tree-item>
+                    <k3-tree id="demo-tree" label="Documentation">
+                      <k3-tree-item open>
+                        <span slot="label">Getting Started</span>
+                        <k3-tree-item>
+                          <span slot="label">Overview</span>
                         </k3-tree-item>
-                        <k3-tree-item label="containment" value="containment">
-                          <k3-tree-item label="tree.ts" value="tree"></k3-tree-item>
+                        <k3-tree-item>
+                          <span slot="label">Installation</span>
                         </k3-tree-item>
                       </k3-tree-item>
-                      <k3-tree-item label="README.md" value="readme"></k3-tree-item>
+                      <k3-tree-item>
+                        <span slot="label">Components</span>
+                        <k3-tree-item>
+                          <span slot="label">Button</span>
+                        </k3-tree-item>
+                        <k3-tree-item>
+                          <span slot="label">Card</span>
+                        </k3-tree-item>
+                      </k3-tree-item>
                     </k3-tree>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">1</span>
                 </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-tree label="Selection">
+                      <k3-tree-item open>
+                        <span slot="label">Getting Started</span>
+                        <k3-tree-item selected>
+                          <span slot="label">Overview</span>
+                        </k3-tree-item>
+                        <k3-tree-item>
+                          <span slot="label">Installation</span>
+                        </k3-tree-item>
+                      </k3-tree-item>
+                    </k3-tree>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
               </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num" aria-hidden="true">1</span>
+                  <span class="variant-label" data-i18n="doc.tree.guide.basic">Basic · open</span>
+                </li>
+                <li>
+                  <span class="pill-num" aria-hidden="true">2</span>
+                  <span class="variant-label" data-i18n="doc.tree.guide.select">Selection</span>
+                </li>
+              </ol>
+            </div>
+
+            <!-- 2 · Multi + cascade -->
+            <header class="section-head sub">
+              <h3 data-i18n="doc.tree.ex.multi">Multiple · cascade</h3>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-tree multi label="Produce">
+                      <k3-tree-item open>
+                        <span slot="label">Fruits</span>
+                        <k3-tree-item><span slot="label">Apples</span></k3-tree-item>
+                        <k3-tree-item><span slot="label">Oranges</span></k3-tree-item>
+                        <k3-tree-item><span slot="label">Bananas</span></k3-tree-item>
+                      </k3-tree-item>
+                    </k3-tree>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-tree multi cascade label="Produce cascade">
+                      <k3-tree-item open>
+                        <span slot="label">Fruits</span>
+                        <k3-tree-item><span slot="label">Apples</span></k3-tree-item>
+                        <k3-tree-item><span slot="label">Oranges</span></k3-tree-item>
+                        <k3-tree-item><span slot="label">Bananas</span></k3-tree-item>
+                      </k3-tree-item>
+                    </k3-tree>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num" aria-hidden="true">1</span>
+                  <span class="variant-label" data-i18n="doc.tree.guide.multi">multi</span>
+                </li>
+                <li>
+                  <span class="pill-num" aria-hidden="true">2</span>
+                  <span class="variant-label" data-i18n="doc.tree.guide.cascade">multi cascade</span>
+                </li>
+              </ol>
+            </div>
+
+            <!-- 3 · Icons + density -->
+            <header class="section-head sub">
+              <h3 data-i18n="doc.tree.ex.icons">Icons · density</h3>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-tree label="Icons">
+                      <k3-tree-item open>
+                        <span
+                          slot="icon"
+                          class="ms notranslate"
+                          translate="no"
+                          lang="zxx"
+                          data-k3-icon="rocket_launch"
+                          aria-hidden="true"
+                        ></span>
+                        <span slot="label">Getting Started</span>
+                        <k3-tree-item>
+                          <span
+                            slot="icon"
+                            class="ms notranslate"
+                            translate="no"
+                            lang="zxx"
+                            data-k3-icon="near_me"
+                            aria-hidden="true"
+                          ></span>
+                          <span slot="label">Overview</span>
+                        </k3-tree-item>
+                        <k3-tree-item>
+                          <span
+                            slot="icon"
+                            class="ms notranslate"
+                            translate="no"
+                            lang="zxx"
+                            data-k3-icon="package_2"
+                            aria-hidden="true"
+                          ></span>
+                          <span slot="label">Installation</span>
+                        </k3-tree-item>
+                      </k3-tree-item>
+                    </k3-tree>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-tree density="-3" label="Dense">
+                      <k3-tree-item open>
+                        <span
+                          slot="toggle-icon"
+                          class="ms notranslate"
+                          translate="no"
+                          lang="zxx"
+                          data-k3-icon="add_box"
+                          aria-hidden="true"
+                        ></span>
+                        <span
+                          slot="open-toggle-icon"
+                          class="ms notranslate"
+                          translate="no"
+                          lang="zxx"
+                          data-k3-icon="indeterminate_check_box"
+                          aria-hidden="true"
+                        ></span>
+                        <span slot="label">Getting Started</span>
+                        <k3-tree-item><span slot="label">Overview</span></k3-tree-item>
+                        <k3-tree-item><span slot="label">Installation</span></k3-tree-item>
+                      </k3-tree-item>
+                    </k3-tree>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num" aria-hidden="true">1</span>
+                  <span class="variant-label" data-i18n="doc.tree.guide.icons">icon slots</span>
+                </li>
+                <li>
+                  <span class="pill-num" aria-hidden="true">2</span>
+                  <span class="variant-label" data-i18n="doc.tree.guide.density">density -3</span>
+                </li>
+              </ol>
             </div>
           </div>
 
@@ -16395,7 +16851,154 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
             <header class="section-head sub">
               <h2 data-i18n="doc.section.states">States</h2>
             </header>
-            <p data-i18n="doc.tree.states.blurb">expanded · selected · disabled per item.</p>
+            <p data-i18n="doc.tree.states.blurb">
+              open · selected · disabled · indeterminate (cascade) per item.
+            </p>
+          </div>
+        </article>
+
+        <!-- CONTAINMENT: SPLIT PANE -->
+        <article class="comp-page" data-page="split-pane" id="page-split-pane" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
+            <h1 data-i18n="doc.split-pane.title">Split pane</h1>
+            <p data-i18n="doc.split-pane.blurb">
+              Dual-view layout with a movable drag handle (M3E).
+            </p>
+            <p class="doc-intro" data-i18n="doc.split-pane.intro">
+              Slot content into `start` and `end`. Drag the separator, use arrow keys, or snap with
+              `detents`. `orientation="auto"` flips to vertical on compact widths.
+            </p>
+          </header>
+
+          <div class="surface surface-flush stack gap-lg" data-doc-examples>
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.examples">Examples</h2>
+            </header>
+
+            <!-- 1–2 · Horizontal · vertical -->
+            <header class="section-head sub">
+              <h3 data-i18n="doc.split-pane.ex.basic">Horizontal · vertical</h3>
+            </header>
+            <div class="demo-block">
+              <div
+                class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2"
+                data-demo-enhance="off"
+              >
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-split-pane class="demo-split-pane" value="40" label="Resize panes">
+                      <div slot="start" class="demo-split-pane-panel" data-i18n="doc.split-pane.pane.start">
+                        Start
+                      </div>
+                      <div slot="end" class="demo-split-pane-panel" data-i18n="doc.split-pane.pane.end">
+                        End
+                      </div>
+                    </k3-split-pane>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-split-pane
+                      class="demo-split-pane"
+                      orientation="vertical"
+                      value="35"
+                      label="Resize panes"
+                    >
+                      <div slot="start" class="demo-split-pane-panel" data-i18n="doc.split-pane.pane.top">
+                        Top
+                      </div>
+                      <div slot="end" class="demo-split-pane-panel" data-i18n="doc.split-pane.pane.bottom">
+                        Bottom
+                      </div>
+                    </k3-split-pane>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num" aria-hidden="true">1</span>
+                  <span class="variant-label" data-i18n="doc.split-pane.guide.horizontal"
+                    >horizontal</span
+                  >
+                </li>
+                <li>
+                  <span class="pill-num" aria-hidden="true">2</span>
+                  <span class="variant-label" data-i18n="doc.split-pane.guide.vertical"
+                    >orientation vertical</span
+                  >
+                </li>
+              </ol>
+            </div>
+
+            <!-- 3–4 · Detents · disabled -->
+            <header class="section-head sub">
+              <h3 data-i18n="doc.split-pane.ex.detents">Detents · disabled</h3>
+            </header>
+            <div class="demo-block">
+              <div
+                class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2"
+                data-demo-enhance="off"
+              >
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-split-pane
+                      class="demo-split-pane"
+                      value="50"
+                      detents="0 25 50 75 100"
+                      wrap-detents
+                      label="Snap panes"
+                    >
+                      <div slot="start" class="demo-split-pane-panel" data-i18n="doc.split-pane.pane.start">
+                        Start
+                      </div>
+                      <div slot="end" class="demo-split-pane-panel" data-i18n="doc.split-pane.pane.end">
+                        End
+                      </div>
+                    </k3-split-pane>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-split-pane class="demo-split-pane" value="50" disabled label="Locked panes">
+                      <div slot="start" class="demo-split-pane-panel" data-i18n="doc.split-pane.pane.start">
+                        Start
+                      </div>
+                      <div slot="end" class="demo-split-pane-panel" data-i18n="doc.split-pane.pane.end">
+                        End
+                      </div>
+                    </k3-split-pane>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num" aria-hidden="true">1</span>
+                  <span class="variant-label" data-i18n="doc.split-pane.guide.detents"
+                    >detents · wrap</span
+                  >
+                </li>
+                <li>
+                  <span class="pill-num" aria-hidden="true">2</span>
+                  <span class="variant-label" data-i18n="doc.split-pane.guide.disabled"
+                    >disabled</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="surface stack gap-md">
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.states">States</h2>
+            </header>
+            <p data-i18n="doc.split-pane.states.blurb">
+              pressed · disabled · collapsed (value 0 / 100) · detent snap.
+            </p>
           </div>
         </article>
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   NAV_DESTINATIONS,
   START_HUB_PAGES,
+  COMPONENTS_OVERVIEW_PAGE,
   destinationForPage,
   isStartHubPage,
   navDestinationsForProduct,
@@ -57,5 +58,12 @@ describe('nav destinations — unified catalog', () => {
     expect(destinationForPage('material-symbols', () => undefined)?.id).toBe('quick-start');
     expect(isStartHubPage('sponsors')).toBe(true);
     expect(isStartHubPage('buttons')).toBe(false);
+  });
+
+  it('arms Composants for Overview hub (#/overview)', () => {
+    expect(COMPONENTS_OVERVIEW_PAGE.id).toBe('overview');
+    expect(COMPONENTS_OVERVIEW_PAGE.icon).toBe('grid_view');
+    expect(destinationForPage('overview', () => undefined)?.id).toBe('components');
+    expect(isStartHubPage('overview')).toBe(false);
   });
 });

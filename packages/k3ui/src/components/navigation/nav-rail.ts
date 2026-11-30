@@ -25,7 +25,8 @@ export type NavRailSize = 'compact' | 'large';
 /**
  * Expanded chrome — M3 Expressive
  * (@see https://m3.material.io/components/navigation-rail/specs).
- * - `modal` (default) — overlays content; flush to the start edge; end-side corners only
+ * - `modal` (default) — overlays surface + content + app bar (width spring, no
+ *   grid push); flush start; end-side corners only
  * - `standard` — beside content; no inset sheet (flush rail, no inner container radius)
  * - `xr` — spatial / XR orbiter: floating pill, inset from the screen edge
  *   (@see https://m3.material.io/foundations/xr/components/nav-rail)
@@ -59,10 +60,10 @@ const WIDTH_SETTLE_FALLBACK_MS = 700;
  *
  * Compact + expanded use elevation level 1 (no end border); XR uses surface
  * color + full pill corners (no 2D shadow — XR elevation is Z-depth / color).
- * Expand/collapse morph mirrors Android NavigationRailView:
- * dual labels crossfade (200ms) + width decelerate (500ms); items stay
- * `layout=horizontal` during collapse flight, then settle to vertical.
- * Extended FAB morphs via `data-rail-collapsed`.
+ * Expand/collapse: dual-label crossfade + spatial width spring (modal on
+ * overlay `.rail`, standard/xr on host). Items stay `layout=horizontal`
+ * during collapse flight, then settle vertical. Extended FAB via
+ * `data-rail-collapsed` (modal defers pill until overlay release).
  *
  * @see https://m3.material.io/components/navigation-rail/guidelines
  * @see https://bug-on-m3.vercel.app/components/navigation-rail
@@ -143,6 +144,15 @@ export class K3NavRail extends K3Element {
     return 'modal';
   }
 
+  private isModalLayout(): boolean {
+    return this.resolvedLayout() === 'modal';
+  }
+
+  /** Width that springs on expand/collapse — overlay `.rail` when modal. */
+  private morphWidthSurface(): HTMLElement {
+    return (this.isModalLayout() ? this.curveSurface() : null) ?? this;
+  }
+
   private clearCollapseTimer(): void {
     if (!this.collapseTimer) return;
     window.clearTimeout(this.collapseTimer);
@@ -167,8 +177,11 @@ export class K3NavRail extends K3Element {
     this.clearMorphFlags();
   }
 
+  /** Modal settles on overlay `.rail` width; standard/xr on host width. */
   private onWidthTransitionEnd = (e: TransitionEvent): void => {
-    if (e.target !== this || e.propertyName !== 'width') return;
+    if (e.propertyName !== 'width') return;
+    const surface = this.morphWidthSurface();
+    if (e.target !== surface && e.target !== this) return;
     if (this.collapsing) this.settleCollapse();
     else if (this.expanding) this.settleExpand();
   };
@@ -245,9 +258,9 @@ export class K3NavRail extends K3Element {
   }
 
   /**
-   * Expand flight — paint tucked start (`data-expanding` + horizontal),
-   * commit Lit, then release tuck so width spring + label crossfade run.
-   * `data-morphing=in` lasts the full width spring (fluid jelly / scheme settle).
+   * Expand flight — one continuum width spring + label crossfade.
+   * Modal: overlay `.rail` width compact → overlay (host stays compact).
+   * Standard/xr: host width spring. Do not await item paint before release.
    */
   private async armExpandMorph(): Promise<void> {
     this.clearMorphFlags();
@@ -257,13 +270,16 @@ export class K3NavRail extends K3Element {
     this.size = 'large';
     this.expanded = true;
     this.syncItemLayout();
-    this.syncFabMorph(true, false);
+    const modal = this.isModalLayout();
     if (prefersReducedMotion()) {
+      this.syncFabMorph(false, false);
       this.settleExpand();
       return;
     }
-    await this.waitNavItemsPainted();
-    void this.offsetWidth;
+    /* Modal: keep FAB square until overlay release (pill needs measured width). */
+    this.syncFabMorph(!modal, modal);
+    await this.updateComplete;
+    void this.morphWidthSurface().offsetWidth;
     this.removeEventListener('transitionend', this.onWidthTransitionEnd);
     this.addEventListener('transitionend', this.onWidthTransitionEnd);
     this.clearCollapseTimer();
@@ -272,9 +288,11 @@ export class K3NavRail extends K3Element {
       this.morphSettleMs(),
     );
     requestAnimationFrame(() => {
-      /* Release tuck frame — morphing stays until width spring ends. */
-      if (this.isExpanded()) this.removeAttribute('data-expanding');
+      if (!this.isExpanded()) return;
+      this.removeAttribute('data-expanding');
+      if (modal) this.syncFabMorph(true, false);
     });
+    void this.waitNavItemsPainted();
   }
 
   /** Element painting the rail surface — `.xr-shell` when spatialized, else `.rail`. */
@@ -303,6 +321,8 @@ export class K3NavRail extends K3Element {
       this.removeAttribute('data-stack-in');
       this.removeAttribute('data-expanding');
       this.removeAttribute('data-morphing');
+      /* Commit expanded paint, then flight to compact (continuous close). */
+      void this.morphWidthSurface().offsetWidth;
       this.setAttribute('data-collapsing', '');
       /* Lock FAB from the still-expanded paint, then shrink the rail. */
       this.syncFabMorph(true, true);

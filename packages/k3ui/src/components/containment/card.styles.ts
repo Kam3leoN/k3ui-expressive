@@ -220,7 +220,10 @@ export const cardStyles = css`
     display: none;
   }
   .content {
-    font-size: var(--k3-sys-typescale-body-medium-size);
+    font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+    font-weight: var(--k3-sys-typescale-body-large-weight, 400);
+    line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
+    letter-spacing: var(--k3-sys-typescale-body-large-tracking, 0.03125rem);
     color: var(--k3-sys-color-on-surface-variant);
   }
   .content:empty {

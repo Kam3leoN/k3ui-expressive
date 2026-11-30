@@ -13,22 +13,16 @@ import { i18n } from '../../i18n/index.js';
 import {
   CIRCULAR_SIZE,
   CIRCULAR_SIZE_WAVY,
-  CIRCULAR_WAVE_AMP,
-  CIRCULAR_WAVE_LEN,
   DEFAULT_THICKNESS,
   GAP_DP,
-  LINEAR_WAVE_AMP,
   LINEAR_WAVE_HEIGHT,
-  LINEAR_WAVE_LEN,
   STOP_DP,
   STOP_INSET_THICK_DP,
   drawFlatArc,
   drawFlatBar,
-  drawOscillationBars,
   drawStop,
   drawWavyArc,
   drawWavyBar,
-  indicatorAmplitudeFactor,
 } from './progress-draw.js';
 import {
   CIRCULAR_CYCLE_MS,
@@ -40,18 +34,24 @@ import {
 } from './progress-motion.js';
 import { progressStyles } from './progress.styles.js';
 import {
-  loadWaveformPeaks,
-  oscillationBarCount,
-  resamplePeaks,
-} from '../media/waveform-pcm.js';
+  DEFAULT_WAVE_SPEED_DP,
+  resolveWaveHeight,
+  resolveWaveLength,
+  waveAmpFactor,
+  wavePhase,
+  type ProgressVariant as WaveVariant,
+  type WaveDirection,
+} from './progress-wave.js';
 
 export type ProgressVariant = 'linear' | 'circular';
-export type ProgressShape = 'flat' | 'wavy' | 'oscillation';
+/** `flat` · `wavy` (M3 Expressive / Android 13 squiggly). */
+export type ProgressShape = 'flat' | 'wavy';
+export type { WaveDirection };
 /** Linear chrome — where leading + trailing sit relative to the bar. */
 export type ProgressLayout = 'default' | 'top' | 'bottom';
 /**
  * Where the percent value renders.
- * - Circular: `inside` (in ring) · `below` / `trailing` (under ring)
+ * - Circular: `inside` (default) · `below` / `trailing` (under ring)
  * - Linear: always `trailing` (layout moves the row)
  */
 export type PercentPosition = 'inside' | 'below' | 'trailing';
@@ -64,6 +64,11 @@ export type PercentPosition = 'inside' | 'below' | 'trailing';
  *
  * Linear `layout`: `default` | `top` | `bottom`.
  * Circular: label top · value inside or below · supporting under everything.
+ *
+ * Wavy options (linear + circular) follow Android 13 squiggly /
+ * [mahozad wavy-slider](https://mahozad.ir/wavy-slider/):
+ * `wave-length` · `wave-height` · `wave-speed` · `wave-direction` ·
+ * `track-thickness` · `incremental`.
  *
  * When `interactive` (linear determinate), pointer drag + keyboard seek like a
  * slider — emits `k3-input` while dragging and `k3-change` on commit.
@@ -86,48 +91,61 @@ export class K3Progress extends K3Element {
   @property({ type: Number }) value = 0;
   @property({ type: Number }) max = 1;
   @property({ type: Boolean, reflect: true }) indeterminate = false;
-  /** `flat` (default) · `wavy` (M3 Expressive) · `oscillation` (PCM bars, linear) */
+  /** `flat` (default) · `wavy` (M3 Expressive squiggly). */
   @property({ reflect: true }) shape: ProgressShape = 'flat';
   /** Alias — sets `shape="wavy"` when true. */
   @property({ type: Boolean, reflect: true }) wavy = false;
-  /**
-   * Audio URL for `shape="oscillation"` — real PCM peaks (same cache as audio seek).
-   * Same-origin / CORS required. Without `src`, flat placeholder bars only.
-   */
-  @property() src = '';
-  /**
-   * Linear determinate only — drag / keyboard to set `value`
-   * (media seek, upload scrub, etc.).
-   */
+  /** Wavelength in dp (0 = M3E default: 40 linear · 15 circular). */
+  @property({ type: Number, attribute: 'wave-length' }) waveLength = 0;
+  /** Peak amplitude in dp (0 = M3E default: 3 linear · 1.6 circular). */
+  @property({ type: Number, attribute: 'wave-height' }) waveHeight = 0;
+  /** Wave travel speed in dp/s (0 = still). Default ~33 when wavy. */
+  @property({ type: Number, attribute: 'wave-speed' }) waveSpeed = DEFAULT_WAVE_SPEED_DP;
+  /** `forward` (default) · `reverse` — travel direction. */
+  @property({ reflect: true, attribute: 'wave-direction' })
+  waveDirection: WaveDirection = 'forward';
+  /** Track stroke thickness in dp (0 = same as `thickness`). */
+  @property({ type: Number, attribute: 'track-thickness' }) trackThickness = 0;
+  /** Grow amplitude with progress (mahozad `incremental`). */
+  @property({ type: Boolean, reflect: true }) incremental = false;
+  /** Linear determinate only — drag / keyboard to set `value`. */
   @property({ type: Boolean, reflect: true }) interactive = false;
   /** Active stroke thickness in dp (default 4). */
   @property({ type: Number }) thickness = DEFAULT_THICKNESS;
   /** Circular diameter in dp (0 = default 40 · 48 when wavy). */
   @property({ type: Number }) size = 0;
-  /** Linear determinate stop at trailing end (default on). */
-  @property({ type: Boolean, attribute: 'show-stop' }) showStop = true;
+  /**
+   * Linear determinate stop at trailing end (default on).
+   * Lit’s Boolean converter treats a missing attribute as false — that would
+   * flip the M3 default off after `removeAttribute` / `toggleAttribute(false)`.
+   * Use `show-stop="false"` to hide (same pattern as `k3-status` show-icon).
+   */
+  @property({
+    attribute: 'show-stop',
+    reflect: true,
+    converter: {
+      fromAttribute: (v: string | null) => {
+        if (v === null) return true;
+        const s = v.trim().toLowerCase();
+        return s !== 'false' && s !== '0' && s !== 'off';
+      },
+      toAttribute: (v: boolean) => (v ? '' : 'false'),
+    },
+  })
+  showStop = true;
   /** Show determinate percent in trailing (or inside when circular). */
   @property({ type: Boolean, reflect: true, attribute: 'show-percent' })
   showPercent = false;
-  /**
-   * Percent placement. Circular: `inside` · `below`/`trailing`.
-   * Linear: ignored (value is always trailing; use `layout`).
-   */
+  /** Circular: `inside` (default) · `below`/`trailing`. Linear: ignored. */
   @property({ reflect: true, attribute: 'percent-position' })
-  percentPosition: PercentPosition = 'trailing';
-  /**
-   * Linear only — `default` (inline with bar) · `top` · `bottom`.
-   */
+  percentPosition: PercentPosition = 'inside';
+  /** Linear only — `default` (inline) · `top` · `bottom`. */
   @property({ reflect: true }) layout: ProgressLayout = 'default';
-  /**
-   * Leading caption (also aria name). Empty → i18n `progress.label` for aria only.
-   */
+  /** Leading caption (also aria name). */
   @property() label = '';
   /** Optional supporting text under the chrome. */
   @property({ attribute: 'supporting-text' }) supportingText = '';
-  /**
-   * @deprecated Use `show-percent`. Kept so existing markup keeps working.
-   */
+  /** @deprecated Use `show-percent`. */
   @property({ type: Boolean, attribute: 'show-label' }) showLabel = false;
 
   @query('canvas') private canvas!: HTMLCanvasElement | null;
@@ -143,45 +161,41 @@ export class K3Progress extends K3Element {
   private animTo = 0;
   private animStart = 0;
   private ro: ResizeObserver | null = null;
-  /** On screen and tab visible — continuous (indeterminate) loops only run then. */
+  /** On screen + tab visible — continuous loops only run then. */
   private active = true;
   private unobserveActive: (() => void) | null = null;
-  private onActiveChange = (active: boolean): void => {
-    if (active === this.active) return;
-    this.active = active;
-    if (active) {
-      cancelAnimationFrame(this.raf);
-      this.raf = requestAnimationFrame(this.paint);
-    }
-  };
   private reduceMotion = false;
   private dragging = false;
   private seekBound = false;
-  /** High-res PCM for oscillation shape. */
-  private pcmPeaks: Float32Array = new Float32Array(0);
-  private displayPeaks: Float32Array = new Float32Array(0);
-  private peaksKey = '';
-  private waveAbort: AbortController | null = null;
-  private waveToken = 0;
 
-  /** Light-DOM only — never treat slot fallback as “has content”. */
+  private onActiveChange = (active: boolean): void => {
+    if (active === this.active) return;
+    this.active = active;
+    if (active) this.kickPaint(/* restartClock */ this.indeterminate || this.isWavy);
+  };
+
   private syncSlots = (): void => {
     this.hasLeadingSlot = hasLightSlot(this, 'leading');
     this.hasTrailingSlot = hasLightSlot(this, 'trailing');
     this.hasSupportingSlot = hasLightSlot(this, 'supporting');
   };
 
+  /* ── Derived ─────────────────────────────────────────────── */
+
   private get isWavy(): boolean {
     return this.wavy || this.shape === 'wavy';
   }
 
-  /** Linear oscillation chrome — circular falls back to flat/wavy paint. */
-  private get isOscillation(): boolean {
-    return this.variant === 'linear' && this.shape === 'oscillation';
-  }
-
   private get thicknessPx(): number {
     return Math.max(1, this.thickness || DEFAULT_THICKNESS);
+  }
+
+  private get trackThicknessPx(): number {
+    return this.trackThickness > 0 ? Math.max(1, this.trackThickness) : this.thicknessPx;
+  }
+
+  private get waveVariant(): WaveVariant {
+    return this.variant === 'circular' ? 'circular' : 'linear';
   }
 
   private get circularSizePx(): number {
@@ -189,13 +203,42 @@ export class K3Progress extends K3Element {
     return this.isWavy ? CIRCULAR_SIZE_WAVY : CIRCULAR_SIZE;
   }
 
-  /** Normalized 0–1 progress. */
+  /** Continuous rAF — indeterminate motion and/or wavy travel. */
+  private get needsContinuousPaint(): boolean {
+    if (this.reduceMotion || !this.active) return false;
+    if (this.indeterminate) return true;
+    return this.isWavy && this.waveSpeed !== 0;
+  }
+
   private fraction(): number {
     const max = this.max > 0 ? this.max : 1;
     let v = this.value;
     if (v > 1 && max === 1) v = v / 100;
     return Math.min(1, Math.max(0, v / max));
   }
+
+  private ampAt(progress: number): number {
+    return waveAmpFactor({
+      wavy: this.isWavy,
+      indeterminate: this.indeterminate,
+      incremental: this.incremental,
+      progress,
+    });
+  }
+
+  private phaseAt(now: number): number {
+    return wavePhase({
+      wavy: this.isWavy,
+      reduceMotion: this.reduceMotion,
+      waveSpeed: this.waveSpeed,
+      waveLengthDp: resolveWaveLength(this.waveLength, this.waveVariant),
+      direction: this.waveDirection,
+      now,
+      startMs: this.startMs,
+    });
+  }
+
+  /* ── Seek (interactive) ──────────────────────────────────── */
 
   private get canSeek(): boolean {
     return (
@@ -214,8 +257,7 @@ export class K3Progress extends K3Element {
   private valueFromClientX(clientX: number): number {
     const el = this.indicatorEl ?? this;
     const rect = el.getBoundingClientRect();
-    const w = rect.width || 1;
-    const f = Math.min(1, Math.max(0, (clientX - rect.left) / w));
+    const f = Math.min(1, Math.max(0, (clientX - rect.left) / (rect.width || 1)));
     return this.clampValue(f * (this.max > 0 ? this.max : 1));
   }
 
@@ -225,8 +267,7 @@ export class K3Progress extends K3Element {
     this.displayProgress = this.fraction();
     this.emit('k3-input', { value: next });
     if (emitChange) this.emit('k3-change', { value: next });
-    cancelAnimationFrame(this.raf);
-    this.raf = requestAnimationFrame(this.paint);
+    this.kickPaint();
   }
 
   private onSeekPointerDown = (e: PointerEvent): void => {
@@ -310,15 +351,12 @@ export class K3Progress extends K3Element {
     }
   }
 
+  /* ── Chrome helpers ──────────────────────────────────────── */
+
   private percentVisible(): boolean {
-    /*
-     * Value % from show-percent (or deprecated show-label alias).
-     * Never tied to the leading `label` caption string.
-     */
     return (this.showPercent || this.showLabel) && !this.indeterminate;
   }
 
-  /** Circular: inside vs below. Linear: always trailing. */
   private percentInside(): boolean {
     if (this.variant !== 'circular' || !this.percentVisible()) return false;
     return this.percentPosition === 'inside';
@@ -329,8 +367,7 @@ export class K3Progress extends K3Element {
   }
 
   private cssColor(name: string, fallback: string): string {
-    const s = getComputedStyle(this).getPropertyValue(name).trim();
-    return s || fallback;
+    return getComputedStyle(this).getPropertyValue(name).trim() || fallback;
   }
 
   private colors() {
@@ -342,19 +379,26 @@ export class K3Progress extends K3Element {
   }
 
   private linearHeight(): number {
-    const th = this.thicknessPx;
-    if (this.isOscillation) return Math.max(36, th + 24);
+    const th = Math.max(this.thicknessPx, this.trackThicknessPx);
     if (!this.isWavy) return Math.max(th, STOP_DP);
-    return Math.max(LINEAR_WAVE_HEIGHT, LINEAR_WAVE_AMP * 2 + th);
+    const amp = resolveWaveHeight(this.waveHeight, 'linear');
+    return Math.max(LINEAR_WAVE_HEIGHT, amp * 2 + th);
   }
 
-  /** Clear circular inline canvas size so linear can stretch again. */
   private resetCanvasBox(canvas: HTMLCanvasElement, linear: boolean): void {
-    if (linear) {
-      canvas.style.width = '100%';
-      canvas.style.removeProperty('max-width');
-      this.style.removeProperty('--k3-progress-size');
-    }
+    if (!linear) return;
+    canvas.style.width = '100%';
+    canvas.style.removeProperty('max-width');
+    this.style.removeProperty('--k3-progress-size');
+  }
+
+  /* ── Paint loop ──────────────────────────────────────────── */
+
+  private kickPaint(restartClock = false): void {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    if (restartClock) this.startMs = performance.now();
+    this.raf = requestAnimationFrame(this.paint);
   }
 
   private paint = (now?: number): void => {
@@ -367,44 +411,13 @@ export class K3Progress extends K3Element {
     const t = now ?? performance.now();
     if (!this.startMs) this.startMs = t;
 
-    if (!this.indeterminate && !this.reduceMotion) {
-      const target = this.fraction();
-      if (Math.abs(target - this.animTo) > 0.0005) {
-        const delta = Math.abs(target - this.displayProgress);
-        /*
-         * Small / frequent updates (e.g. media timeupdate) — snap.
-         * Avoids restarting a 500ms ease every ~250ms → perpetual rAF.
-         */
-        if (delta < 0.02) {
-          this.displayProgress = target;
-          this.animFrom = target;
-          this.animTo = target;
-          this.animStart = t;
-        } else {
-          this.animFrom = this.displayProgress;
-          this.animTo = target;
-          this.animStart = t;
-        }
-      }
-      if (Math.abs(this.displayProgress - this.animTo) > 0.0005) {
-        const u = Math.min(1, (t - this.animStart) / DETERMINATE_MS);
-        this.displayProgress =
-          this.animFrom + (this.animTo - this.animFrom) * easeDeterminate(u);
-      } else {
-        this.displayProgress = this.animTo;
-      }
-    } else if (!this.indeterminate) {
-      this.displayProgress = this.fraction();
-    }
+    this.tickDeterminate(t);
 
     if (this.variant === 'circular') this.paintCircular(ctx, canvas, dpr, t);
     else this.paintLinear(ctx, canvas, dpr, t);
 
-    const oscIndet =
-      this.isOscillation && this.indeterminate && !this.reduceMotion;
-    if ((this.indeterminate && !this.reduceMotion) || oscIndet) {
-      /* Off-screen / hidden tab: stop here, onActiveChange resumes the loop. */
-      if (this.active) this.raf = requestAnimationFrame(this.paint);
+    if (this.needsContinuousPaint) {
+      this.raf = requestAnimationFrame(this.paint);
     } else if (
       !this.indeterminate &&
       !this.reduceMotion &&
@@ -412,90 +425,36 @@ export class K3Progress extends K3Element {
     ) {
       this.raf = requestAnimationFrame(this.paint);
     }
-    /*
-     * Determinate wavy: paint once (static phase). Continuous wave rAF was
-     * burning CPU with multiple progress instances (audio player demos).
-     * Oscillation indeterminate keeps rAF to scroll the PCM window.
-     */
   };
 
-  private ensureOscillationPeaks(width: number): void {
-    const n = oscillationBarCount(width);
-    const key = `${this.src}|${this.pcmPeaks.length}|${n}`;
-    if (key === this.peaksKey && this.displayPeaks.length === n) return;
-    this.peaksKey = key;
-    if (!this.pcmPeaks.length) {
-      this.displayPeaks = new Float32Array(n).fill(0.08);
+  private tickDeterminate(t: number): void {
+    if (this.indeterminate) return;
+    if (this.reduceMotion) {
+      this.displayProgress = this.fraction();
       return;
     }
-    this.displayPeaks = resamplePeaks(this.pcmPeaks, n);
-  }
-
-  private async loadOscillationPcm(): Promise<void> {
-    const url = this.src.trim();
-    if (!this.isOscillation || !url) {
-      this.pcmPeaks = new Float32Array(0);
-      this.displayPeaks = new Float32Array(0);
-      this.peaksKey = '';
-      return;
-    }
-    this.waveAbort?.abort();
-    const ac = new AbortController();
-    this.waveAbort = ac;
-    const token = ++this.waveToken;
-    this.pcmPeaks = new Float32Array(0);
-    this.displayPeaks = new Float32Array(0);
-    this.peaksKey = '';
-    cancelAnimationFrame(this.raf);
-    this.raf = requestAnimationFrame(this.paint);
-    try {
-      const peaks = await loadWaveformPeaks(url, { signal: ac.signal });
-      if (token !== this.waveToken || ac.signal.aborted) return;
-      this.pcmPeaks = peaks;
-      this.peaksKey = '';
-      cancelAnimationFrame(this.raf);
-      this.raf = requestAnimationFrame(this.paint);
-    } catch (err) {
-      if ((err as Error)?.name === 'AbortError') return;
-      if (token === this.waveToken) {
-        this.pcmPeaks = new Float32Array(0);
-        cancelAnimationFrame(this.raf);
-        this.raf = requestAnimationFrame(this.paint);
-      }
-    }
-  }
-
-  private paintLinearOscillation(
-    ctx: CanvasRenderingContext2D,
-    cssW: number,
-    cssH: number,
-    now: number,
-    rtl: boolean,
-    active: string,
-    track: string,
-  ): void {
-    this.ensureOscillationPeaks(cssW);
-    let peaks = this.displayPeaks;
-    let frac = this.displayProgress;
-    if (this.indeterminate) {
-      if (peaks.length && this.pcmPeaks.length) {
-        const offset =
-          this.reduceMotion
-            ? 0
-            : Math.floor(((now - this.startMs) / 48) % peaks.length);
-        if (offset > 0) {
-          const rotated = new Float32Array(peaks.length);
-          for (let i = 0; i < peaks.length; i++) {
-            rotated[i] = peaks[(i + offset) % peaks.length]!;
-          }
-          peaks = rotated;
-        }
-        frac = 0.38;
+    const target = this.fraction();
+    if (Math.abs(target - this.animTo) > 0.0005) {
+      const delta = Math.abs(target - this.displayProgress);
+      /* Small / frequent updates (media timeupdate) — snap. */
+      if (delta < 0.02) {
+        this.displayProgress = target;
+        this.animFrom = target;
+        this.animTo = target;
+        this.animStart = t;
       } else {
-        frac = 0;
+        this.animFrom = this.displayProgress;
+        this.animTo = target;
+        this.animStart = t;
       }
     }
-    drawOscillationBars(ctx, cssW, cssH, frac, peaks, active, track, rtl);
+    if (Math.abs(this.displayProgress - this.animTo) > 0.0005) {
+      const u = Math.min(1, (t - this.animStart) / DETERMINATE_MS);
+      this.displayProgress =
+        this.animFrom + (this.animTo - this.animFrom) * easeDeterminate(u);
+    } else {
+      this.displayProgress = this.animTo;
+    }
   }
 
   private paintLinear(
@@ -521,34 +480,25 @@ export class K3Progress extends K3Element {
 
     const { active, track, stop } = this.colors();
     const rtl = getComputedStyle(this).direction === 'rtl';
-
-    if (this.isOscillation) {
-      this.paintLinearOscillation(ctx, cssW, cssH, now, rtl, active, track);
-      return;
-    }
-
     const th = devicePixelSnapPx(this.thicknessPx, dpr);
+    const trackTh = devicePixelSnapPx(this.trackThicknessPx, dpr);
     const gap = devicePixelSnapPx(GAP_DP, dpr);
     const stopSize = devicePixelSnapPx(STOP_DP, dpr);
-    const waveLen = devicePixelSnapPx(LINEAR_WAVE_LEN, dpr);
-    /* Round-cap inset — geometric ends are cap centers. */
-    const edge = th / 2;
+    const waveLen = devicePixelSnapPx(
+      resolveWaveLength(this.waveLength, 'linear'),
+      dpr,
+    );
+    const edge = Math.max(th, trackTh) / 2;
     const cy = cssH / 2;
-    /* Logical LTR coords → physical (RTL mirrors progress + stop). */
     const mapX = (x: number) => (rtl ? cssW - x : x);
-    const phase =
-      ((now - this.startMs) / 1000) * (this.isWavy ? (2 * Math.PI) / 1.2 : 0);
-    const ampFactor = this.isWavy
-      ? this.indeterminate
-        ? 1
-        : indicatorAmplitudeFactor(this.displayProgress)
-      : 0;
-    const amp = devicePixelSnapPx(LINEAR_WAVE_AMP, dpr) * ampFactor;
-    /*
-     * Visual 4dp gap between round caps ⇒ geometric gap = gap + thickness
-     * (each cap extends th/2 past its endpoint).
-     */
-    const geoGap = gap + th;
+    const phase = this.phaseAt(now);
+    const amp =
+      devicePixelSnapPx(resolveWaveHeight(this.waveHeight, 'linear'), dpr) *
+      this.ampAt(this.displayProgress);
+    const taper = this.incremental
+      ? 0
+      : devicePixelSnapPx(resolveWaveLength(this.waveLength, 'linear') * 0.75, dpr);
+    const geoGap = gap + Math.max(th, trackTh);
 
     const drawSeg = (
       a: number,
@@ -563,14 +513,13 @@ export class K3Progress extends K3Element {
       const right = Math.max(x0, x1);
       if (right - left < 0.5) return;
       if (wavy && amp > 0.05) {
-        drawWavyBar(ctx, left, right, cy, stroke, amp, waveLen, phase, color);
+        drawWavyBar(ctx, left, right, cy, stroke, amp, waveLen, phase, color, taper);
       } else {
         drawFlatBar(ctx, left, right, cy, stroke, color);
       }
     };
 
     if (this.indeterminate) {
-      /* Track only in gaps between active segments — never under progress. */
       const cycle = this.reduceMotion
         ? 0.35
         : ((now - this.startMs) % LINEAR_INDET_MS) / LINEAR_INDET_MS;
@@ -582,32 +531,22 @@ export class K3Progress extends K3Element {
       let cursor = edge;
       for (const s of segs) {
         const trackEnd = s.a - geoGap;
-        if (trackEnd > cursor) drawSeg(cursor, trackEnd, track, false);
+        if (trackEnd > cursor) drawSeg(cursor, trackEnd, track, false, trackTh);
         cursor = s.b + geoGap;
       }
-      if (cssW - edge > cursor) drawSeg(cursor, cssW - edge, track, false);
-      for (const s of segs) drawSeg(s.a, s.b, active, this.isWavy);
+      if (cssW - edge > cursor) drawSeg(cursor, cssW - edge, track, false, trackTh);
+      for (const s of segs) drawSeg(s.a, s.b, active, this.isWavy, th);
       return;
     }
 
     const p = this.displayProgress;
     const complete = p >= 0.999;
     const stopOn = this.showStop && !complete;
-    /*
-     * Stop — always 4dp circle, inside the track (M3 linear specs):
-     * - thickness 4dp → flush to trailing edge (inset 0)
-     * - thickness 8dp → 2dp inset from trailing edge
-     * Logical end = right in LTR (mapX mirrors for RTL).
-     */
     const stopInset =
       th >= 8 - 0.01 ? devicePixelSnapPx(STOP_INSET_THICK_DP, dpr) : 0;
     const stopCenter = stopOn
       ? cssW - stopInset - stopSize / 2
       : cssW - edge;
-    /*
-     * Progress grows up to (stop − gap). Track runs from after progress
-     * through to the stop center so the stop sits in the track.
-     */
     const endLimit = stopOn ? stopCenter - geoGap : cssW - edge;
     const startLimit = edge;
     const span = Math.max(0, endLimit - startLimit);
@@ -617,19 +556,13 @@ export class K3Progress extends K3Element {
       return;
     }
 
-    const activeEnd =
-      p <= 0 ? startLimit : startLimit + Math.max(0, p * span);
+    const activeEnd = p <= 0 ? startLimit : startLimit + Math.max(0, p * span);
     const trackStart = activeEnd + (p > 0 ? geoGap : 0);
     const trackEnd = stopOn ? stopCenter : cssW - edge;
 
-    if (trackEnd > trackStart + 0.5) {
-      drawSeg(trackStart, trackEnd, track, false);
-    }
-    if (p <= 0) {
-      drawSeg(startLimit, startLimit + 0.01, active, false);
-    } else if (activeEnd > startLimit) {
-      drawSeg(startLimit, activeEnd, active, this.isWavy);
-    }
+    if (trackEnd > trackStart + 0.5) drawSeg(trackStart, trackEnd, track, false, trackTh);
+    if (p <= 0) drawSeg(startLimit, startLimit + 0.01, active, false, th);
+    else if (activeEnd > startLimit) drawSeg(startLimit, activeEnd, active, this.isWavy, th);
     if (stopOn) drawStop(ctx, mapX(stopCenter), cy, stopSize, stop);
   }
 
@@ -641,9 +574,16 @@ export class K3Progress extends K3Element {
   ): void {
     const size = this.circularSizePx;
     const th = devicePixelSnapPx(this.thicknessPx, dpr);
+    const trackTh = devicePixelSnapPx(this.trackThicknessPx, dpr);
     const gap = devicePixelSnapPx(GAP_DP, dpr);
-    const waveLenPx = devicePixelSnapPx(CIRCULAR_WAVE_LEN, dpr);
-    const baseAmp = devicePixelSnapPx(CIRCULAR_WAVE_AMP, dpr);
+    const waveLenPx = devicePixelSnapPx(
+      resolveWaveLength(this.waveLength, 'circular'),
+      dpr,
+    );
+    const baseAmp = devicePixelSnapPx(
+      resolveWaveHeight(this.waveHeight, 'circular'),
+      dpr,
+    );
 
     canvas.width = Math.round(size * dpr);
     canvas.height = Math.round(size * dpr);
@@ -656,39 +596,20 @@ export class K3Progress extends K3Element {
     const { active, track } = this.colors();
     const cx = size / 2;
     const cy = size / 2;
-    const ampFactor = this.isWavy
-      ? this.indeterminate
-        ? 1
-        : indicatorAmplitudeFactor(this.displayProgress)
-      : 0;
-    const amp = baseAmp * ampFactor;
-    const radius = Math.max(1, (size - th) / 2 - (this.isWavy ? baseAmp : 0));
-    const phase = ((now - this.startMs) / 1000) * ((2 * Math.PI) / 1.5);
+    const amp = baseAmp * this.ampAt(this.displayProgress);
+    const maxStroke = Math.max(th, trackTh);
+    const radius = Math.max(1, (size - maxStroke) / 2 - (this.isWavy ? baseAmp : 0));
+    const phase = this.phaseAt(now);
     const circ = 2 * Math.PI * radius;
-    /* Visual 4dp gap between round caps ⇒ arc gap = gap + stroke. */
-    const gapDeg = ((gap + th) / circ) * 360;
+    const gapDeg = ((gap + maxStroke) / circ) * 360;
     const rtl = getComputedStyle(this).direction === 'rtl';
-    /* RTL: mirror sweep direction (grow counter-clockwise from 12 o'clock). */
     const dir = rtl ? -1 : 1;
     const origin = -90;
 
-    /** `sweepMag` is always ≥0; `dir` flips for RTL. */
     const drawActive = (start: number, sweepMag: number, wavyAmp: number) => {
       const sw = sweepMag * dir;
       if (this.isWavy && wavyAmp > 0.05) {
-        drawWavyArc(
-          ctx,
-          cx,
-          cy,
-          radius,
-          start,
-          sw,
-          th,
-          wavyAmp,
-          waveLenPx,
-          phase,
-          active,
-        );
+        drawWavyArc(ctx, cx, cy, radius, start, sw, th, wavyAmp, waveLenPx, phase, active);
       } else {
         drawFlatArc(ctx, cx, cy, radius, start, sw, th, active);
       }
@@ -696,7 +617,7 @@ export class K3Progress extends K3Element {
 
     const drawTrackArc = (start: number, sweepSigned: number) => {
       if (Math.abs(sweepSigned) < 0.5) return;
-      drawFlatArc(ctx, cx, cy, radius, start, sweepSigned, th, track);
+      drawFlatArc(ctx, cx, cy, radius, start, sweepSigned, trackTh, track);
     };
 
     if (this.indeterminate) {
@@ -704,49 +625,32 @@ export class K3Progress extends K3Element {
         ? 0.2
         : ((now - this.startMs) % CIRCULAR_CYCLE_MS) / CIRCULAR_CYCLE_MS;
       const { startAngle, sweep } = circularIndeterminate(cycle);
-      const activeStart = startAngle;
-      const trackStart = activeStart + (sweep + gapDeg) * dir;
-      const trackSweep = (360 - sweep - gapDeg * 2) * dir;
-      drawTrackArc(trackStart, trackSweep);
-      drawActive(activeStart, sweep, amp);
+      drawTrackArc(startAngle + (sweep + gapDeg) * dir, (360 - sweep - gapDeg * 2) * dir);
+      drawActive(startAngle, sweep, amp);
       return;
     }
 
     const p = this.displayProgress;
-    const complete = p >= 0.999;
-
-    if (complete) {
+    if (p >= 0.999) {
       drawActive(origin, 360, amp);
       return;
     }
 
     const sweep = p * 360;
-    if (sweep > 0.5) {
-      drawActive(origin, sweep, amp);
-    }
-    /* Track only on remaining arc — gap after progress and before start. */
-    const trackStart = origin + (sweep + gapDeg) * dir;
+    if (sweep > 0.5) drawActive(origin, sweep, amp);
     const trackSweep = (360 - sweep - gapDeg * 2) * dir;
     if (Math.abs(trackSweep) > 0.5) {
-      drawTrackArc(trackStart, trackSweep);
+      drawTrackArc(origin + (sweep + gapDeg) * dir, trackSweep);
     }
-  }
-
-  private restartLoop(): void {
-    cancelAnimationFrame(this.raf);
-    this.raf = 0;
-    this.startMs = performance.now();
-    this.raf = requestAnimationFrame(this.paint);
   }
 
   private bindRo(): void {
     this.ro?.disconnect();
-    this.ro = new ResizeObserver(() => {
-      cancelAnimationFrame(this.raf);
-      this.raf = requestAnimationFrame(this.paint);
-    });
+    this.ro = new ResizeObserver(() => this.kickPaint());
     this.ro.observe(this);
   }
+
+  /* ── Lifecycle ───────────────────────────────────────────── */
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -757,7 +661,7 @@ export class K3Progress extends K3Element {
     this.active = true;
     this.unobserveActive = observeActiveVisibility(this, this.onActiveChange);
     this.bindRo();
-    this.restartLoop();
+    this.kickPaint(/* restartClock */ true);
   }
 
   override disconnectedCallback(): void {
@@ -766,8 +670,6 @@ export class K3Progress extends K3Element {
     this.unobserveActive = null;
     this.ro?.disconnect();
     this.ro = null;
-    this.waveAbort?.abort();
-    this.waveAbort = null;
     this.removeEventListener('slotchange', this.syncSlots, true);
     if (this.seekBound) {
       this.removeEventListener('pointerdown', this.onSeekPointerDown);
@@ -783,20 +685,25 @@ export class K3Progress extends K3Element {
   override firstUpdated(): void {
     this.syncSlots();
     this.syncSeekBindings();
-    if (this.isOscillation && this.src.trim()) void this.loadOscillationPcm();
-    this.restartLoop();
+    this.kickPaint(/* restartClock */ true);
   }
 
   override willUpdate(changed: PropertyValues): void {
+    if (changed.has('shape') && this.shape !== 'flat' && this.shape !== 'wavy') {
+      this.shape = 'flat';
+    }
+    if (
+      changed.has('waveDirection') &&
+      this.waveDirection !== 'forward' &&
+      this.waveDirection !== 'reverse'
+    ) {
+      this.waveDirection = 'forward';
+    }
     if (changed.has('wavy') && this.wavy && this.shape !== 'wavy') {
       this.shape = 'wavy';
     } else if (changed.has('shape') && this.shape === 'wavy' && !this.wavy) {
       this.wavy = true;
-    } else if (
-      changed.has('shape') &&
-      (this.shape === 'flat' || this.shape === 'oscillation') &&
-      this.wavy
-    ) {
+    } else if (changed.has('shape') && this.shape === 'flat' && this.wavy) {
       this.wavy = false;
     }
   }
@@ -810,54 +717,42 @@ export class K3Progress extends K3Element {
     ) {
       this.syncSeekBindings();
     }
-    if (
-      (changed.has('shape') || changed.has('src') || changed.has('variant')) &&
-      this.isOscillation
-    ) {
-      void this.loadOscillationPcm();
+    if (this.dragging && changed.has('value')) return;
+
+    const paintKeys = [
+      'value',
+      'max',
+      'indeterminate',
+      'variant',
+      'shape',
+      'wavy',
+      'thickness',
+      'trackThickness',
+      'waveLength',
+      'waveHeight',
+      'waveSpeed',
+      'waveDirection',
+      'incremental',
+      'size',
+      'showStop',
+    ] as const;
+    if (!paintKeys.some((k) => changed.has(k))) return;
+
+    if (changed.has('variant') && this.variant === 'linear' && this.canvas) {
+      this.resetCanvasBox(this.canvas, true);
     }
-    if (changed.has('shape') && this.shape !== 'oscillation') {
-      this.waveAbort?.abort();
-      this.pcmPeaks = new Float32Array(0);
-      this.displayPeaks = new Float32Array(0);
-      this.peaksKey = '';
-    }
-    if (this.dragging && changed.has('value')) {
-      /* Ignore external value while the user is scrubbing. */
-      return;
-    }
-    if (
-      changed.has('value') ||
-      changed.has('max') ||
+    const restart =
       changed.has('indeterminate') ||
       changed.has('variant') ||
       changed.has('shape') ||
       changed.has('wavy') ||
-      changed.has('src') ||
-      changed.has('thickness') ||
-      changed.has('size') ||
-      changed.has('showStop')
-    ) {
-      if (changed.has('variant') && this.variant === 'linear' && this.canvas) {
-        this.resetCanvasBox(this.canvas, true);
-      }
-      if (
-        changed.has('indeterminate') ||
-        changed.has('variant') ||
-        changed.has('shape') ||
-        changed.has('wavy') ||
-        changed.has('size')
-      ) {
-        this.restartLoop();
-      } else {
-        cancelAnimationFrame(this.raf);
-        this.raf = requestAnimationFrame(this.paint);
-      }
-    }
+      changed.has('waveSpeed') ||
+      changed.has('waveDirection') ||
+      changed.has('size');
+    this.kickPaint(restart);
   }
 
   override render() {
-    /* Guard null from attribute removal (Lit string converter). */
     const caption = String(this.label ?? '').trim();
     const support = String(this.supportingText ?? '').trim();
     const ariaName = caption || i18n.t('progress.label');
@@ -958,6 +853,12 @@ export class K3Progress extends K3Element {
 }
 
 export default K3Progress;
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'k3-progress': K3Progress;
+  }
+}
 
 if (!customElements.get('k3-progress')) {
   customElements.define('k3-progress', K3Progress);

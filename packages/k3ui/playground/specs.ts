@@ -629,10 +629,13 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'motion', value: 'scaleX spatial-default · state-layer hover' },
   ],
   stepper: [
-    { token: 'orientation', value: 'horizontal · vertical' },
-    { token: 'linear', value: 'block skips until prior steps complete' },
-    { token: 'states', value: 'completed · optional · error · disabled (per step)' },
-    { token: 'pattern', value: 'tablist · tab · tabpanel' },
+    { token: 'orientation', value: 'horizontal · vertical · auto' },
+    { token: 'header-position', value: 'above · below (horizontal)' },
+    { token: 'label-position', value: 'end · below (horizontal)' },
+    { token: 'linear', value: 'order + form validity · editable return' },
+    { token: 'states', value: 'completed · optional · editable · invalid · disabled' },
+    { token: 'pattern', value: 'tablist · tab · tabpanel · for→panel' },
+    { token: 'actions', value: 'k3-stepper-next · previous · reset' },
   ],
   tree: [
     { token: 'selection', value: 'none · single · multiple' },

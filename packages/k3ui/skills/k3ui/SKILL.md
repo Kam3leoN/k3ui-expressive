@@ -1,0 +1,154 @@
+---
+name: k3ui
+description: >-
+  Build and edit UIs with the k3ui Material 3 Expressive web-component library
+  (Lit custom elements, design tokens, K3UI.init). Use when installing or
+  configuring k3ui, writing <k3-*> markup, theming with seeds/tokens, choosing
+  full vs lazy vs pack bundles, pairing with k3ux, or contributing components /
+  playground demos in the k3-expressive monorepo.
+---
+
+# k3ui — Agent skill
+
+Material 3 Expressive for the web (Lit custom elements). Not a CSS framework of
+utility classes alone: you compose **tags** (`<k3-button>`, `<k3-dialog>`, …)
+after `K3UI.init()`.
+
+Companion package **`k3ux`** = decorative UX (confetti, holo cards, charts…).
+Keep UI in `k3ui`; effects in `k3ux`.
+
+## Quick start (consumer app)
+
+```bash
+npm i k3ui
+# optional: npm i k3ux
+```
+
+```ts
+import { K3UI } from 'k3ui';
+import 'k3ui/k3ui.css';
+
+await K3UI.init({
+  locale: 'fr-FR',
+  direction: 'ltr',
+  theme: {
+    seed: '#00639B',
+    mode: 'system',       // light | dark | system | auto
+    variant: 'expressive',
+    contrast: 'auto',
+    specVersion: '2025',
+    motion: 'expressive',
+  },
+  motion: { reduce: 'system' },
+  interaction: { ripple: true },
+  overlays: { scrollLock: false },
+  components: 'all',      // or 'auto' | ['k3-button', 'k3-dialog']
+});
+```
+
+CDN / drop-in:
+
+```html
+<link rel="stylesheet" href="dist/k3ui.css" />
+<script type="module" src="dist/k3ui.js"></script>
+<k3-button variant="filled">Hello</k3-button>
+```
+
+Skip auto-init: set `window.K3UI_MANUAL = true` before the script, then call
+`K3UI.init()` yourself. `init()` deep-merges on re-entry.
+
+## Bundle choice
+
+| Entry | When |
+| --- | --- |
+| `k3ui` | Full catalog in one JS — simplest |
+| `k3ui/lazy` | Base + per-component chunks; default `components: 'auto'` |
+| `import 'k3ui/components/k3-select'` | Bundler tree-shake / explicit |
+| Custom pack (`build:pack` / pack.html) | Fixed subset, one file + same CSS |
+
+Prefer **`k3ui/lazy` + `components: 'auto'`** for product apps. Use a pack only when
+you know the closed set of tags.
+
+Catalog metadata: `k3ui/components.json` (tag → file, deps, gzip).
+
+## Markup rules (hard)
+
+1. **Custom elements**, not BEM clones of M3 — `<k3-dialog>`, `.show()` / `.hide()`.
+2. **Icons** — Material Symbols ligatures only, Translate-safe:
+
+```html
+<span class="ms notranslate" translate="no" lang="zxx"
+  data-k3-icon="favorite" aria-hidden="true"></span>
+```
+
+Never put raw ligature text as `textContent` without `data-k3-icon`. In the
+playground subset, every new icon must be registered (see contributing ref).
+
+3. **Form controls** (`k3-text-field`, `k3-textarea`, `k3-select`, …) are
+   form-associated — native `FormData`, `required`, `checkValidity()`, etc.
+4. **Overlays** — modal dialog/sheet trap focus, Escape closes top-most unless a
+   child calls `preventDefault()`. Closed panels are `inert`.
+5. **Lifecycle events** — `k3-open-start|end`, `k3-close-start|end` (cancel on `*-start`).
+6. **Tokens** — spacing/color/elevation/type via `--k3-sys-*` / `--k3-layout-*`.
+   Do not hardcode `8px`/`16px`/`24px` or ad-hoc shadows.
+
+## Minimal patterns
+
+```html
+<k3-button variant="filled">Save</k3-button>
+<k3-button variant="tonal">Tonal</k3-button>
+<k3-button variant="outlined">Outlined</k3-button>
+<k3-button variant="text">Text</k3-button>
+
+<k3-dialog id="dlg" headline="Confirm">
+  <p>Discard draft?</p>
+  <k3-button slot="actions" variant="text" data-k3-dialog-close>Cancel</k3-button>
+  <k3-button slot="actions" variant="filled">Discard</k3-button>
+</k3-dialog>
+```
+
+```ts
+document.querySelector('#dlg')?.show();
+K3UI.snackbar.show({ message: 'Saved', action: { label: 'Undo', onClick() {} } });
+```
+
+Sizes (API): `xs` · `sm` · `md` · `lg` · `xl` only — never invent `xxs`/`xxl`.
+FAB icon-only uses `default` · `medium` · `large` (separate ladder).
+
+## Layout (apps & playground)
+
+- Grid tracks: `repeat(var(--k3-layout-columns), minmax(0, 1fr))`
+- Gutter: `var(--k3-layout-gutter)` (= 8dp) — not `1.5rem` / `max(10px, …)`
+- Helpers: `.k3-layout-grid`, `.k3-demo-cols-2|3|4`, `.k3-container`
+- Scrollports: always `.k3-scroll` (never naked Windows scrollbar). If
+  `border-radius` > 0 → set `--k3-scroll-track-inset` ≥ that radius.
+- Floating UI (tooltips, volume bars): top-layer (`popover`) or `position: fixed`
+  via `getBoundingClientRect` — never clip under `overflow: hidden` ancestors.
+
+## Theming
+
+- Seed + `variant` (`expressive` default) + `specVersion` (`2025` default).
+- Runtime: `K3UI.theme` / `<k3-theme>`. Prefer `theme.apply` path for dynamic color.
+- CSS roles live under `--k3-sys-color-*`. Elevation: `--k3-sys-elevation-level0…5`.
+
+## Progressive disclosure
+
+Read only what the task needs:
+
+- [components.md](components.md) — tag catalog by family + common deps
+- [patterns.md](patterns.md) — init variants, lazy, forms, overlays, snackbar/toast
+- [contributing.md](contributing.md) — monorepo layout, playground demos, icons subset, tests
+
+Repo rules (always-on in this workspace): `.cursor/rules/*.mdc`
+(layout, demos, icons, scrollbar, sizes, M3 styles, tests).
+
+## Do / don’t
+
+| Do | Don’t |
+| --- | --- |
+| `K3UI.init` then `<k3-*>` | Invent React wrappers as the default API |
+| `data-k3-icon` + `notranslate` | Ligature as plain text / Google Fonts CDN in playground |
+| Tokenized spacing & elevation | Magic rem gaps / box-shadow hex |
+| `k3-scroll` on overflow | Native `overflow: auto` alone |
+| Register deps via registry / lazy | Assume a pack contains every tag |
+| Put effects in `k3ux` | Stuff confetti/holo into `k3ui` |

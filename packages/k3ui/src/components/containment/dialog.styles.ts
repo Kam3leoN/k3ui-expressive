@@ -242,7 +242,8 @@ export const dialogStyles: CSSResultGroup = [
         box-sizing: border-box;
         padding-block: 1rem; /* 16 — title ↔ body */
         padding-inline: 1.5rem; /* 24 */
-        font-size: var(--k3-sys-typescale-body-medium-size, 0.875rem);
+        font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+        line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
         color: var(--k3-sys-color-on-surface-variant);
       }
       .panel.fullscreen .body-inner {

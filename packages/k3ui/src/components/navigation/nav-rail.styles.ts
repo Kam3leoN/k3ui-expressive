@@ -4,16 +4,17 @@ import { css, type CSSResultGroup } from 'lit';
  * k3-nav-rail styles — M3 Expressive.
  *
  * Motion:
- * - **expand** — expressive spatial overshoot (Android rail ChangeBounds)
- * - **collapse** — emphasized decelerate (no bounce)
+ * - **modal expand/collapse** — host stays compact (no content push); absolute
+ *   `.rail` overlays surface + content + app bar and springs its **width**
+ *   (spatial overshoot both ways). Not scaleX.
+ * - **standard / xr expand** — host width spring (spatial overshoot)
  * - **effects default** — opacities (labels / crossfades)
  *
  * Collapsed baseline = everything centered in the compact content track.
  * Expand keeps that same X (offsets stay on the compact track) so icons do
  * not slide — the rail grows and row labels reveal beside the pill.
- * Modal chrome only while expanded (compact = straight end edge).
  * Fluid scheme: the opening edge curves during the width flight (see
- * nav-rail-curve.ts) instead of a scale jelly.
+ * nav-rail-curve.ts).
  *
  * @see https://m3.material.io/components/navigation-rail/guidelines
  * @see https://m3.material.io/styles/motion/overview/how-it-works
@@ -66,19 +67,27 @@ export const navRailStyles: CSSResultGroup = css`
     --k3-nav-rail-item-gap: var(--k3-sys-spacing-space50, 0.25rem); /* 4dp */
     --k3-nav-rail-item-min-height: 4rem; /* 64dp collapsed */
     --k3-nav-rail-motion: var(--k3-sys-motion-duration-spatial-default, 500ms);
-    /* Collapse destination — decelerate, no overshoot */
-    /* Collapse — soft decelerate (no overshoot); scheme-aware under fluid/standard */
+    /*
+     * Collapse destination — same spatial overshoot as expand (elastic settle).
+     * CSS uses the post-change easing, so compact→large and large→compact both
+     * bounce at end of travel (scheme remaps under fluid / standard).
+     */
     --k3-nav-rail-ease: var(
-      --k3-sys-motion-easing-effects,
-      var(--k3-sys-motion-easing-emphasized-decelerate, cubic-bezier(0.05, 0.7, 0.1, 1))
+      --k3-sys-motion-easing-spatial,
+      var(--k3-sys-motion-easing-expressive-spatial, cubic-bezier(0.38, 1.21, 0.22, 1))
     );
     --k3-nav-rail-effects: var(--k3-sys-motion-duration-effects-default, 200ms)
       var(
         --k3-sys-motion-easing-effects,
         var(--k3-sys-motion-easing-expressive-effects)
       );
-    background: transparent;
-    transition: width var(--k3-nav-rail-motion) var(--k3-nav-rail-ease);
+    /* Standard/xr column fill — modal host is transparent (see below) */
+    background: var(--k3-nav-rail-bg, var(--k3-sys-color-surface));
+    align-self: stretch;
+    min-height: 100%;
+    transition:
+      width var(--k3-nav-rail-motion) var(--k3-nav-rail-ease),
+      background-color var(--k3-nav-rail-motion) var(--k3-nav-rail-ease);
   }
 
   /* Optional narrow collapsed (80dp) — md.comp.nav-rail.collapsed.narrow */
@@ -98,8 +107,7 @@ export const navRailStyles: CSSResultGroup = css`
     --k3-nav-rail-item-min-height: 3.5rem; /* 56dp */
     /*
      * Expand destination — Android expressive spatial overshoot
-     * PathInterpolator(0.38, 1.21, 0.22, 1). CSS uses the post-change
-     * transition, so expand bounces; collapse stays on compact decelerate.
+     * PathInterpolator(0.38, 1.21, 0.22, 1). Same spring as collapse.
      */
     --k3-nav-rail-ease: var(
       --k3-sys-motion-easing-spatial,
@@ -127,6 +135,7 @@ export const navRailStyles: CSSResultGroup = css`
     border-start-end-radius: var(--k3-nav-rail-radius, 0);
     border-end-start-radius: var(--k3-nav-rail-radius, 0);
     border-end-end-radius: var(--k3-nav-rail-radius, 0);
+    /* Same tokens as host width — radii ease during the open/close spring */
     transition:
       background-color var(--k3-nav-rail-motion) var(--k3-nav-rail-ease),
       border-start-start-radius var(--k3-nav-rail-motion) var(--k3-nav-rail-ease),
@@ -150,27 +159,98 @@ export const navRailStyles: CSSResultGroup = css`
   }
 
   /*
-   * Modal expanded only — flush start, end-side corners.
-   * Compact stays non-modal (straight end); longhands ease 28→0 with width.
+   * Modal — overlay (no scrim, no grid push).
+   * Host stays compact + transparent; absolute .rail paints over full-bleed
+   * content and springs width (+ end radii) with spatial overshoot.
    */
+  :host(:is([layout='modal'], [appearance='modal'])) {
+    --k3-nav-rail-overlay-width: clamp(
+      var(--k3-nav-rail-expanded-min),
+      var(--k3-nav-rail-expanded),
+      var(--k3-nav-rail-expanded-max)
+    );
+    --k3-nav-rail-flight-from: var(--k3-nav-rail-compact);
+    --k3-nav-rail-modal-end-radius: var(
+      --k3-nav-rail-radius,
+      var(--k3-sys-shape-corner-extra-large, 1.75rem)
+    );
+    width: var(--k3-nav-rail-compact);
+    --k3-nav-rail-width: var(--k3-nav-rail-compact);
+    overflow: visible;
+    background: transparent;
+    transition: none;
+  }
+  :host(:is([layout='modal'], [appearance='modal'])[narrow]) {
+    --k3-nav-rail-flight-from: var(--k3-nav-rail-narrow);
+    width: var(--k3-nav-rail-narrow);
+    --k3-nav-rail-width: var(--k3-nav-rail-narrow);
+  }
   :host(
-    :is([layout='modal'], [appearance='modal']):is(
-        [size='large'],
-        [expanded],
-        [mode='expanded']
-      )
-  )
+      :is([layout='modal'], [appearance='modal']):is(
+          [size='large'],
+          [expanded],
+          [mode='expanded'],
+          [data-collapsing],
+          [data-expanding]
+        )
+    ) {
+    width: var(--k3-nav-rail-flight-from);
+    --k3-nav-rail-width: var(--k3-nav-rail-flight-from);
+    --k3-nav-rail-item-min-height: 3.5rem;
+    background: transparent;
+  }
+  :host(
+      :is([layout='modal'], [appearance='modal']):is(
+          [size='large'],
+          [expanded],
+          [mode='expanded'],
+          [data-collapsing],
+          [data-expanding]
+        )
+    )
     .rail {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--k3-nav-rail-overlay-width);
+    height: 100%;
+    min-height: 100%;
+    z-index: 2;
+    overflow: hidden;
     background: var(--k3-nav-rail-bg, var(--k3-sys-color-surface-container));
-    border-start-end-radius: var(
-      --k3-nav-rail-radius,
-      var(--k3-sys-shape-corner-extra-large, 1.75rem)
-    );
-    border-end-end-radius: var(
-      --k3-nav-rail-radius,
-      var(--k3-sys-shape-corner-extra-large, 1.75rem)
-    );
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: var(--k3-nav-rail-modal-end-radius);
+    border-end-end-radius: var(--k3-nav-rail-modal-end-radius);
     box-shadow: var(--k3-nav-rail-elevation, var(--k3-sys-elevation-level1));
+    transition:
+      width var(--k3-nav-rail-motion) var(--k3-nav-rail-ease),
+      background-color var(--k3-nav-rail-motion) var(--k3-nav-rail-ease),
+      border-start-end-radius var(--k3-nav-rail-motion) var(--k3-nav-rail-ease),
+      border-end-end-radius var(--k3-nav-rail-motion) var(--k3-nav-rail-ease),
+      box-shadow var(--k3-nav-rail-motion) var(--k3-nav-rail-ease);
+  }
+  /* Tuck: compact width + square end → release springs to overlay + XL together */
+  :host(
+      :is([layout='modal'], [appearance='modal']):is([data-expanding], [data-collapsing])
+    )
+    .rail {
+    width: var(--k3-nav-rail-flight-from);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  :host(
+      :is([layout='modal'], [appearance='modal']):is([data-expanding], [data-collapsing])
+    )
+    .destinations,
+  :host(
+      :is([layout='modal'], [appearance='modal']):is([data-expanding], [data-collapsing])
+    )
+    .trailing {
+    min-width: calc(
+      var(--k3-nav-rail-overlay-width) - 2 * var(--k3-nav-rail-pad-inline)
+    );
+    box-sizing: border-box;
   }
 
   /*
@@ -518,6 +598,20 @@ export const navRailStyles: CSSResultGroup = css`
     isolation: isolate;
     overflow: visible;
   }
+  /* Modal overlay: keep absolute + clip even while the fluid edge runs */
+  :host(
+      [data-curve]:is([layout='modal'], [appearance='modal']):is(
+          [size='large'],
+          [expanded],
+          [mode='expanded'],
+          [data-collapsing],
+          [data-expanding]
+        )
+    )
+    .rail {
+    position: absolute;
+    overflow: hidden;
+  }
   :host([data-curve]) .edge {
     opacity: 1;
   }
@@ -529,6 +623,18 @@ export const navRailStyles: CSSResultGroup = css`
     .toggle-icon,
     .fab {
       transition: none;
+    }
+    :host(
+        :is([layout='modal'], [appearance='modal']):is(
+            [size='large'],
+            [expanded],
+            [mode='expanded'],
+            [data-collapsing],
+            [data-expanding]
+          )
+      )
+      .rail {
+      transition: none !important;
     }
     .edge {
       opacity: 0 !important;
