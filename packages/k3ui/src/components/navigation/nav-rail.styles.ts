@@ -10,9 +10,9 @@ import { css, type CSSResultGroup } from 'lit';
  * - **standard / xr expand** — host width spring (spatial overshoot)
  * - **effects default** — opacities (labels / crossfades)
  *
- * Collapsed baseline = everything centered in the compact content track.
- * Expand keeps that same X (offsets stay on the compact track) so icons do
- * not slide — the rail grows and row labels reveal beside the pill.
+ * Collapsed baseline = compact-track inset (same X as expand / morph). Toggle,
+ * FAB, and destinations stay pinned to that inset at rest so settle never
+ * re-centers. The rail grows on expand; row labels reveal beside the pill.
  * Fluid scheme: the opening edge curves during the width flight (see
  * nav-rail-curve.ts).
  *
@@ -160,8 +160,10 @@ export const navRailStyles: CSSResultGroup = css`
 
   /*
    * Modal — overlay (no scrim, no grid push).
-   * Host stays compact + transparent; absolute .rail paints over full-bleed
-   * content and springs width (+ end radii) with spatial overshoot.
+   * Host stays compact + transparent. Absolute '.rail' ALWAYS paints the
+   * chrome (collapsed + expanded) so settle never drops to in-flow
+   * surface/#fff or changes overflow/width model (that looked like a
+   * micro widen + white flash). Width springs compact ↔ overlay.
    */
   :host(:is([layout='modal'], [appearance='modal'])) {
     --k3-nav-rail-overlay-width: clamp(
@@ -185,34 +187,17 @@ export const navRailStyles: CSSResultGroup = css`
     width: var(--k3-nav-rail-narrow);
     --k3-nav-rail-width: var(--k3-nav-rail-narrow);
   }
-  :host(
-      :is([layout='modal'], [appearance='modal']):is(
-          [size='large'],
-          [expanded],
-          [mode='expanded'],
-          [data-collapsing],
-          [data-expanding]
-        )
-    ) {
-    width: var(--k3-nav-rail-flight-from);
-    --k3-nav-rail-width: var(--k3-nav-rail-flight-from);
-    --k3-nav-rail-item-min-height: 3.5rem;
-    background: transparent;
-  }
-  :host(
-      :is([layout='modal'], [appearance='modal']):is(
-          [size='large'],
-          [expanded],
-          [mode='expanded'],
-          [data-collapsing],
-          [data-expanding]
-        )
-    )
-    .rail {
+  /*
+   * Always-absolute compact chrome — same surface-container + overflow +
+   * width token as the end of collapse flight (no settle mode switch).
+   * Item min-height follows size (compact 64 / large 56) — do NOT keep 56dp
+   * under data-collapsing or destinations jump 56→64 at settle.
+   */
+  :host(:is([layout='modal'], [appearance='modal'])) .rail {
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
-    width: var(--k3-nav-rail-overlay-width);
+    width: var(--k3-nav-rail-flight-from);
     height: 100%;
     min-height: 100%;
     z-index: 2;
@@ -220,8 +205,8 @@ export const navRailStyles: CSSResultGroup = css`
     background: var(--k3-nav-rail-bg, var(--k3-sys-color-surface-container));
     border-start-start-radius: 0;
     border-end-start-radius: 0;
-    border-start-end-radius: var(--k3-nav-rail-modal-end-radius);
-    border-end-end-radius: var(--k3-nav-rail-modal-end-radius);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
     box-shadow: var(--k3-nav-rail-elevation, var(--k3-sys-elevation-level1));
     transition:
       width var(--k3-nav-rail-motion) var(--k3-nav-rail-ease),
@@ -230,7 +215,20 @@ export const navRailStyles: CSSResultGroup = css`
       border-end-end-radius var(--k3-nav-rail-motion) var(--k3-nav-rail-ease),
       box-shadow var(--k3-nav-rail-motion) var(--k3-nav-rail-ease);
   }
-  /* Tuck: compact width + square end → release springs to overlay + XL together */
+  /* Expanded rest — overlay width + end radii (not while tucked morphing) */
+  :host(
+      :is([layout='modal'], [appearance='modal']):is(
+          [size='large'],
+          [expanded],
+          [mode='expanded']
+        ):not([data-collapsing]):not([data-expanding])
+    )
+    .rail {
+    width: var(--k3-nav-rail-overlay-width);
+    border-start-end-radius: var(--k3-nav-rail-modal-end-radius);
+    border-end-end-radius: var(--k3-nav-rail-modal-end-radius);
+  }
+  /* Tuck: compact width + square end (expand start / collapse flight) */
   :host(
       :is([layout='modal'], [appearance='modal']):is([data-expanding], [data-collapsing])
     )
@@ -239,14 +237,13 @@ export const navRailStyles: CSSResultGroup = css`
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
-  :host(
-      :is([layout='modal'], [appearance='modal']):is([data-expanding], [data-collapsing])
-    )
-    .destinations,
-  :host(
-      :is([layout='modal'], [appearance='modal']):is([data-expanding], [data-collapsing])
-    )
-    .trailing {
+  /*
+   * Expand tuck only — lock destinations to overlay width so release does not
+   * reflow. Collapse must NOT lock: items are compact-track pinned, and dropping
+   * the lock at settle was a visible horizontal recalibrate of icons/labels.
+   */
+  :host(:is([layout='modal'], [appearance='modal'])[data-expanding]) .destinations,
+  :host(:is([layout='modal'], [appearance='modal'])[data-expanding]) .trailing {
     min-width: calc(
       var(--k3-nav-rail-overlay-width) - 2 * var(--k3-nav-rail-pad-inline)
     );
@@ -339,19 +336,21 @@ export const navRailStyles: CSSResultGroup = css`
   }
 
   /*
-   * Toggle (menu_open) — truly centered when collapsed (same axis as items).
-   * Expanded / morph: pin to compact track so it does not slide with width.
+   * Toggle (menu_open) — always pinned to the compact-track inset (same X
+   * collapsed, expanded, and during morph). Switching margin-inline:auto ↔
+   * inset at settle caused a visible micro-retract of the control.
    */
   .toggle {
     display: none;
     place-items: center;
     place-content: center;
-    align-self: center;
+    align-self: flex-start;
     box-sizing: border-box;
     width: var(--k3-nav-rail-toggle-size);
     height: var(--k3-nav-rail-toggle-size);
     margin-block-end: 0.25rem;
-    margin-inline: auto;
+    margin-inline-start: var(--k3-nav-rail-center-toggle);
+    margin-inline-end: 0;
     padding: 0;
     border: 0;
     border-radius: var(--k3-sys-shape-corner-full, 999px);
@@ -360,20 +359,6 @@ export const navRailStyles: CSSResultGroup = css`
     cursor: pointer;
     font: inherit;
     perspective: 2.5rem;
-  }
-  :host(
-      :is(
-        [size='large'],
-        [expanded],
-        [mode='expanded'],
-        [data-collapsing],
-        [data-expanding]
-      )
-    )
-    .toggle {
-    align-self: flex-start;
-    margin-inline-start: var(--k3-nav-rail-center-toggle);
-    margin-inline-end: 0;
   }
   :host([collapsible]) .toggle {
     display: grid;
@@ -405,8 +390,8 @@ export const navRailStyles: CSSResultGroup = css`
   }
 
   /*
-   * Header FAB — centered when collapsed; pinned to compact track when expanded
-   * (same expand baseline as toggle / destinations).
+   * Header FAB — always pinned to the compact-track inset (collapsed =
+   * expanded baseline). Avoids justify-items:center → start snap at settle.
    */
   .fab {
     display: none;
@@ -414,39 +399,15 @@ export const navRailStyles: CSSResultGroup = css`
     margin-bottom: 0.75rem;
     box-sizing: border-box;
     min-height: var(--k3-nav-rail-fab-size);
-    padding-inline: 0;
+    padding-inline-start: var(--k3-nav-rail-center-fab);
+    padding-inline-end: 0;
   }
   .fab.has {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
-    justify-items: center;
-    align-items: center;
-  }
-  :host(
-      :is(
-        [size='large'],
-        [expanded],
-        [mode='expanded'],
-        [data-collapsing],
-        [data-expanding]
-      )
-    )
-    .fab {
-    padding-inline-start: var(--k3-nav-rail-center-fab);
-    padding-inline-end: 0;
-  }
-  :host(
-      :is(
-        [size='large'],
-        [expanded],
-        [mode='expanded'],
-        [data-collapsing],
-        [data-expanding]
-      )
-    )
-    .fab.has {
     justify-items: start;
+    align-items: center;
   }
 
   ::slotted(k3-fab),
@@ -454,52 +415,10 @@ export const navRailStyles: CSSResultGroup = css`
   ::slotted(k3-extended-fab),
   ::slotted(.rail-fab-extended) {
     grid-area: 1 / 1;
-    justify-self: center;
+    justify-self: start;
     display: inline-flex !important;
     box-sizing: border-box !important;
     margin-inline-start: 0;
-  }
-  :host(
-      :is(
-        [size='large'],
-        [expanded],
-        [mode='expanded'],
-        [data-collapsing],
-        [data-expanding]
-      )
-    )
-    ::slotted(k3-fab),
-  :host(
-      :is(
-        [size='large'],
-        [expanded],
-        [mode='expanded'],
-        [data-collapsing],
-        [data-expanding]
-      )
-    )
-    ::slotted(.rail-fab-compact),
-  :host(
-      :is(
-        [size='large'],
-        [expanded],
-        [mode='expanded'],
-        [data-collapsing],
-        [data-expanding]
-      )
-    )
-    ::slotted(k3-extended-fab),
-  :host(
-      :is(
-        [size='large'],
-        [expanded],
-        [mode='expanded'],
-        [data-collapsing],
-        [data-expanding]
-      )
-    )
-    ::slotted(.rail-fab-extended) {
-    justify-self: start;
   }
 
   /* Prefer extended morph — hide icon-only twin when both are slotted */
@@ -598,17 +517,8 @@ export const navRailStyles: CSSResultGroup = css`
     isolation: isolate;
     overflow: visible;
   }
-  /* Modal overlay: keep absolute + clip even while the fluid edge runs */
-  :host(
-      [data-curve]:is([layout='modal'], [appearance='modal']):is(
-          [size='large'],
-          [expanded],
-          [mode='expanded'],
-          [data-collapsing],
-          [data-expanding]
-        )
-    )
-    .rail {
+  /* Modal: .rail is always absolute + clipped — keep that under fluid curve */
+  :host([data-curve]:is([layout='modal'], [appearance='modal'])) .rail {
     position: absolute;
     overflow: hidden;
   }
@@ -624,16 +534,7 @@ export const navRailStyles: CSSResultGroup = css`
     .fab {
       transition: none;
     }
-    :host(
-        :is([layout='modal'], [appearance='modal']):is(
-            [size='large'],
-            [expanded],
-            [mode='expanded'],
-            [data-collapsing],
-            [data-expanding]
-          )
-      )
-      .rail {
+    :host(:is([layout='modal'], [appearance='modal'])) .rail {
       transition: none !important;
     }
     .edge {

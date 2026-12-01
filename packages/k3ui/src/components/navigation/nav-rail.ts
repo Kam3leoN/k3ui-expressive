@@ -210,28 +210,33 @@ export class K3NavRail extends K3Element {
   }
 
   /**
-   * Finish collapse: flip to vertical while 'data-collapsing' still holds the
-   * tucked geometry, wait for Lit to reflect 'layout', then clear the flag —
-   * avoids one frame of horizontal padding/shell (vertical jump).
+   * Finish collapse: drop morph flags + flip to vertical in one synchronous
+   * turn (force 'layout' attribute for CSS). No await between steps — an
+   * intermediate paint of vertical + modal destinations min-width (overlay)
+   * recentered icons outside the compact clip, then snapped back (micro
+   * retract). Item CSS keeps compact-track inset in both layouts so the flip
+   * is a no-op geometrically.
    */
   private settleCollapse(): void {
     if (!this.collapsing) return;
     this.removeEventListener('transitionend', this.onWidthTransitionEnd);
     this.clearCollapseTimer();
-    void this.finishCollapseLayout();
+    this.finishCollapseLayout();
   }
 
-  private async finishCollapseLayout(): Promise<void> {
-    if (!this.isExpanded()) {
-      this.syncItemLayout();
-      await this.waitNavItemsPainted();
-    }
+  private finishCollapseLayout(): void {
     if (this.isExpanded()) return;
     this.collapsing = false;
     this.removeAttribute('data-collapsing');
     this.removeAttribute('data-stack-in');
     this.removeAttribute('data-morphing');
-    this.syncItemLayout();
+    /* Sync layout attr before yield — Lit reflect is async; CSS needs it now. */
+    for (const el of queryNavItemsForLayout(this)) {
+      el.layout = 'vertical';
+      el.setAttribute('layout', 'vertical');
+      el.toggleAttribute('data-rail', true);
+    }
+    this.syncItemMorphFlags();
   }
 
   /**
