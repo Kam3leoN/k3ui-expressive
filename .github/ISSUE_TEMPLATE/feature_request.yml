@@ -1,0 +1,38 @@
+name: Feature request
+description: Propose an enhancement or new component behavior
+title: '[feature] '
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to build? Link M3 guidance if relevant.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - component API
+        - tokens / theme
+        - playground / docs
+        - tooling (eslint, ide, mcp)
+        - framework bindings
+        - other
+
+  - type: checkboxes
+    id: willing
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to open a PR for this

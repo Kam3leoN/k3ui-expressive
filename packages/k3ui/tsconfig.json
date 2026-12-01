@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "paths": {
+      "@k3ui/*": ["./src/*"],
+      "k3ux": ["./types/k3ux-peer.d.ts"]
+    },
+    "types": ["vitest/globals", "node"]
+  },
+  "include": [
+    "src",
+    "tests",
+    "playground",
+    "types",
+    "scripts",
+    "vite.config.ts",
+    "vite.lazy.config.ts",
+    "vite.es.config.ts",
+    "vitest.config.ts"
+  ],
+  "exclude": ["dist", "node_modules", ".temp", "scripts/gen-default-theme-entry.ts"]
+}

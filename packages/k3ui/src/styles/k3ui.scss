@@ -1,0 +1,329 @@
+@use '../tokens/color';
+@use '../tokens/m2-palette';
+@use '../tokens/type';
+@use '../tokens/shape';
+@use '../tokens/spacing';
+@use '../tokens/elevation';
+@use '../tokens/motion';
+@use '../tokens/icons';
+@use '../tokens/layout';
+@use '../tokens/table';
+@use '../tokens/scrollbar';
+@use '../tokens/helpers' as k3-helpers;
+
+/* Fonts are shipped separately (dist/fonts) — import k3ui/fonts-ui.css or
+   k3ui/fonts.css so woff2 stay external and k3ui.css stays lean. */
+@import 'tailwindcss';
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--k3-ref-typeface-plain);
+    /* Default reading size — body-large (16) matches M3 docs / card surface prose */
+    font-size: var(--k3-sys-typescale-body-large-size);
+    line-height: var(--k3-sys-typescale-body-large-line-height);
+    letter-spacing: var(--k3-sys-typescale-body-large-tracking);
+    background: var(--k3-sys-color-background);
+    color: var(--k3-sys-color-on-background);
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--k3-ref-typeface-code);
+  }
+
+  [density='compact'] {
+    --k3-sys-touch-target: 2.5rem;
+  }
+
+  /*
+   * Fab-menu expansion / overlay conceal — peers on the overlay trajectory.
+   * z-index sink keeps mid-fade chrome under the modal sheet (≥1200).
+   * Nav-rail / nav-bar FABs are never tagged (see fab-visibility).
+   */
+  [data-k3-fab-menu-concealed],
+  [data-k3-overlay-concealed] {
+    z-index: 1 !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: scale(0.8);
+    transition:
+      opacity var(--k3-sys-motion-duration-short4, 200ms)
+        var(--k3-sys-motion-easing-effects, cubic-bezier(0.2, 0, 0, 1)),
+      transform var(--k3-sys-motion-duration-short4, 200ms)
+        var(--k3-sys-motion-easing-effects, cubic-bezier(0.2, 0, 0, 1)),
+      visibility var(--k3-sys-motion-duration-short4, 200ms)
+        var(--k3-sys-motion-easing-effects, cubic-bezier(0.2, 0, 0, 1));
+  }
+}
+
+/* Type-scale utilities — full M3 set */
+@layer utilities {
+  .k3-display-large {
+    font-family: var(--k3-ref-typeface-brand);
+    font-size: var(--k3-sys-typescale-display-large-size);
+    line-height: var(--k3-sys-typescale-display-large-line-height);
+    font-weight: var(--k3-sys-typescale-display-large-weight);
+    letter-spacing: var(--k3-sys-typescale-display-large-tracking);
+  }
+  .k3-display-medium {
+    font-family: var(--k3-ref-typeface-brand);
+    font-size: var(--k3-sys-typescale-display-medium-size);
+    line-height: var(--k3-sys-typescale-display-medium-line-height);
+    font-weight: var(--k3-sys-typescale-display-medium-weight);
+    letter-spacing: var(--k3-sys-typescale-display-medium-tracking);
+  }
+  .k3-display-small {
+    font-family: var(--k3-ref-typeface-brand);
+    font-size: var(--k3-sys-typescale-display-small-size);
+    line-height: var(--k3-sys-typescale-display-small-line-height);
+    font-weight: var(--k3-sys-typescale-display-small-weight);
+    letter-spacing: var(--k3-sys-typescale-display-small-tracking);
+  }
+
+  .k3-headline-large {
+    font-family: var(--k3-ref-typeface-brand);
+    font-size: var(--k3-sys-typescale-headline-large-size);
+    line-height: var(--k3-sys-typescale-headline-large-line-height);
+    font-weight: var(--k3-sys-typescale-headline-large-weight);
+    letter-spacing: var(--k3-sys-typescale-headline-large-tracking);
+  }
+  .k3-headline-medium {
+    font-family: var(--k3-ref-typeface-brand);
+    font-size: var(--k3-sys-typescale-headline-medium-size);
+    line-height: var(--k3-sys-typescale-headline-medium-line-height);
+    font-weight: var(--k3-sys-typescale-headline-medium-weight);
+    letter-spacing: var(--k3-sys-typescale-headline-medium-tracking);
+  }
+  .k3-headline-medium-emphasized {
+    font-family: var(--k3-ref-typeface-brand);
+    font-size: var(--k3-sys-typescale-headline-medium-size);
+    line-height: var(--k3-sys-typescale-headline-medium-line-height);
+    font-weight: var(--k3-sys-typescale-headline-medium-emphasized-weight);
+    letter-spacing: var(--k3-sys-typescale-headline-medium-tracking);
+  }
+  .k3-headline-small {
+    font-family: var(--k3-ref-typeface-brand);
+    font-size: var(--k3-sys-typescale-headline-small-size);
+    line-height: var(--k3-sys-typescale-headline-small-line-height);
+    font-weight: var(--k3-sys-typescale-headline-small-weight);
+    letter-spacing: var(--k3-sys-typescale-headline-small-tracking);
+  }
+
+  .k3-title-large {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-title-large-size);
+    line-height: var(--k3-sys-typescale-title-large-line-height);
+    font-weight: var(--k3-sys-typescale-title-large-weight);
+    letter-spacing: var(--k3-sys-typescale-title-large-tracking);
+  }
+  .k3-title-medium {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-title-medium-size);
+    line-height: var(--k3-sys-typescale-title-medium-line-height);
+    font-weight: var(--k3-sys-typescale-title-medium-weight);
+    letter-spacing: var(--k3-sys-typescale-title-medium-tracking);
+  }
+  .k3-title-small {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-title-small-size);
+    line-height: var(--k3-sys-typescale-title-small-line-height);
+    font-weight: var(--k3-sys-typescale-title-small-weight);
+    letter-spacing: var(--k3-sys-typescale-title-small-tracking);
+  }
+
+  .k3-body-large {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-body-large-size);
+    line-height: var(--k3-sys-typescale-body-large-line-height);
+    font-weight: var(--k3-sys-typescale-body-large-weight);
+    letter-spacing: var(--k3-sys-typescale-body-large-tracking);
+  }
+  .k3-body-medium {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-body-medium-size);
+    line-height: var(--k3-sys-typescale-body-medium-line-height);
+    font-weight: var(--k3-sys-typescale-body-medium-weight);
+    letter-spacing: var(--k3-sys-typescale-body-medium-tracking);
+  }
+  .k3-body-small {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-body-small-size);
+    line-height: var(--k3-sys-typescale-body-small-line-height);
+    font-weight: var(--k3-sys-typescale-body-small-weight);
+    letter-spacing: var(--k3-sys-typescale-body-small-tracking);
+  }
+
+  .k3-label-large {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-label-large-size);
+    line-height: var(--k3-sys-typescale-label-large-line-height);
+    font-weight: var(--k3-sys-typescale-label-large-weight);
+    letter-spacing: var(--k3-sys-typescale-label-large-tracking);
+  }
+  .k3-label-medium {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-label-medium-size);
+    line-height: var(--k3-sys-typescale-label-medium-line-height);
+    font-weight: var(--k3-sys-typescale-label-medium-weight);
+    letter-spacing: var(--k3-sys-typescale-label-medium-tracking);
+  }
+  .k3-label-small {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-label-small-size);
+    line-height: var(--k3-sys-typescale-label-small-line-height);
+    font-weight: var(--k3-sys-typescale-label-small-weight);
+    letter-spacing: var(--k3-sys-typescale-label-small-tracking);
+  }
+
+  /* Emphasized (Expressive) — same metrics, heavier weight token */
+  .k3-display-large-emphasized {
+    font-family: var(--k3-ref-typeface-brand);
+    font-size: var(--k3-sys-typescale-display-large-size);
+    line-height: var(--k3-sys-typescale-display-large-line-height);
+    font-weight: var(--k3-sys-typescale-display-large-emphasized-weight);
+    letter-spacing: var(--k3-sys-typescale-display-large-tracking);
+  }
+  .k3-headline-large-emphasized {
+    font-family: var(--k3-ref-typeface-brand);
+    font-size: var(--k3-sys-typescale-headline-large-size);
+    line-height: var(--k3-sys-typescale-headline-large-line-height);
+    font-weight: var(--k3-sys-typescale-headline-large-emphasized-weight);
+    letter-spacing: var(--k3-sys-typescale-headline-large-tracking);
+  }
+  .k3-headline-small-emphasized {
+    font-family: var(--k3-ref-typeface-brand);
+    font-size: var(--k3-sys-typescale-headline-small-size);
+    line-height: var(--k3-sys-typescale-headline-small-line-height);
+    font-weight: var(--k3-sys-typescale-headline-small-emphasized-weight);
+    letter-spacing: var(--k3-sys-typescale-headline-small-tracking);
+  }
+  .k3-title-large-emphasized {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-title-large-size);
+    line-height: var(--k3-sys-typescale-title-large-line-height);
+    font-weight: var(--k3-sys-typescale-title-large-emphasized-weight);
+    letter-spacing: var(--k3-sys-typescale-title-large-tracking);
+  }
+  .k3-title-medium-emphasized {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-title-medium-size);
+    line-height: var(--k3-sys-typescale-title-medium-line-height);
+    font-weight: var(--k3-sys-typescale-title-medium-emphasized-weight);
+    letter-spacing: var(--k3-sys-typescale-title-medium-tracking);
+  }
+  .k3-title-small-emphasized {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-title-small-size);
+    line-height: var(--k3-sys-typescale-title-small-line-height);
+    font-weight: var(--k3-sys-typescale-title-small-emphasized-weight);
+    letter-spacing: var(--k3-sys-typescale-title-small-tracking);
+  }
+  .k3-body-large-emphasized {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-body-large-size);
+    line-height: var(--k3-sys-typescale-body-large-line-height);
+    font-weight: var(--k3-sys-typescale-body-large-emphasized-weight);
+    letter-spacing: var(--k3-sys-typescale-body-large-tracking);
+  }
+  .k3-body-medium-emphasized {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-body-medium-size);
+    line-height: var(--k3-sys-typescale-body-medium-line-height);
+    font-weight: var(--k3-sys-typescale-body-medium-emphasized-weight);
+    letter-spacing: var(--k3-sys-typescale-body-medium-tracking);
+  }
+  .k3-label-large-emphasized {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-label-large-size);
+    line-height: var(--k3-sys-typescale-label-large-line-height);
+    font-weight: var(--k3-sys-typescale-label-large-emphasized-weight);
+    letter-spacing: var(--k3-sys-typescale-label-large-tracking);
+  }
+  .k3-label-medium-emphasized {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-label-medium-size);
+    line-height: var(--k3-sys-typescale-label-medium-line-height);
+    font-weight: var(--k3-sys-typescale-label-medium-emphasized-weight);
+    letter-spacing: var(--k3-sys-typescale-label-medium-tracking);
+  }
+  .k3-label-small-emphasized {
+    font-family: var(--k3-ref-typeface-plain);
+    font-size: var(--k3-sys-typescale-label-small-size);
+    line-height: var(--k3-sys-typescale-label-small-line-height);
+    font-weight: var(--k3-sys-typescale-label-small-emphasized-weight);
+    letter-spacing: var(--k3-sys-typescale-label-small-tracking);
+  }
+
+  /* Drag affordance — ⋮⋮ grip (Material Symbols: drag_indicator) */
+  .k3-drag-handle {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 1.25rem;
+    height: 1.25rem;
+    overflow: hidden;
+    margin-inline-end: 0.5rem;
+    color: var(--k3-sys-color-on-surface-variant);
+    opacity: 0.72;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    line-height: 1;
+    font-size: 1.125rem;
+    text-transform: none !important;
+  }
+  [dragging] .k3-drag-handle,
+  [dragged] .k3-drag-handle {
+    cursor: grabbing;
+  }
+
+  /*
+   * Sortable landing slot — light DOM only ('data-k3-dnd-surface="light"').
+   * Custom elements: paint in shadow via 'dropSlotStyles' + part="container".
+   * Always use border (not outline) so border-radius is honored.
+   */
+  [data-k3-dnd-surface='light'] {
+    box-sizing: border-box !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+    color: transparent !important;
+    border: 2px dashed var(--k3-sys-color-outline, #79747e) !important;
+    outline: none !important;
+    cursor: grabbing !important;
+  }
+  [data-k3-dnd-surface='light'] > * {
+    visibility: hidden !important;
+  }
+  /* CE host — never draw the dashed rect on the host itself */
+  [data-k3-dnd-slot]:not([data-k3-dnd-surface='light']) {
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* Breakpoints · display · flex · padding · margin · gap · visibility */
+  @include k3-helpers.emit;
+}
+
+@media (forced-colors: active) {
+  :root {
+    --k3-sys-color-outline: CanvasText;
+    --k3-sys-color-primary: Highlight;
+  }
+
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

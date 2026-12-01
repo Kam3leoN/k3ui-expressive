@@ -1,0 +1,215 @@
+{
+  "timestamp": "2026-11-18T14:06:01.284Z",
+  "throttle": 1,
+  "entryPaths": {
+    "button": {
+      "main": "src/components/actions/button.ts",
+      "extra": []
+    },
+    "checkbox": {
+      "main": "src/components/inputs/checkbox.ts",
+      "extra": []
+    },
+    "text-field": {
+      "main": "src/components/inputs/text-field.ts",
+      "extra": []
+    },
+    "list": {
+      "main": "src/components/containment/list.ts",
+      "extra": [
+        "src/components/containment/list-item.ts"
+      ]
+    },
+    "dialog": {
+      "main": "src/components/containment/dialog.ts",
+      "extra": []
+    },
+    "date-picker": {
+      "main": "src/components/pickers/date-picker.ts",
+      "extra": []
+    },
+    "index": {
+      "main": "src/index.ts",
+      "extra": []
+    }
+  },
+  "bundles": {
+    "button": {
+      "minBytes": 47907,
+      "gzip": 14232,
+      "brotli": 12816,
+      "path": "docs/bench/bundles/button.js"
+    },
+    "checkbox": {
+      "minBytes": 33924,
+      "gzip": 11008,
+      "brotli": 9901,
+      "path": "docs/bench/bundles/checkbox.js"
+    },
+    "text-field": {
+      "minBytes": 116868,
+      "gzip": 30096,
+      "brotli": 26121,
+      "path": "docs/bench/bundles/text-field.js"
+    },
+    "list": {
+      "minBytes": 168341,
+      "gzip": 42035,
+      "brotli": 36191,
+      "path": "docs/bench/bundles/list.js"
+    },
+    "dialog": {
+      "minBytes": 104963,
+      "gzip": 29239,
+      "brotli": 25154,
+      "path": "docs/bench/bundles/dialog.js"
+    },
+    "date-picker": {
+      "minBytes": 161844,
+      "gzip": 41808,
+      "brotli": 35985,
+      "path": "docs/bench/bundles/date-picker.js"
+    },
+    "index": {
+      "minBytes": 1560572,
+      "gzip": 378829,
+      "brotli": 287398,
+      "path": "docs/bench/bundles/index.js"
+    }
+  },
+  "runtime": {
+    "button": {
+      "passes": 7,
+      "render": {
+        "medianMs": 226.60000002384186
+      },
+      "update": {
+        "medianMs": 86.5
+      },
+      "remove": {
+        "medianMs": 46.10000002384186
+      },
+      "cdp": {
+        "JSHeapUsedSize": 2984932,
+        "Nodes": 47,
+        "RecalcStyleDuration": 0.06782,
+        "LayoutDuration": 0.039829,
+        "ScriptDuration": 0.086045
+      }
+    },
+    "checkbox": {
+      "passes": 7,
+      "render": {
+        "medianMs": 131.69999992847443
+      },
+      "update": {
+        "medianMs": 267.1999999284744
+      },
+      "remove": {
+        "medianMs": 754.1000000238419
+      },
+      "cdp": {
+        "JSHeapUsedSize": 2862888,
+        "Nodes": 70,
+        "RecalcStyleDuration": 0.148161,
+        "LayoutDuration": 0.036557,
+        "ScriptDuration": 0.018873
+      }
+    },
+    "text-field": {
+      "passes": 7,
+      "render": {
+        "medianMs": 73.60000002384186
+      },
+      "update": {
+        "medianMs": 24.899999976158142
+      },
+      "remove": {
+        "medianMs": 32.89999997615814
+      },
+      "cdp": {
+        "JSHeapUsedSize": 3128872,
+        "Nodes": 81,
+        "RecalcStyleDuration": 0.012652,
+        "LayoutDuration": 0.012291,
+        "ScriptDuration": 0.012883
+      }
+    },
+    "list": {
+      "passes": 7,
+      "render": {
+        "medianMs": 195.60000002384186
+      },
+      "update": {
+        "medianMs": 259
+      },
+      "remove": {
+        "medianMs": 355.7999999523163
+      },
+      "cdp": {
+        "JSHeapUsedSize": 6885112,
+        "Nodes": 36217,
+        "RecalcStyleDuration": 0.190421,
+        "LayoutDuration": 0.028504,
+        "ScriptDuration": 0.063525
+      }
+    },
+    "dialog": {
+      "passes": 7,
+      "render": {
+        "medianMs": 29
+      },
+      "update": {
+        "medianMs": 130.30000007152557
+      },
+      "remove": {
+        "medianMs": 35.10000002384186
+      },
+      "cdp": {
+        "JSHeapUsedSize": 3449200,
+        "Nodes": 6075,
+        "RecalcStyleDuration": 0.06033,
+        "LayoutDuration": 0.027719,
+        "ScriptDuration": 0.034764
+      }
+    },
+    "date-picker": {
+      "passes": 7,
+      "render": {
+        "medianMs": 469.60000002384186
+      },
+      "update": {
+        "medianMs": 350.60000002384186
+      },
+      "remove": {
+        "medianMs": 33.60000002384186
+      },
+      "cdp": {
+        "JSHeapUsedSize": 4026476,
+        "Nodes": 225,
+        "RecalcStyleDuration": 0.00384,
+        "LayoutDuration": 0.000071,
+        "ScriptDuration": 0.031244
+      }
+    },
+    "index": {
+      "passes": 7,
+      "render": {
+        "medianMs": 19.299999952316284
+      },
+      "update": {
+        "medianMs": 33.10000002384186
+      },
+      "remove": {
+        "medianMs": 33.5
+      },
+      "cdp": {
+        "JSHeapUsedSize": 6256100,
+        "Nodes": 37,
+        "RecalcStyleDuration": 0.002307,
+        "LayoutDuration": 0.000727,
+        "ScriptDuration": 0.004526
+      }
+    }
+  }
+}

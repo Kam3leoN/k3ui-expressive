@@ -1,0 +1,285 @@
+/* M3 responsive layout grid — columns / gutters / margins / body container
+ *
+ * Column gutters follow m3.material.io content grids + Spacing space100 (8dp),
+ * measured on docs 'mio-card-set' (gap: 8px) — not the 24dp *pane spacer*
+ * used between multi-pane layouts (expanded/large breakpoints).
+ *
+ * @see https://m3.material.io/styles/spacing/overview  (space100 = 8dp)
+ * @see https://m3.material.io/foundations/layout/grids-spacing/overview
+ *
+ * Container ON  → body max-width centered (--k3-layout-body-max)
+ *                 + 20dp inline gap (compact has no body-max — never flush)
+ * Container OFF → full width of the content pane + 20dp edge gap all around
+ */
+
+:root {
+  /* Gutter = space100 (defined in _spacing.scss — load spacing before layout) */
+  --k3-layout-gutter: var(--k3-sys-spacing-space100, 0.5rem);
+  --k3-layout-columns: 4;
+  --k3-layout-body-max: none;
+  /* Full-bleed edge gap — 20dp all around (never body-max side margins) */
+  --k3-layout-full-gap: var(--k3-sys-spacing-space250, 1.25rem); /* 20dp */
+  --k3-layout-grid-color: color-mix(in srgb, var(--k3-sys-color-primary) 18%, transparent);
+}
+
+/* ≥600 — tablet: 8 columns (gutter stays 8dp — same as m3.material.io) */
+@media (min-width: 600px) {
+  :root {
+    --k3-layout-columns: 8;
+  }
+}
+
+/* ≥905 — 12 columns; container body 840 */
+@media (min-width: 905px) {
+  :root {
+    --k3-layout-columns: 12;
+    --k3-layout-body-max: 52.5rem; /* 840 */
+  }
+}
+
+/* ≥1240 — container fluid ≈ viewport − 400dp (M3 large margins) */
+@media (min-width: 1240px) {
+  :root {
+    --k3-layout-body-max: calc(100vw - 25rem);
+  }
+}
+
+/* ≥1440 — container capped at 1280 */
+@media (min-width: 1440px) {
+  :root {
+    --k3-layout-body-max: 80rem; /* 1280 */
+  }
+}
+
+/* Constrained content body (material.io “container”) */
+.k3-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--k3-layout-body-max);
+  margin-inline: auto;
+  /* Same edge inset as full-bleed — readable on phone when body-max is none */
+  padding-inline: var(--k3-layout-full-gap);
+}
+
+/* Full-bleed — fills parent; 20dp edge gap all around */
+.k3-container-none {
+  max-width: none !important;
+  margin-inline: 0 !important;
+  width: 100%;
+  padding: var(--k3-layout-full-gap);
+  box-sizing: border-box;
+}
+
+/*
+ * Reusable layout grid — use everywhere content must sit on columns
+ * (playground demos, doc-nav, catalog, cards…). Same tracks + gutter as
+ * '.k3-layout-grid-overlay' so container ON/OFF stay aligned.
+ *
+ * In '@layer components' so '@layer utilities' gap helpers ('.k3-gap-*')
+ * can override the default gutter when both classes are present.
+ */
+@layer components {
+  .k3-layout-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--k3-layout-columns), minmax(0, 1fr));
+    gap: var(--k3-layout-gutter);
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Gap-only utility when the parent already defines columns */
+  .k3-layout-gap {
+    gap: var(--k3-layout-gutter);
+  }
+}
+
+@layer components {
+  /*
+   * Equal column packs — parent = '.k3-layout-grid' (same tracks as overlay).
+   * Children each take an equal share of '--k3-layout-columns':
+   *   2 → half (6 of 12 · 4 of 8 · 2 of 4)
+   *   3 → third (4 of 12 · …)
+   *   4 → quarter (3 of 12 · 2 of 8 · 1 of 4)
+   * Use on demo frames: 'demo-frame--cases k3-layout-grid k3-demo-cols-2'
+   */
+  .k3-demo-cols-1 > *,
+  .k3-demo-cols-2 > *,
+  .k3-demo-cols-3 > *,
+  .k3-demo-cols-4 > * {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* 1 → full row (12/8/4) */
+  .k3-demo-cols-1 > * {
+    grid-column: 1 / -1;
+  }
+
+  .k3-demo-cols-2 > * {
+    grid-column-end: span max(1, calc(var(--k3-layout-columns) / 2));
+  }
+
+  .k3-demo-cols-3 > * {
+    grid-column-end: span max(1, calc(var(--k3-layout-columns) / 3));
+  }
+
+  .k3-demo-cols-4 > * {
+    grid-column-end: span max(1, calc(var(--k3-layout-columns) / 4));
+  }
+
+  /*
+   * Explicit span helpers — use grid-column-END so they compose with
+   * '.k3-col-start-*'. ('grid-column: span N' sets *start* to span N, so a
+   * later grid-column-start would wipe the span down to 1 track.)
+   */
+  .k3-col-span-1 {
+    grid-column-end: span 1;
+  }
+  .k3-col-span-2 {
+    grid-column-end: span 2;
+  }
+  .k3-col-span-3 {
+    grid-column-end: span 3;
+  }
+  .k3-col-span-4 {
+    grid-column-end: span 4;
+  }
+  .k3-col-span-5 {
+    grid-column-end: span 5;
+  }
+  .k3-col-span-6 {
+    grid-column-end: span 6;
+  }
+  .k3-col-span-7 {
+    grid-column-end: span 7;
+  }
+  .k3-col-span-8 {
+    grid-column-end: span 8;
+  }
+  .k3-col-span-9 {
+    grid-column-end: span 9;
+  }
+  .k3-col-span-10 {
+    grid-column-end: span 10;
+  }
+  .k3-col-span-11 {
+    grid-column-end: span 11;
+  }
+  .k3-col-span-12 {
+    grid-column-end: span 12;
+  }
+  .k3-col-full {
+    grid-column: 1 / -1;
+  }
+
+  /*
+   * TOC layout — content favored by one column vs half / 8+4:
+   *   12 cols → content 9 · toc 3
+   *   8 cols  → content 6 · toc 2
+   *   4 cols  → stack full width
+   */
+  .k3-toc-layout {
+    display: grid;
+    grid-template-columns: repeat(var(--k3-layout-columns), minmax(0, 1fr));
+    gap: var(--k3-layout-gutter);
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    align-items: start;
+  }
+
+  .k3-toc-layout__content,
+  .k3-toc-layout__toc {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .k3-toc-layout__content {
+    grid-column-end: span
+      max(1, calc(var(--k3-layout-columns) - var(--k3-toc-rail-span, 3)));
+  }
+
+  .k3-toc-layout__toc {
+    grid-column-end: span var(--k3-toc-rail-span, 3);
+  }
+
+  @media (min-width: 600px) and (max-width: 904px) {
+    .k3-toc-layout {
+      --k3-toc-rail-span: 2;
+    }
+  }
+
+  @media (max-width: 599px) {
+    .k3-toc-layout__content,
+    .k3-toc-layout__toc {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /*
+   * Absolute column start (1-indexed, from the inline-start edge).
+   * Pair with .k3-col-span-* — e.g. '.k3-col-start-7.k3-col-span-6'.
+   */
+  .k3-col-start-1 {
+    grid-column-start: 1;
+  }
+  .k3-col-start-2 {
+    grid-column-start: 2;
+  }
+  .k3-col-start-3 {
+    grid-column-start: 3;
+  }
+  .k3-col-start-4 {
+    grid-column-start: 4;
+  }
+  .k3-col-start-5 {
+    grid-column-start: 5;
+  }
+  .k3-col-start-6 {
+    grid-column-start: 6;
+  }
+  .k3-col-start-7 {
+    grid-column-start: 7;
+  }
+  .k3-col-start-8 {
+    grid-column-start: 8;
+  }
+  .k3-col-start-9 {
+    grid-column-start: 9;
+  }
+  .k3-col-start-10 {
+    grid-column-start: 10;
+  }
+  .k3-col-start-11 {
+    grid-column-start: 11;
+  }
+  .k3-col-start-12 {
+    grid-column-start: 12;
+  }
+}
+
+/* Overlay visualization */
+.k3-layout-grid-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--k3-layout-columns), minmax(0, 1fr));
+  gap: var(--k3-layout-gutter);
+  max-width: none;
+  width: 100%;
+  margin-inline: 0;
+  z-index: 50;
+  box-sizing: border-box;
+}
+
+.k3-layout-grid-overlay > span {
+  background: var(--k3-layout-grid-color);
+  border-radius: 0.125rem;
+  min-height: 100%;
+}

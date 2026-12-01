@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security advisory
+    url: https://github.com/Kam3leoN/k3ui-expressive/security/advisories/new
+    about: Report a vulnerability privately via GitHub Security Advisories.
+  - name: Playground & docs
+    url: https://github.com/Kam3leoN/k3ui-expressive/tree/main/packages/k3ui#readme
+    about: k3ui package README and playground quick start.

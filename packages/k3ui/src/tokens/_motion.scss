@@ -1,0 +1,415 @@
+:root {
+  /* Expressive spatial — spring-like cubic approximations (M3 web conversion) */
+  /* fast = stronger overshoot (menus / flyouts); default / slow = milder */
+  --k3-sys-motion-easing-expressive-spatial-fast: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  --k3-sys-motion-easing-expressive-spatial: cubic-bezier(0.38, 1.21, 0.22, 1);
+  --k3-sys-motion-easing-expressive-spatial-slow: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+  --k3-sys-motion-easing-expressive-effects: cubic-bezier(0.2, 0, 0, 1);
+  --k3-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --k3-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --k3-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+
+  /*
+   * Fluid — soft springs as CSS 'linear()' (sampled from spring physics).
+   * Shape stretch / jelly needs JS ('attachFluidPress' / FluidPressController).
+   * @see https://expressive.grenishrai.pro/docs/motion
+   */
+  --k3-sys-motion-easing-fluid-spatial-fast: linear(
+    0,
+    0.0193,
+    0.0692,
+    0.1395,
+    0.2218,
+    0.3099,
+    0.3989,
+    0.4854,
+    0.5668,
+    0.6415,
+    0.7088,
+    0.7681,
+    0.8195,
+    0.8633,
+    0.9,
+    0.9302,
+    0.9546,
+    0.974,
+    0.9889,
+    1.0001,
+    1.0082,
+    1.0138,
+    1.0173,
+    1.0192,
+    1.0199,
+    1.0197,
+    1.0188,
+    1.0174,
+    1.0158,
+    1.0141,
+    1.0123,
+    1.0106,
+    1.0089,
+    1.0074,
+    1.0061,
+    1.0048,
+    1.0038,
+    1.0029,
+    1.0021,
+    1.0015,
+    1
+  );
+  --k3-sys-motion-easing-fluid-spatial: linear(
+    0,
+    0.0207,
+    0.0734,
+    0.1466,
+    0.2313,
+    0.3207,
+    0.41,
+    0.4958,
+    0.5756,
+    0.6483,
+    0.713,
+    0.7696,
+    0.8184,
+    0.8597,
+    0.8942,
+    0.9225,
+    0.9455,
+    0.9637,
+    0.9779,
+    0.9887,
+    0.9968,
+    1.0026,
+    1.0065,
+    1.009,
+    1.0105,
+    1.011,
+    1.011,
+    1.0106,
+    1.0099,
+    1.009,
+    1.008,
+    1.007,
+    1.006,
+    1.0051,
+    1.0043,
+    1.0035,
+    1.0028,
+    1.0022,
+    1.0018,
+    1.0013,
+    1
+  );
+  --k3-sys-motion-easing-fluid-spatial-slow: linear(
+    0,
+    0.0212,
+    0.0747,
+    0.1484,
+    0.2328,
+    0.3213,
+    0.4091,
+    0.4929,
+    0.5705,
+    0.6409,
+    0.7035,
+    0.7583,
+    0.8055,
+    0.8456,
+    0.8793,
+    0.9072,
+    0.9301,
+    0.9485,
+    0.9632,
+    0.9748,
+    0.9837,
+    0.9905,
+    0.9955,
+    0.9991,
+    1.0017,
+    1.0033,
+    1.0043,
+    1.0049,
+    1.005,
+    1.0049,
+    1.0047,
+    1.0043,
+    1.0039,
+    1.0034,
+    1.003,
+    1.0026,
+    1.0022,
+    1.0018,
+    1.0015,
+    1.0012,
+    1
+  );
+  --k3-sys-motion-easing-fluid-effects: linear(
+    0,
+    0.0229,
+    0.0788,
+    0.1532,
+    0.2361,
+    0.3208,
+    0.403,
+    0.4802,
+    0.5509,
+    0.6146,
+    0.6711,
+    0.7207,
+    0.7638,
+    0.801,
+    0.8329,
+    0.8601,
+    0.8832,
+    0.9027,
+    0.9191,
+    0.9329,
+    0.9445,
+    0.9541,
+    0.9621,
+    0.9688,
+    0.9743,
+    0.9789,
+    0.9827,
+    0.9858,
+    0.9884,
+    0.9905,
+    0.9922,
+    0.9936,
+    0.9948,
+    0.9958,
+    0.9965,
+    0.9972,
+    0.9977,
+    0.9981,
+    0.9985,
+    0.9988,
+    1
+  );
+
+  /* Fluid shape tuning — Expressive docs/motion Tuning */
+  --k3-fluid-viscosity: 0.045;
+  --k3-fluid-max-stretch: 0.3;
+  --k3-fluid-squash: 0.07;
+  --k3-fluid-wobble: 0.32;
+
+  --k3-sys-motion-duration-short1: 50ms;
+  --k3-sys-motion-duration-short2: 100ms;
+  --k3-sys-motion-duration-short3: 150ms;
+  --k3-sys-motion-duration-short4: 200ms;
+  --k3-sys-motion-duration-medium1: 250ms;
+  --k3-sys-motion-duration-medium2: 300ms;
+  --k3-sys-motion-duration-medium3: 350ms;
+  --k3-sys-motion-duration-medium4: 400ms;
+  --k3-sys-motion-duration-long1: 450ms;
+  --k3-sys-motion-duration-long2: 500ms;
+  --k3-sys-motion-duration-long3: 550ms;
+  --k3-sys-motion-duration-long4: 600ms;
+  --k3-sys-motion-duration-extra-long1: 700ms;
+  --k3-sys-motion-duration-extra-long2: 800ms;
+  --k3-sys-motion-duration-extra-long3: 900ms;
+  --k3-sys-motion-duration-extra-long4: 1000ms;
+
+  /* Spatial expressive presets (bounce) — remapped under [data-k3-motion=standard] */
+  --k3-sys-motion-duration-spatial-fast: 350ms;
+  --k3-sys-motion-duration-spatial-default: 500ms;
+  --k3-sys-motion-duration-spatial-slow: 650ms;
+
+  /* Effects expressive presets (opacity / color — no overshoot) */
+  --k3-sys-motion-duration-effects-fast: 150ms;
+  --k3-sys-motion-duration-effects-default: 200ms;
+  --k3-sys-motion-duration-effects-slow: 300ms;
+
+  /* Emphasized easing (M3 emphasized decelerate / accelerate) */
+  --k3-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --k3-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --k3-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+  /*
+   * Scheme-aware aliases — prefer these in components.
+   * Default = Expressive (M3E recommended). theme.apply sets data-k3-motion.
+   * @see https://m3.material.io/blog/m3-expressive-motion-theming
+   */
+  --k3-sys-motion-easing-spatial-fast: var(--k3-sys-motion-easing-expressive-spatial-fast);
+  --k3-sys-motion-easing-spatial: var(--k3-sys-motion-easing-expressive-spatial);
+  --k3-sys-motion-easing-spatial-slow: var(--k3-sys-motion-easing-expressive-spatial-slow);
+  --k3-sys-motion-easing-effects: var(--k3-sys-motion-easing-expressive-effects);
+  --k3-sys-motion-easing-effects-fast: var(--k3-sys-motion-easing-expressive-effects);
+  --k3-sys-motion-easing-active: var(--k3-sys-motion-easing-spatial);
+
+  /*
+   * Cross-browser scheme flags (inherit into shadow DOM).
+   * Replaces :host-context([data-k3-motion=…]) / [data-k3-reduce-motion].
+   */
+  --k3-motion-fluid: 0;
+  --k3-motion-enter-enabled: 1;
+  --k3-reduce-motion: 0;
+  --k3-dialog-enter-name: k3-dialog-enter-basic;
+  --k3-dialog-enter-transform: translate(-50%, -50%) scaleY(1);
+  --k3-fab-menu-item-in-spatial: k3-fab-menu-item-in-spatial;
+  --k3-fab-menu-item-out-spatial: k3-fab-menu-item-out-spatial;
+  --k3-fab-menu-item-open-transform: scaleX(1);
+  --k3-fab-menu-item-close-transform: scaleX(0.8);
+  --k3-nav-indicator-selected-transform: scaleX(1);
+  --k3-nav-indicator-enter-transform: scaleX(0.4);
+  --k3-nav-hover-enter-transform: scaleX(0.4);
+  --k3-snackbar-fluid-rest: none;
+  --k3-snackbar-fluid-expanded: none;
+  --k3-snackbar-fluid-leaving: none;
+  --k3-snackbar-fluid-in-name: none;
+  --k3-snackbar-fluid-out-name: none;
+  --k3-scroll-behavior: smooth;
+  /* Quote tilt hover extras (0 under reduce) */
+  --k3-quote-tilt-hover-extra: 2deg;
+  --k3-quote-tilt-lift: 1;
+  --k3-quote-offset-hover-delta: 0.25rem;
+}
+
+/* Standard scheme — functional, little / no overshoot (springs.ts standard.*) */
+:root[data-k3-motion='standard'] {
+  --k3-motion-fluid: 0;
+  --k3-motion-enter-enabled: 0;
+  --k3-sys-motion-easing-spatial-fast: var(--k3-sys-motion-easing-standard);
+  --k3-sys-motion-easing-spatial: var(--k3-sys-motion-easing-standard);
+  --k3-sys-motion-easing-spatial-slow: var(--k3-sys-motion-easing-standard);
+  --k3-sys-motion-easing-effects: var(--k3-sys-motion-easing-standard);
+  --k3-sys-motion-easing-effects-fast: var(--k3-sys-motion-easing-standard);
+  --k3-sys-motion-easing-active: var(--k3-sys-motion-easing-standard);
+  --k3-sys-motion-duration-spatial-fast: 200ms;
+  --k3-sys-motion-duration-spatial-default: 300ms;
+  --k3-sys-motion-duration-spatial-slow: 400ms;
+  --k3-sys-motion-duration-effects-fast: 100ms;
+  --k3-sys-motion-duration-effects-default: 150ms;
+  --k3-sys-motion-duration-effects-slow: 200ms;
+}
+
+/* Fluid scheme — soft springs + droplet shape (springs.ts fluid.*) */
+:root[data-k3-motion='fluid'] {
+  --k3-motion-fluid: 1;
+  --k3-motion-enter-enabled: 1;
+  --k3-sys-motion-easing-spatial-fast: var(--k3-sys-motion-easing-fluid-spatial-fast);
+  --k3-sys-motion-easing-spatial: var(--k3-sys-motion-easing-fluid-spatial);
+  --k3-sys-motion-easing-spatial-slow: var(--k3-sys-motion-easing-fluid-spatial-slow);
+  --k3-sys-motion-easing-effects: var(--k3-sys-motion-easing-fluid-effects);
+  --k3-sys-motion-easing-effects-fast: var(--k3-sys-motion-easing-fluid-effects);
+  --k3-sys-motion-easing-active: var(--k3-sys-motion-easing-fluid-spatial);
+  --k3-sys-motion-duration-spatial-fast: 405ms;
+  --k3-sys-motion-duration-spatial-default: 610ms;
+  --k3-sys-motion-duration-spatial-slow: 836ms;
+  --k3-sys-motion-duration-effects-fast: 247ms;
+  --k3-sys-motion-duration-effects-default: 349ms;
+  --k3-sys-motion-duration-effects-slow: 487ms;
+  --k3-dialog-enter-name: k3-dialog-enter-fluid;
+  --k3-dialog-enter-transform: translate(-50%, -50%) scale(1, 1);
+  --k3-fab-menu-item-in-spatial: k3-fab-menu-item-in-spatial-fluid;
+  --k3-fab-menu-item-out-spatial: k3-fab-menu-item-out-spatial-fluid;
+  --k3-fab-menu-item-open-transform: scale(1, 1);
+  --k3-fab-menu-item-close-transform: scale(0.72, 1.06);
+  --k3-nav-indicator-selected-transform: scale(1, 1);
+  --k3-nav-indicator-enter-transform: scale(0.5, 1.12);
+  --k3-nav-hover-enter-transform: scale(0.5, 1.1);
+  --k3-snackbar-fluid-rest: scale(1.08, 0.62);
+  --k3-snackbar-fluid-expanded: scale(1, 1);
+  --k3-snackbar-fluid-leaving: scale(1.06, 0.5);
+  --k3-snackbar-fluid-in-name: k3-snackbar-fluid-in;
+  --k3-snackbar-fluid-out-name: k3-snackbar-fluid-out;
+}
+
+/* rAF owns transform while fluid press jelly is active */
+[data-fluid] {
+  transition-property: background-color, color, border-color, box-shadow, border-radius,
+    opacity, filter, outline-color !important;
+}
+
+/* OS preference OR explicit opt-out via data-k3-reduce-motion (docs toggle) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --k3-reduce-motion: 1;
+    --k3-loading-spin-animation: none;
+    --k3-scroll-behavior: auto;
+    --k3-motion-enter-enabled: 0;
+    --k3-quote-tilt-hover-extra: 0deg;
+    --k3-quote-tilt-lift: 0;
+    --k3-quote-offset-hover-delta: 0;
+    --k3-sys-motion-duration-short1: 0ms;
+    --k3-sys-motion-duration-short2: 0ms;
+    --k3-sys-motion-duration-short3: 0ms;
+    --k3-sys-motion-duration-short4: 0ms;
+    --k3-sys-motion-duration-medium1: 0ms;
+    --k3-sys-motion-duration-medium2: 0ms;
+    --k3-sys-motion-duration-medium3: 0ms;
+    --k3-sys-motion-duration-medium4: 0ms;
+    --k3-sys-motion-duration-long1: 0ms;
+    --k3-sys-motion-duration-long2: 0ms;
+    --k3-sys-motion-duration-long3: 0ms;
+    --k3-sys-motion-duration-long4: 0ms;
+    --k3-sys-motion-duration-extra-long1: 0ms;
+    --k3-sys-motion-duration-extra-long2: 0ms;
+    --k3-sys-motion-duration-extra-long3: 0ms;
+    --k3-sys-motion-duration-extra-long4: 0ms;
+    --k3-sys-motion-duration-spatial-fast: 0ms;
+    --k3-sys-motion-duration-spatial-default: 0ms;
+    --k3-sys-motion-duration-spatial-slow: 0ms;
+    --k3-sys-motion-duration-effects-fast: 0ms;
+    --k3-sys-motion-duration-effects-default: 0ms;
+    --k3-sys-motion-duration-effects-slow: 0ms;
+  }
+}
+
+:root[data-k3-reduce-motion] {
+  --k3-reduce-motion: 1;
+  --k3-loading-spin-animation: none;
+  --k3-scroll-behavior: auto;
+  --k3-motion-enter-enabled: 0;
+  --k3-quote-tilt-hover-extra: 0deg;
+  --k3-quote-tilt-lift: 0;
+  --k3-quote-offset-hover-delta: 0;
+  --k3-sys-motion-duration-short1: 0ms;
+  --k3-sys-motion-duration-short2: 0ms;
+  --k3-sys-motion-duration-short3: 0ms;
+  --k3-sys-motion-duration-short4: 0ms;
+  --k3-sys-motion-duration-medium1: 0ms;
+  --k3-sys-motion-duration-medium2: 0ms;
+  --k3-sys-motion-duration-medium3: 0ms;
+  --k3-sys-motion-duration-medium4: 0ms;
+  --k3-sys-motion-duration-long1: 0ms;
+  --k3-sys-motion-duration-long2: 0ms;
+  --k3-sys-motion-duration-long3: 0ms;
+  --k3-sys-motion-duration-long4: 0ms;
+  --k3-sys-motion-duration-extra-long1: 0ms;
+  --k3-sys-motion-duration-extra-long2: 0ms;
+  --k3-sys-motion-duration-extra-long3: 0ms;
+  --k3-sys-motion-duration-extra-long4: 0ms;
+  --k3-sys-motion-duration-spatial-fast: 0ms;
+  --k3-sys-motion-duration-spatial-default: 0ms;
+  --k3-sys-motion-duration-spatial-slow: 0ms;
+  --k3-sys-motion-duration-effects-fast: 0ms;
+  --k3-sys-motion-duration-effects-default: 0ms;
+  --k3-sys-motion-duration-effects-slow: 0ms;
+}
+
+/**
+ * Component SCSS — zero transitions / transforms under OS reduce-motion
+ * or explicit 'data-k3-reduce-motion' on ':root'.
+ *
+ * ```scss
+ * .panel {
+ *   transition: opacity 200ms;
+ *   @include k3-reduce-motion {
+ *     transition: none;
+ *     transform: none;
+ *   }
+ * }
+ * ```
+ *
+ * Lit 'css' templates cannot import this mixin — keep a matching
+ * '@media (prefers-reduced-motion: reduce)' block in those files.
+ */
+@mixin k3-reduce-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+  :root[data-k3-reduce-motion] & {
+    @content;
+  }
+}

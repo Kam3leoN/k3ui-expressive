@@ -1,0 +1,21 @@
+{
+  "name": "@k3ui/mcp",
+  "version": "0.1.0",
+  "description": "Lightweight MCP-style stdio server for K3ui component catalog (WIP)",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "k3ui-mcp": "./src/index.mjs"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "lint": "eslint ."
+  }
+}

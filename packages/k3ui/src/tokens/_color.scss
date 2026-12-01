@@ -1,0 +1,166 @@
+:root {
+  /* Reference / system color roles (overridden by theme.apply) */
+  /* Fallbacks = seed #3F51B5 (MD2 Indigo 500) · tonalspot · light · spec 2025 */
+  --k3-sys-color-primary: #545c8c;
+  --k3-sys-color-on-primary: #faf8ff;
+  --k3-sys-color-primary-container: #bfc6fd;
+  --k3-sys-color-on-primary-container: #373f6d;
+  --k3-sys-color-secondary: #5b5e72;
+  --k3-sys-color-on-secondary: #faf8ff;
+  --k3-sys-color-secondary-container: #e0e1f9;
+  --k3-sys-color-on-secondary-container: #4e5065;
+  --k3-sys-color-tertiary: #71557c;
+  --k3-sys-color-on-tertiary: #fff7fc;
+  --k3-sys-color-tertiary-container: #f1cefc;
+  --k3-sys-color-on-tertiary-container: #5d4368;
+  --k3-sys-color-error: #a8364b;
+  --k3-sys-color-on-error: #fff7f7;
+  --k3-sys-color-error-container: #f97386;
+  --k3-sys-color-on-error-container: #6e0523;
+
+  /* Extended semantics (Success / Warning / Info) — overridden by theme.apply */
+  --k3-sys-color-success: #146c2e;
+  --k3-sys-color-on-success: #ffffff;
+  --k3-sys-color-success-container: #a1f6a8;
+  --k3-sys-color-on-success-container: #1c1b1f;
+  /* Warning — M2 Orange darken-1; on* dark for AA (like note) */
+  --k3-sys-color-warning: #fb8c00;
+  --k3-sys-color-on-warning: #1c1b1f;
+  --k3-sys-color-warning-container: #ffdcc2;
+  --k3-sys-color-on-warning-container: #1c1b1f;
+  --k3-sys-color-info: #0061a4;
+  --k3-sys-color-on-info: #ffffff;
+  --k3-sys-color-info-container: #d1e4ff;
+  --k3-sys-color-on-info-container: #1c1b1f;
+  /* Note — seed M2 Amber accent-1; on* = dark (white illegible) */
+  --k3-sys-color-note: #ffe57f;
+  --k3-sys-color-on-note: #1c1b1f;
+  --k3-sys-color-note-container: #fff0c1;
+  --k3-sys-color-on-note-container: #1c1b1f;
+
+  /* Surface / outline roles (matches themeCssVars indigo tonalspot 2025) */
+  --k3-sys-color-background: #fbf8fe;
+  --k3-sys-color-on-background: #31323b;
+  --k3-sys-color-surface: #fbf8fe;
+  --k3-sys-color-on-surface: #31323b;
+  --k3-sys-color-surface-variant: #e3e1ed;
+  --k3-sys-color-on-surface-variant: #5e5e68;
+  --k3-sys-color-outline: #7a7a84;
+  --k3-sys-color-outline-variant: #b2b1bc;
+  --k3-sys-color-shadow: #000000;
+  --k3-sys-color-scrim: #000000;
+  --k3-sys-color-inverse-surface: #0d0e12;
+  --k3-sys-color-inverse-on-surface: #9e9ca2;
+  --k3-sys-color-inverse-primary: #bfc6fd;
+  --k3-sys-color-surface-dim: #dad9e4;
+  --k3-sys-color-surface-bright: #fbf8fe;
+  --k3-sys-color-surface-container-lowest: #ffffff;
+  --k3-sys-color-surface-container-low: #f5f2fb;
+  --k3-sys-color-surface-container: #efedf6;
+  --k3-sys-color-surface-container-high: #e9e7f1;
+  --k3-sys-color-surface-container-highest: #e3e1ed;
+  --k3-sys-color-surface-tint: var(--k3-sys-color-primary);
+
+  /* Fixed accent roles (overridden by theme.apply / MCU) */
+  --k3-sys-color-primary-fixed: #bfc6fd;
+  --k3-sys-color-primary-fixed-dim: #b1b8ee;
+  --k3-sys-color-on-primary-fixed: #232b57;
+  --k3-sys-color-on-primary-fixed-variant: #404876;
+  --k3-sys-color-secondary-fixed: #e0e1f9;
+  --k3-sys-color-secondary-fixed-dim: #d1d3eb;
+  --k3-sys-color-on-secondary-fixed: #3c3e51;
+  --k3-sys-color-on-secondary-fixed-variant: #585a6f;
+  --k3-sys-color-tertiary-fixed: #f1cefc;
+  --k3-sys-color-tertiary-fixed-dim: #e2c0ee;
+  --k3-sys-color-on-tertiary-fixed: #493055;
+  --k3-sys-color-on-tertiary-fixed-variant: #674c72;
+
+  /* Palette key colors (Theme Builder / MCU) */
+  --k3-sys-color-primary-palette-key-color: #6c74a5;
+  --k3-sys-color-secondary-palette-key-color: #74768b;
+  --k3-sys-color-tertiary-palette-key-color: #8a6d95;
+  --k3-sys-color-neutral-palette-key-color: #77767b;
+  --k3-sys-color-neutral-variant-palette-key-color: #767680;
+
+  /* md-sys mirror for portability */
+  --md-sys-color-primary: var(--k3-sys-color-primary);
+  --md-sys-color-on-primary: var(--k3-sys-color-on-primary);
+  --md-sys-color-primary-container: var(--k3-sys-color-primary-container);
+  --md-sys-color-on-primary-container: var(--k3-sys-color-on-primary-container);
+  --md-sys-color-secondary: var(--k3-sys-color-secondary);
+  --md-sys-color-on-secondary: var(--k3-sys-color-on-secondary);
+  --md-sys-color-secondary-container: var(--k3-sys-color-secondary-container);
+  --md-sys-color-on-secondary-container: var(--k3-sys-color-on-secondary-container);
+  --md-sys-color-tertiary: var(--k3-sys-color-tertiary);
+  --md-sys-color-on-tertiary: var(--k3-sys-color-on-tertiary);
+  --md-sys-color-error: var(--k3-sys-color-error);
+  --md-sys-color-on-error: var(--k3-sys-color-on-error);
+  --md-sys-color-success: var(--k3-sys-color-success);
+  --md-sys-color-on-success: var(--k3-sys-color-on-success);
+  --md-sys-color-warning: var(--k3-sys-color-warning);
+  --md-sys-color-on-warning: var(--k3-sys-color-on-warning);
+  --md-sys-color-info: var(--k3-sys-color-info);
+  --md-sys-color-on-info: var(--k3-sys-color-on-info);
+  --md-sys-color-note: var(--k3-sys-color-note);
+  --md-sys-color-on-note: var(--k3-sys-color-on-note);
+  --md-sys-color-background: var(--k3-sys-color-background);
+  --md-sys-color-on-background: var(--k3-sys-color-on-background);
+  --md-sys-color-surface: var(--k3-sys-color-surface);
+  --md-sys-color-on-surface: var(--k3-sys-color-on-surface);
+  --md-sys-color-surface-variant: var(--k3-sys-color-surface-variant);
+  --md-sys-color-on-surface-variant: var(--k3-sys-color-on-surface-variant);
+  --md-sys-color-outline: var(--k3-sys-color-outline);
+  --md-sys-color-outline-variant: var(--k3-sys-color-outline-variant);
+  --md-sys-color-surface-tint: var(--k3-sys-color-surface-tint);
+
+  /* State layer opacities */
+  --k3-sys-state-hover-opacity: 0.08;
+  --k3-sys-state-focus-opacity: 0.12;
+  --k3-sys-state-pressed-opacity: 0.12;
+  --k3-sys-state-dragged-opacity: 0.16;
+
+  /* Status chip tone defaults (light) — overridden by data-k3-color-mode */
+  --k3-status-tone-success: #2fc77f;
+  --k3-status-tone-error: #ff6b85;
+  --k3-status-tone-warning: #f5a524;
+  --k3-status-tone-info: #4c8dff;
+  --k3-status-tone-neutral: #8a94a6;
+  --k3-status-tone-text-tint: #000;
+  --k3-status-tone-text-shift: 6%;
+  --k3-status-tone-bg-amount: 12%;
+}
+
+:root[data-k3-color-mode='dark'] {
+  --k3-status-tone-success: var(--k3-status-success-dark, #34d68a);
+  --k3-status-tone-error: var(--k3-status-error-dark, #ff7a91);
+  --k3-status-tone-warning: var(--k3-status-warning-dark, #ffb547);
+  --k3-status-tone-info: var(--k3-status-info-dark, #6aa1ff);
+  --k3-status-tone-neutral: var(--k3-status-neutral-dark, #9aa3b5);
+  --k3-status-tone-text-tint: #fff;
+  --k3-status-tone-text-shift: 28%;
+  --k3-status-tone-bg-amount: 16%;
+}
+
+:root[data-k3-color-mode='light'] {
+  --k3-status-tone-success: var(--k3-status-success, #2fc77f);
+  --k3-status-tone-error: var(--k3-status-error, #ff6b85);
+  --k3-status-tone-warning: var(--k3-status-warning, #f5a524);
+  --k3-status-tone-info: var(--k3-status-info, #4c8dff);
+  --k3-status-tone-neutral: var(--k3-status-neutral, #8a94a6);
+  --k3-status-tone-text-tint: #000;
+  --k3-status-tone-text-shift: 6%;
+  --k3-status-tone-bg-amount: 12%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-k3-color-mode='light']) {
+    --k3-status-tone-success: var(--k3-status-success-dark, #34d68a);
+    --k3-status-tone-error: var(--k3-status-error-dark, #ff7a91);
+    --k3-status-tone-warning: var(--k3-status-warning-dark, #ffb547);
+    --k3-status-tone-info: var(--k3-status-info-dark, #6aa1ff);
+    --k3-status-tone-neutral: var(--k3-status-neutral-dark, #9aa3b5);
+    --k3-status-tone-text-tint: #fff;
+    --k3-status-tone-text-shift: 28%;
+    --k3-status-tone-bg-amount: 16%;
+  }
+}
