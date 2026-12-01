@@ -470,33 +470,28 @@ export class K3NavItem extends K3Element {
           );
       }
       /*
-       * Collapsed (vertical) — true center in the rail column (M3E).
-       * Expanded (horizontal) — pin to compact-track inset so icons keep the
-       * same X while the pill grows (Android expand baseline).
+       * Collapsed + expanded share the same compact-track inset (Android
+       * expand baseline). Vertical rest must match horizontal+[data-collapsing]
+       * pixel-for-pixel so finishCollapseLayout never reflows icons/labels.
+       * (align-items:center + width:100% label looked centered but differed
+       * by subpixels from the inset math — visible snap at settle.)
        */
-      :host([layout='vertical'][data-rail]) .item {
+      :host([layout='vertical'][data-rail]) .item,
+      :host([layout='horizontal'][data-rail]) .item {
         flex-direction: column;
-        align-items: center;
-        justify-content: center;
+        align-items: flex-start;
+        /*
+         * flex-start (not center) — icon+label pack from the top of the 64dp
+         * row. justify-content:center recentered the block when min-height
+         * flipped 56↔64 and read as a settle recalibrate.
+         */
+        justify-content: flex-start;
         width: 100%;
         max-width: none;
         min-height: var(--k3-nav-rail-item-min-height, 4rem);
         margin-inline: 0;
         gap: 0.25rem; /* 4dp icon→label */
-        padding-block: 0;
-        padding-inline: 0;
-        box-sizing: border-box;
-      }
-      :host([layout='horizontal'][data-rail]) .item {
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        width: 100%;
-        max-width: none;
-        min-height: var(--k3-nav-rail-item-min-height, 4rem);
-        margin-inline: 0;
-        gap: 0.25rem;
-        padding-block: 0;
+        padding-block: 0.25rem 0; /* 4dp top — centers 32+4+16=52 in 64 */
         padding-inline-start: var(--k3-nav-icon-inset);
         padding-inline-end: var(--k3-nav-icon-inset);
         box-sizing: border-box;
@@ -510,9 +505,12 @@ export class K3NavItem extends K3Element {
       }
       :host([layout='vertical'][data-rail]) .shell {
         width: var(--k3-nav-pill-w);
+        max-width: var(--k3-nav-pill-w); /* match collapse end — avoid max-width→none interpolate */
         height: var(--k3-nav-pill-h); /* collapsed indicator 56×32 */
         padding-inline: 0;
         gap: 0;
+        /* Resting — no width morph; prevents settle interpolate after layout flip */
+        transition: none;
       }
       :host([layout='horizontal'][data-rail]) .shell {
         width: auto;
@@ -525,22 +523,11 @@ export class K3NavItem extends K3Element {
       :host([layout='vertical'][data-rail]) .icon {
         margin-inline-start: calc((var(--k3-nav-pill-w) - 1.5rem) / 2);
       }
-      /* Collapsed stack label — full column, centered under the pill */
-      :host([layout='vertical'][data-rail]) .label--stack {
-        box-sizing: border-box;
-        width: 100%;
-        max-width: 100%;
-        margin-inline: 0;
-        padding-inline: 0.125rem;
-        text-align: center;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        word-break: normal;
-        line-height: 1rem;
-        max-height: 1rem;
-      }
-      /* Expand/collapse flight — stack label stays on compact track */
+      /*
+       * Stack label — same compact-track box collapsed, expanded, and during
+       * morph (negative start margin centers the track under the 56dp pill).
+       */
+      :host([layout='vertical'][data-rail]) .label--stack,
       :host([layout='horizontal'][data-rail]) .label--stack {
         box-sizing: border-box;
         width: var(--k3-nav-icon-track);
@@ -562,7 +549,9 @@ export class K3NavItem extends K3Element {
         opacity: 1;
         height: 1rem;
         max-height: 1rem;
-        transform: translateY(0); /* resting = final position */
+        transform: none; /* resting — no morph interpolate after layout flip */
+        transition: color var(--k3-sys-motion-duration-short4)
+          var(--k3-sys-motion-easing-effects, var(--k3-sys-motion-easing-expressive-effects));
       }
 
       /*

@@ -94,17 +94,17 @@ describe('k3-nav-rail', () => {
     );
   });
 
-  it('toggle is centered when collapsed and pinned on expand morph', () => {
+  it('toggle stays pinned to compact-track inset collapsed and expanded', () => {
     const sheet = (K3NavRail as unknown as { styles: Array<{ cssText?: string }> }).styles;
     const cssText = sheet.map((s) => s.cssText ?? '').join('\n');
     expect(cssText).toContain('--k3-nav-rail-center-toggle');
-    /* Collapsed — true center */
-    expect(cssText).toMatch(/\.toggle\s*\{[\s\S]*?margin-inline:\s*auto/);
-    expect(cssText).toMatch(/\.toggle\s*\{[\s\S]*?align-self:\s*center/);
-    /* Expanded / morph — pin to compact track */
+    /* Same inset at rest — no margin-inline:auto ↔ inset swap at settle */
     expect(cssText).toMatch(
-      /data-collapsing[\s\S]*?\.toggle[\s\S]*?margin-inline-start:\s*var\(--k3-nav-rail-center-toggle\)/,
+      /\.toggle\s*\{[\s\S]*?margin-inline-start:\s*var\(--k3-nav-rail-center-toggle\)/,
     );
+    expect(cssText).toMatch(/\.toggle\s*\{[\s\S]*?align-self:\s*flex-start/);
+    /* Do not match margin-inline-start — only the old auto recenter */
+    expect(cssText).not.toMatch(/\.toggle\s*\{[^}]*margin-inline:\s*auto/);
   });
 
   it('uses scheme-aware spatial overshoot on expand and collapse', () => {
@@ -276,21 +276,48 @@ describe('k3-nav-rail', () => {
     expect(cssText).not.toMatch(/scaleX\(var\(--k3-nav-rail-scale-from\)\)/);
   });
 
-  it('centers collapsed destinations; expanded keeps compact-track inset', async () => {
+  it('modal collapsed .rail stays absolute surface-container (no settle flash to surface/#fff)', () => {
+    const sheet = (K3NavRail as unknown as { styles: Array<{ cssText?: string }> }).styles;
+    const cssText = sheet.map((s) => s.cssText ?? '').join('\n');
+    /* Always-absolute modal chrome — not gated on large/collapsing */
+    expect(cssText).toMatch(
+      /layout='modal'[\s\S]*?\)\s*\.rail\s*\{[\s\S]*?position:\s*absolute/,
+    );
+    expect(cssText).toMatch(
+      /layout='modal'[\s\S]*?\)\s*\.rail\s*\{[\s\S]*?surface-container/,
+    );
+    /* Expanded overlay width only when large and not tucked */
+    expect(cssText).toMatch(
+      /size='large'[\s\S]*?:not\(\[data-collapsing\]\):not\(\[data-expanding\]\)[\s\S]*?--k3-nav-rail-overlay-width/,
+    );
+  });
+
+  it('collapse does not lock destinations min-width (only expand tuck)', () => {
+    const sheet = (K3NavRail as unknown as { styles: Array<{ cssText?: string }> }).styles;
+    const cssText = sheet.map((s) => s.cssText ?? '').join('\n');
+    expect(cssText).toMatch(
+      /\[data-expanding\]\)\s*\.destinations[\s\S]*?min-width:\s*calc\(/,
+    );
+    /* data-collapsing must not share the expand-only min-width lock */
+    expect(cssText).not.toMatch(
+      /data-collapsing[\s\S]{0,80}\.destinations[\s\S]{0,80}min-width:\s*calc\(/,
+    );
+  });
+
+  it('pins collapsed and expanded destinations to the same compact-track inset', async () => {
     const { K3NavItem } = await import('../../src/components/navigation/nav-item.js');
     const cssText = (
       K3NavItem as unknown as { styles: Array<{ cssText?: string }> }
     ).styles
       .map((s) => s.cssText ?? '')
       .join('\n');
-    /* Collapsed — true center in the rail column */
+    /* Vertical rest + horizontal share inset — no settle snap */
     expect(cssText).toMatch(
-      /layout='vertical'\]\[data-rail\][\s\S]*?\.item[\s\S]*?align-items:\s*center/,
+      /layout='vertical'\]\[data-rail\][\s\S]*?layout='horizontal'\]\[data-rail\][\s\S]*?\.item[\s\S]*?align-items:\s*flex-start/,
     );
-    /* Expanded — pin to compact-track inset (expand baseline, no L/R slide) */
     expect(cssText).toContain('--k3-nav-icon-inset');
     expect(cssText).toMatch(
-      /layout='horizontal'\]\[data-rail\][\s\S]*?\.item[\s\S]*?padding-inline-start:\s*var\(--k3-nav-icon-inset\)/,
+      /\.item[\s\S]*?padding-inline-start:\s*var\(--k3-nav-icon-inset\)/,
     );
     expect(cssText).toContain('(var(--k3-nav-icon-track) - var(--k3-nav-pill-w)) / 2');
     expect(cssText).toContain('--k3-nav-rail-item-min-height');
@@ -298,10 +325,26 @@ describe('k3-nav-rail', () => {
     expect(cssText).toContain('calc((var(--k3-nav-pill-w) - 1.5rem) / 2)');
     expect(cssText).toMatch(/label--stack[\s\S]*?white-space:\s*nowrap/);
     expect(cssText).toMatch(/label--stack[\s\S]*?text-overflow:\s*ellipsis/);
+    /* Stack label track identical collapsed ↔ morph (no width:100% recenter) */
+    expect(cssText).toMatch(
+      /layout='vertical'\]\[data-rail\][\s\S]*?label--stack[\s\S]*?width:\s*var\(--k3-nav-icon-track\)/,
+    );
     /* Collapse must not re-center the item in a still-wide rail */
     expect(cssText).not.toMatch(
       /data-collapsing\)[\s\S]{0,200}margin-inline:\s*auto/,
     );
+  });
+
+  it('keeps toggle and FAB on compact-track inset at rest (no settle re-pin)', () => {
+    const sheet = (K3NavRail as unknown as { styles: Array<{ cssText?: string }> }).styles;
+    const cssText = sheet.map((s) => s.cssText ?? '').join('\n');
+    expect(cssText).toMatch(
+      /\.toggle\s*\{[\s\S]*?margin-inline-start:\s*var\(--k3-nav-rail-center-toggle\)/,
+    );
+    expect(cssText).toMatch(
+      /\.fab\s*\{[\s\S]*?padding-inline-start:\s*var\(--k3-nav-rail-center-fab\)/,
+    );
+    expect(cssText).toMatch(/::slotted\(k3-fab\)[\s\S]*?justify-self:\s*start/);
   });
 
   it('keeps items horizontal during collapse flight then settles vertical', async () => {
@@ -330,16 +373,11 @@ describe('k3-nav-rail', () => {
     const end = new Event('transitionend');
     Object.defineProperty(end, 'propertyName', { value: 'width' });
     el.dispatchEvent(end);
-    await el.updateComplete;
-    await Promise.all(
-      items.map((i) => (i as unknown as { updateComplete: Promise<unknown> }).updateComplete),
-    );
-    /* finishCollapseLayout clears the flag after items reflect vertical */
-    await Promise.resolve();
-    await Promise.resolve();
+    /* finishCollapseLayout is synchronous — flags + vertical in one turn */
     expect(el.hasAttribute('data-collapsing')).toBe(false);
     expect(el.hasAttribute('data-stack-in')).toBe(false);
     expect(items.every((i) => i.layout === 'vertical')).toBe(true);
+    expect(items.every((i) => i.getAttribute('layout') === 'vertical')).toBe(true);
   });
 
   it('expand morph releases data-expanding without waiting on item paint', async () => {
@@ -424,12 +462,7 @@ describe('k3-nav-rail', () => {
       const collapseEnd = new Event('transitionend');
       Object.defineProperty(collapseEnd, 'propertyName', { value: 'width' });
       el.dispatchEvent(collapseEnd);
-      /* finishCollapseLayout is async — wait until morph flags clear */
-      for (let i = 0; i < 20 && el.hasAttribute('data-collapsing'); i++) {
-        await el.updateComplete;
-        await Promise.all(items.map((n) => n.updateComplete));
-        await Promise.resolve();
-      }
+      /* finishCollapseLayout is synchronous — flags clear in the same turn */
       expect(el.hasAttribute('data-collapsing')).toBe(false);
       expect(el.hasAttribute('data-morphing')).toBe(false);
 
