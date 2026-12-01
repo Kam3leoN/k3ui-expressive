@@ -64,7 +64,7 @@ describe('home hero orbits', () => {
       'utf8',
     );
     expect(css).toMatch(/\.home-hero-orbits\s*\{[^}]*z-index:\s*0/s);
-    expect(css).toMatch(/\.home-hero-banner__copy\s*\{[^}]*z-index:\s*2/s);
+    expect(css).toMatch(/\.home-hero-banner__card\s*\{[^}]*z-index:\s*2/s);
     expect(css).toMatch(/#page-home > \.home-stats/);
     expect(css).not.toMatch(/k3-chip\.home-hero-orbit-chip\s*\{[^}]*box-shadow/s);
     expect(css).toMatch(/\.home-hero-orbit-ring\s*\{[^}]*border-width:\s*2\.5px/s);

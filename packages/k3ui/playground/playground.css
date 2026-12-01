@@ -1737,7 +1737,7 @@ k3-avatar [slot='badge'].ms {
   line-height: 1.5;
 }
 
-/* —— Home · hero (layout-grid tracks = overlay · morph in right half) —— */
+/* —— Home · hero (layout-grid · one frosted card · copy+morph inside) —— */
 .home-hero-banner {
   isolation: isolate;
   box-sizing: border-box;
@@ -1752,29 +1752,40 @@ k3-avatar [slot='badge'].ms {
   color: var(--k3-sys-color-on-surface);
   background: transparent;
 }
-.home-hero-banner__copy {
-  min-width: 0;
-  max-width: none;
-  width: 100%;
+/* Glass shell spans all 12 cols; inner k3-layout-grid = copy 6 + morph 6 */
+.home-hero-banner__card {
   position: relative;
-  /* Above orbits (bg+1) — title / CTAs never under chips */
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  min-width: 0;
+  width: 100%;
   box-sizing: border-box;
+  align-items: center;
+  row-gap: var(--k3-sys-spacing-space400, 1.5rem);
   padding: var(--k3-sys-spacing-space400, 1.5rem);
   border-radius: var(--k3-sys-shape-corner-extra-large, 1.75rem);
-  /* Frosted secondary card — blur 8 over orbits / morph */
+  /* Frosted secondary — enough see-through for orbits under blur(8) */
   background: color-mix(
     in srgb,
-    var(--k3-sys-color-secondary-container) 78%,
+    var(--k3-sys-color-secondary-container) 55%,
     transparent
   );
   color: var(--k3-sys-color-on-secondary-container);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   box-shadow: var(--k3-sys-elevation-level1);
+  overflow: visible;
+}
+.home-hero-banner__copy {
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+  color: inherit;
 }
 
 /* —— Home · solar orbits (behind title · Bulma-inspired) —— */
@@ -2159,6 +2170,9 @@ html[data-k3-reduce-motion] .home-hero-orbit-dot {
   }
   .home-hero-banner .hero-title {
     font-size: clamp(3.75rem, 6.5vw, 5.75rem);
+  }
+  .home-hero-banner__card {
+    align-content: center;
   }
   .home-hero-banner__copy,
   .home-hero-banner__visual {

@@ -718,7 +718,15 @@ palette.addEventListener('k3-command-select', (e) => console.log(e.detail.value)
 </k3-card-set>`,
   },
   list: {
-    components: ['k3-list', 'k3-list-item', 'k3-divider', 'k3-checkbox', 'k3-radio', 'k3-switch'],
+    components: [
+      'k3-list',
+      'k3-list-item',
+      'k3-divider',
+      'k3-checkbox',
+      'k3-radio',
+      'k3-switch',
+      'k3-icon-button',
+    ],
     html: `<!-- Segmented · single-select -->
 <k3-list variant="segmented" selection="single" label="Folders">
   <k3-list-item value="inbox" leading="icon">
@@ -729,6 +737,23 @@ palette.addEventListener('k3-command-select', (e) => console.log(e.detail.value)
   <k3-list-item value="sent" leading="icon" selected>
     <span slot="leading" class="ms notranslate" translate="no" lang="zxx" data-k3-icon="send" aria-hidden="true"></span>
     <span slot="headline">Sent</span>
+  </k3-list-item>
+</k3-list>
+
+<!-- Swipe to reveal (auto-enables swipe-actions) -->
+<k3-list variant="segmented" label="Mail">
+  <k3-list-item leading="icon" interactive>
+    <span slot="leading" class="ms notranslate" translate="no" lang="zxx" data-k3-icon="mail" aria-hidden="true"></span>
+    <span slot="headline">Design review</span>
+    <k3-icon-button slot="trailing-actions" variant="tonal" size="sm" label="Archive">
+      <span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="archive" aria-hidden="true"></span>
+    </k3-icon-button>
+    <k3-icon-button slot="trailing-actions" variant="filled" size="sm" label="Delete">
+      <span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="delete" aria-hidden="true"></span>
+    </k3-icon-button>
+    <k3-icon-button slot="trailing" variant="standard" size="sm" label="More">
+      <span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="more_vert" aria-hidden="true"></span>
+    </k3-icon-button>
   </k3-list-item>
 </k3-list>
 

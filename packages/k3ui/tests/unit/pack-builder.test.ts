@@ -278,4 +278,30 @@ describe('pack builder — bundling', () => {
     ).toBe('\0k3-pack-lit/chunk-abcd.js');
     expect(resolveLitVendor('k3ui', undefined, entries)).toBeNull();
   });
+
+  it('lazy manifests cover every catalog tag (pack AiO count = k3ui + k3ux)', async () => {
+    const { existsSync, readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const { catalog: uiCatalog } = await import('../../src/registry/catalog.js');
+    const uiPath = resolve(process.cwd(), 'dist/lazy/components.json');
+    const uxPath = resolve(process.cwd(), '../k3ux/dist/lazy/components.json');
+    if (!existsSync(uiPath)) return;
+    const uiManifest = JSON.parse(readFileSync(uiPath, 'utf8')) as Manifest;
+    const uiTags = uiCatalog.map((c) => c.tag).sort();
+    expect(Object.keys(uiManifest.components).sort()).toEqual(uiTags);
+    expect(totals(uiManifest, []).everythingCount).toBe(uiTags.length);
+    if (!existsSync(uxPath)) return;
+    const uxManifest = JSON.parse(readFileSync(uxPath, 'utf8')) as Manifest;
+    const uxTags = [
+      ...readFileSync(resolve(process.cwd(), '../k3ux/src/registry/catalog.ts'), 'utf8').matchAll(
+        /tag:\s*'([^']+)'/g,
+      ),
+    ].map((m) => m[1]!);
+    expect(Object.keys(uxManifest.components).sort()).toEqual([...uxTags].sort());
+    expect(totals(uxManifest, []).everythingCount).toBe(uxTags.length);
+    /* Home stats use catalog length; pack AiO must match (112 + 26 = 138 today). */
+    expect(
+      totals(uiManifest, []).everythingCount + totals(uxManifest, []).everythingCount,
+    ).toBe(uiTags.length + uxTags.length);
+  });
 });

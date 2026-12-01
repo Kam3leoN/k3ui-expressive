@@ -5,17 +5,16 @@ import { describe, expect, it } from 'vitest';
 const root = path.resolve(__dirname, '../..');
 
 describe('home hero layout grid', () => {
-  it('places copy + morph on k3-layout-grid spans (not 1fr/1fr)', () => {
+  it('wraps copy + morph in one full-width frosted card on k3-layout-grid', () => {
     const html = fs.readFileSync(path.join(root, 'playground/index.html'), 'utf8');
-    expect(html).toMatch(
-      /class="home-hero-banner k3-layout-grid"/,
-    );
-    expect(html).toMatch(
-      /class="home-hero-banner__copy k3-col-span-6"/,
-    );
-    expect(html).toMatch(
-      /class="home-hero-banner__visual k3-col-span-6"/,
-    );
+    expect(html).toMatch(/class="home-hero-banner k3-layout-grid"/);
+    expect(html).toMatch(/class="home-hero-banner__card k3-col-full k3-layout-grid"/);
+    expect(html).toMatch(/class="home-hero-banner__copy k3-col-span-6"/);
+    expect(html).toMatch(/class="home-hero-banner__visual k3-col-span-6"/);
+    const cardAt = html.indexOf('home-hero-banner__card');
+    expect(cardAt).toBeGreaterThan(-1);
+    expect(html.indexOf('home-hero-banner__copy')).toBeGreaterThan(cardAt);
+    expect(html.indexOf('home-hero-banner__visual')).toBeGreaterThan(cardAt);
   });
 
   it('CSS keeps hero on layout gutter and stacks full-width under 905', () => {
@@ -28,10 +27,10 @@ describe('home hero layout grid', () => {
     );
   });
 
-  it('copy block is a frosted secondary-container card (blur 8)', () => {
+  it('frosted card uses secondary-container + blur(8) with see-through mix', () => {
     const css = fs.readFileSync(path.join(root, 'playground/playground.css'), 'utf8');
     expect(css).toMatch(
-      /\.home-hero-banner__copy\s*\{[\s\S]*?secondary-container[\s\S]*?backdrop-filter:\s*blur\(8px\)/,
+      /\.home-hero-banner__card\s*\{[\s\S]*?secondary-container\)\s*55%[\s\S]*?backdrop-filter:\s*blur\(8px\)/,
     );
   });
 });

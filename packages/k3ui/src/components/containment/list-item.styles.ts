@@ -169,6 +169,16 @@ export const listItemStyles = css`
   .swipe-actions.trailing {
     inset-inline-end: 0;
   }
+  /* M3 reveal panes — icon actions fill the revealed strip */
+  .swipe-actions ::slotted(k3-icon-button),
+  .swipe-actions ::slotted(k3-button),
+  .swipe-actions ::slotted(button) {
+    box-sizing: border-box;
+    height: 100%;
+    min-width: 3.5rem; /* 56dp */
+    border-radius: 0;
+    align-self: stretch;
+  }
   .swipe-surface {
     position: relative;
     z-index: 1;

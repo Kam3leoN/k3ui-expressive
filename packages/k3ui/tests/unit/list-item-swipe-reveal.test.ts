@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
 import { init } from '../../src/bootstrap/init.js';
 
@@ -28,5 +30,19 @@ describe('k3-list-item swipe-reveal', () => {
     await item.updateComplete;
     expect(item.swipeActions).toBe(true);
     expect(item.hasAttribute('data-swipe-actions') || item.swipeActions).toBe(true);
+  });
+
+  it('documents swipe-to-reveal on the Lists playground page', () => {
+    const root = path.resolve(__dirname, '../..');
+    const html = fs.readFileSync(path.join(root, 'playground/index.html'), 'utf8');
+    expect(html).toContain('slot="trailing-actions"');
+    expect(html).toContain('slot="leading-actions"');
+    expect(html).toContain('id="list-swipe-reveal-trailing"');
+    expect(html).toContain('data-i18n="doc.list.option.swipe-reveal"');
+    const css = fs.readFileSync(
+      path.join(root, 'src/components/containment/list-item.styles.ts'),
+      'utf8',
+    );
+    expect(css).toMatch(/\.swipe-actions\s+::slotted\(k3-icon-button\)/);
   });
 });
