@@ -27,4 +27,11 @@ describe('home hero layout grid', () => {
       /\.home-hero-banner__copy,\s*\n\s*\.home-hero-banner__visual\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/s,
     );
   });
+
+  it('copy block is a frosted secondary-container card (blur 8)', () => {
+    const css = fs.readFileSync(path.join(root, 'playground/playground.css'), 'utf8');
+    expect(css).toMatch(
+      /\.home-hero-banner__copy\s*\{[\s\S]*?secondary-container[\s\S]*?backdrop-filter:\s*blur\(8px\)/,
+    );
+  });
 });

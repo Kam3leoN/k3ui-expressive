@@ -167,12 +167,19 @@ function deferInactivePages(html: string, build: boolean): string {
  * chunks in the browser. `build:playground` builds both first.
  */
 const LAZY_DIST = resolve(__dirname, '../dist/lazy');
+const PACK_LIT_DIST = resolve(__dirname, '../dist/pack-lit');
 const K3UI_CSS = resolve(__dirname, '../dist/k3ui.css');
 const LAZY_MIME: Record<string, string> = {
   '.js': 'text/javascript',
   '.json': 'application/json',
   '.css': 'text/css',
 };
+
+async function ensurePackLit(): Promise<void> {
+  if (existsSync(resolve(PACK_LIT_DIST, 'manifest.json'))) return;
+  const { buildPackLit } = await import('../scripts/build-pack-lit.mjs');
+  await buildPackLit(PACK_LIT_DIST);
+}
 
 function serveLazyTree(dist: string, hint: string): (req: import('http').IncomingMessage, res: import('http').ServerResponse) => void {
   return (req, res) => {
@@ -192,10 +199,18 @@ function serveLazyTree(dist: string, hint: string): (req: import('http').Incomin
 function packBuilderAssets(): Plugin {
   return {
     name: 'k3-pack-builder-assets',
-    configureServer(server) {
+    async buildStart() {
+      await ensurePackLit();
+    },
+    async configureServer(server) {
+      await ensurePackLit();
       server.middlewares.use(
         '/k3ui-lazy',
         serveLazyTree(LAZY_DIST, 'run `npm run build:lazy`'),
+      );
+      server.middlewares.use(
+        '/k3-pack-lit',
+        serveLazyTree(PACK_LIT_DIST, 'run `npm run build:pack-lit`'),
       );
       if (HAS_K3UX) {
         server.middlewares.use(
@@ -225,8 +240,9 @@ function packBuilderAssets(): Plugin {
         });
       }
     },
-    writeBundle(options) {
+    async writeBundle(options) {
       if (!options.dir) return;
+      await ensurePackLit();
       if (!existsSync(resolve(LAZY_DIST, 'components.json'))) {
         this.error('dist/lazy is missing — run `npm run build:lazy` before the playground build');
       }
@@ -242,6 +258,10 @@ function packBuilderAssets(): Plugin {
         });
       }
       cpSync(LAZY_DIST, resolve(options.dir, 'k3ui-lazy'), {
+        recursive: true,
+        filter: (src) => !/\.(map|d\.ts)$/.test(src),
+      });
+      cpSync(PACK_LIT_DIST, resolve(options.dir, 'k3-pack-lit'), {
         recursive: true,
         filter: (src) => !/\.(map|d\.ts)$/.test(src),
       });

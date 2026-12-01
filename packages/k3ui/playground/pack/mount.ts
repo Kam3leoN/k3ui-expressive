@@ -245,7 +245,19 @@ export async function mountPackBuilder(
 
   const uiLazy = new URL('./k3ui-lazy/', location.href).href;
   const uxLazy = new URL('./k3ux-lazy/', location.href).href;
+  const litBaseUrl = new URL('./k3-pack-lit/', location.href).href;
   const publicBuilder = formatPackHref([], 'unified', 'https://k3ui-expressive.vercel.app');
+
+  let litEntries: Record<string, string> = {};
+  try {
+    const litManifest = (await fetch(new URL('manifest.json', litBaseUrl)).then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    })) as { entries?: Record<string, string> };
+    litEntries = litManifest.entries ?? {};
+  } catch {
+    say('Lit vendor missing — run npm run build:pack-lit');
+  }
 
   const snippet = (): string => {
     if (!unified) {
@@ -511,6 +523,8 @@ export async function mountPackBuilder(
       cssUrl: new URL('./k3ui-pack/k3ui.css', location.href).href,
       extraCssUrls:
         product === 'k3ux' ? [new URL('./k3ux-pack/k3ux.css', location.href).href] : undefined,
+      litBaseUrl: product === 'k3ui' ? litBaseUrl : undefined,
+      litEntries: product === 'k3ui' ? litEntries : undefined,
       product,
       name: kind === 'full' ? `${stem}.full` : `${stem}.custom`,
       builder: /^(localhost|127\.|\[::1\])/.test(location.host) ? publicBuilder : localBuilder,

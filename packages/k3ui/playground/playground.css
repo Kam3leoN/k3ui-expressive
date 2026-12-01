@@ -1762,6 +1762,19 @@ k3-avatar [slot='badge'].ms {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  box-sizing: border-box;
+  padding: var(--k3-sys-spacing-space400, 1.5rem);
+  border-radius: var(--k3-sys-shape-corner-extra-large, 1.75rem);
+  /* Frosted secondary card — blur 8 over orbits / morph */
+  background: color-mix(
+    in srgb,
+    var(--k3-sys-color-secondary-container) 78%,
+    transparent
+  );
+  color: var(--k3-sys-color-on-secondary-container);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--k3-sys-elevation-level1);
 }
 
 /* —— Home · solar orbits (behind title · Bulma-inspired) —— */
@@ -1928,7 +1941,7 @@ html[data-k3-reduce-motion] .home-hero-orbit-dot {
   letter-spacing: -0.03em;
   font-size: clamp(2.75rem, 8vw, 5.25rem);
   font-weight: 900;
-  color: var(--k3-sys-color-on-surface);
+  color: var(--k3-sys-color-on-secondary-container);
   display: grid;
   justify-items: start;
   gap: 0.12em;
@@ -1937,7 +1950,7 @@ html[data-k3-reduce-motion] .home-hero-orbit-dot {
 .home-hero-banner .hero-title__line,
 .home-hero-banner .word-cycle__line {
   display: block;
-  color: var(--k3-sys-color-on-surface);
+  color: var(--k3-sys-color-on-secondary-container);
 }
 /* Lucid word-cycle pill — primary surface, springs width per word */
 .home-hero-banner .hero-title__accent,
@@ -2005,7 +2018,11 @@ html[data-k3-reduce-motion] .home-hero-orbit-dot {
 .home-hero-banner .hero-lead {
   max-width: 42ch;
   margin: var(--k3-sys-spacing-space300, 1rem) 0 0;
-  color: var(--k3-sys-color-on-surface-variant);
+  color: color-mix(
+    in srgb,
+    var(--k3-sys-color-on-secondary-container) 82%,
+    transparent
+  );
   font-size: clamp(1.05rem, 1.4vw, 1.2rem);
   line-height: 1.45;
 }
@@ -2028,7 +2045,11 @@ html[data-k3-reduce-motion] .home-hero-orbit-dot {
   margin: var(--k3-sys-spacing-space300, 1rem) 0 0;
   font-size: 0.92rem;
   font-weight: 550;
-  color: var(--k3-sys-color-on-surface-variant);
+  color: color-mix(
+    in srgb,
+    var(--k3-sys-color-on-secondary-container) 72%,
+    transparent
+  );
 }
 .home-hero-banner__meta .ms {
   color: var(--k3-sys-color-primary);

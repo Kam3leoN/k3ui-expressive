@@ -4,7 +4,8 @@
  */
 import type { K3Syntax, SyntaxLanguagePack } from './index.js';
 
-type SyntaxModule = typeof import('./index.js');
+import type * as SyntaxNs from './index.js';
+type SyntaxModule = typeof SyntaxNs;
 
 let mod: SyntaxModule | null = null;
 let loading: Promise<SyntaxModule> | null = null;

@@ -44,6 +44,8 @@ try {
     format: 'esm',
     platform: 'browser',
     preserveSymlinks: true,
+    /* Monorepo: the peer `lit` is hoisted to the workspace root, outside the temp app. */
+    nodePaths: [join(root, 'node_modules'), join(root, '..', '..', 'node_modules')],
     write: false,
     metafile: true,
     logLevel: 'silent',

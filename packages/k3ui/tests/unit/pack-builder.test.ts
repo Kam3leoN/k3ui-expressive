@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveChunk } from '../../playground/pack/bundle.js';
+import { resolveChunk, resolveLitVendor } from '../../playground/pack/bundle.js';
 import {
   compactTemplateBody,
   compactTemplatesInJs,
@@ -262,5 +262,20 @@ describe('pack builder — bundling', () => {
     expect(out).not.toContain('Focus carré');
     expect(out).toContain('.k3-state-layer{position:relative;');
     expect(out).not.toMatch(/\.k3-state-layer \{\s*\n/);
+  });
+
+  it('maps Lit bare imports + relative chunks for the pack-lit vendor', () => {
+    const entries = {
+      lit: 'lit.js',
+      'lit/decorators.js': 'lit-decorators.js',
+    };
+    expect(resolveLitVendor('lit', undefined, entries)).toBe('\0k3-pack-lit/lit.js');
+    expect(resolveLitVendor('lit/decorators.js', undefined, entries)).toBe(
+      '\0k3-pack-lit/lit-decorators.js',
+    );
+    expect(
+      resolveLitVendor('./chunk-abcd.js', '\0k3-pack-lit/lit.js', entries),
+    ).toBe('\0k3-pack-lit/chunk-abcd.js');
+    expect(resolveLitVendor('k3ui', undefined, entries)).toBeNull();
   });
 });

@@ -75,6 +75,9 @@ test('downloads one self-describing file without the components left out', async
   expect(code).toMatch(/--k3-sys-color-|--k3-sys-spacing-/);
   expect(code).not.toContain('Focus carré');
   expect(code).not.toMatch(/\bimport\s*\(\s*["']\.\//);
+  /* Lit peer of lazy chunks must be inlined (no bare import left). */
+  expect(code).not.toMatch(/\bfrom\s*["']lit["']/);
+  expect(code).not.toMatch(/\bfrom\s*["']lit\//);
   expect(code).toContain('k3-select');
   expect(code).not.toContain('alertdialog');
   expect(code.length).toBeLessThan(1_200_000);

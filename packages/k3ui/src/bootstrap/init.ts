@@ -15,9 +15,11 @@ import {
 import { registry } from '../registry/register.js';
 import { setMissingComponentsMode, type MissingComponentsMode } from '../registry/missing.js';
 import { haptic } from '../core/haptic.js';
-type GesturesApi = (typeof import('../core/gestures/index.js'))['gestures'];
-type KeyboardApi = (typeof import('../core/keyboard.js'))['keyboard'];
-type MouseApi = (typeof import('../core/mouse.js'))['mouse'];
+/* Type-only imports (erased at build time): `typeof import('…')` types break API Extractor (vite:dts rollupTypes). */
+import type { gestures as GesturesNs } from '../core/gestures/index.js';
+import type { keyboard as KeyboardNs } from '../core/keyboard.js';
+import type { mouse as MouseNs } from '../core/mouse.js';
+import type { dnd as DndNs } from '../core/dnd.js';
 import { overlayStack } from '../core/overlay-stack.js';
 import { yieldToMain } from '../core/yield.js';
 import { watchIconLigatures } from '../icons/ligature.js';
@@ -26,7 +28,10 @@ import { showSnackbar, snackbarQueue } from '../components/feedback/snackbar-que
 import { showToast, toastManager } from '../components/feedback/toast-api.js';
 // Styles are imported from src/index.ts / playground — keep runtime free of CSS side-effects.
 
-type DndApi = (typeof import('../core/dnd.js'))['dnd'];
+type GesturesApi = typeof GesturesNs;
+type KeyboardApi = typeof KeyboardNs;
+type MouseApi = typeof MouseNs;
+type DndApi = typeof DndNs;
 
 declare global {
   var __K3_DND__: DndApi | undefined;

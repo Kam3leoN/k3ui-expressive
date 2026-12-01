@@ -15,6 +15,13 @@ export interface BuildOptions {
   cssUrl: string;
   /** Extra stylesheets to embed after `cssUrl` (e.g. k3ux on top of k3ui). */
   extraCssUrls?: readonly string[];
+  /**
+   * Pre-bundled Lit vendor (`dist/pack-lit/`) — required for product=k3ui so
+   * bare `import 'lit'` from lazy chunks is inlined into the download.
+   */
+  litBaseUrl?: string;
+  /** specifier → file map from `dist/pack-lit/manifest.json` (`entries`). */
+  litEntries?: Readonly<Record<string, string>>;
   /** Builder page recorded in the pack (rebuild link of the missing-component guard). */
   builder: string;
   name?: string;
@@ -24,6 +31,7 @@ export interface BuildOptions {
 }
 
 const EXCLUDED = '\0k3ui-excluded';
+const LIT_PREFIX = '\0k3-pack-lit/';
 
 /** Peer packages left external in a k3ux pack (same as the library build). */
 function isPeerExternal(source: string): boolean {
@@ -49,6 +57,19 @@ export function resolveChunk(source: string, importer: string | undefined): stri
   return url.pathname.replace(/^\/+/, '');
 }
 
+/** Resolve `./chunk-….js` relative to a Lit vendor file id. */
+export function resolveLitVendor(
+  source: string,
+  importer: string | undefined,
+  entries: Readonly<Record<string, string>>,
+): string | null {
+  if (entries[source]) return LIT_PREFIX + entries[source];
+  if (!importer?.startsWith(LIT_PREFIX) || !source.startsWith('.')) return null;
+  const from = importer.slice(LIT_PREFIX.length);
+  const url = new URL(source, `http://k3.lit/${from}`);
+  return LIT_PREFIX + url.pathname.replace(/^\/+/, '');
+}
+
 /* Re-export densify helpers so unit tests / callers can import from one place. */
 export {
   compactTemplateBody,
@@ -70,11 +91,19 @@ export async function buildPack(options: BuildOptions): Promise<string> {
     baseUrl,
     cssUrl,
     extraCssUrls = [],
+    litBaseUrl,
+    litEntries = {},
     builder,
     product = 'k3ui',
     name = product === 'k3ux' ? 'k3ux.pack' : 'k3ui.pack',
     fetchText = defaultFetch,
   } = options;
+  const embedLit = product === 'k3ui' && !!litBaseUrl && Object.keys(litEntries).length > 0;
+  if (product === 'k3ui' && !embedLit) {
+    throw new Error(
+      'Pack Builder: Lit vendor missing — run `npm run build:pack-lit` (dist/pack-lit)',
+    );
+  }
   const { rollup } = await import('@rollup/browser');
   const excluded = excludedChunks(manifest, included);
   const bundle = await rollup({
@@ -86,17 +115,30 @@ export async function buildPack(options: BuildOptions): Promise<string> {
         resolveId(source, importer) {
           if (source === EXCLUDED) return EXCLUDED;
           if (product === 'k3ux' && isPeerExternal(source)) return { id: source, external: true };
+          if (embedLit) {
+            const litId = resolveLitVendor(source, importer, litEntries);
+            if (litId) return litId;
+          }
           return resolveChunk(source, importer);
         },
         resolveDynamicImport(specifier, importer) {
           if (typeof specifier !== 'string') return null;
           if (product === 'k3ux' && isPeerExternal(specifier)) return { id: specifier, external: true };
+          if (embedLit) {
+            const litId = resolveLitVendor(specifier, importer, litEntries);
+            if (litId) return litId;
+          }
           const id = resolveChunk(specifier, importer);
           /* Not in the pack: the registry reports it instead of loading it. */
           return excluded.has(id) ? EXCLUDED : id;
         },
         load(id) {
           if (id === EXCLUDED) return 'export default null;';
+          if (id.startsWith(LIT_PREFIX)) {
+            return fetchText(litBaseUrl! + id.slice(LIT_PREFIX.length)).then((code) =>
+              code.replace(/\n\/\/# sourceMappingURL=.*$/m, ''),
+            );
+          }
           return fetchText(baseUrl + id).then((code) => code.replace(/\n\/\/# sourceMappingURL=.*$/m, ''));
         },
       },

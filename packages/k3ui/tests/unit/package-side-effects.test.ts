@@ -69,6 +69,8 @@ describe('package.json sideEffects', () => {
     if (!existsSync(dist)) return; // runs after `npm run build`
     const missing = walk(dist)
       .filter((f) => f.endsWith('.js'))
+      /* Pack Builder Lit vendor — playground-only, not a k3ui CE registration path. */
+      .filter((f) => !f.replace(/\\/g, '/').includes('/dist/pack-lit/'))
       .filter((f) => readFileSync(f, 'utf8').includes('customElements.define'))
       .map((f) => relative(root, f).replace(/\\/g, '/'))
       .filter((f) => !isSideEffect(f));

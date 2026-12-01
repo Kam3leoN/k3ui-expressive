@@ -107,9 +107,10 @@ defines its slider, buttons and progress (`src/registry/deps.ts`, kept in sync b
 
 ## On-demand loading
 
-`k3ui` is one file with every component. `k3ui/lazy` is the same API split in chunks: a
-base (init, theme, registry, i18n, core helpers — ≈ 92 kB gzip instead of ≈ 465 kB) and one
-chunk per component, fetched only when the page uses it.
+`k3ui` is one file with every component (~446 kB gzip). `k3ui/lazy` is the same API split
+in chunks: a base (init, theme, registry, i18n, core helpers — ≈ 37 kB gzip) and one chunk
+per component, fetched only when the page uses it. Lit stays a peer dependency of the lazy
+entry; the Pack Builder embeds a pre-bundled Lit vendor so downloads stay self-contained.
 
 ```html
 <link rel="stylesheet" href="k3ui/dist/k3ui.css" />
