@@ -6,7 +6,7 @@ import { markMenuItemEdges } from './menu-edges.js';
 import { menuGroupStyles } from './menu-group.styles.js';
 
 /**
- * One elevated plate inside a gap stack (`divider="gap"` → auto groups).
+ * One elevated plate inside a gap stack ('divider="gap"' → auto groups).
  *
  * Authors can also write groups manually:
  * ```html
@@ -15,7 +15,7 @@ import { menuGroupStyles } from './menu-group.styles.js';
  * </k3-menu-group>
  * ```
  *
- * Pad 4 · outer corner 16 · gap-facing radius via `--k3-menu-group-radius`.
+ * Pad 4 · outer corner 16 · gap-facing radius via '--k3-menu-group-radius'.
  */
 export class K3MenuGroup extends K3Element {
   static override styles = [hostReset, menuGroupStyles];

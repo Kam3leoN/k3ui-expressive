@@ -795,10 +795,17 @@ tags.addEventListener('k3-select-start', (e) => {
 tags.addEventListener('k3-change', () => console.log(tags.value));`,
   },
   table: {
-    components: ['k3-table'],
-    html: `<k3-table id="specs"></k3-table>`,
-    jsExtra: `
-// Prefer playground mountDocTables / createDocTable helpers for docs.`,
+    components: ['k3-table', 'k3-checkbox', 'k3-pagination'],
+    html: `<k3-table
+  columns="Name, Role, Status"
+  align="start,start,end"
+  rows='[["Ada","Lead","Available"],["Grace","Engineer","Available"]]'
+  sortable
+  select="multiple"
+  sticky-header
+  sticky-cols="1"
+  page-size="10"
+></k3-table>`,
   },
   menu: {
     components: ['k3-menu', 'k3-menu-item', 'k3-button'],

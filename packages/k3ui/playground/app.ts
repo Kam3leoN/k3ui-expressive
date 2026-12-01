@@ -37,6 +37,7 @@ import {
 import {
   SPACING_TOKENS,
   ELEVATION_TOKENS,
+  ICON_SIZE_TOKENS,
   SHAPE_CORNER_TOKENS,
   MOTION_DURATION_TOKENS,
   TYPE_ROLES,
@@ -3158,6 +3159,25 @@ async function fillStyleTokenDemos(): Promise<void> {
         e.css,
         `box-shadow · .k3-elevation-${e.level}`,
       ]),
+    });
+  }
+
+  const icons = document.getElementById('icons-scale');
+  if (icons && !icons.querySelector('k3-table')) {
+    mountTableIn(icons, {
+      id: 'specs',
+      title: 'Specs',
+      columns: 'Token, Value, Notes',
+      rows: [
+        ...ICON_SIZE_TOKENS.map((s) => [
+          s.name,
+          `${s.dp} dp · opsz ${s.opsz}`,
+          `${s.css} · .k3-icon--${s.name === 'extra-large' ? 'xl' : s.name}`,
+        ]),
+        ['font-family', 'Material Symbols Rounded', '--k3-sys-icon-font-family'],
+        ['FILL / wght / GRAD / opsz', '0 · 400 · 0 · 24', 'font-variation-settings axes'],
+        ['markup', 'data-k3-icon + notranslate', 'see Resources → Material Symbols'],
+      ],
     });
   }
 

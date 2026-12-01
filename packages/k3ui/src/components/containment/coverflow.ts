@@ -30,7 +30,7 @@ const chevron = (d: string) =>
   html`<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d=${d} /></svg>`;
 const CHEVRON_PREV = 'M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z';
 const CHEVRON_NEXT = 'M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z';
-/** Resolves once `src` is decoded (or failed, or after `timeout` ms). */
+/** Resolves once 'src' is decoded (or failed, or after 'timeout' ms). */
 function preload(src: string, timeout = 500): Promise<void> {
   if (typeof Image !== 'function') return Promise.resolve();
   return new Promise((resolve) => {
@@ -53,25 +53,25 @@ function preload(src: string, timeout = 500): Promise<void> {
 const CLOSE = 'M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z';
 
 /**
- * `k3-coverflow` — 3D cover flow. The centred cover faces the viewer, the
+ * 'k3-coverflow' — 3D cover flow. The centred cover faces the viewer, the
  * others turn towards it on both sides, with an optional mirror reflection.
- * Endless by default (`mode="bounded"` stops at the ends).
+ * Endless by default ('mode="bounded"' stops at the ends).
  *
  * No captions, categories or scrollbar: covers only. Each cover is a link
- * (`href`) or turns over (`flip`) once centred — see `k3-coverflow-item`.
- * With `lightbox`, link covers open their target image in a built-in viewer
+ * ('href') or turns over ('flip') once centred — see 'k3-coverflow-item'.
+ * With 'lightbox', link covers open their target image in a built-in viewer
  * (scrim, arrows, Escape) instead of navigating.
  *
- * Options: `arrows` (side buttons), `bullets` (the active one 3× wider,
- * following the motion), `full-width` (side covers reach the edges of the
- * container — top and bottom when vertical), `orientation="vertical"` (covers
+ * Options: 'arrows' (side buttons), 'bullets' (the active one 3× wider,
+ * following the motion), 'full-width' (side covers reach the edges of the
+ * container — top and bottom when vertical), 'orientation="vertical"' (covers
  * stacked top to bottom and tilting around x; ↑ ↓, vertical drag and wheel,
- * height from `--k3-coverflow-height`, no reflection), `effect="slide"` (no
+ * height from '--k3-coverflow-height', no reflection), 'effect="slide"' (no
  * 3D: a flat row filling the viewport where the centred cover grows to
- * `active-scale`, both orientations; same optional mirror reflection as coverflow).
+ * 'active-scale', both orientations; same optional mirror reflection as coverflow).
  *
  * Navigation: drag / swipe (with momentum), click a side cover, ← → Home End,
- * horizontal wheel / trackpad (`wheel` adds the vertical wheel).
+ * horizontal wheel / trackpad ('wheel' adds the vertical wheel).
  *
  * ```html
  * <k3-coverflow label="Gallery" lightbox arrows bullets>
@@ -80,8 +80,8 @@ const CLOSE = 'M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 
  * </k3-coverflow>
  * ```
  *
- * Events: `k3-change` `{ index }` once a new cover is centred;
- * `k3-open` / `k3-close` `{ index }` for the lightbox.
+ * Events: 'k3-change' '{ index }' once a new cover is centred;
+ * 'k3-open' / 'k3-close' '{ index }' for the lightbox.
  *
  * @cssprop --k3-coverflow-item-width  - cover width (default 14rem)
  * @cssprop --k3-coverflow-item-height - cover height (default 14rem)
@@ -91,9 +91,9 @@ const CLOSE = 'M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 
  * @cssprop --k3-coverflow-scrim       - lightbox scrim colour
  * @csspart viewport - clipping, perspective, gesture surface
  * @csspart stage    - 3D stage holding the covers
- * @csspart arrow    - side buttons (also `arrow-prev`, `arrow-next`)
- * @csspart bullets  - bullet row; `bullet` each bullet
- * @csspart lightbox - lightbox scrim / layer; `lightbox-image`, `lightbox-button`
+ * @csspart arrow    - side buttons (also 'arrow-prev', 'arrow-next')
+ * @csspart bullets  - bullet row; 'bullet' each bullet
+ * @csspart lightbox - lightbox scrim / layer; 'lightbox-image', 'lightbox-button'
  */
 export class K3Coverflow extends K3Element {
   static override styles = css`
@@ -331,7 +331,7 @@ export class K3Coverflow extends K3Element {
       color: #fff;
       background: var(--k3-coverflow-scrim, color-mix(in srgb, var(--k3-sys-color-scrim, #000) 82%, transparent));
       opacity: 0;
-      transition: opacity 220ms linear;
+      transition: opacity var(--k3-sys-motion-duration-medium1, 220ms) linear;
       overscroll-behavior: contain;
       touch-action: none;
     }
@@ -347,7 +347,7 @@ export class K3Coverflow extends K3Element {
       border-radius: var(--k3-sys-shape-corner-large, 16px);
       box-shadow: 0 24px 64px rgb(0 0 0 / 0.5);
       transform: scale(0.9);
-      transition: transform 380ms var(--_ease);
+      transition: transform var(--k3-sys-motion-duration-medium4, 380ms) var(--_ease);
       user-select: none;
       -webkit-user-drag: none;
     }
@@ -384,10 +384,6 @@ export class K3Coverflow extends K3Element {
         transition: none;
       }
     }
-    :host-context([data-k3-reduce-motion]) .lightbox,
-    :host-context([data-k3-reduce-motion]) .lb-image {
-      transition: none;
-    }
     @media (forced-colors: active) {
       .arrow,
       .lb-button {
@@ -416,23 +412,23 @@ export class K3Coverflow extends K3Element {
   @property() label = '';
   /** Centred cover. */
   @property({ type: Number, reflect: true }) index = 0;
-  /** `loop` (endless, default) · `bounded` (stops at both ends). */
+  /** 'loop' (endless, default) · 'bounded' (stops at both ends). */
   @property({ reflect: true }) mode: CoverflowMode = 'loop';
-  /** `horizontal` (default) · `vertical`: covers stacked top to bottom, tilting around x. */
+  /** 'horizontal' (default) · 'vertical': covers stacked top to bottom, tilting around x. */
   @property({ reflect: true }) orientation: CoverflowOrientation = 'horizontal';
-  /** `coverflow` (3D, default) · `slide`: flat row, the centred cover grows. */
+  /** 'coverflow' (3D, default) · 'slide': flat row, the centred cover grows. */
   @property({ reflect: true }) effect: CoverflowEffect = 'coverflow';
-  /** `effect="slide"`: scale of the centred cover. */
+  /** 'effect="slide"': scale of the centred cover. */
   @property({ type: Number, attribute: 'active-scale' }) activeScale: number = CoverflowSpecs.slideScale;
   /** Side rotation in degrees. */
   @property({ type: Number }) angle: number = CoverflowSpecs.angle;
   /** Centre → first side cover, as a fraction of the cover width. */
   @property({ type: Number }) gap: number = CoverflowSpecs.gap;
-  /** Between side covers, as a fraction of the cover width (computed with `full-width`). */
+  /** Between side covers, as a fraction of the cover width (computed with 'full-width'). */
   @property({ type: Number }) spacing: number = CoverflowSpecs.spacing;
   /** Depth of the side covers, as a fraction of the cover width. */
   @property({ type: Number }) depth: number = CoverflowSpecs.depth;
-  /** Side covers shown on each side (computed with `full-width`). */
+  /** Side covers shown on each side (computed with 'full-width'). */
   @property({ type: Number }) visible: number = CoverflowSpecs.visible;
   /** No mirror reflection under the covers. */
   @property({ type: Boolean, attribute: 'no-reflection' }) noReflection = false;
@@ -612,7 +608,7 @@ export class K3Coverflow extends K3Element {
 
   /* ── Public API ─────────────────────────────────────────────────────── */
 
-  /** Centre cover `index` (shortest way round in loop mode). */
+  /** Centre cover 'index' (shortest way round in loop mode). */
   goTo(index: number, opts: { animate?: boolean } = {}): void {
     const count = this.items.length;
     if (!count) return;
@@ -634,7 +630,7 @@ export class K3Coverflow extends K3Element {
     this.setTarget(this.clampTarget(this.target - 1), true);
   }
 
-  /** Open the lightbox on cover `index` (its `href`, else its image). */
+  /** Open the lightbox on cover 'index' (its 'href', else its image). */
   open(index: number = this.index): void {
     const count = this.items.length;
     if (!count) return;
@@ -697,7 +693,7 @@ export class K3Coverflow extends K3Element {
     this.frame = requestAnimationFrame(this.tick);
   }
 
-  /** Critically damped spring towards `target`; renders only while moving. */
+  /** Critically damped spring towards 'target'; renders only while moving. */
   private tick = (now: number): void => {
     this.frame = 0;
     const dt = Math.min(0.1, Math.max(0, (now - this.lastTime) / 1000));
@@ -732,7 +728,7 @@ export class K3Coverflow extends K3Element {
     }
   }
 
-  /** `full-width`: side covers and spacing for the current container width. */
+  /** 'full-width': side covers and spacing for the current container width. */
   private refit(): void {
     if (!this.fullWidth || this.slide || !this.itemSize || !this.viewportSize) {
       this.fit = null;

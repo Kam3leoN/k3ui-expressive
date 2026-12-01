@@ -1,7 +1,7 @@
 /*
  * Shared API of every K3UI entry — no component class is imported statically
- * here, so `k3ui/lazy` and custom packs only carry what they register.
- * `src/index.ts` (full bundle) adds the exports that pull component code.
+ * here, so 'k3ui/lazy' and custom packs only carry what they register.
+ * 'src/index.ts' (full bundle) adds the exports that pull component code.
  */
 import './styles/k3ui.scss';
 import { VERSION } from './version.js';
@@ -17,56 +17,12 @@ import {
   prefersReducedMotion,
   allowsExpressiveMotion,
   edgeScrollbarStyles,
-  attachDrag,
-  setAxisTranslate,
-  animateAxisTranslate,
-  clearAxisTranslate,
-  shouldDismissDrag,
-  resolveDismissThresholdPx,
-  M3_DISMISS_POSITION_DP,
-  M3_DISMISS_VELOCITY,
-  attachSortable,
-  attachDraggable,
-  attachDroppable,
-  dnd,
   haptic,
-  gestures,
-  detectGesture,
-  phase,
-  tap,
-  longPress,
-  swipe,
-  pan,
-  rotate,
-  scale,
-  repeat,
-  sequence,
-  defineGestureElements,
-  keyboard,
-  attachKeyboard,
-  bindChord,
-  bindChords,
-  normalizeKey,
-  parseChord,
-  matchChord,
-  chordId,
-  mouse,
-  attachMouse,
-  normalizeMouseButton,
-  buttonsFromBitfield,
-  bindMediaHotkeys,
 } from './core/index.js';
 import { showSnackbar, snackbarQueue } from './components/feedback/snackbar-queue.js';
-import { showToast, toastManager } from './components/feedback/toast.js';
+import { showToast, toastManager } from './components/feedback/toast-api.js';
+import { syntaxLazy } from './syntax/lazy-api.js';
 
-export {
-  sanitizeHTML,
-  sanitizeHTMLDetailed,
-  sanitizeSVG,
-  type SanitizeOptions,
-  type SanitizeResult,
-  type SanitizeSVGOptions,
-} from './core/sanitize.js';
 export { VERSION } from './version.js';
 export { init, getInitOptions, type InitOptions, type K3UIGlobal } from './bootstrap/init.js';
 export { debug } from './debug/logger.js';
@@ -89,32 +45,9 @@ export {
   type ColorSpecVersion,
   type ContrastPreference,
 } from './theme/apply.js';
-export {
-  DEFAULT_MOOD_LEGEND,
-  DEFAULT_MOOD_YEARS,
-  defaultMoodYears,
-  MOOD_ORDER,
-  type MoodEntry,
-  type MoodId,
-  type MoodMeta,
-} from './components/pickers/mood-calendar.types.js';
-export { generateDemoYear, countByMood } from './components/pickers/mood-calendar.demo-data.js';
-export {
-  M2_PALETTES,
-  M2_PALETTE_NAMES,
-  M2_TONES,
-  m2PaletteCssVar,
-  m2PaletteHex,
-  m2PaletteVar,
-  type M2PaletteName,
-  type M2Tone,
-} from './theme/m2-palettes.js';
 export { registry } from './registry/register.js';
+export { springs, springPhysics, motionCss, type MotionSchemeName } from './motion/springs.js';
 export {
-  springs,
-  springPhysics,
-  motionCss,
-  type MotionSchemeName,
   springAt,
   springDuration,
   springEasing,
@@ -123,24 +56,9 @@ export {
   springSettled,
   type Spring,
   type SpringState,
-  fluidTokens,
-  restPose,
-  restShape,
-  shapeSpring,
-  targetStretch,
-  leanFor,
-  clampStretch,
-  poseTransform,
-  readFluidTokens,
-  isFluidMotionActive,
-  attachFluidPress,
-  FluidPressController,
-  type FluidTokens,
-  type FluidPose,
-  type FluidShape,
-  type FluidPressHandle,
-  easings,
-  type NamedEasing,
+} from './motion/spring.js';
+export { easings, type NamedEasing } from './motion/easings.js';
+export {
   enterScaleY,
   enterScaleYPopover,
   enterScaleYKeyframes,
@@ -158,12 +76,13 @@ export {
   motionSheetEnter,
   motionSheetExit,
   motionDialogEnter,
-  morphSize,
+} from './motion/enter.js';
+export {
   parseMotionToken,
   spatialDefaultTiming,
   spatialFastTiming,
   canWebAnimate,
-} from './motion/index.js';
+} from './motion/morph.js';
 export {
   M3_STYLE_CATEGORIES,
   SPACING_TOKENS,
@@ -179,7 +98,34 @@ export {
   MOTION_DURATION_TOKENS,
   type M3StyleCategory,
 } from './tokens/meta.js';
-export { K3Element, type Density } from './core/k3-element.js';
+export {
+  K3Element,
+  FORWARDED_ARIA,
+  type Density,
+  type ForwardedAria,
+} from './core/k3-element.js';
+export {
+  TYPEAHEAD_RESET_MS,
+  TypeaheadBuffer,
+  elementTypeaheadLabel,
+  findTypeaheadMatch,
+  findTypeaheadIndex,
+  handleTypeaheadKeydown,
+  isTypeaheadKey,
+  typeaheadLabelFromElement,
+  type TypeaheadOptions,
+  type TypeaheadKeydownOptions,
+} from './core/typeahead.js';
+export {
+  forwardedAriaBindings,
+  readForwardedAria,
+  syncInternalsAriaFromHost,
+  type ForwardedAriaBindings,
+} from './core/aria-forward.js';
+export {
+  isNativeControlDisabled,
+  disabledLinkTabIndex,
+} from './core/disabled-interactive.js';
 export { LayerPortal } from './core/layer-portal.js';
 export {
   FLOATING_CHROME_INSET_INLINE_END_VAR,
@@ -196,7 +142,20 @@ export {
   type FloatingChromeSide,
 } from './core/floating-chrome-inset.js';
 export { isRtl } from './core/rtl.js';
-export { attachInternals, setFormValue } from './core/form-associated.js';
+export {
+  attachInternals,
+  setFormValue,
+  runFormSubmitterAction,
+  scheduleFormSubmitterAction,
+  requestAssociatedFormSubmitOnEnter,
+  type FormSubmitterType,
+  type FormEnterSubmitOptions,
+} from './core/form-associated.js';
+export {
+  isToggleControl,
+  ariaPressedAttr,
+  type ToggleA11yFlags,
+} from './core/toggle-a11y.js';
 export { focusRingStyles } from './core/focus-ring.js';
 export { stateLayerStyles } from './core/state-layer.js';
 export {
@@ -206,126 +165,15 @@ export {
 } from './core/outside-dismiss.js';
 export { sysColorCssVars } from './theme/css-vars.js';
 export {
-  GAP_DP,
-  LINEAR_WAVE_AMP,
-  LINEAR_WAVE_LEN,
-  STOP_DP,
-  drawFlatBar,
-  drawOscillationBars,
-  drawStop,
-  drawWavyBar,
-  indicatorAmplitudeFactor,
-} from './components/feedback/progress-draw.js';
-export {
-  loadWaveformPeaks,
-  oscillationBarCount,
-  resamplePeaks,
-} from './components/media/waveform-pcm.js';
-export {
-  SLIDER_HANDLE_GAP,
-  SLIDER_HANDLE_GAP_PRESSED,
-  SLIDER_HANDLE_WIDTH_PRESSED,
-} from './components/inputs/slider-tokens.js';
-export {
-  attachTextMarquee,
-  type TextMarqueeHandle,
-} from './components/feedback/text-marquee.js';
-export {
   emitLifecycle,
   runOpenClose,
   waitForMotion,
   prefersReducedMotion,
   allowsExpressiveMotion,
   edgeScrollbarStyles,
-  attachDrag,
-  setAxisTranslate,
-  animateAxisTranslate,
-  clearAxisTranslate,
-  shouldDismissDrag,
-  resolveDismissThresholdPx,
-  M3_DISMISS_POSITION_DP,
-  M3_DISMISS_VELOCITY,
-  attachSortable,
-  attachDraggable,
-  attachDroppable,
-  dnd,
   haptic,
-  gestures,
-  detectGesture,
-  phase,
-  tap,
-  longPress,
-  swipe,
-  pan,
-  rotate,
-  scale,
-  repeat,
-  sequence,
-  defineGestureElements,
-  keyboard,
-  attachKeyboard,
-  bindChord,
-  bindChords,
-  normalizeKey,
-  parseChord,
-  matchChord,
-  chordId,
-  mouse,
-  attachMouse,
-  normalizeMouseButton,
-  buttonsFromBitfield,
-  bindMediaHotkeys,
 };
-export type {
-  DragAxis,
-  DragDetail,
-  DragOptions,
-  DragController,
-  DragSettleMode,
-  DndPayload,
-  SortableOptions,
-  SortableDetail,
-  SortableReorderDetail,
-  SortableController,
-  DraggableOptions,
-  DraggableController,
-  DroppableOptions,
-  DroppableDetail,
-  DroppableController,
-  HapticNamed,
-  HapticPattern,
-  GesturePhase,
-  GestureDetail,
-  GestureListener,
-  GesturePhaseHandlers,
-  GestureOptions,
-  GestureController,
-  GestureRecognizer,
-  TapGestureDetail,
-  LongPressGestureDetail,
-  SwipeGestureDetail,
-  PanGestureDetail,
-  RotateGestureDetail,
-  ScaleGestureDetail,
-  RepeatGestureDetail,
-  SequenceGestureDetail,
-  SwipeDirection,
-  KeyId,
-  KeyboardPhase,
-  KeyboardKeyDetail,
-  KeyboardChordDetail,
-  KeyboardController,
-  AttachKeyboardOptions,
-  BindChordOptions,
-  MouseButton,
-  MousePhase,
-  MousePoint,
-  MouseDetail,
-  MouseController,
-  AttachMouseOptions,
-  MediaHotkeyHandlers,
-  MediaHotkeyOptions,
-} from './core/index.js';
+export type { HapticNamed, HapticPattern } from './core/index.js';
 
 export {
   showSnackbar,
@@ -337,28 +185,12 @@ export {
   showToast,
   toast,
   toastManager,
-  ensureToastHost,
   type ToastOptions,
   type ToastType,
   type ToastPosition,
   type ToastAction,
   type ToastApi,
-} from './components/feedback/toast.js';
-export {
-  CoverflowSpecs,
-  coverflowOffset,
-  coverflowPose,
-  type CoverflowGeometry,
-  type CoverflowPose,
-} from './components/containment/coverflow.specs.js';
-/* Charts, audio, QR, sound-fx, masonry, iso-filter → companion package `k3ux`. */
-export type { K3Lazy } from './components/feedback/lazy.js';
-export {
-  LazySpecs,
-  LAZY_FALLBACKS,
-  type LazyFallback,
-  type LazyState,
-} from './components/feedback/lazy.specs.js';
+} from './components/feedback/toast-api.js';
 export {
   whenTriggered,
   pendingCustomElements,
@@ -373,15 +205,8 @@ export {
   type MissingComponentsMode,
   type PackInfo,
 } from './registry/missing.js';
-import { syntax } from './syntax/index.js';
-export {
-  syntax,
-  LANGUAGE_MANIFEST,
-  type K3Syntax,
-  type SyntaxLanguagePack,
-  type SyntaxLanguageInfo,
-} from './syntax/index.js';
-export type { CodeBlockTheme } from './components/containment/codeblock.js';
+export { syntaxLazy as syntax, loadSyntax } from './syntax/lazy-api.js';
+export type { K3Syntax, SyntaxLanguagePack, SyntaxLanguageInfo } from './syntax/index.js';
 
 export const K3UI: K3UIGlobal = {
   version: VERSION,
@@ -391,18 +216,37 @@ export const K3UI: K3UIGlobal = {
   theme: themeApi,
   registry,
   haptic,
-  dnd,
-  gestures,
-  keyboard,
-  mouse,
-  syntax,
+  get dnd() {
+    if (!globalThis.__K3_DND__) {
+      throw new Error(
+        'K3UI.dnd loads with sortable hosts or `import "k3ui/dnd"`',
+      );
+    }
+    return globalThis.__K3_DND__;
+  },
+  get gestures() {
+    const g = (globalThis as { __K3_GESTURES__?: K3UIGlobal['gestures'] }).__K3_GESTURES__;
+    if (!g) throw new Error('K3UI.gestures warming — retry after init');
+    return g;
+  },
+  get keyboard() {
+    const k = (globalThis as { __K3_KEYBOARD__?: K3UIGlobal['keyboard'] }).__K3_KEYBOARD__;
+    if (!k) throw new Error('K3UI.keyboard warming — retry after init');
+    return k;
+  },
+  get mouse() {
+    const m = (globalThis as { __K3_MOUSE__?: K3UIGlobal['mouse'] }).__K3_MOUSE__;
+    if (!m) throw new Error('K3UI.mouse warming — retry after init');
+    return m;
+  },
+  syntax: syntaxLazy,
   snackbar: { show: showSnackbar, queue: snackbarQueue },
   toast: Object.assign(showToast, { manager: toastManager }),
 };
 
 /**
- * Publish `window.K3UI` and start the auto-bootstrap (unless `K3UI_MANUAL`).
- * Called once by each package entry (`k3ui`, `k3ui/lazy`, custom packs) —
+ * Publish 'window.K3UI' and start the auto-bootstrap (unless 'K3UI_MANUAL').
+ * Called once by each package entry ('k3ui', 'k3ui/lazy', custom packs) —
  * importing this module alone has no side effect besides the stylesheet.
  */
 export function bootstrapGlobal(): void {

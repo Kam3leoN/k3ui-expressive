@@ -29,10 +29,10 @@ const CHARSET_FILTER: Record<PinCharset, RegExp> = {
 /**
  * PIN / OTP — one cell per character.
  *
- * - `charset` — numeric · alpha · alphanumeric
- * - Optional `mask`, `group-size`, `variant` (filled · outlined · standard)
- * - Fires `k3-complete` when every cell is filled
- * - Call `success()` when the code is correct (green borders)
+ * - 'charset' — numeric · alpha · alphanumeric
+ * - Optional 'mask', 'group-size', 'variant' (filled · outlined · standard)
+ * - Fires 'k3-complete' when every cell is filled
+ * - Call 'success()' when the code is correct (green borders)
  */
 export class K3PinField extends K3Element {
   static formAssociated = true;
@@ -46,7 +46,7 @@ export class K3PinField extends K3Element {
   @property({ type: Number }) length = 6;
   @property({ reflect: true }) charset: PinCharset = 'numeric';
   @property({ type: Boolean }) mask = false;
-  /** Split cells into groups of N (e.g. 3 → `123 – 456`). */
+  /** Split cells into groups of N (e.g. 3 → '123 – 456'). */
   @property({ type: Number, attribute: 'group-size' }) groupSize = 0;
   @property() separator = '–';
   @property({ reflect: true }) variant: TextFieldVariant = 'outlined';
@@ -61,7 +61,7 @@ export class K3PinField extends K3Element {
 
   @state() private focused = false;
   @state() private cells: string[] = [];
-  /** Green border state — set by `success()` or declarative `success-text`. */
+  /** Green border state — set by 'success()' or declarative 'success-text'. */
   @state() private successActive = false;
 
   @queryAll('.cell') private cellEls!: NodeListOf<HTMLInputElement>;
@@ -111,7 +111,7 @@ export class K3PinField extends K3Element {
 
   /**
    * Mark the entered PIN as correct — green cell borders + optional message.
-   * Clears any error state. Fires `k3-success`.
+   * Clears any error state. Fires 'k3-success'.
    */
   success(message?: string): void {
     this.error = '';
@@ -255,7 +255,7 @@ export class K3PinField extends K3Element {
   };
 
   private onPaste = (index: number, e: ClipboardEvent): void => {
-    /* Do not preventDefault on `paste` — Lighthouse flags paste-blocking inputs.
+    /* Do not preventDefault on 'paste' — Lighthouse flags paste-blocking inputs.
      * Block the native insert via beforeinput (insertFromPaste) instead. */
     if (this.disabled || this.readonly) return;
     const text = e.clipboardData?.getData('text') ?? '';

@@ -7,7 +7,7 @@ import { statusStyles } from './status.styles.js';
 /** Semantic tone of the chip. */
 export type StatusVariant = 'success' | 'error' | 'warning' | 'info' | 'neutral';
 
-/** Icon circle placement (logical — mirrors with `dir` / `rtl`). */
+/** Icon circle placement (logical — mirrors with 'dir' / 'rtl'). */
 export type StatusIconPosition = 'leading' | 'trailing';
 
 const VARIANTS = new Set<StatusVariant>([
@@ -35,7 +35,7 @@ export const STATUS_VARIANT_ICONS: Record<StatusVariant, string> = {
   neutral: 'remove',
 };
 
-/** Resolve `status` attr / property → tone. `true` → success, `false` → error. */
+/** Resolve 'status' attr / property → tone. 'true' → success, 'false' → error. */
 export function resolveStatusVariant(
   status: boolean | StatusVariant | string | null | undefined,
 ): StatusVariant {
@@ -67,14 +67,14 @@ function parseStatusAttr(value: string | null): boolean | StatusVariant {
  * ```
  *
  * Default glyphs: check · close · warning · info · remove (Material Symbols).
- * Override with `icon="…"` or `<span slot="icon" data-k3-icon="…"></span>`.
+ * Override with 'icon="…"' or '<span slot="icon" data-k3-icon="…"></span>'.
  */
 export class K3Status extends K3Element {
   static override styles = [hostReset, statusStyles];
 
   /**
-   * Tone: `true` (= success), `false` (= error), or
-   * `success` | `error` | `warning` | `info` | `neutral`.
+   * Tone: 'true' (= success), 'false' (= error), or
+   * 'success' | 'error' | 'warning' | 'info' | 'neutral'.
    */
   @property({
     converter: {
@@ -89,7 +89,7 @@ export class K3Status extends K3Element {
 
   /**
    * Show the overhanging icon circle (default true).
-   * Set `show-icon="false"` to hide.
+   * Set 'show-icon="false"' to hide.
    */
   @property({
     attribute: 'show-icon',
@@ -104,7 +104,7 @@ export class K3Status extends K3Element {
   /** Icon on leading (default) or trailing edge. */
   @property({ reflect: true }) position: StatusIconPosition = 'leading';
 
-  /** Force RTL (`dir="rtl"`) — leading/trailing flip with logical insets. */
+  /** Force RTL ('dir="rtl"') — leading/trailing flip with logical insets. */
   @property({ type: Boolean, reflect: true }) rtl = false;
 
   /** Optional Material Symbol name — overrides the variant default. */

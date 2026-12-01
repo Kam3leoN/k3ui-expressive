@@ -2,26 +2,38 @@ import { LitElement, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { hasSlot } from './slots.js';
 import { debug } from '../debug/logger.js';
+import { subscribeLocaleChange } from './locale-bus.js';
+import {
+  FORWARDED_ARIA,
+  type ForwardedAria,
+  type ForwardedAriaBindings,
+  forwardedAriaBindings,
+  readForwardedAria,
+} from './aria-forward.js';
 
 /**
  * Spacing density.
- * - `default` / `compact` — generic components
- * - `0` · `-1` · `-2` · `-3` — M3 list/menu density (0 = roomiest)
+ * - 'default' / 'compact' — generic components
+ * - '0' · '-1' · '-2' · '-3' — M3 list/menu density (0 = roomiest)
+ * String forms (''0''…) match reflected HTML attributes.
  */
-export type Density = 'default' | 'compact' | 0 | -1 | -2 | -3;
+export type Density =
+  | 'default'
+  | 'compact'
+  | 0
+  | -1
+  | -2
+  | -3
+  | '0'
+  | '-1'
+  | '-2'
+  | '-3';
 
 /**
  * Base Lit element for all K3ui components.
  * Provides density, slot helpers, locale refresh, and debug hooks.
  */
-/**
- * ARIA attributes authors put on a host that belong on its inner native
- * control: `<k3-button aria-label="Like">` (icon only) must name the
- * shadow `<button>` the user actually focuses. Hosts keep the attribute;
- * components that render a control mirror it ({@link K3Element.forwardedAria}).
- */
-export const FORWARDED_ARIA = ['aria-label', 'aria-expanded', 'aria-haspopup', 'aria-controls'] as const;
-export type ForwardedAria = (typeof FORWARDED_ARIA)[number];
+export { FORWARDED_ARIA, type ForwardedAria } from './aria-forward.js';
 
 export class K3Element extends LitElement {
   @property({ reflect: true })
@@ -38,10 +50,17 @@ export class K3Element extends LitElement {
     super.attributeChangedCallback(name, old, value);
   }
 
-  /** Host value of a forwarded ARIA attribute (`undefined` when absent or empty). */
+  /** Host value of a forwarded ARIA attribute ('undefined' when absent or empty). */
   protected forwardedAria(name: ForwardedAria): string | undefined {
-    return this.getAttribute(name) || undefined;
+    return readForwardedAria(this, name);
   }
+
+  /** All forwarded ARIA bindings for the inner control (optionally omit component-owned attrs). */
+  protected forwardedAriaBindings(omit?: readonly ForwardedAria[]): ForwardedAriaBindings {
+    return forwardedAriaBindings(this, omit);
+  }
+
+  private unsubLocale: (() => void) | null = null;
 
   private onLocaleChange = (): void => {
     /* Defer so playground / host can rewrite light-DOM i18n first */
@@ -54,15 +73,12 @@ export class K3Element extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    if (typeof document !== 'undefined') {
-      document.addEventListener('k3-locale-change', this.onLocaleChange);
-    }
+    this.unsubLocale ??= subscribeLocaleChange(this.onLocaleChange);
   }
 
   override disconnectedCallback(): void {
-    if (typeof document !== 'undefined') {
-      document.removeEventListener('k3-locale-change', this.onLocaleChange);
-    }
+    this.unsubLocale?.();
+    this.unsubLocale = null;
     super.disconnectedCallback();
   }
 

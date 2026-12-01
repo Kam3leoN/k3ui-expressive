@@ -24,7 +24,7 @@ import { attachDrag, type DragAxis, type DragController } from './drag.js';
 /* ── Shared session (cross-zone drops) ───────────────────────────────────── */
 
 export interface DndPayload {
-  /** MIME-like type, e.g. `k3/chip` · `k3/list-item` */
+  /** MIME-like type, e.g. 'k3/chip' · 'k3/list-item' */
   type: string;
   data: unknown;
   source: HTMLElement;
@@ -96,14 +96,14 @@ export interface SortableReorderDetail extends SortableDetail {
 }
 
 export interface SortableOptions {
-  /** Items to reorder (default `:scope > *`) */
+  /** Items to reorder (default ':scope > *') */
   itemSelector?: string;
   axis?: DragAxis;
   threshold?: number;
   disabled?: boolean | (() => boolean);
-  /** Attr on the dragged item (default `dragging`) */
+  /** Attr on the dragged item (default 'dragging') */
   draggingAttr?: string;
-  /** Attr on container while sorting (default `sorting`) */
+  /** Attr on container while sorting (default 'sorting') */
   sortingAttr?: string;
   /** Floating clone under pointer (default true) */
   ghost?: boolean;
@@ -141,8 +141,8 @@ function itemsOf(container: HTMLElement, selector: string): HTMLElement[] {
 }
 
 /**
- * `Element.closest(':scope > x')` never matches — `:scope` is the candidate itself,
- * so `:scope > x` means “self’s child”. Strip the combinator for closest(); keep the
+ * 'Element.closest(':scope > x')' never matches — ':scope' is the candidate itself,
+ * so ':scope > x' means “self’s child”. Strip the combinator for closest(); keep the
  * full selector for querySelectorAll / parent checks.
  */
 function closestItemSelector(itemSelector: string): string {
@@ -171,8 +171,8 @@ function itemFromEvent(
 }
 
 /**
- * Pointer sortable — reorder light-DOM children of `container`.
- * Safe for slotted web-component children (e.g. `k3-chip` in `k3-chip-set`).
+ * Pointer sortable — reorder light-DOM children of 'container'.
+ * Safe for slotted web-component children (e.g. 'k3-chip' in 'k3-chip-set').
  */
 export function attachSortable(
   container: HTMLElement,
@@ -402,7 +402,7 @@ export interface DraggableController {
 }
 
 /**
- * Make `el` a drag source that publishes a typed payload for droppables.
+ * Make 'el' a drag source that publishes a typed payload for droppables.
  */
 export function attachDraggable(
   el: HTMLElement,
@@ -490,7 +490,7 @@ export interface DroppableOptions {
   /** Accepted payload types, or predicate */
   accept?: string[] | ((type: string, data: unknown) => boolean);
   disabled?: boolean | (() => boolean);
-  /** Attr while a compatible payload hovers (default `drop-target`) */
+  /** Attr while a compatible payload hovers (default 'drop-target') */
   activeAttr?: string;
   onDragEnter?: (d: DroppableDetail) => void;
   onDragOver?: (d: DroppableDetail) => void;
@@ -523,7 +523,7 @@ function accepts(
 }
 
 /**
- * Register `zone` as a drop target for typed draggable payloads.
+ * Register 'zone' as a drop target for typed draggable payloads.
  */
 export function attachDroppable(
   zone: HTMLElement,
@@ -604,5 +604,12 @@ export const dnd = {
   attachDroppable,
   getActivePayload: getActiveDndPayload,
 };
+
+declare global {
+  var __K3_DND__: typeof dnd | undefined;
+}
+
+/** Publish for 'K3UI.dnd' without pulling this module into the lazy base. */
+globalThis.__K3_DND__ = dnd;
 
 export default dnd;

@@ -26,7 +26,7 @@ export { ToolbarSpecs } from './toolbar.specs.js';
  * Material 3 Expressive Toolbar — docked or floating action container.
  *
  * Slots are flexible: icon buttons, buttons, text fields, dividers.
- * Pair a FAB via `slot="fab"` (8dp gap · FAB 56dp · toolbar 64dp).
+ * Pair a FAB via 'slot="fab"' (8dp gap · FAB 56dp · toolbar 64dp).
  *
  * M3E: prefer this over the legacy bottom app bar. Do **not** show a
  * toolbar together with a navigation bar.
@@ -53,30 +53,30 @@ export class K3Toolbar extends K3Element {
   ];
 
   /**
-   * `floating` — pill · elevated · contextual (default).
-   * `docked` — full-width bottom strip (replaces bottom app bar).
+   * 'floating' — pill · elevated · contextual (default).
+   * 'docked' — full-width bottom strip (replaces bottom app bar).
    */
   @property({ reflect: true }) variant: ToolbarVariant =
     ToolbarSpecs.defaultVariant;
-  /** `standard` surface-container · `vibrant` primary-container. */
+  /** 'standard' surface-container · 'vibrant' primary-container. */
   @property({ reflect: true }) color: ToolbarColor = ToolbarSpecs.defaultColor;
   /** Horizontal (default) or vertical — vertical is for floating only. */
   @property({ reflect: true }) orientation: ToolbarOrientation =
     ToolbarSpecs.defaultOrientation;
   /**
    * Docked item distribution:
-   * - `cluster` — fixed 32dp gaps
-   * - `spread` — leading / middle / trailing with fill
+   * - 'cluster' — fixed 32dp gaps
+   * - 'spread' — leading / middle / trailing with fill
    */
   @property({ reflect: true }) layout: ToolbarLayout =
     ToolbarSpecs.defaultLayout;
   /**
-   * Floating corners — `full` pill (default) · `rounded` Extra large 28dp
+   * Floating corners — 'full' pill (default) · 'rounded' Extra large 28dp
    * (Meet-like flatter capsule). Ignored for docked (always square).
    */
   @property({ reflect: true }) shape: ToolbarShape = ToolbarSpecs.defaultShape;
   /**
-   * Show `slot="expand"` above the actions row (Meet reactions strip).
+   * Show 'slot="expand"' above the actions row (Meet reactions strip).
    * Opens with the same scaleY enter as menus (FastSpatial).
    */
   @property({ type: Boolean, reflect: true }) expanded = false;

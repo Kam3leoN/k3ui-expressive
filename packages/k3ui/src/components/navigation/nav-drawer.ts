@@ -4,7 +4,7 @@ import { K3Sheet, type SheetPlacement, type SheetSide } from '../containment/she
 
 /**
  * @deprecated M3 Expressive — drawers are gone; use
- * `<k3-sheet placement="side" side="start">` instead.
+ * '<k3-sheet placement="side" side="start">' instead.
  *
  * Thin alias: same surface + open/close motion as a start side sheet.
  */
@@ -15,8 +15,8 @@ export class K3NavDrawer extends K3Sheet {
   @property({ reflect: true }) override side: SheetSide = 'start';
 
   /**
-   * Legacy API — `standard` → non-modal sheet; `modal` → scrim.
-   * Prefer the `modal` boolean on `k3-sheet`.
+   * Legacy API — 'standard' → non-modal sheet; 'modal' → scrim.
+   * Prefer the 'modal' boolean on 'k3-sheet'.
    */
   @property({ reflect: true }) mode: 'modal' | 'standard' = 'modal';
 

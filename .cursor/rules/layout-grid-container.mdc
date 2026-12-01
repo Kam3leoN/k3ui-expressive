@@ -65,11 +65,20 @@ Voir **`demo-cases-m3.mdc`** (tonal + dots, equal cases, pills vert/horiz, enhan
 
 **Exception grille** — breakout autorisé uniquement pour le chrome `.demo-frame--cases` (et aliases / `--width-matrix`) : `margin-inline: -full-gap` + `padding-inline: full-gap`. Les cases restent sur les colonnes. Pas de breakout sur `--fab-menu`.
 
+## Overlay grille (playground)
+
+`.k3-layout-grid-overlay` doit partager le **même** `padding-inline` que `.main`
+(`padding-inline: inherit`). Avec le rail `layout="modal"`, `.main` a
+`padding-inline-start ≈ largeur rail` — un overlay figé sur `--k3-layout-full-gap`
+seul laisse la colonne 1 dans le gutter du rail (contenu décalé d’une colonne).
+
 ## Checklist avant merge UI
 
 - [ ] Tracks = `--k3-layout-columns` + `gap: var(--k3-layout-gutter)` (8dp)
 - [ ] Spans colonnes (pas max-width arbitraire)
 - [ ] Container ON et OFF vérifiés (overlay aligné)
+- [ ] Overlay : `padding-inline: inherit` (rail modal / XR)
 - [ ] Pas de pad surface qui décale sans `surface-flush`
 - [ ] Descriptions doc full-width 1-col (pas de `max-width: 40rem` inventé)
 - [ ] Demo frames : breakout + `padding-inline: full-gap` (pas de cas collés au bord du frame)
+- [ ] Frames sans helpers → `demo-enhance` / `syncFrameLayoutTracks` (≤4 cas)

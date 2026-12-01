@@ -1,9 +1,9 @@
 import { css } from 'lit';
 
 /**
- * Host chrome for `k3-command-palette`.
- * Panel/search/results CSS lives in `commandPaletteDialogCss` (injected as a
- * `<style>` light child of `k3-dialog` so it survives LayerPortal elevate).
+ * Host chrome for 'k3-command-palette'.
+ * Panel/search/results CSS lives in 'commandPaletteDialogCss' (injected as a
+ * '<style>' light child of 'k3-dialog' so it survives LayerPortal elevate).
  */
 export const commandPaletteStyles = css`
   :host {
@@ -14,7 +14,7 @@ export const commandPaletteStyles = css`
 
 /**
  * Prefixed rules for dialog light-DOM content (search + results).
- * Applied via an inline `<style>` so styles travel with the elevated dialog.
+ * Applied via an inline '<style>' so styles travel with the elevated dialog.
  */
 export const commandPaletteDialogCss = `
   .k3-cp__search {

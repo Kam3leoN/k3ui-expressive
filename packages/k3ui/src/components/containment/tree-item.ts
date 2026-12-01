@@ -14,18 +14,18 @@ type TreeHost = HTMLElement & {
 };
 
 /**
- * Expandable item in a `k3-tree` — API aligned with M3E `m3e-tree-item`
+ * Expandable item in a 'k3-tree' — API aligned with M3E 'm3e-tree-item'
  * (@see https://matraic.github.io/m3e/#/components/tree.html).
  *
- * Slots: `label` · `icon` · `selected-icon` · `toggle-icon` · `open-toggle-icon` · default children.
+ * Slots: 'label' · 'icon' · 'selected-icon' · 'toggle-icon' · 'open-toggle-icon' · default children.
  */
 export class K3TreeItem extends K3Element {
   static override styles = [hostReset, stateLayerStyles, treeItemStyles];
 
-  /** Expanded (M3E `open`). */
+  /** Expanded (M3E 'open'). */
   @property({ type: Boolean, reflect: true }) open = false;
   /**
-   * @deprecated use `open` — still accepted for older demos.
+   * @deprecated use 'open' — still accepted for older demos.
    */
   @property({ type: Boolean, attribute: 'expanded' })
   get expanded(): boolean {
@@ -47,8 +47,6 @@ export class K3TreeItem extends K3Element {
   @state() private withIcon = false;
   @state() private withOpenToggle = false;
   @state() private multi = false;
-  @state() private active = false;
-  @state() private focusVisible = false;
 
   private tree: TreeHost | null = null;
   private pathItems: K3TreeItem[] = [];
@@ -62,7 +60,7 @@ export class K3TreeItem extends K3Element {
     return this.renderRoot.querySelector('.base');
   }
 
-  /** @deprecated use `labelEl` — tests / older callers. */
+  /** @deprecated use 'labelEl' — tests / older callers. */
   get focusRow(): HTMLElement | null {
     return this.labelEl;
   }
@@ -102,8 +100,6 @@ export class K3TreeItem extends K3Element {
 
   /** @internal — driven by owning tree. */
   setActiveVisual(active: boolean, focusVisible: boolean): void {
-    this.active = active;
-    this.focusVisible = focusVisible;
     this.toggleAttribute('data-active', active);
     this.toggleAttribute('data-focus-visible', focusVisible);
   }
@@ -130,7 +126,7 @@ export class K3TreeItem extends K3Element {
     else this.expand();
   }
 
-  /** Lazy-friendly expand (cancel `k3-expand-start` / `opening`). */
+  /** Lazy-friendly expand (cancel 'k3-expand-start' / 'opening'). */
   async requestExpand(source: 'user' | 'api' = 'user'): Promise<boolean> {
     if (!this.withItems || this.open) return true;
     if (!emitLifecycle(this, 'expand-start', { source, item: this })) return false;

@@ -1,19 +1,19 @@
 import { css } from 'lit';
 
 /**
- * Host chrome for `k3-progress` — drawing is canvas (M3E flat / wavy).
+ * Host chrome for 'k3-progress' — drawing is canvas (M3E flat / wavy).
  *
  * Slot contract:
- * - `leading` → label (± icon)
+ * - 'leading' → label (± icon)
  * - middle / indicator → progress (always)
- * - `trailing` → value percent
- * - `supporting` → always under the chrome (never beside the bar)
+ * - 'trailing' → value percent
+ * - 'supporting' → always under the chrome (never beside the bar)
  *
- * Linear grid uses named lines (`lead` · `bar` · `trail`) so columns
+ * Linear grid uses named lines ('lead' · 'bar' · 'trail') so columns
  * collapse cleanly when label / trailing are off — no orphan gaps, and
  * supporting locks to the bar when there is no leading label.
  *
- * Linear `layout`: `default` (inline) · `top` · `bottom`.
+ * Linear 'layout': 'default' (inline) · 'top' · 'bottom'.
  * Typography: label + value = label-large emphasized · supporting = body-small emph.
  */
 export const progressStyles = css`

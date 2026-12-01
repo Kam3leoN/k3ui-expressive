@@ -23,7 +23,7 @@ export type PointerButtonName = 'primary' | 'secondary' | 'middle' | 'back' | 'f
 export interface GestureOptions {
   /** Competition priority (higher wins) — default 1 */
   priority?: number;
-  /** Allowed buttons — default `['primary']` */
+  /** Allowed buttons — default '['primary']' */
   buttons?: PointerButtonName[];
   /** Allowed pointer types — default all */
   pointerTypes?: Array<'mouse' | 'pen' | 'touch'>;

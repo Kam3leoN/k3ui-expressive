@@ -8,7 +8,7 @@ import type {
 
 export type SnackbarQueueBehavior = 'queue' | 'replace' | 'bypass';
 
-/** Minimal surface the queue needs from `k3-snackbar`. */
+/** Minimal surface the queue needs from 'k3-snackbar'. */
 export interface SnackbarQueueTarget {
   showNow: () => Promise<boolean>;
   hide: (source?: 'user' | 'api' | 'auto') => Promise<boolean>;
@@ -22,7 +22,7 @@ export interface SnackbarQueueTarget {
     listener: EventListenerOrEventListenerObject,
     options?: boolean | EventListenerOptions,
   ) => void;
-  /** Stack mode — set by the queue (0 = front, `null` = one at a time). */
+  /** Stack mode — set by the queue (0 = front, 'null' = one at a time). */
   stackDepth?: number | null;
   /** Stack mode — others stay visible, so the close slides out. */
   stackSlideExit?: boolean;
@@ -52,8 +52,8 @@ export const SNACKBAR_STACK_MAX = 1;
 /**
  * Global snackbar queue — **one visible at a time** (Material 3).
  * FIFO: the rest wait their turn. A snackbar with updated info may
- * `replace` the current one; `bypass` skips the queue.
- * `queue` waits · `replace` dismisses what is shown · `bypass` skips the queue.
+ * 'replace' the current one; 'bypass' skips the queue.
+ * 'queue' waits · 'replace' dismisses what is shown · 'bypass' skips the queue.
  */
 class SnackbarQueue {
   private max = 1;
@@ -202,21 +202,21 @@ export interface ShowSnackbarOptions {
   message: string;
   action?: string;
   dismissible?: boolean;
-  /** `short` · `long` · `indefinite` · ms */
+  /** 'short' · 'long' · 'indefinite' · ms */
   duration?: 'short' | 'long' | 'indefinite' | number;
   position?: 'auto' | 'center' | 'start' | 'end';
   stacked?: boolean;
   queue?: SnackbarQueueBehavior;
   onAction?: () => void;
-  /** `expressive` (default) · `standard` */
+  /** 'expressive' (default) · 'standard' */
   mode?: SnackbarMode;
-  /** `inverse` (default) · `emphasized` · `tonal` · `error` */
+  /** 'inverse' (default) · 'emphasized' · 'tonal' · 'error' */
   variant?: SnackbarVariant;
-  /** `bottom` (default) · `top` */
+  /** 'bottom' (default) · 'top' */
   edge?: SnackbarEdge;
   /** Leading Material Symbol (SVG for built-in names). */
   icon?: string;
-  /** Custom leading SVG path (viewBox `0 -960 960 960`). */
+  /** Custom leading SVG path (viewBox '0 -960 960 960'). */
   iconPath?: string;
   /** Round image instead of the icon. */
   avatar?: string;
@@ -226,17 +226,17 @@ export interface ShowSnackbarOptions {
   supportingText?: string;
   /** Standard mode without leading icon. */
   hideIcon?: boolean;
-  /** Loading indicator in place of the icon — end it with `el.loading = false`. */
+  /** Loading indicator in place of the icon — end it with 'el.loading = false'. */
   loading?: boolean;
   /**
    * Receives the element right away (the returned promise settles only after
-   * the close) — e.g. to end loading: `el.loading = false`.
+   * the close) — e.g. to end loading: 'el.loading = false'.
    */
   onCreate?: (el: K3Snackbar) => void;
 }
 
 /**
- * Imperative helper — creates a transient `k3-snackbar`, shows it via the queue,
+ * Imperative helper — creates a transient 'k3-snackbar', shows it via the queue,
  * removes it after close.
  */
 export async function showSnackbar(options: ShowSnackbarOptions): Promise<HTMLElement> {

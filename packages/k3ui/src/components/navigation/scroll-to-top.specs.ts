@@ -11,7 +11,7 @@ export const ScrollToTopFloatingInsetDp = FabMenuSpecs.edgeDp;
 
 export const ScrollToTopSpecs = {
   behaviors: {
-    /** Same role tokens as `k3-fab-menu` trigger (default primary). */
+    /** Same role tokens as 'k3-fab-menu' trigger (default primary). */
     defaultVariant: 'primary' as ScrollToTopVariant,
     threshold: 80 as number,
     size: 56 as number,

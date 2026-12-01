@@ -1,5 +1,5 @@
 /**
- * Gap normalization for `k3-menu`.
+ * Gap normalization for 'k3-menu'.
  *
  * Authoring:
  *   <k3-menu-item>…</k3-menu-item>
@@ -92,7 +92,7 @@ export type NormalizeGapsOptions = {
 };
 
 /**
- * Promote `divider="gap"` into elevated group surfaces, or sync if already done.
+ * Promote 'divider="gap"' into elevated group surfaces, or sync if already done.
  * Safe to call on every slotchange / open.
  */
 export function normalizeMenuGaps(host: HTMLElement, opts: NormalizeGapsOptions): void {

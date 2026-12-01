@@ -76,9 +76,9 @@ export class K3FabMenu extends K3Element {
 
   @property({ type: Boolean, reflect: true }) open = false;
   @property({ reflect: true }) variant: FabMenuVariant = 'primary';
-  /** Closed trigger: `default` 56 · `medium` 80 · `large` 96. */
+  /** Closed trigger: 'default' 56 · 'medium' 80 · 'large' 96. */
   @property({ reflect: true }) size: FabMenuSize = 'default';
-  /** Trailing = `*-end` (LTR right / RTL left). */
+  /** Trailing = '*-end' (LTR right / RTL left). */
   @property({ reflect: true }) placement: FabMenuPlacement = 'bottom-end';
   @property({ type: Boolean, reflect: true }) fixed = false;
   @property({ type: Boolean, reflect: true }) contained = false;
@@ -99,7 +99,7 @@ export class K3FabMenu extends K3Element {
   private onKey?: (e: KeyboardEvent) => void;
   private onLayout?: () => void;
   private layoutClipEl: HTMLElement | null = null;
-  /** Roving: `0..n-1` items, `n` = FAB, `-1` = not in loop yet. */
+  /** Roving: '0..n-1' items, 'n' = FAB, '-1' = not in loop yet. */
   private focusIndex = -1;
   private restoreFocusEl: HTMLElement | null = null;
   private itemCountWarned = false;
@@ -275,7 +275,7 @@ export class K3FabMenu extends K3Element {
 
   // ── Enter motion (shared by show + live flip) ───────────────────────────
 
-  /** Opening phase → spring → wait → settle open. `alive` gates interrupts. */
+  /** Opening phase → spring → wait → settle open. 'alive' gates interrupts. */
   private async playEnterMotion(alive: () => boolean): Promise<void> {
     this.syncItems('opening');
     await this.updateComplete;

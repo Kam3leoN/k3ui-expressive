@@ -35,7 +35,7 @@ const CANCELABLE = new Set<LifecyclePhase>([
 
 /**
  * True when OS asks to reduce motion, or when the host sets
- * `data-k3-reduce-motion` (docs / user preference — animations on by default).
+ * 'data-k3-reduce-motion' (docs / user preference — animations on by default).
  */
 export function prefersReducedMotion(): boolean {
   if (typeof document !== 'undefined' && document.documentElement.hasAttribute('data-k3-reduce-motion')) {
@@ -47,7 +47,7 @@ export function prefersReducedMotion(): boolean {
 
 /**
  * Expressive / fluid spatial motion (springs / scale enter / jelly).
- * False when reduced-motion OR `data-k3-motion="standard"` (brut / strongly reduced).
+ * False when reduced-motion OR 'data-k3-motion="standard"' (brut / strongly reduced).
  */
 export function allowsExpressiveMotion(): boolean {
   if (prefersReducedMotion()) return false;
@@ -71,7 +71,7 @@ export function emitLifecycle(
 }
 
 /**
- * Wait for CSS transitions/animations on `el` (incl. shadow subtree).
+ * Wait for CSS transitions/animations on 'el' (incl. shadow subtree).
  * One frame is yielded first so newly applied classes can start transitioning.
  */
 export async function waitForMotion(

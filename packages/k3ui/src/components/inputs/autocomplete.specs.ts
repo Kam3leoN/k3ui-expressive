@@ -43,7 +43,7 @@ export function resolveAutocompleteFilter(raw: string | null | undefined): Autoc
   return AutocompleteSpecs.behaviors.filter;
 }
 
-/** Normalize string or object options to `{ value, label, disabled? }`. */
+/** Normalize string or object options to '{ value, label, disabled? }'. */
 export function normalizeAutocompleteOptions(
   raw: AutocompleteOptionInput[],
 ): AutocompleteOption[] {

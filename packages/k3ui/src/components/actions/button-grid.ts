@@ -58,13 +58,13 @@ const triggerFabConverter = {
 /**
  * Material 3 Expressive 3×3 button grid — FAB reveal or always-open pad.
  *
- * - Variants: `filled` · `tonal` · `outlined`
- * - `trigger-fab` (default true) — also accepts `data-trigger="fab|pad"`
- * - `labels` CSV attribute → 9 strings (default `"1,2,3,4,5,6,7,8,9"`)
+ * - Variants: 'filled' · 'tonal' · 'outlined'
+ * - 'trigger-fab' (default true) — also accepts 'data-trigger="fab|pad"'
+ * - 'labels' CSV attribute → 9 strings (default '"1,2,3,4,5,6,7,8,9"')
  * - Reduced motion forces pad mode
  *
- * @fires k3-select - `{ index: 0–8, label }` — **0-based** index (Lit API;
- *   v1 used 1-based `onSelect`)
+ * @fires k3-select - '{ index: 0–8, label }' — **0-based** index (Lit API;
+ *   v1 used 1-based 'onSelect')
  *
  * @see ./button-grid.specs.ts
  */
@@ -81,7 +81,7 @@ export class K3ButtonGrid extends K3Element {
 
   /**
    * When true, show a centred FAB that expands into the 3×3 grid.
-   * Forced off when `prefers-reduced-motion` or `data-trigger="pad"`.
+   * Forced off when 'prefers-reduced-motion' or 'data-trigger="pad"'.
    */
   @property({
     reflect: true,
@@ -101,7 +101,7 @@ export class K3ButtonGrid extends K3Element {
 
   /**
    * Snap the 2dp cell gap (and total 3×3 size) to integer device pixels.
-   * At Windows 125% DPI, raw `2px` → 2.5 physical and CSS grid-gap rounds
+   * At Windows 125% DPI, raw '2px' → 2.5 physical and CSS grid-gap rounds
    * unevenly — same helper as split-button / segmented lists.
    */
   private applyGapToken = (): void => {
@@ -155,7 +155,7 @@ export class K3ButtonGrid extends K3Element {
 
   /**
    * Select a cell by **0-based** index (0–8).
-   * Emits `k3-select` with `{ index, label }` and collapses FAB mode.
+   * Emits 'k3-select' with '{ index, label }' and collapses FAB mode.
    */
   select(index: number): void {
     if (index < 0 || index > 8) return;

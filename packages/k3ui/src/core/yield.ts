@@ -1,8 +1,8 @@
 /**
  * End the current task so input and rendering can run, then continue.
  *
- * `scheduler.yield()` where available, else a `MessageChannel` message (a
- * macrotask, not throttled like nested `setTimeout`, and untouched by fake
+ * 'scheduler.yield()' where available, else a 'MessageChannel' message (a
+ * macrotask, not throttled like nested 'setTimeout', and untouched by fake
  * timers in tests), else a resolved promise.
  */
 export function yieldToMain(): Promise<void> {

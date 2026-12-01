@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Tree item chrome — mirrors M3E `m3e-tree-item` (secondaryContainer selected,
+ * Tree item chrome — mirrors M3E 'm3e-tree-item' (secondaryContainer selected,
  * label-large, density height, level indent, chevron rotate).
  */
 export const treeItemStyles = css`
@@ -11,23 +11,20 @@ export const treeItemStyles = css`
     outline: none;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
-    /* Density: 0→48 · -1→40 · -2→36 · -3→32 (same ladder as k3-menu) */
-    --k3-tree-item-height: 3rem;
+    /* Density: inherit from k3-tree · item-level [density] overrides below */
+    --k3-tree-item-height: var(--k3-tree-item-height, 3rem);
   }
   :host([hidden]) {
     display: none !important;
   }
-  :host-context(k3-tree[density='-1']),
-  :host-context(k3-tree[density='compact']),
+  /* Parent k3-tree sets --k3-tree-item-height (inherited). Item density overrides: */
   :host([density='-1']),
   :host([density='compact']) {
     --k3-tree-item-height: 2.5rem;
   }
-  :host-context(k3-tree[density='-2']),
   :host([density='-2']) {
     --k3-tree-item-height: 2.25rem;
   }
-  :host-context(k3-tree[density='-3']),
   :host([density='-3']) {
     --k3-tree-item-height: 2rem;
   }

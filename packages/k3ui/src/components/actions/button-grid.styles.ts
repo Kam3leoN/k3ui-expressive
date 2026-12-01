@@ -22,10 +22,10 @@ const stagger1 = unsafeCSS(`${ButtonGridStaggerMs[1]}ms`);
 const stagger2 = unsafeCSS(`${ButtonGridStaggerMs[2]}ms`);
 
 /**
- * Styles for `k3-button-grid`.
+ * Styles for 'k3-button-grid'.
  *
- * Gap / size fallbacks only — runtime sets `--k3-btn-grid-gap` and
- * `--k3-btn-grid-size` via `devicePixelSnapCss(2)` so hairlines stay
+ * Gap / size fallbacks only — runtime sets '--k3-btn-grid-gap' and
+ * '--k3-btn-grid-size' via 'devicePixelSnapCss(2)' so hairlines stay
  * integer device pixels at fractional DPR (e.g. Windows 125%).
  *
  * @see ./button-grid.specs.ts

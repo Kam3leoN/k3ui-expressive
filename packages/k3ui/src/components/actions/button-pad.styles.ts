@@ -6,12 +6,12 @@ const rem = (dp: number) => unsafeCSS(`${dp / 16}rem`);
 const s = ButtonPadSizeDp;
 
 /**
- * Styles for `k3-button-pad`.
+ * Styles for 'k3-button-pad'.
  *
- * State layers via `::before` (v1) · `--k3-sys-color-*`.
- * Cardinal: host `rotate(45deg)` · icons `rotate(-45deg)`.
- * Gap / grid fallbacks — runtime sets `--k3-bp-gap` + `--k3-bp-grid`
- * via `devicePixelSnapCss(2)` (Windows 125% hairline).
+ * State layers via '::before' (v1) · '--k3-sys-color-*'.
+ * Cardinal: host 'rotate(45deg)' · icons 'rotate(-45deg)'.
+ * Gap / grid fallbacks — runtime sets '--k3-bp-gap' + '--k3-bp-grid'
+ * via 'devicePixelSnapCss(2)' (Windows 125% hairline).
  *
  * @see ./button-pad.specs.ts
  */
@@ -177,9 +177,5 @@ export const buttonPadStyles = css`
     .btn::before {
       transition-duration: 0.01ms !important;
     }
-  }
-  :host-context([data-k3-reduce-motion]) .btn,
-  :host-context([data-k3-reduce-motion]) .btn::before {
-    transition-duration: 0.01ms !important;
   }
 `;

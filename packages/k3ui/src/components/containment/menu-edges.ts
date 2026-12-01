@@ -1,13 +1,13 @@
 /**
- * First / last / only actionable items → `data-menu-edge` for M3e hover radii.
+ * First / last / only actionable items → 'data-menu-edge' for M3e hover radii.
  *
- * Runs per surface (`k3-menu` flat list, or each `k3-menu-group`).
+ * Runs per surface ('k3-menu' flat list, or each 'k3-menu-group').
  * Skips divider & gap separators.
  *
  * Edge kinds:
- * - `first` / `last` / `only` — outer 12 (matches container feel)
- * - `gap-first` / `gap-last` — gap-facing (legacy; tree mark uses outer on both ends)
- * - `gap-only-*` — single item on a gap surface
+ * - 'first' / 'last' / 'only' — outer 12 (matches container feel)
+ * - 'gap-first' / 'gap-last' — gap-facing (legacy; tree mark uses outer on both ends)
+ * - 'gap-only-*' — single item on a gap surface
  *
  * Gap stack policy: each surface is its own mini-menu — first + last (12) on
  * both ends (item above a gap = last, item below = first).
@@ -48,7 +48,7 @@ function isActionableItem(n: Element): n is HTMLElement {
 }
 
 /**
- * Mark edges among direct children of `parent` (menu root or one group).
+ * Mark edges among direct children of 'parent' (menu root or one group).
  */
 export function markMenuItemEdges(
   parent: Element,

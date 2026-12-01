@@ -4,10 +4,10 @@ import { K3Element } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 
 /**
- * Content panel for a `k3-step` — API aligned with M3E `m3e-step-panel`
+ * Content panel for a 'k3-step' — API aligned with M3E 'm3e-step-panel'
  * (@see https://matraic.github.io/m3e/#/components/stepper.html).
  *
- * Slots: default content · `actions`.
+ * Slots: default content · 'actions'.
  */
 export class K3StepPanel extends K3Element {
   static override styles = [

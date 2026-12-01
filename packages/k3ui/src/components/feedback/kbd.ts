@@ -6,7 +6,7 @@ import { kbdStyles } from './kbd.styles.js';
 
 /**
  * Split a chord string into key tokens.
- * `"Ctrl+K"` → `['Ctrl','K']` · `"⌘⇧P"` stays one glyph cluster when no `+`/space.
+ * '"Ctrl+K"' → '['Ctrl','K']' · '"⌘⇧P"' stays one glyph cluster when no '+'/space.
  */
 export function parseKbdKeys(value: string): string[] {
   const raw = value.trim();
@@ -32,17 +32,17 @@ export function parseKbdKeys(value: string): string[] {
  * <k3-kbd keys="⌘+⇧+P" size="sm"></k3-kbd>
  * ```
  *
- * Prefer `keys` for chords (`+` or spaces). Default slot is a single label.
+ * Prefer 'keys' for chords ('+' or spaces). Default slot is a single label.
  */
 export class K3Kbd extends K3Element {
   static override styles = [hostReset, kbdStyles];
 
   /**
-   * Chord or key list — `"Ctrl+K"`, `"Shift Enter"`, or a single glyph.
+   * Chord or key list — '"Ctrl+K"', '"Shift Enter"', or a single glyph.
    * When empty, the default slot content is used as one key.
    */
   @property() keys = '';
-  /** Visual size — `sm` · `md` (default) · `lg`. */
+  /** Visual size — 'sm' · 'md' (default) · 'lg'. */
   @property({ reflect: true }) size: 'sm' | 'md' | 'lg' = 'md';
 
   private resolvedKeys(): string[] {

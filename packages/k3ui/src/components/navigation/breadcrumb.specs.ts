@@ -1,5 +1,5 @@
 /**
- * Specs for `k3-breadcrumb` — M3 Expressive breadcrumb trail.
+ * Specs for 'k3-breadcrumb' — M3 Expressive breadcrumb trail.
  */
 
 export type BreadcrumbVariant = 'plain' | 'tonal' | 'filled';
@@ -67,7 +67,7 @@ export type BreadcrumbVisibleEntry =
   | { kind: 'item'; item: BreadcrumbItem; index: number }
   | { kind: 'ellipsis' };
 
-/** Collapse middle segments when `collapseAfter` is exceeded (v1 behaviour). */
+/** Collapse middle segments when 'collapseAfter' is exceeded (v1 behaviour). */
 export function buildVisibleBreadcrumbItems(
   items: BreadcrumbItem[],
   collapseAfter: number | null,

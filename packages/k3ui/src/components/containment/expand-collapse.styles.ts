@@ -1,11 +1,11 @@
 import { css } from 'lit';
 
 /**
- * Shared M3E expand / collapse — used by `k3-list-item`.
+ * Shared M3E expand / collapse — used by 'k3-list-item'.
  *
- * - Body: grid `0fr → 1fr` (spatial default · expressive overshoot curve).
+ * - Body: grid '0fr → 1fr' (spatial default · expressive overshoot curve).
  * - No opacity fade on the body (avoids ghosting over siblings).
- * - Chevron: `expand_more` via `data-k3-icon`, rotates 180° when `.open`.
+ * - Chevron: 'expand_more' via 'data-k3-icon', rotates 180° when '.open'.
  */
 export const expandCollapseStyles = css`
   .expand {

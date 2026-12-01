@@ -1340,6 +1340,15 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     a11y: 'doc.stepper.a11y',
     versions: 'doc.stepper.versions.blurb',
   },
+  /* k3ux — stub until full gabarit migrates */
+  thumbs: {
+    theming: { na: 'k3ux thumbs — product UX package' },
+    keyboard: { na: 'See k3ux thumbs docs' },
+    focus: { na: 'k3ux' },
+    motion: { na: 'k3ux' },
+    a11y: { na: 'k3ux' },
+    versions: { na: 'Documented in k3ux' },
+  },
   tree: {
     theming: { na: 'surface-container host · row selection tint' },
     keyboard: [

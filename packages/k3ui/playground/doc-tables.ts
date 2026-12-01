@@ -2,6 +2,8 @@
  * Doc sections rendered exclusively via `<k3-table>` (Specs, Properties, …).
  */
 import { COMPONENT_SPECS, type SpecRow } from './specs.js';
+import { BUTTONS_API, BUTTONS_ICON_API } from './doc-api/buttons.js';
+import { TEXT_FIELD_API } from './doc-api/text-field.js';
 
 export type DocTableId =
   | 'specs'
@@ -62,72 +64,8 @@ export type ComponentApiTables = Partial<
 >;
 
 export const COMPONENT_API: Record<string, ComponentApiTables> = {
-  buttons: {
-    properties: [
-      ['variant', "'filled'|'tonal'|'elevated'|'outlined'|'text'", 'filled', 'Visual style'],
-      ['size', "'xs'|'sm'|'md'|'lg'|'xl'", 'sm', 'Height scale (default sm=40)'],
-      ['shape', "'round'|'square'", 'round', 'Corner family'],
-      ['disabled', 'boolean', 'false', 'Disables press'],
-      ['selected', 'boolean', 'false', 'Selected / toggle look (aria-pressed)'],
-      ['radio', 'boolean', 'false', 'Attr data-radio — group single-select → role=radio'],
-      ['type', "'button'|'submit'|'reset'", 'button', 'Native button type'],
-    ],
-    events: [['k3-click', '{ source: "user" }', 'Activated (click / keyboard)']],
-    slots: [
-      ['(default)', 'Label text'],
-      ['icon', 'Leading icon'],
-      ['trailing-icon', 'Trailing icon'],
-    ],
-    'css-parts': [
-      ['container', 'Inner button surface'],
-      ['icon', 'Leading icon wrapper'],
-      ['label', 'Label wrapper'],
-      ['trailing-icon', 'Trailing icon wrapper'],
-    ],
-  },
-  'buttons-icon': {
-    properties: [
-      [
-        'variant',
-        "'filled'|'tonal'|'outlined'|'standard'",
-        'filled',
-        'Color style (M3E default = filled)',
-      ],
-      [
-        'size',
-        "'xs'|'sm'|'md'|'lg'|'xl'",
-        'sm',
-        'H 32/40/56/96/136 — XS & S target ≥48dp',
-      ],
-      ['shape', "'round'|'square'", 'round', 'Resting corners · select morphs'],
-      [
-        'width',
-        "'narrow'|'default'|'wide'",
-        'default',
-        'Painted width (default = H · see specs)',
-      ],
-      ['toggle', 'boolean', 'false', 'Click flips selected + k3-change'],
-      ['selected', 'boolean', 'false', 'Toggle / group selected'],
-      ['disabled', 'boolean', 'false', 'Disables press'],
-      ['label', 'string', "''", 'Accessible name (required — action, not glyph)'],
-      ['value', 'string', "''", 'Value for groups / forms'],
-      ['type', "'button'|'submit'|'reset'", 'button', 'Native button type'],
-      ['radio', 'boolean', 'false', 'data-radio — exclusive in groups'],
-    ],
-    events: [
-      ['k3-click', '{ selected }', 'Activated'],
-      ['k3-change', '{ selected, value }', 'Toggle selection changed'],
-    ],
-    methods: [
-      ['select', '() => void', 'Select without k3-change'],
-      ['deselect', '() => void', 'Deselect without k3-change'],
-      ['toggleSelected', '() => void', 'Flip without k3-change'],
-    ],
-    slots: [
-      ['(default)', 'Icon (Material Symbol / svg) · aria-hidden'],
-      ['selected-icon', 'Optional icon while selected (toggle)'],
-    ],
-  },
+  buttons: BUTTONS_API,
+  'buttons-icon': BUTTONS_ICON_API,
   fab: {
     properties: [
       ['size', "'default'|'medium'|'large'|'small'", 'default', '56 / 80 / 96 / 40 (small deprecated)'],
@@ -350,8 +288,26 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['rows', 'string (JSON)', "''", 'JSON string[][]'],
       ['align', 'string', "''", 'CSV start|end|center'],
       ['caption', 'string', "''", 'Optional caption'],
+      ['sortable', 'boolean', 'false', 'Client sort on generated headers'],
+      ['sort-column', 'number', '-1', 'Active data column index'],
+      ['sort-direction', "'asc'|'desc'|'none'", 'none', 'Sort direction'],
+      ['select', "'none'|'single'|'multiple'", 'none', 'Row selection (+ checkbox col)'],
+      ['sticky-header', 'boolean', 'false', 'Freeze thead while scrolling'],
+      ['sticky-cols', 'number', '0', 'Freeze first N columns'],
+      ['page', 'number', '1', '1-based page (with page-size)'],
+      ['page-size', 'number', '0', 'Rows per page · 0 = all'],
+      ['virtual', 'boolean', 'false', 'Windowed rows for large sets'],
+      ['hide-pagination', 'boolean', 'false', 'Use slot footer instead of built-in'],
     ],
-    slots: [['(default)', 'Native <table> when columns empty']],
+    slots: [
+      ['(default)', 'Native <table> when columns empty'],
+      ['footer', 'Custom pagination / tools'],
+    ],
+    events: [
+      ['k3-sort-change', '{ column, direction }'],
+      ['k3-change', '{ selected, indices } — selection'],
+      ['k3-page-change', '{ page, pageSize }'],
+    ],
   },
   'buttons-group': {
     properties: [
@@ -1416,54 +1372,7 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['icon', 'Custom icon when icon attribute empty'],
     ],
   },
-  'text-field': {
-    properties: [
-      ['label', 'string', "''", 'Floating / static label'],
-      ['name', 'string', "''", 'Form name'],
-      ['value', 'string', "''", 'Input value'],
-      ['placeholder', 'string', "''", 'Placeholder (hidden until floated)'],
-      ['variant', "'filled'|'outlined'|'standard'", 'filled', 'Chrome'],
-      ['type', "'text'|…|'password'|…", 'text', 'Native input type'],
-      ['multiline', 'boolean', 'false', 'Textarea mode (prefer k3-textarea)'],
-      ['rows', 'number', '3', 'Textarea rows when multiline'],
-      ['supporting-text', 'string', "''", 'Helper under field'],
-      ['error', 'string', "''", 'Error — replaces supporting + error colors'],
-      ['prefix-text', 'string', "''", 'Affix before value'],
-      ['suffix-text', 'string', "''", 'Affix after value'],
-      ['max-length', 'number', 'null', 'Limit + character counter'],
-      ['password-toggle', 'boolean', 'true', 'Eye toggle when type=password'],
-      ['clearable', 'boolean', 'false', 'Trailing clear when value non-empty'],
-      ['disabled', 'boolean', 'false', 'Disables'],
-      ['readonly', 'boolean', 'false', 'Read-only'],
-      ['required', 'boolean', 'false', 'Required'],
-      ['autocomplete', 'string', "''", 'Native autocomplete'],
-      ['pattern', 'string', "''", 'Native pattern'],
-      ['no-form', 'boolean', 'false', 'Skip ElementInternals form value'],
-    ],
-    events: [
-      ['k3-input', '{ value }', 'Each keystroke'],
-      ['k3-change', '{ value }', 'Commit'],
-      ['k3-password-toggle', '{ revealed }', 'Password visibility toggled'],
-      ['k3-clear', '—', 'Clearable trailing pressed'],
-    ],
-    slots: [
-      ['leading-icon', '24 dp start icon'],
-      ['trailing-icon', '24 dp end icon (after clear)'],
-    ],
-    'css-parts': [
-      ['container', 'Field chrome'],
-      ['outline', 'Outlined fieldset cutout'],
-      ['label', 'Floating label'],
-      ['input', 'Native control'],
-      ['body', 'Affixes + control row'],
-      ['prefix', 'Prefix affix'],
-      ['suffix', 'Suffix affix'],
-      ['leading-icon', 'Leading slot host'],
-      ['trailing-icon', 'Trailing / clear host'],
-      ['supporting', 'Helper / error row'],
-      ['counter', 'n/max'],
-    ],
-  },
+  'text-field': TEXT_FIELD_API,
   textarea: {
     properties: [
       ['label', 'string', "''", 'Floating / static label'],

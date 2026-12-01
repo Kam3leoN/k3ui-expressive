@@ -72,11 +72,11 @@ export const hostReset = css`
  * Sortable drop-slot for shadow components.
  *
  * Contract (tous les prochains éléments draggables CE) :
- * 1. La surface visible doit avoir `part="container"` (et son border-radius).
- * 2. Inclure `dropSlotStyles` dans `static styles`.
- * 3. Ne jamais peindre le dashed sur `:host` — le host est souvent rectangulaire.
+ * 1. La surface visible doit avoir 'part="container"' (et son border-radius).
+ * 2. Inclure 'dropSlotStyles' dans 'static styles'.
+ * 3. Ne jamais peindre le dashed sur ':host' — le host est souvent rectangulaire.
  *
- * `attachSortable` pose `data-k3-dnd-slot` sur le host ; ce bloc réagit dessus.
+ * 'attachSortable' pose 'data-k3-dnd-slot' sur le host ; ce bloc réagit dessus.
  */
 export const dropSlotStyles = css`
   :host([data-k3-dnd-slot]),
@@ -104,8 +104,8 @@ export const dropSlotStyles = css`
 `;
 
 /**
- * Host + slotted item chrome for `attachSortable` sets (`k3-card-set`, `k3-chip-set`).
- * `itemTag` = light-DOM child tag (e.g. `k3-card`, `k3-chip`).
+ * Host + slotted item chrome for 'attachSortable' sets ('k3-card-set', 'k3-chip-set').
+ * 'itemTag' = light-DOM child tag (e.g. 'k3-card', 'k3-chip').
  * touch-action on slotted items — host alone is not enough for hit-testing.
  */
 export function sortableSetStyles(itemTag: string): CSSResult {

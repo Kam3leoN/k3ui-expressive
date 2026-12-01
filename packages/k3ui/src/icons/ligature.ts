@@ -1,10 +1,10 @@
 /**
  * Material Symbol ligatures vs Chrome / Google Translate.
  *
- * Translate rewrites text nodes (`home` → localized junk) and the icon font
+ * Translate rewrites text nodes ('home' → localized junk) and the icon font
  * no longer matches a glyph. Guard:
- * 1. `translate="no"` + `class="notranslate"` + `lang="zxx"`
- * 2. Move the name to `data-k3-icon` and render via CSS `::before` (no text node)
+ * 1. 'translate="no"' + 'class="notranslate"' + 'lang="zxx"'
+ * 2. Move the name to 'data-k3-icon' and render via CSS '::before' (no text node)
  */
 
 const SELECTOR = '.ms, .k3-icon, [data-k3-icon]';
@@ -29,7 +29,7 @@ export function sealIconElement(el: HTMLElement): void {
   if (onlyText && el.textContent?.trim()) el.textContent = '';
 }
 
-/** Protect light-DOM icon hosts under `root` (does not pierce closed shadow). */
+/** Protect light-DOM icon hosts under 'root' (does not pierce closed shadow). */
 export function protectIconLigatures(root: ParentNode = document): number {
   let n = 0;
   const list =
@@ -44,7 +44,7 @@ export function protectIconLigatures(root: ParentNode = document): number {
   return n;
 }
 
-/** One observer per root — `K3UI.init()` may run several times. */
+/** One observer per root — 'K3UI.init()' may run several times. */
 const watchers = new WeakMap<ParentNode, MutationObserver>();
 
 /**
@@ -74,7 +74,7 @@ export function watchIconLigatures(root: ParentNode = document): MutationObserve
   return mo;
 }
 
-/** Stop watching `root` (tests, micro-frontends unmounting K3UI). */
+/** Stop watching 'root' (tests, micro-frontends unmounting K3UI). */
 export function unwatchIconLigatures(root: ParentNode = document): void {
   watchers.get(root)?.disconnect();
   watchers.delete(root);

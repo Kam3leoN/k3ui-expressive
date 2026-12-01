@@ -1,19 +1,22 @@
-import { html, css } from 'lit';
+import { html, css, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import {
   K3Element,
   attachInternals,
   setFormValue,
   stateLayerStyles,
   selectionTargetStyles,
+  forcedColorsInteractiveStyles,
+  isNativeControlDisabled,
   haptic,
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 
 /**
  * M3 Checkbox — 18dp box · Material Symbols check / remove · M3E check-in.
- * 48×48 state target on the control (see `selectionTargetStyles`).
- * Toggle fires `haptic.selection` (Android selection / toggle pattern).
+ * 48×48 state target on the control (see 'selectionTargetStyles').
+ * Toggle fires 'haptic.selection' (Android selection / toggle pattern).
  *
  * @see https://m3.material.io/components/checkbox
  */
@@ -23,7 +26,11 @@ export class K3Checkbox extends K3Element {
     hostReset,
     stateLayerStyles,
     selectionTargetStyles,
+    forcedColorsInteractiveStyles,
     css`
+      :host([disabled]:not([disabled-interactive])) button {
+        pointer-events: none;
+      }
       .box {
         --k3-checkbox-size: 1.125rem; /* 18dp */
         position: relative;
@@ -100,8 +107,14 @@ export class K3Checkbox extends K3Element {
   @property({ type: Boolean, reflect: true }) checked = false;
   @property({ type: Boolean, reflect: true }) indeterminate = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
+  @property({ type: Boolean, reflect: true, attribute: 'disabled-interactive' })
+  disabledInteractive = false;
   @property() name = '';
   @property() value = 'on';
+
+  private get nativeDisabled(): boolean {
+    return isNativeControlDisabled(this.disabled, this.disabledInteractive);
+  }
 
   private toggle = (): void => {
     if (this.disabled) return;
@@ -119,12 +132,20 @@ export class K3Checkbox extends K3Element {
 
   override render() {
     const ariaChecked = this.indeterminate ? 'mixed' : String(this.checked);
+    const hostDisabled = this.forwardedAria('aria-disabled');
     return html`<button
       type="button"
       part="container"
       role="checkbox"
       aria-checked=${ariaChecked}
-      ?disabled=${this.disabled}
+      ?disabled=${this.nativeDisabled}
+      aria-label=${ifDefined(this.forwardedAria('aria-label'))}
+      aria-labelledby=${ifDefined(this.forwardedAria('aria-labelledby'))}
+      aria-describedby=${ifDefined(this.forwardedAria('aria-describedby'))}
+      aria-current=${ifDefined(this.forwardedAria('aria-current'))}
+      aria-busy=${ifDefined(this.forwardedAria('aria-busy'))}
+      aria-disabled=${ifDefined(hostDisabled ?? (this.disabled ? 'true' : undefined))}
+      tabindex=${this.disabled && this.disabledInteractive ? 0 : nothing}
       @click=${this.toggle}
     >
       <span class="target k3-state-layer" part="target">

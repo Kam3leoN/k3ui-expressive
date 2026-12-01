@@ -8,7 +8,7 @@ import { expansionPanelStyles } from './expansion-panel.styles.js';
 export type ExpansionTogglePosition = 'start' | 'end';
 
 /**
- * Single expand/collapse surface — pair panels in `k3-accordion` for exclusive mode.
+ * Single expand/collapse surface — pair panels in 'k3-accordion' for exclusive mode.
  */
 export class K3ExpansionPanel extends K3Element {
   static override styles = [

@@ -53,7 +53,7 @@ export class K3Toast extends K3Element {
   /** Corner the stack sits in. */
   @property({ reflect: true }) position: ToastPosition = 'bottom-right';
 
-  /** How many toasts show at once; older ones fade (`data-limited`). */
+  /** How many toasts show at once; older ones fade ('data-limited'). */
   @property({ type: Number, reflect: true }) limit = 3;
 
   /** Default ms before auto-dismiss. */
@@ -471,7 +471,7 @@ export async function ensureToastHost(): Promise<K3Toast> {
   return host;
 }
 
-/** Show helpers that auto-mount `<k3-toast>`. */
+/** Show helpers that auto-mount '<k3-toast>'. */
 export const showToast = Object.assign(
   async (options: Parameters<typeof toast.show>[0]) => {
     await ensureToastHost();

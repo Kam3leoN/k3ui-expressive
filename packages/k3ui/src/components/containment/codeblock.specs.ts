@@ -1,5 +1,5 @@
 /**
- * Spécifications `k3-codeblock` — bloc de code monospace + toolbar.
+ * Spécifications 'k3-codeblock' — bloc de code monospace + toolbar.
  */
 
 export const CodeBlockSpecs = {

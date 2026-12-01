@@ -1,5 +1,5 @@
 /**
- * Specs for `k3-toc` — sticky “On this page” table of contents.
+ * Specs for 'k3-toc' — sticky “On this page” table of contents.
  */
 
 export type TocLevel = 1 | 2 | 3;
@@ -49,7 +49,7 @@ export function parseTocItems(raw: string | null): TocItem[] {
   }
 }
 
-/** Resolve `#id` / `url#id` → element id, or null. */
+/** Resolve '#id' / 'url#id' → element id, or null. */
 export function tocHrefToId(href: string): string | null {
   const hash = href.includes('#') ? href.slice(href.indexOf('#') + 1) : href.replace(/^#/, '');
   const id = hash.trim();

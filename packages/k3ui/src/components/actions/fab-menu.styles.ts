@@ -2,8 +2,8 @@ import { css } from 'lit';
 import { FabMenuSpecs } from './fab-menu.specs.js';
 
 /**
- * Styles for `k3-fab-menu`.
- * Host = FAB footprint · menu absolute (`data-menu-side`) · trigger pin mirrors side.
+ * Styles for 'k3-fab-menu'.
+ * Host = FAB footprint · menu absolute ('data-menu-side') · trigger pin mirrors side.
  */
 export const fabMenuStyles = css`
   :host {

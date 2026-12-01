@@ -24,7 +24,7 @@ const FAST_OUT_SLOW_IN = unsafeCSS('cubic-bezier(0.4, 0, 0.2, 1)');
 const EMPHASIZED_ACCELERATE = unsafeCSS('cubic-bezier(0.3, 0, 0.8, 0.15)');
 
 /**
- * M3 / M3E Snackbar styles — `standard` (M3 bar) and `expressive` (icon
+ * M3 / M3E Snackbar styles — 'standard' (M3 bar) and 'expressive' (icon
  * button that stretches from the center). Every shape is full radius except
  * the stacked long-action layout (two rows → extra-large corners).
  *
@@ -677,27 +677,28 @@ export const snackbarStyles = css`
   /*
    * Fluid gooey — open + close (edge-pinned jelly). Swipe / reduced keep
    * their own recipes. Edge slide uses the CSS translate property (not transform).
+   * 'data-fluid-scheme' is set by snackbar.ts when data-k3-motion=fluid.
    */
-  :host-context([data-k3-motion='fluid']) .bar {
+  :host([data-fluid-scheme]) .bar {
     transform-origin: center bottom;
   }
-  :host-context([data-k3-motion='fluid']):host([edge='top']) .bar {
+  :host([data-fluid-scheme][edge='top']) .bar {
     transform-origin: center top;
   }
   /* Standard — droplet rest → stretch → settle */
-  :host-context([data-k3-motion='fluid']) .bar[data-mode='standard'] {
+  :host([data-fluid-scheme]) .bar[data-mode='standard'] {
     transform: scale(1.08, 0.62);
   }
-  :host-context([data-k3-motion='fluid'])
+  :host([data-fluid-scheme])
     .bar[data-mode='standard'][data-phase='expanded']:not([data-enter='behind']) {
     transform: scale(1, 1);
     animation: k3-snackbar-fluid-in ${DUR_SPATIAL_FAST} ${SPRING_SPATIAL_FAST} both;
   }
-  :host-context([data-k3-motion='fluid'])
+  :host([data-fluid-scheme])
     .bar[data-mode='standard'][data-phase='expanded'][data-enter='behind'] {
     transform: scale(1, 1);
   }
-  :host-context([data-k3-motion='fluid'])
+  :host([data-fluid-scheme])
     .bar[data-mode='standard'][data-phase='leaving']:not([data-exit='swipe']) {
     transform: scale(1.06, 0.5);
     animation: k3-snackbar-fluid-out ${DUR_SPATIAL_FAST} ${SPRING_SPATIAL_FAST} forwards;

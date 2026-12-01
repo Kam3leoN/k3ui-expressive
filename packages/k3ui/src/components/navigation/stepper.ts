@@ -19,7 +19,7 @@ const HEADER_POSITIONS: readonly StepHeaderPosition[] = ['above', 'below'];
 const LABEL_POSITIONS: readonly StepLabelPosition[] = ['below', 'end'];
 
 /**
- * Wizard-like workflow — API aligned with M3E `m3e-stepper`
+ * Wizard-like workflow — API aligned with M3E 'm3e-stepper'
  * (@see https://matraic.github.io/m3e/#/components/stepper.html).
  *
  * ```html
@@ -68,7 +68,7 @@ export class K3Stepper extends K3Element {
       : null;
   }
 
-  /** Zero-based index of the selected step (`-1` when none). */
+  /** Zero-based index of the selected step ('-1' when none). */
   get selectedIndex(): number {
     return this.selectedIndexState ?? -1;
   }
@@ -84,7 +84,7 @@ export class K3Stepper extends K3Element {
   }
 
   /**
-   * Move to the step at `index`.
+   * Move to the step at 'index'.
    * @returns whether navigation succeeded
    */
   moveTo(index: number): boolean {

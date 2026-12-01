@@ -2,12 +2,12 @@ import { css } from 'lit';
 
 /**
  * Status chip — tonal pill + overhanging icon circle.
- * Port of `status-chip.component.scss` (Matraic).
+ * Port of 'status-chip.component.scss' (Matraic).
  *
- * Visual styles live on an inner `.chip` (not `:host`) so document resets like
- * `* { margin:0; padding:0 }` cannot zero the pill padding / margins.
- * Absolute icon: `inset ±half` from the padding edge → half overhangs, label at
- * `half + gap`. Logical props only → LTR / RTL safe.
+ * Visual styles live on an inner '.chip' (not ':host') so document resets like
+ * '* { margin:0; padding:0 }' cannot zero the pill padding / margins.
+ * Absolute icon: 'inset ±half' from the padding edge → half overhangs, label at
+ * 'half + gap'. Logical props only → LTR / RTL safe.
  */
 export const statusStyles = css`
   :host {
@@ -27,54 +27,45 @@ export const statusStyles = css`
     --k3-status-font-size: 0.9375rem;
     --k3-status-font-weight: 700;
 
-    --_success: var(--k3-status-success, #2fc77f);
-    --_error: var(--k3-status-error, #ff6b85);
-    --_warning: var(--k3-status-warning, #f5a524);
-    --_info: var(--k3-status-info, #4c8dff);
-    --_neutral: var(--k3-status-neutral, #8a94a6);
-    --_text-tint: #000;
-    --_text-shift: 6%;
-    --_bg-amount: 12%;
+    /* Tone palette — inherited from :root[data-k3-color-mode] / prefers-color-scheme */
+    --_success: var(--k3-status-success, var(--k3-status-tone-success, #2fc77f));
+    --_error: var(--k3-status-error, var(--k3-status-tone-error, #ff6b85));
+    --_warning: var(--k3-status-warning, var(--k3-status-tone-warning, #f5a524));
+    --_info: var(--k3-status-info, var(--k3-status-tone-info, #4c8dff));
+    --_neutral: var(--k3-status-neutral, var(--k3-status-tone-neutral, #8a94a6));
+    --_text-tint: var(--k3-status-tone-text-tint, #000);
+    --_text-shift: var(--k3-status-tone-text-shift, 6%);
+    --_bg-amount: var(--k3-status-tone-bg-amount, 12%);
     --_c: var(--k3-status-color, var(--_tone));
     --_half: calc(var(--k3-status-icon-size) / 2);
   }
 
   @media (prefers-color-scheme: dark) {
     :host {
-      --_success: var(--k3-status-success-dark, #34d68a);
-      --_error: var(--k3-status-error-dark, #ff7a91);
-      --_warning: var(--k3-status-warning-dark, #ffb547);
-      --_info: var(--k3-status-info-dark, #6aa1ff);
-      --_neutral: var(--k3-status-neutral-dark, #9aa3b5);
-      --_text-tint: #fff;
-      --_text-shift: 28%;
-      --_bg-amount: 16%;
+      --_success: var(
+        --k3-status-success,
+        var(--k3-status-tone-success, var(--k3-status-success-dark, #34d68a))
+      );
+      --_error: var(
+        --k3-status-error,
+        var(--k3-status-tone-error, var(--k3-status-error-dark, #ff7a91))
+      );
+      --_warning: var(
+        --k3-status-warning,
+        var(--k3-status-tone-warning, var(--k3-status-warning-dark, #ffb547))
+      );
+      --_info: var(
+        --k3-status-info,
+        var(--k3-status-tone-info, var(--k3-status-info-dark, #6aa1ff))
+      );
+      --_neutral: var(
+        --k3-status-neutral,
+        var(--k3-status-tone-neutral, var(--k3-status-neutral-dark, #9aa3b5))
+      );
+      --_text-tint: var(--k3-status-tone-text-tint, #fff);
+      --_text-shift: var(--k3-status-tone-text-shift, 28%);
+      --_bg-amount: var(--k3-status-tone-bg-amount, 16%);
     }
-  }
-
-  :host-context([data-k3-color-mode='dark']),
-  :host-context([data-theme='dark']),
-  :host-context(.dark) {
-    --_success: var(--k3-status-success-dark, #34d68a);
-    --_error: var(--k3-status-error-dark, #ff7a91);
-    --_warning: var(--k3-status-warning-dark, #ffb547);
-    --_info: var(--k3-status-info-dark, #6aa1ff);
-    --_neutral: var(--k3-status-neutral-dark, #9aa3b5);
-    --_text-tint: #fff;
-    --_text-shift: 28%;
-    --_bg-amount: 16%;
-  }
-
-  :host-context([data-k3-color-mode='light']),
-  :host-context([data-theme='light']) {
-    --_success: var(--k3-status-success, #2fc77f);
-    --_error: var(--k3-status-error, #ff6b85);
-    --_warning: var(--k3-status-warning, #f5a524);
-    --_info: var(--k3-status-info, #4c8dff);
-    --_neutral: var(--k3-status-neutral, #8a94a6);
-    --_text-tint: #000;
-    --_text-shift: 6%;
-    --_bg-amount: 12%;
   }
 
   :host([data-variant='success']) {
@@ -242,9 +233,5 @@ export const statusStyles = css`
     .chip {
       transition: none;
     }
-  }
-
-  :host-context([data-k3-reduce-motion]) .chip {
-    transition: none;
   }
 `;

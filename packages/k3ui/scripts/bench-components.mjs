@@ -434,7 +434,6 @@ ${cssHref ? `<link rel="stylesheet" href="${cssHref}"/>` : ''}
 
           const tUpdate = performance.now();
           const els = updateTargets();
-          // eslint-disable-next-line no-eval
           const runUpdate = new Function('els', updateSource);
           runUpdate(els);
           await Promise.all(allWithUpdate().map((el) => el.updateComplete));

@@ -49,7 +49,7 @@ function parseItemsAttr(value: string | null): IndexListItem[] {
 /**
  * Grouped directory list with optional A–Z rail and sticky section headers.
  *
- * @fires k3-section-change - `{ key }`
+ * @fires k3-section-change - '{ key }'
  */
 export class K3IndexList extends K3Element {
   static override styles = [hostReset, edgeScrollbarStyles, indexListStyles];
@@ -80,7 +80,7 @@ export class K3IndexList extends K3Element {
   @property({ type: Boolean, attribute: 'rail-scrub', reflect: true })
   railScrub = IndexListSpecs.railScrub;
 
-  /** Per-index haptic on rail select / scrub — respects global `haptic.setEnabled`. */
+  /** Per-index haptic on rail select / scrub — respects global 'haptic.setEnabled'. */
   @property({ type: Boolean, reflect: true })
   haptic: boolean = IndexListSpecs.haptic;
 

@@ -83,7 +83,11 @@ export class K3LoadingIndicator extends K3Element {
       }
       /* Background revolution on the compositor — no per-frame Lit render. */
       .spin {
-        animation: k3-loading-spin var(--k3-loading-spin-duration, ${SPIN_MS}ms) linear infinite;
+        /* --k3-loading-spin-animation: none under reduce (see _motion.scss) */
+        animation: var(
+          --k3-loading-spin-animation,
+          k3-loading-spin var(--k3-loading-spin-duration, ${SPIN_MS}ms) linear infinite
+        );
         will-change: transform;
       }
       :host([data-paused]) .spin {
@@ -96,9 +100,6 @@ export class K3LoadingIndicator extends K3Element {
         to {
           transform: translateZ(0) rotate(360deg);
         }
-      }
-      :host-context([data-k3-reduce-motion]) .spin {
-        animation: none;
       }
       path {
         fill: var(--k3-sys-color-primary);

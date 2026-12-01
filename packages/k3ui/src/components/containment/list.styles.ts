@@ -13,7 +13,7 @@ import { css } from 'lit';
  * integer device pixels via devicePixelSnapCss(2) — stable at 125% Windows DPI.
  * Fill is on inner .item (host transparent).
  *
- * Dividers (`k3-divider` / `hr`) render in standard lists only.
+ * Dividers ('k3-divider' / 'hr') render in standard lists only.
  * Leading alignment: when any item carries leading media, items without
  * leading content reserve the same width (data-leading-reserve).
  *

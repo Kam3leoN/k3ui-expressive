@@ -4,9 +4,9 @@ import { K3Element } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 
 /**
- * Divider — horizontal (default) or `vertical`; `inset` indents the line.
- * Tokens: `--k3-divider-space` (block margin) · `--k3-divider-inset-start-size`
- * · `--k3-divider-inset-end-size` (set by `k3-list` for list dividers).
+ * Divider — horizontal (default) or 'vertical'; 'inset' indents the line.
+ * Tokens: '--k3-divider-space' (block margin) · '--k3-divider-inset-start-size'
+ * · '--k3-divider-inset-end-size' (set by 'k3-list' for list dividers).
  */
 export class K3Divider extends K3Element {
   static override styles = [hostReset, css`

@@ -76,8 +76,6 @@ export const PAGE_ID_ALIASES: Record<string, string> = {
   'colors-palettes': 'color-palettes',
   'colors-m2': 'color-extras',
   'm2-colors': 'color-extras',
-  /* Styles → Icons removed — full catalog lives under Resources */
-  icons: 'material-symbols',
   /* k3ux — heart-burst renamed icons-burst (icon prop is choosable) */
   'heart-burst': 'icons-burst',
 };
@@ -281,6 +279,13 @@ export const DOC_COMPONENTS: DocComponent[] = [
     blurbKey: 'doc.autocomplete.blurb',
   },
   {
+    id: 'search-view',
+    category: 'Inputs',
+    title: 'Search view',
+    titleKey: 'doc.search-view.title',
+    blurbKey: 'doc.search-view.blurb',
+  },
+  {
     id: 'counter',
     category: 'Inputs',
     title: 'Counter',
@@ -438,6 +443,20 @@ export const DOC_COMPONENTS: DocComponent[] = [
     title: 'Kbd',
     titleKey: 'doc.kbd.title',
     blurbKey: 'doc.kbd.blurb',
+  },
+  {
+    id: 'headline',
+    category: 'Feedback',
+    title: 'Headline',
+    titleKey: 'doc.headline.title',
+    blurbKey: 'doc.headline.blurb',
+  },
+  {
+    id: 'truncate',
+    category: 'Feedback',
+    title: 'Truncate',
+    titleKey: 'doc.truncate.title',
+    blurbKey: 'doc.truncate.blurb',
   },
   {
     id: 'countdown',
@@ -688,6 +707,13 @@ export const DOC_COMPONENTS: DocComponent[] = [
     blurbKey: 'doc.split-pane.blurb',
   },
   {
+    id: 'adaptive-layout',
+    category: 'Containment',
+    title: 'Adaptive layout',
+    titleKey: 'doc.adaptive-layout.title',
+    blurbKey: 'doc.adaptive-layout.blurb',
+  },
+  {
     id: 'expansion-panel',
     category: 'Containment',
     title: 'Expansion panel',
@@ -903,20 +929,26 @@ export const DOC_COMPONENTS: DocComponent[] = [
     blurbKey: 'doc.elevation.blurb',
   },
   {
+    id: 'icons',
+    category: 'Styles',
+    title: 'Icons',
+    titleKey: 'doc.icons.title',
+    blurbKey: 'doc.icons.blurb',
+  },
+  {
     id: 'grid',
     category: 'Styles',
     title: 'Grid',
     titleKey: 'doc.grid.title',
     blurbKey: 'doc.grid.blurb',
   },
-  /* Resources (Material Symbols browser) — k3ux companion pack */
+  /* Resources — Material Symbols ligature browser */
   {
     id: 'material-symbols',
     category: 'Resources',
     title: 'Material Symbols',
     titleKey: 'doc.material-symbols.title',
     blurbKey: 'doc.material-symbols.blurb',
-    product: 'k3ux',
   },
   {
     id: 'motion',

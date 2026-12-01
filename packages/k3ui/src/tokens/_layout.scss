@@ -1,7 +1,7 @@
 /* M3 responsive layout grid — columns / gutters / margins / body container
  *
  * Column gutters follow m3.material.io content grids + Spacing space100 (8dp),
- * measured on docs `mio-card-set` (gap: 8px) — not the 24dp *pane spacer*
+ * measured on docs 'mio-card-set' (gap: 8px) — not the 24dp *pane spacer*
  * used between multi-pane layouts (expanded/large breakpoints).
  *
  * @see https://m3.material.io/styles/spacing/overview  (space100 = 8dp)
@@ -73,9 +73,9 @@
 /*
  * Reusable layout grid — use everywhere content must sit on columns
  * (playground demos, doc-nav, catalog, cards…). Same tracks + gutter as
- * `.k3-layout-grid-overlay` so container ON/OFF stay aligned.
+ * '.k3-layout-grid-overlay' so container ON/OFF stay aligned.
  *
- * In `@layer components` so `@layer utilities` gap helpers (`.k3-gap-*`)
+ * In '@layer components' so '@layer utilities' gap helpers ('.k3-gap-*')
  * can override the default gutter when both classes are present.
  */
 @layer components {
@@ -96,13 +96,14 @@
 
 @layer components {
   /*
-   * Equal column packs — parent = `.k3-layout-grid` (same tracks as overlay).
-   * Children each take an equal share of `--k3-layout-columns`:
+   * Equal column packs — parent = '.k3-layout-grid' (same tracks as overlay).
+   * Children each take an equal share of '--k3-layout-columns':
    *   2 → half (6 of 12 · 4 of 8 · 2 of 4)
    *   3 → third (4 of 12 · …)
    *   4 → quarter (3 of 12 · 2 of 8 · 1 of 4)
-   * Use on demo frames: `demo-frame--cases k3-layout-grid k3-demo-cols-2`
+   * Use on demo frames: 'demo-frame--cases k3-layout-grid k3-demo-cols-2'
    */
+  .k3-demo-cols-1 > *,
   .k3-demo-cols-2 > *,
   .k3-demo-cols-3 > *,
   .k3-demo-cols-4 > * {
@@ -110,6 +111,11 @@
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
+  }
+
+  /* 1 → full row (12/8/4) */
+  .k3-demo-cols-1 > * {
+    grid-column: 1 / -1;
   }
 
   .k3-demo-cols-2 > * {
@@ -126,7 +132,7 @@
 
   /*
    * Explicit span helpers — use grid-column-END so they compose with
-   * `.k3-col-start-*`. (`grid-column: span N` sets *start* to span N, so a
+   * '.k3-col-start-*'. ('grid-column: span N' sets *start* to span N, so a
    * later grid-column-start would wipe the span down to 1 track.)
    */
   .k3-col-span-1 {
@@ -217,7 +223,7 @@
 
   /*
    * Absolute column start (1-indexed, from the inline-start edge).
-   * Pair with .k3-col-span-* — e.g. `.k3-col-start-7.k3-col-span-6`.
+   * Pair with .k3-col-span-* — e.g. '.k3-col-start-7.k3-col-span-6'.
    */
   .k3-col-start-1 {
     grid-column-start: 1;

@@ -287,8 +287,8 @@
   }
 
   /*
-   * Sortable landing slot — light DOM only (`data-k3-dnd-surface="light"`).
-   * Custom elements: paint in shadow via `dropSlotStyles` + part="container".
+   * Sortable landing slot — light DOM only ('data-k3-dnd-surface="light"').
+   * Custom elements: paint in shadow via 'dropSlotStyles' + part="container".
    * Always use border (not outline) so border-radius is honored.
    */
   [data-k3-dnd-surface='light'] {

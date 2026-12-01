@@ -71,17 +71,17 @@ export class K3Avatar extends K3Element {
   @property({ reflect: true }) size: AvatarSize = 'md';
   @property({ reflect: true }) variant: AvatarVariant = 'filled';
   @property({ reflect: true }) shape: AvatarShape = 'circle';
-  /** Semantic surface — `auto` hashes from `name`. */
+  /** Semantic surface — 'auto' hashes from 'name'. */
   @property() tone: AvatarTone = 'auto';
   @property() name = '';
   @property() src = '';
   @property() alt = '';
-  /** Override auto initials from `name`. */
+  /** Override auto initials from 'name'. */
   @property() initials = '';
   @property({ reflect: true }) status: AvatarStatus = '';
   /** Optional Material Symbol ligature inside the status badge. */
   @property({ attribute: 'badge-icon' }) badgeIcon = '';
-  /** Render face as `<button>` (menu trigger / clickable). */
+  /** Render face as '<button>' (menu trigger / clickable). */
   @property({ type: Boolean, reflect: true }) interactive = false;
 
   @state() private imgFailed = false;

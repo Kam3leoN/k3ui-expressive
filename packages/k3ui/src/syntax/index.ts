@@ -1,11 +1,11 @@
 /**
  * Syntax highlighting for k3ui — lightweight custom tokenizer (no Prism).
  *
- * All languages ship in k3ui.js. `syntax.load()` is a no-op success for known
- * ids (kept for API compatibility with the old extended pack). `k3ui/syntax`
- * still exports an empty `LANGUAGES` pack so `syntax.use()` stays harmless.
+ * All languages ship in k3ui.js. 'syntax.load()' is a no-op success for known
+ * ids (kept for API compatibility with the old extended pack). 'k3ui/syntax'
+ * still exports an empty 'LANGUAGES' pack so 'syntax.use()' stays harmless.
  *
- * Nothing global: host-page `<code class="language-…">` is never touched.
+ * Nothing global: host-page '<code class="language-…">' is never touched.
  */
 import { escapeHtml } from './engine.js';
 import { highlightLanguage, isLanguageReady } from './languages.js';
@@ -24,7 +24,7 @@ export {
 };
 export { escapeHtml } from './engine.js';
 
-/** Shape of `k3ui/syntax` — empty since every grammar is built-in. */
+/** Shape of 'k3ui/syntax' — empty since every grammar is built-in. */
 export interface SyntaxLanguagePack {
   LANGUAGES: ReadonlyArray<readonly [string, (engine: unknown) => void]>;
 }
@@ -67,7 +67,7 @@ export const syntax = {
   resolve(language: string | null | undefined): string {
     const key = (language ?? '').trim().toLowerCase();
     if (!key) return 'plain';
-    /* Own keys only — `constructor` / `__proto__` must not resolve to Object internals. */
+    /* Own keys only — 'constructor' / '__proto__' must not resolve to Object internals. */
     return Object.hasOwn(ALIASES, key) ? ALIASES[key]! : key;
   },
 

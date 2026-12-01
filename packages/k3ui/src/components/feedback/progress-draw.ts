@@ -1,10 +1,10 @@
 /**
  * Canvas drawing helpers for M3 Expressive progress indicators.
  *
- * Tokens mirror Compose `LinearProgressIndicatorTokens` /
- * `CircularProgressIndicatorTokens` (v0_7_0).
+ * Tokens mirror Compose 'LinearProgressIndicatorTokens' /
+ * 'CircularProgressIndicatorTokens' (v0_7_0).
  *
- * CSS px ≈ dp at 100% zoom; callers snap via `devicePixelSnapPx` for DPI.
+ * CSS px ≈ dp at 100% zoom; callers snap via 'devicePixelSnapPx' for DPI.
  */
 
 /** Gap between active indicator and track (TrackActiveSpace). */
@@ -83,7 +83,7 @@ export function drawFlatBar(
  * Endpoints are geometric centers of the round caps; keep x0/x1 inset by
  * thickness/2 from the canvas edge so caps are not truncated.
  *
- * Optional tip taper (`taperPx`) fades amplitude near x1 (Android Squiggly /
+ * Optional tip taper ('taperPx') fades amplitude near x1 (Android Squiggly /
  * mahozad transition), so the wave joins the track cleanly.
  */
 export function drawWavyBar(
@@ -231,7 +231,7 @@ export function drawWavyArc(
 }
 
 /**
- * Compose `indicatorAmplitude` — full wave mid-progress, flat near 0 / 100%
+ * Compose 'indicatorAmplitude' — full wave mid-progress, flat near 0 / 100%
  * so start/end join cleanly at completion.
  */
 export function indicatorAmplitudeFactor(progress: number): number {
@@ -244,8 +244,8 @@ export function indicatorAmplitudeFactor(progress: number): number {
 
 /**
  * Mirrored vertical-bar waveform (podcast / oscilloscope seek).
- * Peaks must come from real PCM (`waveform-pcm`) — not procedural noise.
- * `frac` = played portion 0..1; bars left of the playhead use `active`.
+ * Peaks must come from real PCM ('waveform-pcm') — not procedural noise.
+ * 'frac' = played portion 0..1; bars left of the playhead use 'active'.
  */
 export function drawOscillationBars(
   ctx: CanvasRenderingContext2D,

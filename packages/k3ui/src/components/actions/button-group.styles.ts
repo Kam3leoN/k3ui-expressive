@@ -26,7 +26,7 @@ const connectedMinW = rem(ButtonGroupConnectedMinWidthDp);
 const pressedInner = rem(ButtonGroupConnectedPressedInnerDp);
 
 /**
- * Styles for `k3-button-group` — [M3 specs](https://m3.material.io/components/button-groups/specs).
+ * Styles for 'k3-button-group' — [M3 specs](https://m3.material.io/components/button-groups/specs).
  *
  * @see ./button-group.specs.ts
  */

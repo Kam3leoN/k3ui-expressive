@@ -1,8 +1,8 @@
 /**
  * Standard button-group press morph — pure layout math.
  *
- * Mirrors Compose `ButtonGroup` + `animateWidth(compressionLimit)`:
- * pressed shell grows by `expandedRatio`, stolen only from immediate neighbors.
+ * Mirrors Compose 'ButtonGroup' + 'animateWidth(compressionLimit)':
+ * pressed shell grows by 'expandedRatio', stolen only from immediate neighbors.
  * Shell width only — never mutates padding, font, or icon size.
  *
  * @see ./button-group.specs.ts
@@ -16,8 +16,8 @@ export const BUTTON_GROUP_WIDTH_MORPH_TAG = 'k3-button';
 
 /**
  * Standard press width morph:
- * - `k3-button` always
- * - `k3-icon-button` only when `width` is `narrow` | `wide` (Noph transport;
+ * - 'k3-button' always
+ * - 'k3-icon-button' only when 'width' is 'narrow' | 'wide' (Noph transport;
  *   default square paint stays fixed — see button-group.test)
  */
 export function isButtonGroupWidthMorphable(el: Element): boolean {
@@ -30,7 +30,7 @@ export function isButtonGroupWidthMorphable(el: Element): boolean {
   return w === 'narrow' || w === 'wide';
 }
 
-/** Parse `12px` / `0.75rem` / bare number → CSS px (16px rem root). */
+/** Parse '12px' / '0.75rem' / bare number → CSS px (16px rem root). */
 export function parseCssLengthPx(raw: string): number | null {
   const t = raw.trim();
   if (!t) return null;
@@ -41,7 +41,7 @@ export function parseCssLengthPx(raw: string): number | null {
 }
 
 /**
- * Compose `compressionLimit` — one side’s content padding on the painted surface.
+ * Compose 'compressionLimit' — one side’s content padding on the painted surface.
  */
 export function readCompressionLimitPx(
   el: HTMLElement,
@@ -68,7 +68,7 @@ export type PressWidthPlan = {
 
 /**
  * Compute pressed / neighbor shell widths.
- * Returns `null` when morph does not apply (need ≥2 children, morphable press).
+ * Returns 'null' when morph does not apply (need ≥2 children, morphable press).
  */
 export function planPressWidths(opts: {
   restWidths: readonly number[];

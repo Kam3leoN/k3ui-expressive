@@ -6,7 +6,9 @@
   "type": "module",
   "workspaces": [
     "packages/k3ui",
-    "packages/k3ux"
+    "packages/k3ux",
+    "packages/k3ui-mcp",
+    "packages/k3ui-react"
   ],
   "engines": {
     "node": "22.x"
@@ -17,7 +19,9 @@
   "scripts": {
     "dev": "npm run dev -w k3ui",
     "dev:k3ux": "npm run dev -w k3ux",
-    "lint": "npm run lint --workspaces",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "npm run test --workspaces",
     "build": "npm run build -w k3ui && npm run build -w k3ux",
     "build:lazy": "npm run build:lazy -w k3ui && npm run build:lazy -w k3ux",
@@ -28,5 +32,12 @@
     "pack:dry": "npm pack --dry-run -w k3ui && npm pack --dry-run -w k3ux",
     "release:k3ui": "npm publish -w k3ui",
     "release:k3ux": "npm publish -w k3ux"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "eslint": "^9.21.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.5.3",
+    "typescript-eslint": "^8.26.0"
   }
 }

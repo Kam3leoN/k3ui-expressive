@@ -57,9 +57,9 @@ type GroupChild = HTMLElement & {
 /**
  * Material 3 Expressive button group.
  *
- * Matches Android `MaterialButtonGroup` + Compose `ButtonGroup` /
- * `ButtonGroupDefaults` (standard gap + 15% press expand on `k3-button` and
- * narrow/wide `k3-icon-button`; connected 2dp joins, no size morph;
+ * Matches Android 'MaterialButtonGroup' + Compose 'ButtonGroup' /
+ * 'ButtonGroupDefaults' (standard gap + 15% press expand on 'k3-button' and
+ * narrow/wide 'k3-icon-button'; connected 2dp joins, no size morph;
  * default-width icon buttons stay square).
  *
  * @see https://github.com/material-components/material-components-android/blob/master/docs/components/ButtonGroup.md
@@ -88,7 +88,7 @@ export class K3ButtonGroup extends K3Element {
   @property({ reflect: true }) labels: ButtonGroupLabels = 'always';
   @property({ type: Boolean, reflect: true }) required = false;
   @property({ type: Boolean, reflect: true, attribute: 'equal-width' }) equalWidth = false;
-  /** Push `size` / `shape` onto children (off by default). */
+  /** Push 'size' / 'shape' onto children (off by default). */
   @property({ type: Boolean, reflect: true }) sync = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property() label = '';
@@ -127,7 +127,7 @@ export class K3ButtonGroup extends K3Element {
     ].filter((el): el is GroupChild => el instanceof HTMLElement);
   }
 
-  /** Slotted root for connected chrome (`data-bg` / ::slotted) — tip wrap or button. */
+  /** Slotted root for connected chrome ('data-bg' / ::slotted) — tip wrap or button. */
   private slotRootOf(el: GroupChild): HTMLElement {
     const p = el.parentElement;
     const tip = ButtonGroupSpecs.tooltipWrapSelector;
@@ -173,7 +173,7 @@ export class K3ButtonGroup extends K3Element {
   }
 
   /**
-   * Mirror selection / connected / press chrome onto a wrapping `k3-tooltip`
+   * Mirror selection / connected / press chrome onto a wrapping 'k3-tooltip'
    * so ::slotted([selected]) radius tokens and tip fill layout stay in sync.
    */
   private syncTipMirror(el: GroupChild): void {
@@ -276,7 +276,7 @@ export class K3ButtonGroup extends K3Element {
   }
 
   /**
-   * Standard only — Compose `animateWidth`:
+   * Standard only — Compose 'animateWidth':
    * pressed shell +15%, neighbors only, capped by compressionLimit.
    * Default-width icon buttons excluded; narrow/wide participate (transport).
    */

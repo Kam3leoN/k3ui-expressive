@@ -24,9 +24,6 @@ export type HomeStatDef = {
 };
 
 const COUNT_MS = 1100;
-const COLUMNS_DESKTOP = 4;
-const COLUMNS_NARROW = 1;
-const NARROW_MQ = '(width < 600px)';
 
 function t(key: string): string {
   return window.K3UI?.i18n.t(key) ?? key;
@@ -210,16 +207,6 @@ function cardMarkup(def: HomeStatDef): string {
 </k3-card>`;
 }
 
-function wireColumns(set: HTMLElement & { columns?: number }): () => void {
-  const mq = window.matchMedia(NARROW_MQ);
-  const sync = (): void => {
-    set.columns = mq.matches ? COLUMNS_NARROW : COLUMNS_DESKTOP;
-  };
-  sync();
-  mq.addEventListener('change', sync);
-  return () => mq.removeEventListener('change', sync);
-}
-
 function wireCountUp(host: HTMLElement): () => void {
   const go = new AbortController();
   const nodes = [
@@ -233,15 +220,12 @@ function wireCountUp(host: HTMLElement): () => void {
   return () => go.abort();
 }
 
-let stopColumns: (() => void) | null = null;
 let stopCount: (() => void) | null = null;
 
 export async function mountHomeStats(): Promise<void> {
   const host = document.getElementById('home-stats');
   if (!host) return;
 
-  stopColumns?.();
-  stopColumns = null;
   stopCount?.();
   stopCount = null;
 
@@ -261,6 +245,11 @@ export async function mountHomeStats(): Promise<void> {
     })();
   title.textContent = t('playground.home.stats.title');
 
+  /*
+   * layout=grid without [columns] → --k3-layout-columns tracks + gutter
+   * (same as .k3-layout-grid-overlay). Span cols/4 via playground.css —
+   * never a private 4-column grid that drifts from the overlay.
+   */
   const set = document.createElement('k3-card-set') as HTMLElement & {
     variant: string;
     layout: string;
@@ -270,17 +259,16 @@ export async function mountHomeStats(): Promise<void> {
   set.className = 'home-stats__set';
   set.setAttribute('variant', 'connected');
   set.setAttribute('layout', 'grid');
-  set.setAttribute('columns', String(COLUMNS_DESKTOP));
+  set.removeAttribute('columns');
   set.variant = 'connected';
   set.layout = 'grid';
-  set.columns = COLUMNS_DESKTOP;
+  set.columns = 0;
   set.label = t('playground.home.stats.title');
   set.innerHTML = defs.map(cardMarkup).join('');
 
   host.replaceChildren(title, set);
   host.classList.add('home-stats--ready');
 
-  stopColumns = wireColumns(set);
   stopCount = wireCountUp(host);
 }
 

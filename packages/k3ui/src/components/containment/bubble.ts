@@ -16,7 +16,7 @@ export type { BubbleColor, BubblePlacement } from './bubble.specs.js';
 export { BubbleSpecs } from './bubble.specs.js';
 
 /**
- * Chat bubble row — slots `image`, `header`, default (body), `footer`.
+ * Chat bubble row — slots 'image', 'header', default (body), 'footer'.
  *
  * ```html
  * <k3-bubble placement="start" color="primary">

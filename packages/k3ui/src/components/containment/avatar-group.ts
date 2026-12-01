@@ -10,7 +10,7 @@ import type { K3Avatar } from './avatar.js';
 export type AvatarGroupLayout = 'stack' | 'grid';
 
 /**
- * Stacked or grid group of `k3-avatar` — optional `max` + overflow count.
+ * Stacked or grid group of 'k3-avatar' — optional 'max' + overflow count.
  *
  * ```
  * k3-avatar-group
@@ -27,7 +27,7 @@ export class K3AvatarGroup extends K3Element {
   @property({ reflect: true }) size: AvatarSize = 'md';
   /**
    * Max visible avatars (excluding the count chip).
-   * `0` = show all. Overflow → auto `+N` unless a slotted count exists.
+   * '0' = show all. Overflow → auto '+N' unless a slotted count exists.
    */
   @property({ type: Number }) max = 0;
 

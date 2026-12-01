@@ -1,7 +1,7 @@
 import { css, type CSSResultGroup } from 'lit';
 import { sortableSetStyles } from '../_shared.js';
 
-/** Styles for `k3-card-set` — stack · layout grid · connected joins · sortable. */
+/** Styles for 'k3-card-set' — stack · layout grid · connected joins · sortable. */
 export const cardSetStyles: CSSResultGroup = [
   sortableSetStyles('k3-card'),
   css`

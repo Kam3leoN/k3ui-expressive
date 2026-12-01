@@ -2,10 +2,10 @@ import { stepSpring, type Spring, type SpringState } from '../../motion/spring.j
 import { springPhysics } from '../../motion/springs.js';
 
 /**
- * Fluid gooey snackbar — `data-k3-motion="fluid"` + expressive mode.
+ * Fluid gooey snackbar — 'data-k3-motion="fluid"' + expressive mode.
  *
  * Metaballs: a few SVG bodies under a blur + alpha-threshold filter merge
- * when close and pinch off when they part. The `.bar` keeps its CSS width
+ * when close and pinch off when they part. The '.bar' keeps its CSS width
  * spring (content layout untouched) but turns transparent; the goo layer
  * draws the container and tracks the bar box live.
  *

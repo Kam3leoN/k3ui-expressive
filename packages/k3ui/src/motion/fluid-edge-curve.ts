@@ -1,17 +1,17 @@
 /**
  * Fluid curved edge — opening edge bows with size velocity under
- * `data-k3-motion="fluid"` (nav-rail width, sheet / menu visual box).
+ * 'data-k3-motion="fluid"' (nav-rail width, sheet / menu visual box).
  *
  * Spans the full free edge (top→bottom / start→end); middle leads outward while
  * growing and inward while shrinking. Sag = velocity × gain, capped.
  *
- * - outward → `.edge` child (`background: inherit`) clipped to a bulge lens
- * - inward  → `clip-path` on the surface (margin keeps shadow / corners)
+ * - outward → '.edge' child ('background: inherit') clipped to a bulge lens
+ * - inward  → 'clip-path' on the surface (margin keeps shadow / corners)
  *
  * Host attrs while running:
- * - `data-curve` — styles enable the lens
- * - `data-curve-edge` — free-edge side (`inline-end` | `inline-start` | …)
- * - `data-curve-axis` — `inline` | `block` (legacy helper for CSS)
+ * - 'data-curve' — styles enable the lens
+ * - 'data-curve-edge' — free-edge side ('inline-end' | 'inline-start' | …)
+ * - 'data-curve-axis' — 'inline' | 'block' (legacy helper for CSS)
  */
 
 export const FLUID_EDGE_CURVE = {
@@ -25,7 +25,7 @@ export const FLUID_EDGE_CURVE = {
   maxRatio: 0.12,
   /** clip margin kept around the surface (shadow room) */
   margin: 48,
-  /** room the `.edge` box extends past the free edge (CSS: +3rem) */
+  /** room the '.edge' box extends past the free edge (CSS: +3rem) */
   room: 48,
   /** velocity smoothing (EMA factor per frame) */
   smoothing: 0.5,
@@ -40,11 +40,11 @@ export type FluidCurveEdge = 'inline-end' | 'inline-start' | 'block-start' | 'bl
 
 export interface FluidEdgeCurveOptions {
   /**
-   * `offset` — layout size (nav-rail width spring).
-   * `rect` — getBoundingClientRect (CSS scale enter on sheets / menus).
+   * 'offset' — layout size (nav-rail width spring).
+   * 'rect' — getBoundingClientRect (CSS scale enter on sheets / menus).
    */
   measure?: 'offset' | 'rect';
-  /** Which edge bows. Default `inline-end` (rail / start-docked sheet). */
+  /** Which edge bows. Default 'inline-end' (rail / start-docked sheet). */
   edge?: FluidCurveEdge;
 }
 
@@ -66,7 +66,7 @@ export class FluidEdgeCurve {
     this.edge = options.edge ?? 'inline-end';
   }
 
-  /** Run for one size flight; stops when still (or after `maxMs`). */
+  /** Run for one size flight; stops when still (or after 'maxMs'). */
   start(maxMs: number): void {
     this.stop();
     const block = this.edge === 'block-start' || this.edge === 'block-end';
@@ -162,7 +162,7 @@ export class FluidEdgeCurve {
     return this.mode;
   }
 
-  /** `bow` > 0 = outward (expand), < 0 = inward (collapse). */
+  /** 'bow' > 0 = outward (expand), < 0 = inward (collapse). */
   private draw(surface: HTMLElement, bow: number): void {
     if (this.edge === 'block-start' || this.edge === 'block-end') {
       this.drawBlock(surface, bow);

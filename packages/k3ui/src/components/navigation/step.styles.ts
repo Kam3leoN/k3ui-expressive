@@ -1,6 +1,6 @@
 import { css } from 'lit';
 
-/** Styles for `k3-step` — M3E step indicator + label + connectors. */
+/** Styles for 'k3-step' — M3E step indicator + label + connectors. */
 export const stepStyles = css`
   :host {
     display: flex;

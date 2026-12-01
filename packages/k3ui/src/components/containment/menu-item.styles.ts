@@ -2,11 +2,11 @@ import { css, type CSSResultGroup } from 'lit';
 import { enterScaleY } from '../../motion/enter.js';
 
 /**
- * Styles for `k3-menu-item` — row, divider, gap marker, submenu flyout.
+ * Styles for 'k3-menu-item' — row, divider, gap marker, submenu flyout.
  *
  * Vertical (M3e): item 48 · pad 12 · icon↔label 8 · hover 4 · selected 12.
- * Baseline: full-bleed radius 0 (via :host-context — nested flyout items too).
- * Flyout enter via shared `enterScaleY` (M3E scaleY + spatial spring).
+ * Baseline: full-bleed radius 0 (CSS vars on k3-menu[variant=baseline], inherited).
+ * Flyout enter via shared 'enterScaleY' (M3E scaleY + spatial spring).
  */
 export const menuItemStyles: CSSResultGroup = [
   enterScaleY('.flyout', ':host([submenu-open]) .flyout[data-placed]', {
@@ -18,56 +18,43 @@ export const menuItemStyles: CSSResultGroup = [
     display: block;
     box-sizing: border-box;
     width: 100%;
-    /* Height from parent menu density (0 → 48 · -3 → 32) */
+    /*
+     * Do not re-declare --k3-menu-item-* here when the parent may set them —
+     * a child declaration always wins over inheritance. Defaults live in
+     * var(..., fallback) at use sites. Never --x: var(--x, …) (invalid cycle).
+     */
     --k3-menu-item-h: var(--k3-menu-density-item-h, 3rem);
-    /* Hover / resting — 4dp (middle). First/last override via data-menu-edge. */
-    --k3-menu-item-radius: var(--k3-sys-shape-corner-extra-small); /* 4 */
-    --k3-menu-item-radius-selected: var(--k3-sys-shape-corner-medium); /* 12 */
-    --k3-menu-item-icon: 1.25rem; /* 20 trailing / leading */
-    --k3-menu-item-gap: 0.5rem; /* 8 icon↔label */
-    --k3-menu-item-pad-block: 0;
-    --k3-menu-item-pad-inline: 0.75rem; /* 12 before icon/content */
   }
 
   /*
    * Hover edge morph (M3e vertical) — middle stays 4dp.
    * First / last (incl. against divider="gap") → 12 on the outer end.
+   * Baseline menu sets --k3-menu-item-radius-edge-* to 0 (full-bleed).
    */
   :host([data-menu-edge='first']),
   :host([data-menu-edge='gap-first']) {
-    --k3-menu-item-radius: var(--k3-sys-shape-corner-medium)
-      var(--k3-sys-shape-corner-medium) var(--k3-sys-shape-corner-extra-small)
-      var(--k3-sys-shape-corner-extra-small); /* 12 12 4 4 */
+    --k3-menu-item-radius: var(
+      --k3-menu-item-radius-edge-first,
+      var(--k3-sys-shape-corner-medium) var(--k3-sys-shape-corner-medium)
+        var(--k3-sys-shape-corner-extra-small) var(--k3-sys-shape-corner-extra-small)
+    ); /* 12 12 4 4 */
   }
   :host([data-menu-edge='last']),
   :host([data-menu-edge='gap-last']) {
-    --k3-menu-item-radius: var(--k3-sys-shape-corner-extra-small)
-      var(--k3-sys-shape-corner-extra-small) var(--k3-sys-shape-corner-medium)
-      var(--k3-sys-shape-corner-medium); /* 4 4 12 12 */
+    --k3-menu-item-radius: var(
+      --k3-menu-item-radius-edge-last,
+      var(--k3-sys-shape-corner-extra-small) var(--k3-sys-shape-corner-extra-small)
+        var(--k3-sys-shape-corner-medium) var(--k3-sys-shape-corner-medium)
+    ); /* 4 4 12 12 */
   }
   :host([data-menu-edge='only']),
   :host([data-menu-edge='gap-only-start']),
   :host([data-menu-edge='gap-only-end']),
   :host([data-menu-edge='gap-only-mid']) {
-    --k3-menu-item-radius: var(--k3-sys-shape-corner-medium); /* 12 */
-  }
-
-  /*
-   * Baseline — full-bleed hover/selected (radius 0), including nested
-   * submenu items (they are not ::slotted into k3-menu, so host-context).
-   */
-  :host-context(k3-menu[variant='baseline']),
-  :host-context(k3-menu[variant='baseline'])[data-menu-edge] {
-    --k3-menu-item-h: var(--k3-menu-density-item-h, 3rem);
-    --k3-menu-item-radius: 0;
-    --k3-menu-item-radius-selected: 0;
-    --k3-menu-item-icon: 1.5rem; /* 24 */
-    --k3-menu-item-pad-block: 0;
-    --k3-menu-item-pad-inline: 0.75rem;
-    --k3-menu-divider-band: 1px;
-    --k3-menu-flyout-pad: 0;
-    --k3-menu-flyout-gap: 0;
-    --k3-menu-surface-radius: var(--k3-sys-shape-corner-extra-small);
+    --k3-menu-item-radius: var(
+      --k3-menu-item-radius-edge-only,
+      var(--k3-sys-shape-corner-medium)
+    ); /* 12 */
   }
 
   :host([divider]),
@@ -105,14 +92,14 @@ export const menuItemStyles: CSSResultGroup = [
   .item {
     display: flex;
     align-items: center;
-    gap: var(--k3-menu-item-gap);
+    gap: var(--k3-menu-item-gap, 0.5rem);
     box-sizing: border-box;
     width: 100%;
     min-height: var(--k3-menu-item-h);
     height: var(--k3-menu-item-h);
-    padding: var(--k3-menu-item-pad-block) var(--k3-menu-item-pad-inline);
+    padding: var(--k3-menu-item-pad-block, 0) var(--k3-menu-item-pad-inline, 0.75rem);
     border: 0;
-    border-radius: var(--k3-menu-item-radius);
+    border-radius: var(--k3-menu-item-radius, var(--k3-sys-shape-corner-extra-small));
     background: transparent;
     color: var(--k3-menu-item-fg, var(--k3-sys-color-on-surface));
     font-family: var(--k3-ref-typeface-plain, inherit);
@@ -149,7 +136,10 @@ export const menuItemStyles: CSSResultGroup = [
   :host([selected]) .item {
     background: var(--k3-menu-item-selected-bg, var(--k3-sys-color-tertiary-container));
     color: var(--k3-menu-item-selected-fg, var(--k3-sys-color-on-tertiary-container));
-    border-radius: var(--k3-menu-item-radius-selected);
+    border-radius: var(
+      --k3-menu-item-radius-selected,
+      var(--k3-sys-shape-corner-medium)
+    );
   }
 
   /*
@@ -174,9 +164,9 @@ export const menuItemStyles: CSSResultGroup = [
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--k3-menu-item-icon);
-    height: var(--k3-menu-item-icon);
-    font-size: var(--k3-menu-item-icon);
+    width: var(--k3-menu-item-icon, 1.25rem);
+    height: var(--k3-menu-item-icon, 1.25rem);
+    font-size: var(--k3-menu-item-icon, 1.25rem);
     color: var(--k3-menu-item-icon-fg, var(--k3-sys-color-on-surface-variant));
     flex-shrink: 0;
   }
@@ -190,9 +180,9 @@ export const menuItemStyles: CSSResultGroup = [
     display: inline-flex !important;
     place-items: center !important;
     box-sizing: border-box !important;
-    width: var(--k3-menu-item-icon) !important;
-    height: var(--k3-menu-item-icon) !important;
-    font-size: var(--k3-menu-item-icon) !important;
+    width: var(--k3-menu-item-icon, 1.25rem) !important;
+    height: var(--k3-menu-item-icon, 1.25rem) !important;
+    font-size: var(--k3-menu-item-icon, 1.25rem) !important;
     line-height: 1 !important;
     overflow: hidden !important;
     font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', sans-serif !important;
@@ -276,9 +266,9 @@ export const menuItemStyles: CSSResultGroup = [
   .chevron,
   .check {
     font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', sans-serif;
-    font-size: var(--k3-menu-item-icon);
+    font-size: var(--k3-menu-item-icon, 1.25rem);
     line-height: 1;
-    width: var(--k3-menu-item-icon);
+    width: var(--k3-menu-item-icon, 1.25rem);
     text-align: center;
     font-variation-settings:
       'FILL' 0,
@@ -300,8 +290,9 @@ export const menuItemStyles: CSSResultGroup = [
     z-index: 70;
     box-sizing: border-box;
     width: max-content;
-    min-width: 7rem;
-    max-width: min(17.5rem, 90vw);
+    /* Inherit root menu min-width so nested flyouts match the parent panel */
+    min-width: var(--k3-menu-min-w, 7rem);
+    max-width: min(var(--k3-menu-max-w, 17.5rem), 90vw);
     padding: var(--k3-menu-flyout-pad, 0.25rem) !important; /* 4 · 0 baseline */
     border-radius: var(--k3-menu-surface-radius, var(--k3-sys-shape-corner-large)); /* 16 */
     background: var(--k3-menu-bg, var(--k3-sys-color-surface-container-low));

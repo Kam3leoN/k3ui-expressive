@@ -2,8 +2,8 @@ import { css } from 'lit';
 
 /**
  * M3 badge — small (6dp dot) · large (16dp pill, max 4 chars / 999+).
- * Logical corners (`*-start` / `*-end`) mirror in RTL.
- * Physical corners (`*-left` / `*-right`) stay fixed.
+ * Logical corners ('*-start' / '*-end') mirror in RTL.
+ * Physical corners ('*-left' / '*-right') stay fixed.
  *
  * @see https://m3.material.io/components/badges/specs
  */

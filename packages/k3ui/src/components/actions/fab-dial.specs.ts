@@ -1,7 +1,7 @@
 /**
  * FAB Dial (speed dial) — flower / vertical fan.
  *
- * Trigger aligns with `k3-fab` default (56dp); action buttons stay 46dp.
+ * Trigger aligns with 'k3-fab' default (56dp); action buttons stay 46dp.
  * Geometry math uses the same sizes as v1 (radius / clearance).
  */
 
@@ -22,7 +22,7 @@ const fastSpatial = springs.expressive.spatial.fast;
 const fastEffects = springs.expressive.effects.fast;
 
 export const FabDialSpecs = {
-  /** Align with `k3-fab` size=`default` (M3 Expressive). */
+  /** Align with 'k3-fab' size='default' (M3 Expressive). */
   triggerSizeDp: 56,
   actionSizeDp: 46,
   minGapDp: 14,

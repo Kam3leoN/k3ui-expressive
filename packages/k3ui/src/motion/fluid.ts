@@ -8,9 +8,9 @@
  * engine needs a rAF loop. This module ships:
  * - pure shape math (poseTransform, targetStretch, …)
  * - CSS custom-property readers
- * - `attachFluidPress` — press jelly for buttons / FABs / chips
+ * - 'attachFluidPress' — press jelly for buttons / FABs / chips
  *
- * Activate via `data-k3-motion="fluid"` on `:root` (theme.apply).
+ * Activate via 'data-k3-motion="fluid"' on ':root' (theme.apply).
  */
 
 import { prefersReducedMotion } from '../core/lifecycle.js';
@@ -104,7 +104,7 @@ export function poseTransform(pose: FluidPose, shape: FluidShape): string {
   return parts.join(' ');
 }
 
-/** Read `--k3-fluid-*` from computed style (theme can tune). */
+/** Read '--k3-fluid-*' from computed style (theme can tune). */
 export function readFluidTokens(
   element: Element,
   fallback: FluidTokens = fluidTokens,
@@ -132,7 +132,7 @@ export type FluidPressHandle = { detach: () => void };
 
 /**
  * Press jelly — squash on pointer down, spring back with a soft wobble.
- * No-ops unless `data-k3-motion="fluid"` (and not reduced-motion).
+ * No-ops unless 'data-k3-motion="fluid"' (and not reduced-motion).
  */
 export function attachFluidPress(
   el: HTMLElement,
@@ -145,7 +145,6 @@ export function attachFluidPress(
   let pressing = false;
 
   const apply = () => {
-    const tokens = readFluidTokens(el);
     const pose = restPose();
     pose.squash = squashState.value;
     const t = poseTransform(pose, restShape());

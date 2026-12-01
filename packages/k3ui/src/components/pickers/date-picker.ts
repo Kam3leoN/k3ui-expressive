@@ -65,11 +65,11 @@ if (!customElements.get('k3-button')) {
 type DateUiMode = 'calendar' | 'input';
 
 /**
- * Material 3 Expressive date picker — docked or modal surface wrapping `k3-calendar`.
+ * Material 3 Expressive date picker — docked or modal surface wrapping 'k3-calendar'.
  *
- * **Range** (Noph `DateRangePicker` model): always modal; months scroll continuously;
- * first tap = start, second = end. Wire either one field (`for` → Du/Au) or two
- * (`for-start` / `for-end` → one ISO each). Both open the same picker.
+ * **Range** (Noph 'DateRangePicker' model): always modal; months scroll continuously;
+ * first tap = start, second = end. Wire either one field ('for' → Du/Au) or two
+ * ('for-start' / 'for-end' → one ISO each). Both open the same picker.
  *
  * @see https://m3.material.io/components/date-pickers
  * @see https://noph.dev/components/date-picker
@@ -106,15 +106,15 @@ export class K3DatePicker extends K3Element {
   @property({ attribute: 'range-start' }) rangeStart = '';
   @property({ attribute: 'range-end' }) rangeEnd = '';
   /**
-   * Calendar layout — `auto` scrolls when `range` (Noph); `paged` = side-by-side;
-   * `scroll` = vertical list.
+   * Calendar layout — 'auto' scrolls when 'range' (Noph); 'paged' = side-by-side;
+   * 'scroll' = vertical list.
    */
   @property({ reflect: true }) layout: CalendarLayout = 'auto';
-  /** Visible month panes (`paged`) or scroll viewport hint (`scroll` / range). */
+  /** Visible month panes ('paged') or scroll viewport hint ('scroll' / range). */
   @property({ type: Number, reflect: true }) months = 1;
   @property({ type: Boolean, reflect: true }) clearable = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
-  /** Modal: show calendar ↔ text-field toggle (Noph `modeToggle`). */
+  /** Modal: show calendar ↔ text-field toggle (Noph 'modeToggle'). */
   @property({ type: Boolean, attribute: 'mode-toggle', reflect: true }) modeToggle = true;
   @property({ attribute: 'confirm-label' }) confirmLabel = '';
   @property({ attribute: 'dismiss-label' }) dismissLabel = '';
@@ -155,7 +155,7 @@ export class K3DatePicker extends K3Element {
   });
   private _outsideDismiss: OutsideDismissController | null = null;
 
-  /** Two linked fields (`for-start` / `for-end`) vs one combined `for`. */
+  /** Two linked fields ('for-start' / 'for-end') vs one combined 'for'. */
   private get isDualRangeFields(): boolean {
     return this.range && !!(this.forStart || this.forEnd);
   }
@@ -190,7 +190,7 @@ export class K3DatePicker extends K3Element {
     );
   }
 
-  /** Compact range with 4-digit years: `24 nov. 2026 – 27 nov. 2026`. */
+  /** Compact range with 4-digit years: '24 nov. 2026 – 27 nov. 2026'. */
   private get rangeHeadlineText(): string {
     return formatRangeHeadline(
       parseCivilDate(this.draftRangeStart),
@@ -345,8 +345,8 @@ export class K3DatePicker extends K3Element {
   };
 
   /**
-   * Range is always modal (Noph DateRangePicker). Single date honors `variant`
-   * (`auto` → modal under 600dp). Syncs `data-resolved-variant` + `aria-modal`.
+   * Range is always modal (Noph DateRangePicker). Single date honors 'variant'
+   * ('auto' → modal under 600dp). Syncs 'data-resolved-variant' + 'aria-modal'.
    */
   private resolveLayout(): void {
     this.resolvedVariant = this.range
@@ -434,7 +434,7 @@ export class K3DatePicker extends K3Element {
 
   private setFieldValue(el: HTMLElement | null, v: string): void {
     if (!el) return;
-    /* Lit CE (`k3-text-field`) + native input/textarea */
+    /* Lit CE ('k3-text-field') + native input/textarea */
     (el as HTMLInputElement).value = v;
     el.setAttribute('value', v);
     el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -506,7 +506,7 @@ export class K3DatePicker extends K3Element {
         extractSingleIsoDate(this.fieldValue(this.forEndEl())) ||
         extractSingleIsoDate(this.rangeEnd);
     } else {
-      /* One field → parse Du/Au (or `start – end`) plus props. */
+      /* One field → parse Du/Au (or 'start – end') plus props. */
       const seeded = this.for ? this.fieldValue(this.forEl()) : '';
       if (seeded) {
         const { start, end } = parseRangeFieldValue(seeded);

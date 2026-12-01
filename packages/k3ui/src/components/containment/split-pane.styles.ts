@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import { edgeScrollbarStyles, stateLayerStyles } from '../../core/index.js';
 
-/** Styles for `k3-split-pane` — M3E drag-handle chrome. */
+/** Styles for 'k3-split-pane' — M3E drag-handle chrome. */
 export const splitPaneStyles = [
   stateLayerStyles,
   edgeScrollbarStyles,

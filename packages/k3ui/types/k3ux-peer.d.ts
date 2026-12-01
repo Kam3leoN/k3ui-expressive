@@ -9,13 +9,9 @@
 declare module '@k3ux/*';
 
 declare module 'k3ux' {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export type ChartData = any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export type ChartOptions = any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export function getSoundFx(): any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const api: any;
   export default api;
 }

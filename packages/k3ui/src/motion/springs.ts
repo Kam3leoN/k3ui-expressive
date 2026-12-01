@@ -2,12 +2,12 @@
  * Web approximations of M3 Expressive spring tokens.
  *
  * Schemes:
- * - `expressive` — bouncy spatial (default)
- * - `standard` — calmer, little / no overshoot
- * - `fluid` — soft low-stiffness springs; liveliness lives in shape
- *   (stretch / squash / jelly — see `fluid.ts`)
+ * - 'expressive' — bouncy spatial (default)
+ * - 'standard' — calmer, little / no overshoot
+ * - 'fluid' — soft low-stiffness springs; liveliness lives in shape
+ *   (stretch / squash / jelly — see 'fluid.ts')
  *
- * Fluid physics + CSS `linear()` sampled from Grenish Expressive
+ * Fluid physics + CSS 'linear()' sampled from Grenish Expressive
  * (@see https://expressive.grenishrai.pro/docs/motion).
  */
 
@@ -80,7 +80,7 @@ export const springs = {
     },
   },
   /**
-   * Soft springs — `linear()` sampled from fluid physics (40 samples).
+   * Soft springs — 'linear()' sampled from fluid physics (40 samples).
    * Mild overshoot on spatial (~1–2%); effects critically damped.
    */
   fluid: {

@@ -1,0 +1,70 @@
+name: Bug report
+description: Something is broken in k3ui, k3ux, or the playground
+title: '[bug] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. For security issues, use [Security Advisories](https://github.com/Kam3leoN/k3ui-expressive/security/advisories/new) instead.
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - k3ui
+        - k3ux
+        - monorepo / CI
+        - other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: npm version or git commit SHA
+      placeholder: k3ui 1.2.7
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. …
+        2. …
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Chromium
+        - Firefox
+        - Safari
+        - multiple / other
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Console errors, minimal HTML, or a playground route (`#/…`)

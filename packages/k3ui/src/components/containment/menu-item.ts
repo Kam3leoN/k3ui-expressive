@@ -9,6 +9,7 @@ import {
   waitForMotion,
   afterFrames,
   isRtl,
+  elementTypeaheadLabel,
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { markMenuItemEdges } from './menu-edges.js';
@@ -29,14 +30,14 @@ import { canHoverOpen } from './menu.types.js';
  * divider / gap separators, nested submenu flyout.
  *
  * ## Separators
- * - `divider` / `divider=""` → 1dp hairline
- * - `divider="gap"` → surface split (vertical menus only; baseline → line)
- * - boolean `gap` kept for compat (prefer `divider="gap"`)
+ * - 'divider' / 'divider=""' → 1dp hairline
+ * - 'divider="gap"' → surface split (vertical menus only; baseline → line)
+ * - boolean 'gap' kept for compat (prefer 'divider="gap"')
  *
  * ## Submenu
- * Slot `submenu` + optional `has-submenu`. Open mode follows the root
- * `k3-menu` `open-on` (click vs hover). Flyout is `position:fixed`
- * (`menu-geometry`). Never put `filter`/`transform` on flyout ancestors.
+ * Slot 'submenu' + optional 'has-submenu'. Open mode follows the root
+ * 'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed'
+ * ('menu-geometry'). Never put 'filter'/'transform' on flyout ancestors.
  *
  * @see https://m3.material.io/components/menus/specs
  */
@@ -49,14 +50,14 @@ export class K3MenuItem extends K3Element {
   @property() shortcut = '';
   @property({ type: Boolean, reflect: true }) selected = false;
   /**
-   * Select / single-choice menus — show a leading `check` when `selected`.
-   * Used by `k3-select` (auto) or set manually on menu items.
+   * Select / single-choice menus — show a leading 'check' when 'selected'.
+   * Used by 'k3-select' (auto) or set manually on menu items.
    */
   @property({ type: Boolean, reflect: true }) checkable = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   /**
-   * Separator: `divider` / `divider=""` → 1dp line · `divider="gap"` → surface split.
+   * Separator: 'divider' / 'divider=""' → 1dp line · 'divider="gap"' → surface split.
    */
   @property({
     reflect: true,
@@ -75,8 +76,12 @@ export class K3MenuItem extends K3Element {
   })
   divider: boolean | 'gap' = false;
 
-  /** @deprecated Prefer `divider="gap"`. */
+  /** @deprecated Prefer 'divider="gap"'. */
   @property({ type: Boolean, reflect: true }) gap = false;
+
+  get typeaheadLabel(): string {
+    return elementTypeaheadLabel(this);
+  }
 
   @property({ type: Boolean, reflect: true, attribute: 'has-submenu' }) hasSubmenu = false;
   @property({ type: Boolean, reflect: true, attribute: 'submenu-open' }) submenuOpen = false;
@@ -158,7 +163,7 @@ export class K3MenuItem extends K3Element {
   }
 
   /**
-   * Submenus mirror root `k3-menu` open-on:
+   * Submenus mirror root 'k3-menu' open-on:
    * hover (+ fine pointer) → open/close on pointerenter/leave;
    * click → toggle on click only (no leave dismiss).
    */
@@ -414,6 +419,7 @@ export class K3MenuItem extends K3Element {
     const asOption = this.parentElement?.localName === 'k3-select';
     const showCheck = this.checkable && this.selected;
     const showIcon = showCheck || this.hasIcon;
+    const fwd = this.forwardedAriaBindings(['aria-expanded', 'aria-haspopup']);
 
     return html`
       <button
@@ -423,8 +429,12 @@ export class K3MenuItem extends K3Element {
         role=${asOption ? 'option' : this.checkable ? 'menuitemradio' : 'menuitem'}
         ?disabled=${this.disabled}
         aria-disabled=${this.disabled ? 'true' : 'false'}
-        aria-haspopup=${showSub ? 'menu' : nothing}
-        aria-expanded=${showSub ? String(this.submenuOpen) : nothing}
+        aria-label=${fwd.ariaLabel ?? nothing}
+        aria-labelledby=${fwd.ariaLabelledby ?? nothing}
+        aria-describedby=${fwd.ariaDescribedby ?? nothing}
+        aria-current=${fwd.ariaCurrent ?? nothing}
+        aria-haspopup=${showSub ? 'menu' : (fwd.ariaHaspopup ?? nothing)}
+        aria-expanded=${showSub ? String(this.submenuOpen) : (fwd.ariaExpanded ?? nothing)}
         aria-checked=${!asOption && this.checkable ? (this.selected ? 'true' : 'false') : nothing}
         aria-selected=${asOption ? (this.selected ? 'true' : 'false') : nothing}
         @click=${this.onClick}

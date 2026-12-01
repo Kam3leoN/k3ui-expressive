@@ -17,11 +17,11 @@ export function slotHasContent(slot: HTMLSlotElement): boolean {
 
 /**
  * Light-DOM child for a named slot — works before the first shadow render
- * and after DOM moves (e.g. menu gap elev). Prefer this when `hasSlot` can
+ * and after DOM moves (e.g. menu gap elev). Prefer this when 'hasSlot' can
  * still be false on first paint.
  *
- * Nested empty `<slot name="…" slot="…">` redistributors (e.g. autocomplete →
- * text-field) do **not** count — otherwise `data-has-leading` pads the field
+ * Nested empty '<slot name="…" slot="…">' redistributors (e.g. autocomplete →
+ * text-field) do **not** count — otherwise 'data-has-leading' pads the field
  * as if an icon were present.
  */
 export function hasLightSlot(host: HTMLElement, name: string): boolean {

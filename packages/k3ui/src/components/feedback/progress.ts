@@ -44,37 +44,37 @@ import {
 } from './progress-wave.js';
 
 export type ProgressVariant = 'linear' | 'circular';
-/** `flat` · `wavy` (M3 Expressive / Android 13 squiggly). */
+/** 'flat' · 'wavy' (M3 Expressive / Android 13 squiggly). */
 export type ProgressShape = 'flat' | 'wavy';
 export type { WaveDirection };
 /** Linear chrome — where leading + trailing sit relative to the bar. */
 export type ProgressLayout = 'default' | 'top' | 'bottom';
 /**
  * Where the percent value renders.
- * - Circular: `inside` (default) · `below` / `trailing` (under ring)
- * - Linear: always `trailing` (layout moves the row)
+ * - Circular: 'inside' (default) · 'below' / 'trailing' (under ring)
+ * - Linear: always 'trailing' (layout moves the row)
  */
 export type PercentPosition = 'inside' | 'below' | 'trailing';
 
 /**
  * M3 / M3 Expressive progress indicator.
  *
- * Slots: `leading` (label ± icon) · progress middle · `trailing` (value%) ·
- * `supporting` (always under — flush with the bar when there is no label).
+ * Slots: 'leading' (label ± icon) · progress middle · 'trailing' (value%) ·
+ * 'supporting' (always under — flush with the bar when there is no label).
  *
- * Linear `layout`: `default` | `top` | `bottom`.
+ * Linear 'layout': 'default' | 'top' | 'bottom'.
  * Circular: label top · value inside or below · supporting under everything.
  *
  * Wavy options (linear + circular) follow Android 13 squiggly /
  * [mahozad wavy-slider](https://mahozad.ir/wavy-slider/):
- * `wave-length` · `wave-height` · `wave-speed` · `wave-direction` ·
- * `track-thickness` · `incremental`.
+ * 'wave-length' · 'wave-height' · 'wave-speed' · 'wave-direction' ·
+ * 'track-thickness' · 'incremental'.
  *
- * When `interactive` (linear determinate), pointer drag + keyboard seek like a
- * slider — emits `k3-input` while dragging and `k3-change` on commit.
+ * When 'interactive' (linear determinate), pointer drag + keyboard seek like a
+ * slider — emits 'k3-input' while dragging and 'k3-change' on commit.
  *
- * @fires k3-input - `{ value }` while seeking (interactive)
- * @fires k3-change - `{ value }` on seek commit (interactive)
+ * @fires k3-input - '{ value }' while seeking (interactive)
+ * @fires k3-change - '{ value }' on seek commit (interactive)
  *
  * @see https://m3.material.io/components/progress-indicators/specs
  * @see https://m3.material.io/components/progress-indicators/guidelines
@@ -82,18 +82,18 @@ export type PercentPosition = 'inside' | 'below' | 'trailing';
 export class K3Progress extends K3Element {
   static override styles = [hostReset, progressStyles];
 
-  /** `linear` (default) · `circular` */
+  /** 'linear' (default) · 'circular' */
   @property({ reflect: true }) variant: ProgressVariant = 'linear';
   /**
-   * Progress 0–1 (preferred). Values &gt; 1 with `max === 1` are treated as
-   * percent (legacy `value="72"` → 0.72).
+   * Progress 0–1 (preferred). Values &gt; 1 with 'max === 1' are treated as
+   * percent (legacy 'value="72"' → 0.72).
    */
   @property({ type: Number }) value = 0;
   @property({ type: Number }) max = 1;
   @property({ type: Boolean, reflect: true }) indeterminate = false;
-  /** `flat` (default) · `wavy` (M3 Expressive squiggly). */
+  /** 'flat' (default) · 'wavy' (M3 Expressive squiggly). */
   @property({ reflect: true }) shape: ProgressShape = 'flat';
-  /** Alias — sets `shape="wavy"` when true. */
+  /** Alias — sets 'shape="wavy"' when true. */
   @property({ type: Boolean, reflect: true }) wavy = false;
   /** Wavelength in dp (0 = M3E default: 40 linear · 15 circular). */
   @property({ type: Number, attribute: 'wave-length' }) waveLength = 0;
@@ -101,14 +101,14 @@ export class K3Progress extends K3Element {
   @property({ type: Number, attribute: 'wave-height' }) waveHeight = 0;
   /** Wave travel speed in dp/s (0 = still). Default ~33 when wavy. */
   @property({ type: Number, attribute: 'wave-speed' }) waveSpeed = DEFAULT_WAVE_SPEED_DP;
-  /** `forward` (default) · `reverse` — travel direction. */
+  /** 'forward' (default) · 'reverse' — travel direction. */
   @property({ reflect: true, attribute: 'wave-direction' })
   waveDirection: WaveDirection = 'forward';
-  /** Track stroke thickness in dp (0 = same as `thickness`). */
+  /** Track stroke thickness in dp (0 = same as 'thickness'). */
   @property({ type: Number, attribute: 'track-thickness' }) trackThickness = 0;
-  /** Grow amplitude with progress (mahozad `incremental`). */
+  /** Grow amplitude with progress (mahozad 'incremental'). */
   @property({ type: Boolean, reflect: true }) incremental = false;
-  /** Linear determinate only — drag / keyboard to set `value`. */
+  /** Linear determinate only — drag / keyboard to set 'value'. */
   @property({ type: Boolean, reflect: true }) interactive = false;
   /** Active stroke thickness in dp (default 4). */
   @property({ type: Number }) thickness = DEFAULT_THICKNESS;
@@ -117,8 +117,8 @@ export class K3Progress extends K3Element {
   /**
    * Linear determinate stop at trailing end (default on).
    * Lit’s Boolean converter treats a missing attribute as false — that would
-   * flip the M3 default off after `removeAttribute` / `toggleAttribute(false)`.
-   * Use `show-stop="false"` to hide (same pattern as `k3-status` show-icon).
+   * flip the M3 default off after 'removeAttribute' / 'toggleAttribute(false)'.
+   * Use 'show-stop="false"' to hide (same pattern as 'k3-status' show-icon).
    */
   @property({
     attribute: 'show-stop',
@@ -136,16 +136,16 @@ export class K3Progress extends K3Element {
   /** Show determinate percent in trailing (or inside when circular). */
   @property({ type: Boolean, reflect: true, attribute: 'show-percent' })
   showPercent = false;
-  /** Circular: `inside` (default) · `below`/`trailing`. Linear: ignored. */
+  /** Circular: 'inside' (default) · 'below'/'trailing'. Linear: ignored. */
   @property({ reflect: true, attribute: 'percent-position' })
   percentPosition: PercentPosition = 'inside';
-  /** Linear only — `default` (inline) · `top` · `bottom`. */
+  /** Linear only — 'default' (inline) · 'top' · 'bottom'. */
   @property({ reflect: true }) layout: ProgressLayout = 'default';
   /** Leading caption (also aria name). */
   @property() label = '';
   /** Optional supporting text under the chrome. */
   @property({ attribute: 'supporting-text' }) supportingText = '';
-  /** @deprecated Use `show-percent`. */
+  /** @deprecated Use 'show-percent'. */
   @property({ type: Boolean, attribute: 'show-label' }) showLabel = false;
 
   @query('canvas') private canvas!: HTMLCanvasElement | null;
@@ -160,7 +160,7 @@ export class K3Progress extends K3Element {
   private animFrom = 0;
   private animTo = 0;
   private animStart = 0;
-  private ro: ResizeObserver | null = null;
+  private unobserveRo: (() => void) | null = null;
   /** On screen + tab visible — continuous loops only run then. */
   private active = true;
   private unobserveActive: (() => void) | null = null;
@@ -645,9 +645,11 @@ export class K3Progress extends K3Element {
   }
 
   private bindRo(): void {
-    this.ro?.disconnect();
-    this.ro = new ResizeObserver(() => this.kickPaint());
-    this.ro.observe(this);
+    this.unobserveRo?.();
+    this.unobserveRo = null;
+    void import('../../core/shared-resize-observer.js').then(({ observeResize }) => {
+      this.unobserveRo = observeResize(this, () => this.kickPaint());
+    });
   }
 
   /* ── Lifecycle ───────────────────────────────────────────── */
@@ -668,8 +670,8 @@ export class K3Progress extends K3Element {
     cancelAnimationFrame(this.raf);
     this.unobserveActive?.();
     this.unobserveActive = null;
-    this.ro?.disconnect();
-    this.ro = null;
+    this.unobserveRo?.();
+    this.unobserveRo = null;
     this.removeEventListener('slotchange', this.syncSlots, true);
     if (this.seekBound) {
       this.removeEventListener('pointerdown', this.onSeekPointerDown);

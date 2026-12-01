@@ -1,7 +1,8 @@
 import { VERSION } from '../version.js';
 import { debug, type DebugLevel } from '../debug/logger.js';
 import { i18n, normalizeLocale, type LocaleCode } from '../i18n/index.js';
-import { syntax, type K3Syntax } from '../syntax/index.js';
+import { syntaxLazy, loadSyntax } from '../syntax/lazy-api.js';
+import type { K3Syntax } from '../syntax/index.js';
 import {
   themeApi,
   type ColorMode,
@@ -14,72 +15,90 @@ import {
 import { registry } from '../registry/register.js';
 import { setMissingComponentsMode, type MissingComponentsMode } from '../registry/missing.js';
 import { haptic } from '../core/haptic.js';
-import { dnd } from '../core/dnd.js';
-import { gestures, defineGestureElements } from '../core/gestures/index.js';
-import { keyboard } from '../core/keyboard.js';
-import { mouse } from '../core/mouse.js';
+type GesturesApi = (typeof import('../core/gestures/index.js'))['gestures'];
+type KeyboardApi = (typeof import('../core/keyboard.js'))['keyboard'];
+type MouseApi = (typeof import('../core/mouse.js'))['mouse'];
 import { overlayStack } from '../core/overlay-stack.js';
 import { yieldToMain } from '../core/yield.js';
 import { watchIconLigatures } from '../icons/ligature.js';
+import { installInvokerCommandsPolyfill } from '../core/invoker-commands.js';
 import { showSnackbar, snackbarQueue } from '../components/feedback/snackbar-queue.js';
-import { showToast, toastManager } from '../components/feedback/toast.js';
+import { showToast, toastManager } from '../components/feedback/toast-api.js';
 // Styles are imported from src/index.ts / playground — keep runtime free of CSS side-effects.
 
+type DndApi = (typeof import('../core/dnd.js'))['dnd'];
+
+declare global {
+  var __K3_DND__: DndApi | undefined;
+}
+
+/** Resolve dnd after a sortable host (or 'import('k3ui/dnd')') has loaded the module. */
+function resolveDnd(): DndApi {
+  if (globalThis.__K3_DND__) return globalThis.__K3_DND__;
+  throw new Error(
+    'K3UI.dnd is loaded with sortable hosts (card-set, chip-set, list) or `import "k3ui/dnd"`',
+  );
+}
+
 /**
- * `K3UI.init()` options. Every call **deep-merges** into the previous ones, so
- * `init({ theme: { mode: 'dark' } })` later on keeps the seed, locale, etc.
- * Unknown keys and invalid values are reported with `console.warn` and ignored.
+ * 'K3UI.init()' options. Every call **deep-merges** into the previous ones, so
+ * 'init({ theme: { mode: 'dark' } })' later on keeps the seed, locale, etc.
+ * Unknown keys and invalid values are reported with 'console.warn' and ignored.
  */
 export interface InitOptions {
-  /** Catalog code or BCP 47 tag (`fr-FR` → `fr`). Detected from the browser when omitted. */
+  /** Catalog code or BCP 47 tag ('fr-FR' → 'fr'). Detected from the browser when omitted. */
   locale?: LocaleCode | (string & {});
-  /** Writes `dir` on `<html>` — components mirror their layout (menus, sheets, tabs…). */
+  /** Writes 'dir' on '<html>' — components mirror their layout (menus, sheets, tabs…). */
   direction?: 'ltr' | 'rtl';
   theme?: {
-    /** Source colour, `#rgb` or `#rrggbb`. */
+    /** Source colour, '#rgb' or '#rrggbb'. */
     seed?: string;
-    /** Second seed for `variant: 'cmf'` (MCU Spec 2026 dual-source). */
+    /** Second seed for 'variant: 'cmf'' (MCU Spec 2026 dual-source). */
     secondarySeed?: string;
     mode?: ColorMode;
     motion?: MotionScheme;
     variant?: ColorVariant;
-    /** `auto` follows the OS `prefers-contrast` setting. */
+    /** 'auto' follows the OS 'prefers-contrast' setting. */
     contrast?: ContrastPreference;
-    /** Material color spec — `2025` (default) · `2026` (CMF) · `2021` (legacy). */
+    /** Material color spec — '2025' (default) · '2026' (CMF) · '2021' (legacy). */
     specVersion?: ColorSpecVersion;
     /** Pure black dark theme for OLED screens (dark mode only). */
     amoled?: boolean;
+    /** Stronger focus ring tokens on the theme target. */
+    strongFocus?: boolean;
+    /** Root `density` attribute (default · compact · 0…-3). */
+    density?: 'default' | 'compact' | '0' | '-1' | '-2' | '-3';
   };
   motion?: {
     /**
-     * `system` (default) follows `prefers-reduced-motion`; `always` turns
-     * motion down for everyone (`<html data-k3-reduce-motion>`). The OS
+     * 'system' (default) follows 'prefers-reduced-motion'; 'always' turns
+     * motion down for everyone ('<html data-k3-reduce-motion>'). The OS
      * preference can never be overridden upwards.
      */
     reduce?: 'system' | 'always';
   };
   interaction?: {
-    /** Press ripples (default `true`). */
+    /** Press ripples (default 'true'). */
     ripple?: boolean;
   };
   overlays?: {
-    /** Lock page scroll while a modal dialog / sheet is open (default `false`). */
+    /** Lock page scroll while a modal dialog / sheet is open (default 'false'). */
     scrollLock?: boolean;
   };
   debug?: boolean | { level?: DebugLevel };
   /**
-   * Elements to define. `'all'` — the whole catalog (default of `k3ui`);
-   * `'auto'` — only the k3 elements present in the document, then any added
-   * later (default of `k3ui/lazy`); or an explicit list of tags. Children a
+   * Elements to define. ''all'' — the whole catalog (default of 'k3ui');
+   * ''auto'' — only the k3 elements present in the document, then any added
+   * later (default of 'k3ui/lazy'); or an explicit list of tags. Children a
    * component renders always come along.
    */
   components?: 'all' | 'auto' | string[];
   /**
    * Custom packs only — what happens when the page uses a K3UI element the
-   * pack was built without. `'auto'` (default): banner + outline on
-   * development hosts, `console.error` elsewhere. `'overlay'` shows the
-   * banner everywhere, `'console'` never, `'silent'` only fires the
-   * `k3-missing-component` event.
+   * pack was built without. ''auto'' (default): banner + outline on
+   * development hosts, 'console.error' elsewhere. ''overlay'' shows the
+   * banner everywhere, ''console'' never, ''silent'' only fires the
+   * 'k3-missing-component' event.
    */
   missingComponents?: MissingComponentsMode;
   /** Disable haptic feedback globally (mobile vibrate) */
@@ -94,10 +113,11 @@ export interface K3UIGlobal {
   theme: typeof themeApi;
   registry: typeof registry;
   haptic: typeof haptic;
-  dnd: typeof dnd;
-  gestures: typeof gestures;
-  keyboard: typeof keyboard;
-  mouse: typeof mouse;
+  /** Present after a sortable host or 'import 'k3ui/dnd'' has loaded. */
+  readonly dnd: DndApi;
+  readonly gestures: GesturesApi;
+  readonly keyboard: KeyboardApi;
+  readonly mouse: MouseApi;
   snackbar: {
     show: typeof showSnackbar;
     queue: typeof snackbarQueue;
@@ -162,7 +182,7 @@ function warnOnce(message: string): void {
   console.warn(`[k3ui:init] ${message}`);
 }
 
-/** Copy of `input` with only known keys and valid values (warns about the rest). */
+/** Copy of 'input' with only known keys and valid values (warns about the rest). */
 function validate(input: unknown, schema: Schema, path = ''): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   if (!isPlainObject(input)) return out;
@@ -202,15 +222,15 @@ function mergeDeep<T extends Record<string, unknown>>(base: T, patch: Record<str
 
 
 let initialized = false;
-/** What the first `init()` registers when `components` is omitted. */
+/** What the first 'init()' registers when 'components' is omitted. */
 let defaultComponents: 'all' | 'auto' = 'all';
 
-/** Entry-level default for `components` (`k3ui/lazy` sets `'auto'`). Call before `init()`. */
+/** Entry-level default for 'components' ('k3ui/lazy' sets ''auto''). Call before 'init()'. */
 export function setDefaultComponents(mode: 'all' | 'auto'): void {
   defaultComponents = mode;
 }
 let lastOptions: InitOptions = {};
-/** Serializes `init()` calls — the auto-bootstrap and an app call often overlap. */
+/** Serializes 'init()' calls — the auto-bootstrap and an app call often overlap. */
 let queue: Promise<unknown> = Promise.resolve();
 
 function applyDocumentSettings(patch: InitOptions): void {
@@ -238,8 +258,11 @@ async function runInit(input?: InitOptions): Promise<K3UIGlobal> {
 
   if (patch.locale) {
     i18n.setLocale(patch.locale);
+    const code = normalizeLocale(patch.locale);
+    if (code) await import('../i18n/index.js').then((m) => m.ensureLocaleCatalog(code));
   } else if (!initialized) {
-    i18n.detect();
+    const detected = i18n.detect();
+    await import('../i18n/index.js').then((m) => m.ensureLocaleCatalog(detected));
   }
 
   applyDocumentSettings(initialized ? patch : opts);
@@ -247,7 +270,7 @@ async function runInit(input?: InitOptions): Promise<K3UIGlobal> {
   /*
    * Theme: first call applies everything (themeApi fills the defaults); later
    * calls only forward what they change — a re-init for the locale no longer
-   * resets a theme set with `K3UI.theme.apply()`.
+   * resets a theme set with 'K3UI.theme.apply()'.
    */
   if (!initialized || patch.theme) {
     const theme = { ...(initialized ? patch.theme : opts.theme) } as ThemeOptions;
@@ -279,9 +302,21 @@ async function runInit(input?: InitOptions): Promise<K3UIGlobal> {
   /* Material ligatures — block Chrome / Google Translate from rewriting glyphs (idempotent) */
   if (typeof document !== 'undefined') {
     watchIconLigatures(document);
+    /* Invoker Commands polyfill when the browser lacks button.command */
+    installInvokerCommandsPolyfill(document);
   }
 
-  defineGestureElements();
+  /* Warm interaction modules off the critical path (not in the lazy base graph). */
+  void Promise.all([
+    import('../core/gestures/index.js'),
+    import('../core/keyboard.js'),
+    import('../core/mouse.js'),
+  ]).then(([g, k, m]) => {
+    (globalThis as { __K3_GESTURES__?: GesturesApi }).__K3_GESTURES__ = g.gestures;
+    (globalThis as { __K3_KEYBOARD__?: KeyboardApi }).__K3_KEYBOARD__ = k.keyboard;
+    (globalThis as { __K3_MOUSE__?: MouseApi }).__K3_MOUSE__ = m.mouse;
+    g.defineGestureElements();
+  });
 
   initialized = true;
   debug.info('bootstrap', `init complete v${VERSION}`);
@@ -294,14 +329,33 @@ async function runInit(input?: InitOptions): Promise<K3UIGlobal> {
     theme: themeApi,
     registry,
     haptic,
-    dnd,
-    gestures,
-    keyboard,
-    mouse,
-    syntax,
+    get dnd() {
+      return resolveDnd();
+    },
+    get gestures() {
+      const g = (globalThis as { __K3_GESTURES__?: GesturesApi }).__K3_GESTURES__;
+      if (!g) throw new Error('K3UI.gestures: import is warming — retry after init settles');
+      return g;
+    },
+    get keyboard() {
+      const k = (globalThis as { __K3_KEYBOARD__?: KeyboardApi }).__K3_KEYBOARD__;
+      if (!k) throw new Error('K3UI.keyboard: import is warming — retry after init settles');
+      return k;
+    },
+    get mouse() {
+      const m = (globalThis as { __K3_MOUSE__?: MouseApi }).__K3_MOUSE__;
+      if (!m) throw new Error('K3UI.mouse: import is warming — retry after init settles');
+      return m;
+    },
+    syntax: syntaxLazy,
     snackbar: { show: showSnackbar, queue: snackbarQueue },
     toast: Object.assign(showToast, { manager: toastManager }),
   };
+
+  /* Warm syntax only when a codeblock is already in the document. */
+  if (typeof document !== 'undefined' && document.querySelector('k3-codeblock, k3-code-block')) {
+    void loadSyntax();
+  }
 
   if (typeof window !== 'undefined') {
     window.K3UI = api;
@@ -323,7 +377,7 @@ export function init(options?: InitOptions): Promise<K3UIGlobal> {
   return run;
 }
 
-/** Options in effect after the last `init()` (deep copy). */
+/** Options in effect after the last 'init()' (deep copy). */
 export function getInitOptions(): InitOptions {
   return structuredClone(lastOptions);
 }

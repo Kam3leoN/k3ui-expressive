@@ -7,9 +7,10 @@ import { fileURLToPath } from 'node:url';
 /* Repository root, wherever the clone lives (was hard-coded to D:/K3ui). */
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Fail the build if bundled library locales still ship doc-site strings. */
+/** Fail the build if bundled library locales still ship doc / playground strings. */
 function assertNoDocKeysInLibLocales() {
   const localesDir = path.join(root, 'src/i18n/locales');
+  const forbidden = (key) => key.startsWith('doc.') || key.startsWith('playground.');
   let bad = [];
   for (const file of ['en.json', 'fr.json']) {
     const filePath = path.join(localesDir, file);
@@ -17,17 +18,17 @@ function assertNoDocKeysInLibLocales() {
     const dict = JSON.parse(fs.readFileSync(filePath, 'utf8'));
     bad = bad.concat(
       Object.keys(dict)
-        .filter((key) => key.startsWith('doc.'))
+        .filter(forbidden)
         .map((key) => `${file}: ${key}`),
     );
   }
   if (bad.length) {
-    console.error('Library locale JSON must not contain doc.* keys:');
+    console.error('Library locale JSON must not contain doc.* / playground.* keys:');
     for (const line of bad.slice(0, 20)) console.error(`  ${line}`);
     if (bad.length > 20) console.error(`  … and ${bad.length - 20} more`);
     process.exit(1);
   }
-  console.log('Budget: library locales have no doc.* keys');
+  console.log('Budget: library locales have no doc.* / playground.* keys');
 }
 
 assertNoDocKeysInLibLocales();
@@ -35,7 +36,7 @@ assertNoDocKeysInLibLocales();
 const jsPath = path.join(root, 'dist/k3ui.js');
 const cssPath = path.join(root, 'dist/k3ui.css');
 
-// Soft budgets for early 0.0.x — CSS excludes self-hosted fonts (dist/fonts)
+// Soft budgets for the 1.2.x release line — CSS excludes self-hosted fonts (dist/fonts)
 /* Measured: ~604 kB JS (one inlined bundle) incl. the chart engine (~70 kB — candidate for an
  * on-demand pack like dist/k3ui-syntax.js), the syntax core + web grammars (~15 kB) and the
  * card effects (~14 kB: holo, scratch, lenticular + their strings) / ~13 kB CSS.
@@ -47,8 +48,9 @@ const LIMITS = {
   jsGzipKb: Number(process.env.K3UI_BUDGET_JS_KB ?? 625),
   /* Raised with layout helpers (display/flex/spacing/visibility) in k3ui.css */
   cssGzipKb: Number(process.env.K3UI_BUDGET_CSS_KB ?? 28),
-  /* dist/lazy/k3ui.js + the chunks it imports statically (no component) — measured ≈ 92 */
-  lazyBaseGzipKb: Number(process.env.K3UI_BUDGET_LAZY_BASE_KB ?? 105),
+  /* dist/lazy/k3ui.js + static chunks (no component). Target ≤40 after MCU/syntax/dnd/lit out;
+   * push toward 30 by lazy snackbar/toast/locale catalogs. Override with K3UI_BUDGET_LAZY_BASE_KB. */
+  lazyBaseGzipKb: Number(process.env.K3UI_BUDGET_LAZY_BASE_KB ?? 40),
 };
 
 function gzipKb(file) {

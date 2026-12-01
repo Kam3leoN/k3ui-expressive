@@ -17,6 +17,10 @@ after `K3UI.init()`.
 Companion package **`k3ux`** = decorative UX (confetti, holo cards, charts…).
 Keep UI in `k3ui`; effects in `k3ux`.
 
+For Material 3 system design / review, also load **`material-design-3-ui`**
+(`skills/material-design-3-ui/`) and **`k3ui-playground.md`** when editing
+playground layout (overlay grid tracks).
+
 ## Quick start (consumer app)
 
 ```bash

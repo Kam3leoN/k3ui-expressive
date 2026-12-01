@@ -1,5 +1,6 @@
 /**
- * Components → Overview (Aperçu) — connected card grids (3 cols) per category.
+ * Components → Overview (Aperçu) — connected card grids on layout tracks
+ * (3-up @12 · 2-up @8 · 1-up @4 — same as overlay, never columns=N).
  */
 import { registry } from '../src/registry/register.js';
 import {
@@ -10,12 +11,6 @@ import {
   COMPONENT_MENU_GROUPS,
   iconForComponent,
 } from './nav-destinations.js';
-
-const COLUMNS_WIDE = 3;
-const COLUMNS_MID = 2;
-const COLUMNS_NARROW = 1;
-const MID_MQ = '(width < 905px)';
-const NARROW_MQ = '(width < 600px)';
 
 function t(key: string): string {
   return window.K3UI?.i18n.t(key) ?? key;
@@ -35,17 +30,6 @@ function escapeAttr(s: string): string {
 
 function galleryKey(category: string, kind: '' | '.blurb' = ''): string {
   return `playground.gallery.cat.${category.toLowerCase()}${kind}`;
-}
-
-function resolveColumns(): number {
-  if (window.matchMedia(NARROW_MQ).matches) return COLUMNS_NARROW;
-  if (window.matchMedia(MID_MQ).matches) return COLUMNS_MID;
-  return COLUMNS_WIDE;
-}
-
-function applyColumns(set: HTMLElement & { columns?: number }, n: number): void {
-  set.setAttribute('columns', String(n));
-  set.columns = n;
 }
 
 function cardMarkup(comp: DocComponent): string {
@@ -81,7 +65,6 @@ function sectionMarkup(
   category: string,
   labelKey: string,
   items: DocComponent[],
-  columns: number,
 ): string {
   if (!items.length) return '';
   const title = escapeHtml(t(labelKey));
@@ -104,7 +87,6 @@ function sectionMarkup(
     class="comp-overview-set"
     variant="connected"
     layout="grid"
-    columns="${columns}"
     label="${label}"
   >
     ${items.map(cardMarkup).join('')}
@@ -112,27 +94,7 @@ function sectionMarkup(
 </section>`;
 }
 
-let stopColumns: (() => void) | null = null;
 let stopNav: (() => void) | null = null;
-
-function wireColumns(root: HTMLElement): () => void {
-  const sets = () =>
-    root.querySelectorAll<HTMLElement & { columns?: number }>('k3-card-set.comp-overview-set');
-  const sync = () => {
-    const n = resolveColumns();
-    sets().forEach((set) => applyColumns(set, n));
-  };
-  const mqMid = window.matchMedia(MID_MQ);
-  const mqNarrow = window.matchMedia(NARROW_MQ);
-  const onChange = () => sync();
-  mqMid.addEventListener('change', onChange);
-  mqNarrow.addEventListener('change', onChange);
-  sync();
-  return () => {
-    mqMid.removeEventListener('change', onChange);
-    mqNarrow.removeEventListener('change', onChange);
-  };
-}
 
 function wireCardNav(root: HTMLElement): () => void {
   const onClick = (e: Event) => {
@@ -156,24 +118,18 @@ export async function mountComponentsOverview(): Promise<void> {
   const root = document.getElementById('components-overview-root');
   if (!root) return;
 
-  stopColumns?.();
-  stopColumns = null;
   stopNav?.();
   stopNav = null;
 
   await registry.registerAll(['k3-card-set', 'k3-card', 'k3-chip', 'k3-badge']);
 
-  const columns = resolveColumns();
   const sections = COMPONENT_MENU_GROUPS.filter(
     (g) => componentsInCategory(g.category).length > 0,
   )
-    .map((g) =>
-      sectionMarkup(g.category, g.labelKey, componentsInCategory(g.category), columns),
-    )
+    .map((g) => sectionMarkup(g.category, g.labelKey, componentsInCategory(g.category)))
     .join('');
 
   root.innerHTML = `<div class="comp-overview">${sections}</div>`;
-  stopColumns = wireColumns(root);
   stopNav = wireCardNav(root);
 }
 

@@ -1,10 +1,10 @@
 import en from './locales/en.json';
-import fr from './locales/fr.json';
 import { debug } from '../debug/logger.js';
 
 /**
- * Bundled catalogs. `en` + `fr` are complete; other codes exist so the
- * playground can select them (UI falls back to English via `t()`).
+ * Bundled catalogs. 'en' ships in the lazy base; 'fr' loads on first use
+ * so the base stays slim. Other codes exist so the playground can select
+ * them (UI falls back to English via 't()').
  */
 export type LocaleCode =
   | 'en'
@@ -56,7 +56,7 @@ const empty = (): Dict => ({});
 
 const catalogs: Record<LocaleCode, Dict> = {
   en,
-  fr,
+  fr: empty(),
   nl: empty(),
   de: empty(),
   sv: empty(),
@@ -76,13 +76,25 @@ const catalogs: Record<LocaleCode, Dict> = {
   ja: empty(),
 };
 
+let frLoading: Promise<void> | null = null;
+
+/** Ensure the French catalog is merged (idempotent). */
+export async function ensureLocaleCatalog(locale: LocaleCode): Promise<void> {
+  if (locale !== 'fr') return;
+  if (Object.keys(catalogs.fr).length > 0) return;
+  frLoading ??= import('./locales/fr.json').then((m) => {
+    Object.assign(catalogs.fr, m.default as Dict);
+  });
+  await frLoading;
+}
+
 let current: LocaleCode = 'en';
 
 const LOCALE_SET = new Set<string>(LOCALE_CODES);
 
 /**
- * Map a BCP 47 tag (`fr-FR`, `en_US`, `nl-BE`, `de-AT`) to a bundled catalog,
- * or `null` when the language has no catalog.
+ * Map a BCP 47 tag ('fr-FR', 'en_US', 'nl-BE', 'de-AT') to a bundled catalog,
+ * or 'null' when the language has no catalog.
  */
 export function normalizeLocale(tag: string | null | undefined): LocaleCode | null {
   const lang = String(tag ?? '').trim().toLowerCase().split(/[-_]/)[0];
@@ -99,8 +111,8 @@ const own = (dict: Dict, key: string): string | undefined =>
 
 /**
  * Merge runtime message entries into a bundled locale catalog (demos, doc site,
- * app overlays). Unknown BCP 47 tags are ignored. Dispatches `k3-locale-change`
- * so `data-i18n` and other listeners refresh when `document` is available.
+ * app overlays). Unknown BCP 47 tags are ignored. Dispatches 'k3-locale-change'
+ * so 'data-i18n' and other listeners refresh when 'document' is available.
  */
 export function registerMessages(locale: LocaleCode | string, dict: Record<string, string>): void {
   const code = normalizeLocale(locale);
@@ -124,7 +136,7 @@ export const i18n = {
   get locale(): LocaleCode {
     return current;
   },
-  /** Accepts a catalog code or any BCP 47 tag of it (`fr-FR` → `fr`). Unknown languages are ignored. */
+  /** Accepts a catalog code or any BCP 47 tag of it ('fr-FR' → 'fr'). Unknown languages are ignored. */
   setLocale(tag: LocaleCode | (string & {})): void {
     const locale = normalizeLocale(tag);
     if (!locale) {
@@ -132,6 +144,18 @@ export const i18n = {
       return;
     }
     current = locale;
+    if (locale === 'fr') {
+      void ensureLocaleCatalog('fr').then(() => {
+        if (typeof document !== 'undefined') {
+          document.dispatchEvent(
+            new CustomEvent('k3-locale-change', {
+              bubbles: true,
+              detail: { locale },
+            }),
+          );
+        }
+      });
+    }
     if (typeof document !== 'undefined') {
       document.documentElement.lang = locale;
       document.dispatchEvent(
@@ -150,7 +174,7 @@ export const i18n = {
   },
   /**
    * Resolve a key — current locale → English default → optional fallback → key.
-   * Optional `{name}` placeholders via `vars`.
+   * Optional '{name}' placeholders via 'vars'.
    */
   t(key: string, fallback?: string, vars?: Record<string, string | number>): string {
     let s = own(catalogs[current], key) ?? own(catalogs.en, key) ?? fallback ?? key;
@@ -163,7 +187,7 @@ export const i18n = {
   },
   /**
    * en-US gloss for dual-line nav (L1 localized · L2 English).
-   * Returns `undefined` when locale is already English, or when EN equals L1
+   * Returns 'undefined' when locale is already English, or when EN equals L1
    * (no redundant second line — e.g. Badge, FAB, Navigation).
    */
   enUs(key: string): string | undefined {

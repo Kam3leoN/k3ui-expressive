@@ -16,12 +16,8 @@ export const pinFieldStyles = css`
     --k3-pin-container: var(--k3-sys-color-surface-container-highest);
     --k3-pin-label: var(--k3-sys-color-on-surface-variant);
     --k3-pin-input: var(--k3-sys-color-on-surface);
-    /* Custom role — M3 has no success token; override via --k3-sys-color-success */
+    /* Theme.apply remaps --k3-sys-color-success for light/dark */
     --k3-pin-success: var(--k3-sys-color-success, #146c2e);
-  }
-
-  :host-context([data-k3-color-mode='dark']) {
-    --k3-pin-success: var(--k3-sys-color-success, #81c995);
   }
 
   :host([disabled]) {

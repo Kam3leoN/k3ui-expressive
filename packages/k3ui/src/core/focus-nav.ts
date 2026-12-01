@@ -21,9 +21,9 @@ export type FocusNavTriggerPosition = 'start' | 'end';
 export interface FocusNavOptions {
   /**
    * Which axes move focus along the list.
-   * - `both` — all four arrows (FAB menu style)
-   * - `horizontal` — Left/Right (RTL-aware)
-   * - `vertical` — Up/Down
+   * - 'both' — all four arrows (FAB menu style)
+   * - 'horizontal' — Left/Right (RTL-aware)
+   * - 'vertical' — Up/Down
    * @default 'both'
    */
   orientation?: FocusNavOrientation;
@@ -42,9 +42,9 @@ export interface FocusNavResult {
   kind: FocusNavKind;
   /** Index in the full loop (items + optional trigger). */
   nextIndex: number;
-  /** `nextIndex` points at the trigger slot. */
+  /** 'nextIndex' points at the trigger slot. */
   onTrigger: boolean;
-  /** Index into the original items array, or -1 when `onTrigger`. */
+  /** Index into the original items array, or -1 when 'onTrigger'. */
   itemIndex: number;
 }
 
@@ -55,7 +55,7 @@ export type FocusNavLoopEntry =
 
 const ARROW_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
-/** Deepest `activeElement` through open shadow roots. */
+/** Deepest 'activeElement' through open shadow roots. */
 export function deepActiveElement(
   root: Document | ShadowRoot = document,
 ): Element | null {
@@ -66,7 +66,7 @@ export function deepActiveElement(
 }
 
 /**
- * True if `active` is `host` or inside its light / nested shadow tree
+ * True if 'active' is 'host' or inside its light / nested shadow tree
  * (walks shadow hosts — required for FAB → k3-fab → button).
  */
 export function isFocusWithinHost(
@@ -95,7 +95,7 @@ export function isFocusWithinHost(
 }
 
 /**
- * Index of the focused item in `items` (composedPath + contains + shadow).
+ * Index of the focused item in 'items' (composedPath + contains + shadow).
  * Returns -1 when none match.
  */
 export function indexOfFocusedItem(
@@ -117,7 +117,7 @@ export function indexOfFocusedItem(
   return -1;
 }
 
-/** True when `active` is the trigger or inside its light / shadow tree. */
+/** True when 'active' is the trigger or inside its light / shadow tree. */
 export function isFocusOnTrigger(
   trigger: Element | null | undefined,
   active: Element | null = deepActiveElement(),
@@ -141,7 +141,7 @@ export function isFocusOnTrigger(
 
 /**
  * Build the roving loop: menu/list items + opener.
- * Default `end` matches FAB menu (items… then close FAB) and lets End land on trigger.
+ * Default 'end' matches FAB menu (items… then close FAB) and lets End land on trigger.
  */
 export function buildFocusNavLoop(
   items: readonly HTMLElement[],
@@ -191,7 +191,7 @@ function describeLoopIndex(
   return { onTrigger: false, itemIndex: entry.itemIndex };
 }
 
-/** Focus with `focusVisible` when supported (keyboard roving). */
+/** Focus with 'focusVisible' when supported (keyboard roving). */
 export function focusElement(el: HTMLElement | null | undefined): void {
   if (!el) return;
   try {
@@ -205,7 +205,7 @@ export function focusElement(el: HTMLElement | null | undefined): void {
   }
 }
 
-/** Prefer the painted surface (`button` / `[part=container]`) inside a CE. */
+/** Prefer the painted surface ('button' / '[part=container]') inside a CE. */
 export function focusComposite(el: HTMLElement | null | undefined): void {
   if (!el) return;
   const inner =
@@ -258,7 +258,7 @@ function emptyResult(currentIndex: number): FocusNavResult {
 
 /**
  * Pure key → next index. Does not touch the DOM.
- * Pass `loopLength` = items.length, or items.length + 1 when a trigger is in the loop.
+ * Pass 'loopLength' = items.length, or items.length + 1 when a trigger is in the loop.
  * Use {@link describeFocusNavIndex} / {@link handleFocusNavKey} to map trigger slots.
  */
 export function resolveFocusNavKey(
@@ -327,7 +327,7 @@ export function resolveFocusNavKey(
   });
 }
 
-/** Attach `onTrigger` / `itemIndex` for a resolved loop index. */
+/** Attach 'onTrigger' / 'itemIndex' for a resolved loop index. */
 export function annotateFocusNavResult(
   result: FocusNavResult,
   loop: readonly FocusNavLoopEntry[],
@@ -338,7 +338,7 @@ export function annotateFocusNavResult(
 
 /**
  * High-level helper: resolve key + focus the target (item or trigger).
- * Pass `trigger` so the opener stays in the loop and can re-close the overlay.
+ * Pass 'trigger' so the opener stays in the loop and can re-close the overlay.
  */
 export function handleFocusNavKey(
   e: KeyboardEvent,

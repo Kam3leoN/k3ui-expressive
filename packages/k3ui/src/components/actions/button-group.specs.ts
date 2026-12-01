@@ -21,8 +21,8 @@
 import type { ButtonShape, ButtonSize } from './button.js';
 
 /**
- * `segmented` is an accepted alias of `connected` (joined pill look).
- * Prefer `connected` in new code — matches M3 “connected button group”.
+ * 'segmented' is an accepted alias of 'connected' (joined pill look).
+ * Prefer 'connected' in new code — matches M3 “connected button group”.
  */
 export type ButtonGroupVariant = 'standard' | 'connected' | 'segmented';
 export type ButtonGroupSelection = 'none' | 'single' | 'multi';
@@ -33,7 +33,7 @@ export type ButtonGroupLabels = 'always' | 'selected';
 
 /**
  * Standard inner padding (between-space) per size —
- * `md.comp.button-group.standard.*.between-space`
+ * 'md.comp.button-group.standard.*.between-space'
  */
 export const ButtonGroupStandardGapDp: Record<ButtonGroupSize, number> = {
   xs: 18,
@@ -46,7 +46,7 @@ export const ButtonGroupStandardGapDp: Record<ButtonGroupSize, number> = {
 /** Default / Small token — used when size omitted. */
 export const ButtonGroupStandardGapDefaultDp = ButtonGroupStandardGapDp.sm;
 
-/** `ConnectedButtonGroup*Tokens.BetweenSpace` — 2dp at every size */
+/** 'ConnectedButtonGroup*Tokens.BetweenSpace' — 2dp at every size */
 export const ButtonGroupConnectedGapDp = 2;
 
 /**
@@ -61,19 +61,19 @@ export const ButtonGroupConnectedCornerDp: Record<ButtonGroupSize, number> = {
   xl: 20,
 };
 
-/** @deprecated Use `ButtonGroupConnectedCornerDp` */
+/** @deprecated Use 'ButtonGroupConnectedCornerDp' */
 export const ButtonGroupConnectedInnerDp = ButtonGroupConnectedCornerDp;
 
 /**
  * Square connected facing seams + pressed inner — CornerValueExtraSmall (4dp).
- * Outer first/last stay on `ButtonGroupConnectedCornerDp` (more pronounced).
+ * Outer first/last stay on 'ButtonGroupConnectedCornerDp' (more pronounced).
  */
 export const ButtonGroupConnectedPressedInnerDp = 4;
 export const ButtonGroupConnectedSquareInnerDp = ButtonGroupConnectedPressedInnerDp;
 
 /**
- * Selected inner corner — `SelectedInnerCornerCornerSizePercent = 50`
- * → stadium (half of height via `--k3-btn-corner`).
+ * Selected inner corner — 'SelectedInnerCornerCornerSizePercent = 50'
+ * → stadium (half of height via '--k3-btn-corner').
  */
 export const ButtonGroupConnectedSelectedInnerPercent = 50;
 
@@ -81,8 +81,8 @@ export const ButtonGroupConnectedSelectedInnerPercent = 50;
 export const ButtonGroupConnectedMinWidthDp = 48;
 
 /**
- * `ButtonGroupDefaults.ExpandedRatio` — +15% while pressed (standard only).
- * Growth capped by neighbor `compressionLimit` (content padding, shell only).
+ * 'ButtonGroupDefaults.ExpandedRatio' — +15% while pressed (standard only).
+ * Growth capped by neighbor 'compressionLimit' (content padding, shell only).
  * Content (label / icon) never scales — only the layout width morphs.
  */
 export const ButtonGroupExpandedRatio = 0.15;
@@ -91,10 +91,10 @@ export const ButtonGroupExpandedRatio = 0.15;
 export const ButtonGroupCompressionLimitFallbackDp = 16;
 
 /**
- * Clear delay after release — matches `--k3-sys-motion-duration-spatial-fast`
+ * Clear delay after release — matches '--k3-sys-motion-duration-spatial-fast'
  * (+ small buffer so the CSS width transition finishes before snap-clear).
  * Press morph uses M3E FastSpatial (350ms · spring cubic) — same as button
- * shape morph; Standard scheme remaps via `data-k3-motion`.
+ * shape morph; Standard scheme remaps via 'data-k3-motion'.
  */
 export const ButtonGroupPressReleaseMs = 370;
 

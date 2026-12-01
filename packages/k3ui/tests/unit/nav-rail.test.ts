@@ -285,12 +285,12 @@ describe('k3-nav-rail', () => {
       .join('\n');
     /* Collapsed — true center in the rail column */
     expect(cssText).toMatch(
-      /layout='vertical'[\s\S]*?host-context\(k3-nav-rail\) \.item[\s\S]*?align-items:\s*center/,
+      /layout='vertical'\]\[data-rail\][\s\S]*?\.item[\s\S]*?align-items:\s*center/,
     );
     /* Expanded — pin to compact-track inset (expand baseline, no L/R slide) */
     expect(cssText).toContain('--k3-nav-icon-inset');
     expect(cssText).toMatch(
-      /layout='horizontal'[\s\S]*?host-context\(k3-nav-rail\) \.item[\s\S]*?padding-inline-start:\s*var\(--k3-nav-icon-inset\)/,
+      /layout='horizontal'\]\[data-rail\][\s\S]*?\.item[\s\S]*?padding-inline-start:\s*var\(--k3-nav-icon-inset\)/,
     );
     expect(cssText).toContain('(var(--k3-nav-icon-track) - var(--k3-nav-pill-w)) / 2');
     expect(cssText).toContain('--k3-nav-rail-item-min-height');

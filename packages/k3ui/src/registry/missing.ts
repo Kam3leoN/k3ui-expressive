@@ -3,22 +3,22 @@
  * but was left out of this file can never upgrade. Instead of a silent blank
  * spot, say so — once per tag:
  *
- * - `console.error` with the link that rebuilds the pack (current selection
+ * - 'console.error' with the link that rebuilds the pack (current selection
  *   + what is missing, pre-checked);
- * - a `k3-missing-component` event on `document` (`detail`: tag, missing,
+ * - a 'k3-missing-component' event on 'document' ('detail': tag, missing,
  *   rebuildUrl) for error trackers;
  * - on development hosts, a banner on the page and an outline on the
  *   elements. Visitors of a production site never see it unless
- *   `init({ missingComponents: 'overlay' })` asks for it.
+ *   'init({ missingComponents: 'overlay' })' asks for it.
  */
 import { debug } from '../debug/logger.js';
 
-/** Where packs are built — query `components` + hash `#/pack`. */
+/** Where packs are built — query 'components' + hash '#/pack'. */
 export const PACK_BUILDER_URL = 'https://k3ui-expressive.vercel.app/';
 
 export type MissingComponentsMode = 'auto' | 'overlay' | 'console' | 'silent';
 
-/** What a pack records about itself (`globalThis.K3UI_PACK`, written by the builders). */
+/** What a pack records about itself ('globalThis.K3UI_PACK', written by the builders). */
 export interface PackInfo {
   name?: string;
   version?: string;
@@ -36,7 +36,6 @@ export interface MissingComponentDetail {
 }
 
 declare global {
-  // eslint-disable-next-line no-var
   var K3UI_PACK: PackInfo | undefined;
 }
 
@@ -54,7 +53,7 @@ export function packInfo(): PackInfo | null {
   return info;
 }
 
-/** `false` when a pack is loaded and `tag` is not part of it. */
+/** 'false' when a pack is loaded and 'tag' is not part of it. */
 export function inPack(tag: string): boolean {
   const info = packInfo();
   return !info || info.components.includes(tag);
@@ -66,7 +65,7 @@ export function setMissingComponentsMode(next: MissingComponentsMode): void {
   else unmount();
 }
 
-/** localhost, loopback, private LAN, `*.local` / `*.test`, `file:` — a developer is looking. */
+/** localhost, loopback, private LAN, '*.local' / '*.test', 'file:' — a developer is looking. */
 export function isDevHost(loc: Pick<Location, 'hostname' | 'protocol'> | undefined = globalThis.location): boolean {
   if (!loc) return false;
   if (loc.protocol === 'file:') return true;
@@ -102,7 +101,7 @@ export function missingComponents(): string[] {
   return [...missing];
 }
 
-/** Record `tag` as used-but-absent and tell the developer (once per tag). */
+/** Record 'tag' as used-but-absent and tell the developer (once per tag). */
 export function reportMissing(tag: string): void {
   if (!TAG.test(tag) || missing.has(tag)) return;
   missing.add(tag);

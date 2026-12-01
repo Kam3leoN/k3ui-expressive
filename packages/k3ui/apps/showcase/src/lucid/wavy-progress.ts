@@ -24,7 +24,7 @@ export class WavyProgress {
   private raf = 0;
   private moving = false;
 
-  constructor(private readonly svg: SVGSVGElement, options: WavyProgressOptions = {}) {
+  constructor(svg: SVGSVGElement, options: WavyProgressOptions = {}) {
     this.track = svg.querySelector(".wavy-progress__track")!;
     this.active = svg.querySelector(".wavy-progress__active")!;
     this.size = svg.viewBox.baseVal.width || 200;

@@ -2,7 +2,7 @@
 
 **Material 3 Expressive** for the web — by **Kam3leoN**.
 
-Greenfield v2 (not a fork of the previous class-based K3ui). Lit custom elements, TypeScript, SCSS design tokens, Tailwind CSS with purge. One JS + one CSS drop-in.
+Complete product rewrite of the legacy class-based K3ui (same product name, new architecture — **not** a semver reset). Published on npm in the **1.2.x** line today. Lit custom elements, TypeScript, SCSS design tokens, Tailwind CSS with purge. One JS + one CSS drop-in.
 
 > Not affiliated with Google. “Material Design” and “Material 3” are trademarks of Google LLC.
 
@@ -64,6 +64,8 @@ Manual bootstrap (skip auto-init):
 | `npm test` | Vitest |
 | `npm run test:e2e` | Playwright: smoke, dialog / sheet keyboard & ARIA, forms, perf budgets (`PW_CHROMIUM_PATH=…` to use a local Chromium, `K3UI_E2E_ALL_BROWSERS=1` for Firefox + WebKit) |
 | `npm run version:bump -- patch` | Bump version + CHANGELOG |
+| `npm run manifest` | Regenerate `custom-elements.json` (CEM) |
+| `npm run gen:ide` | VS Code / WebStorm IDE metadata → `ide/` + `src/global-tags.d.ts` |
 
 ## Architecture
 

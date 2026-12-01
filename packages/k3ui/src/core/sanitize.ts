@@ -3,25 +3,25 @@
  *
  * Guard rails:
  * 1. Parsed in an inert document (DOMParser): no script runs, nothing loads.
- * 2. Rebuilt node by node with `createElement` / `createTextNode` in the live
- *    document — no `innerHTML`, no re-parsing, so no mutation XSS, and nothing
+ * 2. Rebuilt node by node with 'createElement' / 'createTextNode' in the live
+ *    document — no 'innerHTML', no re-parsing, so no mutation XSS, and nothing
  *    to feed a Trusted Types sink.
  * 3. Tag allowlist. Dangerous elements (script, style, iframe, object, embed,
  *    svg, math, template, form controls…) are dropped *with* their content;
  *    unknown tags and custom elements are unwrapped (their text is kept,
  *    no element is ever upgraded).
- * 4. Attribute allowlist per tag — never `on*`, `style`, `id`, `name`.
+ * 4. Attribute allowlist per tag — never 'on*', 'style', 'id', 'name'.
  * 5. URLs: control characters / whitespace stripped before the scheme check;
  *    links allow http(s), mailto, tel and relative URLs, images allow http(s),
- *    relative and base64 raster `data:` URLs.
- * 6. `target="_blank"` always gets `rel="noopener noreferrer"`.
+ *    relative and base64 raster 'data:' URLs.
+ * 6. 'target="_blank"' always gets 'rel="noopener noreferrer"'.
  * 7. Limits on input length, node count and depth.
  */
 
 export interface SanitizeOptions {
-  /** Keep `<a href>` (default true — otherwise links are unwrapped). */
+  /** Keep '<a href>' (default true — otherwise links are unwrapped). */
   allowLinks?: boolean;
-  /** Keep `<img>` (default true — otherwise dropped). */
+  /** Keep '<img>' (default true — otherwise dropped). */
   allowImages?: boolean;
   /** Characters read from the input (default 50 000). */
   maxLength?: number;
@@ -33,7 +33,7 @@ export interface SanitizeOptions {
 
 export interface SanitizeResult {
   fragment: DocumentFragment;
-  /** What was removed, e.g. `tag:script`, `attr:onerror`, `url:href`. */
+  /** What was removed, e.g. 'tag:script', 'attr:onerror', 'url:href'. */
   removed: string[];
 }
 
@@ -65,7 +65,6 @@ const SAFE_DATA_IMAGE = /^data:image\/(?:png|gif|jpe?g|webp|avif);base64,[a-z0-9
 const REL_TOKENS = new Set(['nofollow', 'noopener', 'noreferrer', 'ugc', 'sponsored', 'external']);
 
 /** Characters browsers ignore inside a scheme (tabs, newlines, NUL, other controls, spaces). */
-// eslint-disable-next-line no-control-regex
 const URL_NOISE = /[\u0000-\u0020\u007f-\u009f\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000\ufeff]/g;
 
 function urlIsSafe(raw: string, kind: 'link' | 'image'): boolean {
@@ -118,7 +117,7 @@ function attrValueIsSafe(tag: string, name: string, value: string): string | nul
   }
 }
 
-/** Sanitize `html` and report what was removed. */
+/** Sanitize 'html' and report what was removed. */
 export function sanitizeHTMLDetailed(html: string, options: SanitizeOptions = {}): SanitizeResult {
   const {
     allowLinks = true,
@@ -219,9 +218,9 @@ export function sanitizeHTML(html: string, options?: SanitizeOptions): DocumentF
 
 export interface SanitizeSVGOptions {
   /**
-   * Keep `id` attributes and local `url(#id)` paint references (gradients,
-   * clip paths). Off by default: an `id` inserted into the light DOM becomes a
-   * `window` property (DOM clobbering). Safe inside a shadow root.
+   * Keep 'id' attributes and local 'url(#id)' paint references (gradients,
+   * clip paths). Off by default: an 'id' inserted into the light DOM becomes a
+   * 'window' property (DOM clobbering). Safe inside a shadow root.
    */
   allowIds?: boolean;
   /** Characters read from the input (default 20 000). */
@@ -286,11 +285,11 @@ function svgAttrValue(name: string, value: string, allowIds: boolean): string | 
 }
 
 /**
- * Sanitize an inline SVG icon string and return a detached `<svg>` element
- * (`null` when the input has none). Same guard rails as {@link sanitizeHTMLDetailed}:
- * parsed in an inert document, rebuilt with `createElementNS`, shape elements
- * and presentation attributes only — never `on*`, `style`, `href`, scripts,
- * `foreignObject`, `use`, `image` or animation elements.
+ * Sanitize an inline SVG icon string and return a detached '<svg>' element
+ * ('null' when the input has none). Same guard rails as {@link sanitizeHTMLDetailed}:
+ * parsed in an inert document, rebuilt with 'createElementNS', shape elements
+ * and presentation attributes only — never 'on*', 'style', 'href', scripts,
+ * 'foreignObject', 'use', 'image' or animation elements.
  */
 export function sanitizeSVG(markup: string, options: SanitizeSVGOptions = {}): SVGSVGElement | null {
   const { allowIds = false, maxLength = 20_000, maxNodes = 500 } = options;

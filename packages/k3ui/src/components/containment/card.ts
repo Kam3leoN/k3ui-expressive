@@ -7,9 +7,8 @@ import {
   focusRingStyles,
   emitLifecycle,
   hasNamedSlot,
-  attachDrag,
-  type DragController,
 } from '../../core/index.js';
+import { attachDrag, type DragController } from '../../core/drag.js';
 import { hostReset, dropSlotStyles } from '../_shared.js';
 import K3Chip from '../inputs/chip.js';
 import { cardStyles } from './card.styles.js';
@@ -20,8 +19,8 @@ export type CardVariant = 'filled' | 'outlined' | 'elevated';
 export type CardOrientation = 'vertical' | 'horizontal';
 /**
  * Media framing (M3 Expressive) — all four corners rounded either way:
- * - `bleed` — edge-flush; radius = container (`--k3-card-radius`)
- * - `inset` — 16dp offset; same 4-corner radius (not edge-straddling)
+ * - 'bleed' — edge-flush; radius = container ('--k3-card-radius')
+ * - 'inset' — 16dp offset; same 4-corner radius (not edge-straddling)
  */
 export type CardMediaLayout = 'bleed' | 'inset';
 /** Where media sits in the vertical stack. */
@@ -37,19 +36,19 @@ type DismissSource = 'swipe' | 'menu' | 'api';
  * optional avatar / header-actions (overflow) · tariff (price / was / percent).
  *
  * Orientation: vertical (default) · horizontal (media at start; stacks &lt;600dp).
- * Media always has all four corners rounded (`--k3-card-radius`), bleed or inset.
+ * Media always has all four corners rounded ('--k3-card-radius'), bleed or inset.
  *
  * Interactive states: hovered · focused · pressed · dragged · disabled.
  * Corner morph: rest medium 12 → hover large 16 → press large-increased 20.
  *
- * Focus: `k3-focus-ring` (3→6→3 grow-shrink). Tab when `interactive`;
- * Space / Enter → `k3-click`.
+ * Focus: 'k3-focus-ring' (3→6→3 grow-shrink). Tab when 'interactive';
+ * Space / Enter → 'k3-click'.
  *
- * Drag / dismiss: `dragged` + `dropSlotStyles` for `k3-card-set sortable`.
- * `dismissible` → swipe `k3-dismiss`. Long-press / contextmenu → `k3-actions-request`.
+ * Drag / dismiss: 'dragged' + 'dropSlotStyles' for 'k3-card-set sortable'.
+ * 'dismissible' → swipe 'k3-dismiss'. Long-press / contextmenu → 'k3-actions-request'.
  *
- * Connected sets (`k3-card-set variant="connected"`) set per-corner tokens
- * `--k3-card-rss|rse|ree|res` and `data-connected` (skips uniform hover morph).
+ * Connected sets ('k3-card-set variant="connected"') set per-corner tokens
+ * '--k3-card-rss|rse|ree|res' and 'data-connected' (skips uniform hover morph).
  *
  * @see https://m3.material.io/components/cards/specs
  * @see https://m3.material.io/components/cards/guidelines
@@ -66,11 +65,11 @@ export class K3Card extends K3Element {
 
   @property({ reflect: true }) variant: CardVariant = 'filled';
   @property({ reflect: true }) orientation: CardOrientation = 'vertical';
-  /** Media framing: `bleed` (default) · `inset` (16dp · 4 corners). */
+  /** Media framing: 'bleed' (default) · 'inset' (16dp · 4 corners). */
   @property({ reflect: true, attribute: 'media-layout' })
   mediaLayout: CardMediaLayout = 'bleed';
   /**
-   * Media placement: `start` (default, before body) · `after-header`
+   * Media placement: 'start' (default, before body) · 'after-header'
    * (after headline/subhead — overflow-menu / mid-card layouts).
    */
   @property({ reflect: true, attribute: 'media-position' })
@@ -78,21 +77,21 @@ export class K3Card extends K3Element {
   /** Action row alignment. */
   @property({ reflect: true, attribute: 'actions-align' })
   actionsAlign: CardActionsAlign = 'end';
-  /** Actionable — corner morph + state layer + focus ring + `k3-click`. */
+  /** Actionable — corner morph + state layer + focus ring + 'k3-click'. */
   @property({ type: Boolean, reflect: true }) interactive = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
   /** Dragged state — elevated shadow + 16% state layer (guidelines / sortable). */
   @property({ type: Boolean, reflect: true }) dragged = false;
   /**
-   * Leading ⋮⋮ grip — set by `k3-card-set sortable` (or manually).
-   * When the set is also `dismissible`, reorder starts from this handle only
+   * Leading ⋮⋮ grip — set by 'k3-card-set sortable' (or manually).
+   * When the set is also 'dismissible', reorder starts from this handle only
    * so horizontal swipe can dismiss.
    */
   @property({ type: Boolean, reflect: true, attribute: 'drag-handle' })
   dragHandle = false;
   /**
-   * Swipe horizontally to dismiss (`k3-dismiss`).
-   * Pair with a menu action (see `k3-actions-request`) for a11y.
+   * Swipe horizontally to dismiss ('k3-dismiss').
+   * Pair with a menu action (see 'k3-actions-request') for a11y.
    */
   @property({ type: Boolean, reflect: true }) dismissible = false;
   /** Fraction of width (0–1) to dismiss — default 0.35 */
@@ -100,11 +99,11 @@ export class K3Card extends K3Element {
   /** Velocity (px/ms) to dismiss — default 0.55 */
   @property({ type: Number, attribute: 'dismiss-velocity' }) dismissVelocity = 0.55;
 
-  /** Current price (e.g. `$299`). Overridden by `slot="price"`. */
+  /** Current price (e.g. '$299'). Overridden by 'slot="price"'. */
   @property() price = '';
-  /** Struck-through was-price (e.g. `$399`). Slot: `price-was`. */
+  /** Struck-through was-price (e.g. '$399'). Slot: 'price-was'. */
   @property({ attribute: 'price-was' }) priceWas = '';
-  /** Discount label rendered as `k3-chip` (e.g. `25% OFF`). Slot: `price-percent`. */
+  /** Discount label rendered as 'k3-chip' (e.g. '25% OFF'). Slot: 'price-percent'. */
   @property({ attribute: 'price-percent' }) pricePercent = '';
 
   @state() private pressed = false;
@@ -188,7 +187,7 @@ export class K3Card extends K3Element {
   }
 
   /**
-   * Animate out then emit `k3-dismiss`. Shared by swipe / menu / API.
+   * Animate out then emit 'k3-dismiss'. Shared by swipe / menu / API.
    * Detail extras (dx, velocityX) are merged when provided.
    */
   private playDismissOut(
@@ -275,7 +274,7 @@ export class K3Card extends K3Element {
     if (e.key === ' ' || e.key === 'Enter') this.pressed = false;
   };
 
-  /** Programmatic dismiss (menu / API) — animates out then emits `k3-dismiss`. */
+  /** Programmatic dismiss (menu / API) — animates out then emits 'k3-dismiss'. */
   dismiss(source: DismissSource = 'api'): void {
     if (this.disabled || this.hasAttribute('dismissing')) return;
     this.playDismissOut(source, 1);

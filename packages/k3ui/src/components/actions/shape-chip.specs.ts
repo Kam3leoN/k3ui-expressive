@@ -42,7 +42,7 @@ export const ShapeChipPadEndOverPill = ShapeChipPadEndDp / ShapeChipRefPillDp;
 
 /**
  * Pill heights — aligned with Buttons (xs 32 · sm 40 · md 56 · lg 96 · xl 136).
- * Default `sm`.
+ * Default 'sm'.
  */
 export const ShapeChipPillHeightDp: Record<ShapeChipSize, number> = {
   xs: 32,
@@ -53,7 +53,7 @@ export const ShapeChipPillHeightDp: Record<ShapeChipSize, number> = {
 };
 
 /**
- * Icon inside the shape — M3 Icon Button specs (same as `k3-icon-button`).
+ * Icon inside the shape — M3 Icon Button specs (same as 'k3-icon-button').
  * @see https://m3.material.io/components/icon-buttons/specs
  */
 export const ShapeChipIconSizeDp: Record<ShapeChipSize, number> = {
@@ -66,7 +66,7 @@ export const ShapeChipIconSizeDp: Record<ShapeChipSize, number> = {
 
 export const ShapeChipDefaultSize: ShapeChipSize = 'sm';
 
-/** Default Material shape when `shape` is omitted. */
+/** Default Material shape when 'shape' is omitted. */
 export const ShapeChipDefaultShape = 'Cookie7Sided' as const;
 
 /** Derived metrics for one size (pill · shape · icon · insets). */

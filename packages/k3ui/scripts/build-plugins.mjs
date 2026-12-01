@@ -6,9 +6,10 @@ import { readCatalog } from './registry-graph.mjs';
 const norm = (id) => id.replace(/\\/g, '/').split('?')[0];
 
 /**
- * The locale files also hold the documentation site strings (`doc.*`,
- * `playground.*` ≈ 80 % of each catalog). Library builds that opt in drop
- * them; `doc.colors.group.*` stays (labels of `COLOR_ROLE_GROUPS`).
+ * Belt-and-suspenders: drop leftover documentation / playground strings
+ * (`doc.*`, `playground.*`) if they reappear in `src/i18n/locales`.
+ * Canonical home for those catalogs is `playground/i18n/`.
+ * `doc.colors.group.*` stays (labels of `COLOR_ROLE_GROUPS`).
  */
 export function stripDocLocales() {
   return {

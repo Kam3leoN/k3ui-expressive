@@ -22,7 +22,7 @@ import { codeblockStyles } from './codeblock.styles.js';
 export { CodeBlockSpecs } from './codeblock.specs.js';
 export { highlightCode, resolveCodeLanguage, loadCodeLanguage } from './codeblock-highlighter.js';
 
-/** Token colour theme — `dark` (default panel) · `material` (M3 adaptive) · `okaidia` (alias of dark). */
+/** Token colour theme — 'dark' (default panel) · 'material' (M3 adaptive) · 'okaidia' (alias of dark). */
 export type CodeBlockTheme = 'dark' | 'material' | 'okaidia';
 
 type CodeSample = {
@@ -33,14 +33,14 @@ type CodeSample = {
 
 /**
  * Code sample:
- * - `k3-tabs` title (one sample) or switcher (several slotted `<pre><code>`)
+ * - 'k3-tabs' title (one sample) or switcher (several slotted '<pre><code>')
  * - copy / download icon buttons + snackbar confirm
- * - dark rounded `<pre><code>` panel (no list / no line numbers)
+ * - dark rounded '<pre><code>' panel (no list / no line numbers)
  * - optional collapsible preview with Show / Hide code chip (primary filled)
  *
- * @fires k3-copy — `{ text }` after a successful copy
- * @fires k3-tab — `{ index }` when the active sample tab changes
- * @fires k3-expand — `{ expanded }` when the Show / Hide code chip toggles
+ * @fires k3-copy — '{ text }' after a successful copy
+ * @fires k3-tab — '{ index }' when the active sample tab changes
+ * @fires k3-expand — '{ expanded }' when the Show / Hide code chip toggles
  */
 export class K3CodeBlock extends K3Element {
   static override styles = [hostReset, ...codeblockStyles];
@@ -49,14 +49,14 @@ export class K3CodeBlock extends K3Element {
   @property() language: string = CodeBlockSpecs.defaultLanguage;
   /**
    * Truncate tall samples behind a fade + Show / Hide code chip.
-   * The chip appears only when content exceeds `collapsed-height`.
+   * The chip appears only when content exceeds 'collapsed-height'.
    */
   @property({ type: Boolean, reflect: true })
   collapsible: boolean = CodeBlockSpecs.defaultCollapsible;
   /** Max panel height (px) while collapsed. */
   @property({ type: Number, attribute: 'collapsed-height' }) collapsedHeight: number =
     CodeBlockSpecs.defaultCollapsedHeight;
-  /** Whether the full sample is visible (when `collapsible`). */
+  /** Whether the full sample is visible (when 'collapsible'). */
   @property({ type: Boolean, reflect: true }) expanded = false;
   @property({ type: Boolean, attribute: 'show-toolbar' }) showToolbar = CodeBlockSpecs.showToolbar;
   @property({ type: Boolean, attribute: 'show-copy' }) showCopy = CodeBlockSpecs.showCopy;
@@ -64,21 +64,21 @@ export class K3CodeBlock extends K3Element {
     CodeBlockSpecs.showDownload;
   /** Raw source when not using the default slot (single-sample mode). */
   @property() code = '';
-  /** Token colours: `dark` (default) · `material` · `okaidia` (alias of dark). */
+  /** Token colours: 'dark' (default) · 'material' · 'okaidia' (alias of dark). */
   @property({ reflect: true }) theme: CodeBlockTheme = 'dark';
-  /** Active sample index when several slotted `<pre>` blocks are present. */
+  /** Active sample index when several slotted '<pre>' blocks are present. */
   @property({ type: Number }) index = 0;
 
   @state() private samples: CodeSample[] = [];
   @state() private activeIndex = 0;
   @state() private highlighted = '';
   @state() private resolvedLang = 'plain';
-  /** Language as written by the author (`html`, `c++`…) — kept as a class next to the canonical one. */
+  /** Language as written by the author ('html', 'c++'…) — kept as a class next to the canonical one. */
   @state() private requestedLang = 'plain';
   @state() private sourceText = '';
-  /** True when natural content height exceeds `collapsedHeight`. */
+  /** True when natural content height exceeds 'collapsedHeight'. */
   @state() private overflows = false;
-  /** True when a line is wider than the panel — enables `k3-scroll--x`. */
+  /** True when a line is wider than the panel — enables 'k3-scroll--x'. */
   @state() private overflowsX = false;
 
   /** Cancels in-flight panel height springs on rapid tab switches. */
@@ -261,7 +261,7 @@ export class K3CodeBlock extends K3Element {
     const fallback = window.setTimeout(done, 600);
   }
 
-  /** `language-html language-markup` — the author's name and canonical id. */
+  /** 'language-html language-markup' — the author's name and canonical id. */
   private languageClass(): string {
     const resolved = this.resolvedLang || 'plain';
     const requested = this.requestedLang || resolved;
@@ -292,8 +292,8 @@ export class K3CodeBlock extends K3Element {
 
   /**
    * Detect vertical collapse need + whether a horizontal edge scrollbar is
-   * required. Always applying `k3-scroll--x` paints a phantom H-track in
-   * Chromium once `::-webkit-scrollbar { height }` is set.
+   * required. Always applying 'k3-scroll--x' paints a phantom H-track in
+   * Chromium once '::-webkit-scrollbar { height }' is set.
    */
   private async measureOverflow(): Promise<void> {
     await this.updateComplete;

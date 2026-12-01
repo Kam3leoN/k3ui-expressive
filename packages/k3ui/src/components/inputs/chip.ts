@@ -1,8 +1,10 @@
 import { html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import {
   K3Element,
   stateLayerStyles,
+  forcedColorsInteractiveStyles,
   emitLifecycle,
   hasNamedSlot,
   haptic,
@@ -38,12 +40,18 @@ const CHIP_STATUS_TONES = new Set<string>([
 /**
  * M3 / M3E Chip — assist · filter · input · suggestion · status.
  *
- * Container is a `div` (not `<button>`) so remove / trailing stay valid nested controls.
+ * Container is a 'div' (not '<button>') so remove / trailing stay valid nested controls.
  *
  * @see https://m3.material.io/components/chips/overview
  */
 export class K3Chip extends K3Element {
-  static override styles = [hostReset, stateLayerStyles, dropSlotStyles, chipStyles];
+  static override styles = [
+    hostReset,
+    stateLayerStyles,
+    forcedColorsInteractiveStyles,
+    dropSlotStyles,
+    chipStyles,
+  ];
 
   @property({ type: Boolean, reflect: true }) selected = false;
   @property({ type: Boolean, reflect: true }) removable = false;
@@ -52,7 +60,7 @@ export class K3Chip extends K3Element {
   disabledInteractive = false;
   @property({ type: Boolean, reflect: true }) elevated = false;
   @property({ type: Boolean, reflect: true }) dragged = false;
-  /** Leading ⋮⋮ grip — set by `k3-chip-set sortable` or manually. */
+  /** Leading ⋮⋮ grip — set by 'k3-chip-set sortable' or manually. */
   @property({ type: Boolean, reflect: true, attribute: 'drag-handle' })
   dragHandle = false;
   @property() value = '';
@@ -260,12 +268,23 @@ export class K3Chip extends K3Element {
     const role = this.a11yRole;
     const tabIndex = this.disabled && !this.disabledInteractive ? -1 : 0;
 
+    const hostDisabled = this.forwardedAria('aria-disabled');
     return html`<div
       class="chip k3-state-layer"
       part="container"
       role=${role}
       tabindex=${tabIndex}
-      aria-disabled=${this.disabled ? 'true' : nothing}
+      aria-label=${ifDefined(this.forwardedAria('aria-label'))}
+      aria-labelledby=${ifDefined(this.forwardedAria('aria-labelledby'))}
+      aria-describedby=${ifDefined(this.forwardedAria('aria-describedby'))}
+      aria-current=${ifDefined(this.forwardedAria('aria-current'))}
+      aria-busy=${ifDefined(this.forwardedAria('aria-busy'))}
+      aria-expanded=${ifDefined(this.forwardedAria('aria-expanded'))}
+      aria-haspopup=${ifDefined(this.forwardedAria('aria-haspopup'))}
+      aria-controls=${ifDefined(this.forwardedAria('aria-controls'))}
+      aria-disabled=${ifDefined(
+        hostDisabled ?? (this.disabled ? 'true' : undefined),
+      )}
       aria-checked=${role === 'checkbox' || role === 'radio' ? String(this.selected) : nothing}
       aria-pressed=${role === 'button' && this.selected ? 'true' : nothing}
       @keydown=${this.onChipKeydown}

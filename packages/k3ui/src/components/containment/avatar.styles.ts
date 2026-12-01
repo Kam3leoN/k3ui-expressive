@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for `k3-avatar` / `k3-avatar-group` — M3 surfaces + status dots.
+ * Styles for 'k3-avatar' / 'k3-avatar-group' — M3 surfaces + status dots.
  * Status position uses logical insets so LTR/RTL stay mirrored.
  */
 export const avatarStyles = css`

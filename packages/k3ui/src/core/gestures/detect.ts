@@ -1,7 +1,7 @@
 import type { GestureController, GestureRecognizer } from './types.js';
 
 /**
- * Bind one or more recognizers to an element (M3E `detectGesture`).
+ * Bind one or more recognizers to an element (M3E 'detectGesture').
  *
  * ```ts
  * const ctrl = detectGesture(

@@ -7,9 +7,9 @@ import { syncTriggerAria, TOGGLE_HOST_SELECTOR } from './time-picker.utils.js';
 
 /**
  * Invisible hit-target nested inside a clickable host.
- * Opens the `k3-date-picker` whose `id` matches `for`.
+ * Opens the 'k3-date-picker' whose 'id' matches 'for'.
  *
- * For range, one or two fields share the same picker — `edge` is kept for
+ * For range, one or two fields share the same picker — 'edge' is kept for
  * markup compatibility but ignored (Noph: both fields open the same dialog).
  */
 export class K3DatePickerToggle extends K3Element {

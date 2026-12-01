@@ -13,8 +13,8 @@ import { searchStyles } from './search.styles.js';
 /**
  * Google-style search — pill (shape full) · leading icon · clearable.
  *
- * Optional `trailing` slot (after a divider) for mic / lens / actions.
- * Suggestions panel via `suggestions` slot.
+ * Optional 'trailing' slot (after a divider) for mic / lens / actions.
+ * Suggestions panel via 'suggestions' slot.
  *
  * @fires k3-input · k3-change · k3-clear
  */
@@ -174,7 +174,7 @@ export class K3Search extends K3Element {
 
   /**
    * Wheel over slotted list items must scroll the suggestions host — not
-   * `.shell-scroll` behind the overlay (shadow scrollports + slots are flaky).
+   * '.shell-scroll' behind the overlay (shadow scrollports + slots are flaky).
    */
   private onSuggestionsWheel = (e: WheelEvent): void => {
     const path = e.composedPath();

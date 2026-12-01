@@ -4,7 +4,7 @@
  * @see https://m3.material.io/components/toolbars/overview
  * @see https://m3.material.io/components/toolbars/specs
  *
- * Bottom app bar is **not recommended** in M3E — use `variant="docked"`.
+ * Bottom app bar is **not recommended** in M3E — use 'variant="docked"'.
  * Do not show a toolbar at the same time as a navigation bar.
  */
 
@@ -15,8 +15,8 @@ export type ToolbarOrientation = 'horizontal' | 'vertical';
 export type ToolbarLayout = 'cluster' | 'spread';
 /**
  * Floating bar corners:
- * - `full` — pill (CornerFull)
- * - `rounded` — Extra large 28dp (Meet-like flatter capsule)
+ * - 'full' — pill (CornerFull)
+ * - 'rounded' — Extra large 28dp (Meet-like flatter capsule)
  */
 export type ToolbarShape = 'full' | 'rounded';
 

@@ -35,8 +35,8 @@ export {
  * @fires k3-dismiss - when the dismiss control is activated
  *
  * @slot - Body text / content
- * @slot icon - Leading icon (overrides default / `icon` attr)
- * @slot label - Heading (overrides `label` attr)
+ * @slot icon - Leading icon (overrides default / 'icon' attr)
+ * @slot label - Heading (overrides 'label' attr)
  * @slot action - Optional trailing action (button, link, …)
  *
  * @see ./alert.specs.ts
@@ -51,10 +51,10 @@ export class K3Alert extends K3Element {
    */
   @property({ reflect: true }) variant: AlertVariant = AlertSpecs.defaultVariant;
 
-  /** Corner shape — `rounded` (default) or `square`. */
+  /** Corner shape — 'rounded' (default) or 'square'. */
   @property({ reflect: true }) shape: AlertShape = AlertSpecs.defaultShape;
 
-  /** Heading text when no `label` slot is provided. */
+  /** Heading text when no 'label' slot is provided. */
   @property() label = '';
 
   /**
@@ -79,7 +79,7 @@ export class K3Alert extends K3Element {
     this.shape = resolveAlertShape(this.shape);
   }
 
-  /** Programmatic dismiss — hides the host and emits `k3-dismiss`. */
+  /** Programmatic dismiss — hides the host and emits 'k3-dismiss'. */
   dismiss(): void {
     this.hidden = true;
     this.emit('k3-dismiss');

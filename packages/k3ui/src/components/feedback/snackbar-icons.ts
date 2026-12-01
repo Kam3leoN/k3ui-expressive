@@ -1,9 +1,9 @@
 /**
  * Built-in snackbar icons — Material Symbols Rounded (FILL 1 · wght 400 ·
- * opsz 24) as SVG paths, viewBox `0 -960 960 960` (same as fonts.google.com
+ * opsz 24) as SVG paths, viewBox '0 -960 960 960' (same as fonts.google.com
  * downloads). An SVG box centers to the pixel on every engine, whereas the
  * ligature font sits a few px low on iOS / WebKit. Names outside this map
- * fall back to the Material Symbols ligature (`data-k3-icon`).
+ * fall back to the Material Symbols ligature ('data-k3-icon').
  */
 export const SNACKBAR_ICONS: Readonly<Record<string, string>> = {
   check_circle:

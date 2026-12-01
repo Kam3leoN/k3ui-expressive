@@ -4,6 +4,8 @@ import {
   K3Element,
   handleFocusNavKey,
   runWhenConnected,
+  attachInternals,
+  setFormValue,
 } from '../../core/index.js';
 import { attachSortable, type SortableController } from '../../core/dnd.js';
 import { hostReset } from '../_shared.js';
@@ -25,10 +27,14 @@ export type ChipSetSelection = 'multi' | 'single' | 'none';
  * @see https://m3.material.io/components/chips/guidelines
  */
 export class K3ChipSet extends K3Element {
+  static formAssociated = true;
   static override styles = [hostReset, chipSetStyles];
+
+  internals = attachInternals(this);
 
   @property({ reflect: true }) selection: ChipSetSelection = 'multi';
   @property() label = '';
+  @property({ reflect: true }) name = '';
   /** Enable reorder via pointer drag (shared K3 DnD). */
   @property({ type: Boolean, reflect: true }) sortable = false;
 
@@ -68,7 +74,13 @@ export class K3ChipSet extends K3Element {
       }
     }
     this.emit('k3-change', { chip, values: this.selectedValues() });
+    this.syncFormValue();
   };
+
+  private syncFormValue(): void {
+    const values = this.selectedValues();
+    setFormValue(this.internals, values.length ? values.join(',') : null);
+  }
 
   private onChipRemove = (e: Event) => {
     const chip = e.target as HTMLElement;
@@ -170,11 +182,12 @@ export class K3ChipSet extends K3Element {
 
   override connectedCallback() {
     super.connectedCallback();
+    this.syncFormValue();
     this.addEventListener('k3-change', this.onChipChange);
     this.addEventListener('k3-remove', this.onChipRemove);
     this.addEventListener('keydown', this.onKeydown);
     /*
-     * demo-enhance reparents into `.demo-case-stage` after firstUpdated —
+     * demo-enhance reparents into '.demo-case-stage' after firstUpdated —
      * disconnectedCallback tears down sortable; rebind on reconnect.
      */
     runWhenConnected(this, () => this.syncSortable());
@@ -195,6 +208,16 @@ export class K3ChipSet extends K3Element {
     this.removeEventListener('k3-remove', this.onChipRemove);
     this.removeEventListener('keydown', this.onKeydown);
     super.disconnectedCallback();
+  }
+
+  formResetCallback(): void {
+    for (const chip of this.chips()) (chip as K3Chip).selected = false;
+    this.syncFormValue();
+    this.requestUpdate();
+  }
+
+  formDisabledCallback(disabled: boolean): void {
+    for (const chip of this.chips()) (chip as K3Chip).disabled = disabled;
   }
 
   override render() {

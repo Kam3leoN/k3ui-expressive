@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for `k3-card` — variants · orientation · media · tariff · interactive states.
+ * Styles for 'k3-card' — variants · orientation · media · tariff · interactive states.
  * @see https://m3.material.io/components/cards/specs
  */
 export const cardStyles = css`

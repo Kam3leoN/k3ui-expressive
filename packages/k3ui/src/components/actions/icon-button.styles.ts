@@ -15,7 +15,7 @@ const lg = IconButtonSizeDp.lg;
 const xl = IconButtonSizeDp.xl;
 
 /**
- * Styles for `k3-icon-button`.
+ * Styles for 'k3-icon-button'.
  *
  * @see ./icon-button.specs.ts
  */
@@ -243,6 +243,11 @@ export const iconButtonStyles = css`
     pointer-events: none;
   }
 
+  /* Focusable for tooltips explaining why — activation still blocked in JS */
+  :host([disabled][disabled-interactive]) {
+    pointer-events: auto;
+  }
+
   .btn {
     position: relative;
     display: grid;
@@ -403,8 +408,5 @@ export const iconButtonStyles = css`
     .btn {
       transition-duration: 0.01ms !important;
     }
-  }
-  :host-context([data-k3-reduce-motion]) .btn {
-    transition-duration: 0.01ms !important;
   }
 `;

@@ -11,7 +11,7 @@ if (!customElements.get('k3-expansion-panel')) {
 }
 
 /**
- * Groups `k3-expansion-panel` children — exclusive unless `multi`.
+ * Groups 'k3-expansion-panel' children — exclusive unless 'multi'.
  */
 export class K3Accordion extends K3Element {
   static override styles = [hostReset, accordionStyles];

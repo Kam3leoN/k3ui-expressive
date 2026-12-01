@@ -35,10 +35,10 @@ if (!customElements.get('k3-dialog')) {
 }
 
 /**
- * Mood Calendar — year grid + legend + journal (`k3-dialog`) + stats.
+ * Mood Calendar — year grid + legend + journal ('k3-dialog') + stats.
  *
  * Selecting a day opens the journal in a modal dialog.
- * Without `entries`, ships deterministic demo data for the selected year.
+ * Without 'entries', ships deterministic demo data for the selected year.
  * Default year tabs: current year + n−1.
  */
 export class K3MoodCalendar extends K3Element {
@@ -48,7 +48,7 @@ export class K3MoodCalendar extends K3Element {
   @property({ type: Number, reflect: true }) year = new Date().getFullYear();
 
   /**
-   * Journal entries. When empty, demo data is generated for `year`.
+   * Journal entries. When empty, demo data is generated for 'year'.
    * Assign via property (array) — not a serialized attribute.
    */
   @property({ attribute: false }) entries: MoodEntry[] | null = null;

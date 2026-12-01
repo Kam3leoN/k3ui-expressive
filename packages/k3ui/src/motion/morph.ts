@@ -1,6 +1,6 @@
 import { allowsExpressiveMotion } from '../core/lifecycle.js';
 
-/** Parse a CSS motion token like `500ms cubic-bezier(...)`. */
+/** Parse a CSS motion token like '500ms cubic-bezier(...)'. */
 export function parseMotionToken(token: string): { duration: number; easing: string } {
   const [time, ...rest] = token.trim().split(/\s+/);
   const value = Number.parseFloat(time);
@@ -57,8 +57,8 @@ export function spatialFastTiming(element: Element): {
 }
 
 /**
- * Morph width/height around a DOM update (Noph `morphSize`).
- * `apply` must flush layout (e.g. Lit `await updateComplete`) before returning.
+ * Morph width/height around a DOM update (Noph 'morphSize').
+ * 'apply' must flush layout (e.g. Lit 'await updateComplete') before returning.
  * No-ops the animation when WAAPI is missing (unit tests) or reduced motion.
  */
 export async function morphSize(

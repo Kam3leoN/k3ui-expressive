@@ -1,7 +1,7 @@
 /**
  * Spring physics — Material-style damping ratio + stiffness (mass = 1).
- * Adapted from Grenish Expressive (`packages/registry/src/lib/spring.ts`)
- * for CSS `linear()` sampling and frame-step simulation.
+ * Adapted from Grenish Expressive ('packages/registry/src/lib/spring.ts')
+ * for CSS 'linear()' sampling and frame-step simulation.
  *
  * @see https://expressive.grenishrai.pro/docs/motion
  */
@@ -19,7 +19,7 @@ export interface SpringState {
 
 const EPSILON = 0.001;
 
-/** Normalized position (0 → 1) of a spring released from rest at time `t` seconds. */
+/** Normalized position (0 → 1) of a spring released from rest at time 't' seconds. */
 export function springAt({ dampingRatio: zeta, stiffness }: Spring, t: number): number {
   const omega = Math.sqrt(stiffness);
   if (zeta < 1) {
@@ -50,7 +50,7 @@ export function springDuration(spring: Spring): number {
   return Math.round((lastOutside + step) * 1000);
 }
 
-/** Easing function over normalized progress (0 → 1) of `springDuration`. */
+/** Easing function over normalized progress (0 → 1) of 'springDuration'. */
 export function springEasing(spring: Spring): (progress: number) => number {
   const seconds = springDuration(spring) / 1000;
   return (progress) => (progress >= 1 ? 1 : springAt(spring, progress * seconds));
@@ -58,7 +58,7 @@ export function springEasing(spring: Spring): (progress: number) => number {
 
 const round = (n: number) => Math.round(n * 10000) / 10000;
 
-/** CSS `linear()` easing that approximates the spring, ending exactly at 1. */
+/** CSS 'linear()' easing that approximates the spring, ending exactly at 1. */
 export function springToLinear(spring: Spring, samples = 40): string {
   const ease = springEasing(spring);
   const points: number[] = [];
@@ -68,8 +68,8 @@ export function springToLinear(spring: Spring, samples = 40): string {
 }
 
 /**
- * Advance a spring by `dt` seconds toward `target` (semi-implicit Euler).
- * Mutates and returns `state`.
+ * Advance a spring by 'dt' seconds toward 'target' (semi-implicit Euler).
+ * Mutates and returns 'state'.
  */
 export function stepSpring(
   state: SpringState,

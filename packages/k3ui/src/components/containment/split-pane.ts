@@ -21,7 +21,7 @@ function parseDetents(raw: string | string[] | null | undefined): number[] {
 }
 
 /**
- * Dual-view layout with a movable drag handle — API aligned with M3E `m3e-split-pane`
+ * Dual-view layout with a movable drag handle — API aligned with M3E 'm3e-split-pane'
  * (@see https://matraic.github.io/m3e/#/components/split-pane.html).
  *
  * ```html
@@ -40,7 +40,7 @@ export class K3SplitPane extends K3Element {
   @property({ type: Number }) max = 100;
   @property({ type: Number }) step = 1;
   @property({ attribute: 'overshoot-limit', type: Number }) overshootLimit = 4;
-  /** Space-separated detent percentages, e.g. `"0 25 50 75 100"`. */
+  /** Space-separated detent percentages, e.g. '"0 25 50 75 100"'. */
   @property({
     attribute: 'detents',
     converter: {

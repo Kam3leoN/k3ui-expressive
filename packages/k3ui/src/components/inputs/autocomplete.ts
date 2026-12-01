@@ -17,6 +17,7 @@ import { hostReset } from '../_shared.js';
 import { i18n } from '../../i18n/index.js';
 import type { TextFieldVariant } from './field-types.js';
 import K3TextField from './text-field.js';
+import K3Chip from './chip.js';
 import {
   AutocompleteSpecs,
   normalizeAutocompleteOptions,
@@ -28,6 +29,9 @@ import { autocompleteStyles } from './autocomplete.styles.js';
 
 if (!customElements.get('k3-text-field')) {
   customElements.define('k3-text-field', K3TextField);
+}
+if (!customElements.get('k3-chip')) {
+  customElements.define('k3-chip', K3Chip);
 }
 
 function parseOptionsAttr(raw: string | null): AutocompleteOptionInput[] | null {
@@ -44,10 +48,10 @@ function parseOptionsAttr(raw: string | null): AutocompleteOptionInput[] | null 
 /**
  * M3 autocomplete — editable combobox with filterable listbox panel.
  *
- * @fires k3-input — `{ value }` on typing
- * @fires k3-query — `{ term }` on focus / input (lazy-load hook)
- * @fires k3-change — `{ value, label }` when selection commits
- * @fires k3-toggle — `{ open }` panel visibility
+ * @fires k3-input — '{ value }' on typing
+ * @fires k3-query — '{ term }' on focus / input (lazy-load hook)
+ * @fires k3-change — '{ value, label }' when selection commits
+ * @fires k3-toggle — '{ open }' panel visibility
  */
 export class K3Autocomplete extends K3Element {
   static formAssociated = true;
@@ -78,6 +82,8 @@ export class K3Autocomplete extends K3Element {
   @property() error = '';
   @property({ attribute: 'supporting-text' }) supportingText = '';
   @property({ type: Boolean, reflect: true }) open = false;
+  /** Multi-select — values joined for form; chips above the field. */
+  @property({ type: Boolean, reflect: true }) multi = false;
 
   @property({
     attribute: 'options',
@@ -95,6 +101,7 @@ export class K3Autocomplete extends K3Element {
   @state() private activeIndex = -1;
   @state() private visibleOptions: AutocompleteOption[] = [];
   @state() private statusMessage = '';
+  @state() private selectedChips: AutocompleteOption[] = [];
 
   @query('.field') private fieldEl!: K3TextField;
   @query('.panel') private panelEl!: HTMLElement;
@@ -260,6 +267,25 @@ export class K3Autocomplete extends K3Element {
 
   private commitOption(option: AutocompleteOption): void {
     if (option.disabled) return;
+    if (this.multi) {
+      if (!this.selectedChips.some((c) => c.value === option.value)) {
+        this.selectedChips = [...this.selectedChips, { ...option }];
+      }
+      this.value = '';
+      setFormValue(
+        this.internals,
+        this.selectedChips.map((c) => c.value).join(','),
+      );
+      this.rebuildVisible();
+      this.emit('k3-change', {
+        value: this.selectedChips.map((c) => c.value).join(','),
+        label: this.selectedChips.map((c) => c.label).join(', '),
+      });
+      if (this.closeOnSelect) {
+        void this.closePanel().then(() => this.focusInputQuiet());
+      }
+      return;
+    }
     this.committed = { ...option };
     this.value = option.label;
     setFormValue(this.internals, option.value);
@@ -268,6 +294,20 @@ export class K3Autocomplete extends K3Element {
     if (this.closeOnSelect) {
       void this.closePanel().then(() => this.focusInputQuiet());
     }
+  }
+
+  private removeChip(value: string): void {
+    this.selectedChips = this.selectedChips.filter((c) => c.value !== value);
+    setFormValue(
+      this.internals,
+      this.selectedChips.length
+        ? this.selectedChips.map((c) => c.value).join(',')
+        : null,
+    );
+    this.emit('k3-change', {
+      value: this.selectedChips.map((c) => c.value).join(','),
+      label: this.selectedChips.map((c) => c.label).join(', '),
+    });
   }
 
   private moveActive(delta: number): void {
@@ -415,6 +455,24 @@ export class K3Autocomplete extends K3Element {
     );
 
     return html`
+      ${this.multi && this.selectedChips.length
+        ? html`<div class="chips" part="chips" role="list" aria-label=${ifDefined(this.label || undefined)}>
+            ${this.selectedChips.map(
+              (c) => html`
+                <k3-chip
+                  part="chip"
+                  variant="input"
+                  removable
+                  .value=${c.value}
+                  ?disabled=${this.disabled}
+                  @k3-remove=${() => this.removeChip(c.value)}
+                >
+                  ${c.label}
+                </k3-chip>
+              `,
+            )}
+          </div>`
+        : nothing}
       <k3-text-field
         class="field"
         part="field"

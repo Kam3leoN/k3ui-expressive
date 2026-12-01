@@ -16,18 +16,18 @@ export type NavBarLayout = 'vertical' | 'horizontal';
 /**
  * Chrome — M3 / Android XR
  * (@see https://m3.material.io/foundations/xr/components/nav-bar)
- * - `standard` (default) — docked full-width bar (home space / 2D)
- * - `xr` — bottom-centered spatial orbiter (full space); alias `spatial`
+ * - 'standard' (default) — docked full-width bar (home space / 2D)
+ * - 'xr' — bottom-centered spatial orbiter (full space); alias 'spatial'
  */
 export type NavBarAppearance = 'standard' | 'xr';
 
 /**
  * Navigation bar — M3 Expressive compact (&lt;600dp).
  *
- * - **layout** `vertical` (64dp, icon above label) · `horizontal` (short pill)
- * - **appearance** `standard` · `xr` (spatial floating orbiter; alias `spatial`)
+ * - **layout** 'vertical' (64dp, icon above label) · 'horizontal' (short pill)
+ * - **appearance** 'standard' · 'xr' (spatial floating orbiter; alias 'spatial')
  *
- * XR maps to Android `SpatialNavigationBar` / `SpatialShortNavigationBar`
+ * XR maps to Android 'SpatialNavigationBar' / 'SpatialShortNavigationBar'
  * (bottom-aligned orbiter, 24dp inset, elevated surface-container pill).
  *
  * @see https://m3.material.io/components/navigation-bar
@@ -134,8 +134,8 @@ export class K3NavBar extends K3Element {
   /** vertical (icon above label) · horizontal (short pill) */
   @property({ reflect: true }) layout: NavBarLayout = 'vertical';
   /**
-   * Chrome: `standard` (docked) · `xr` (spatial orbiter).
-   * Alias attribute value `spatial` maps to `xr`.
+   * Chrome: 'standard' (docked) · 'xr' (spatial orbiter).
+   * Alias attribute value 'spatial' maps to 'xr'.
    */
   @property({ reflect: true }) appearance: NavBarAppearance = 'standard';
 

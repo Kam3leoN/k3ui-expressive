@@ -25,9 +25,9 @@ import { waitForMotion } from './lifecycle.js';
 
 export type DragAxis = 'x' | 'y' | 'both';
 
-/** Material `SheetDefaults.positionalThreshold` — 56dp. */
+/** Material 'SheetDefaults.positionalThreshold' — 56dp. */
 export const M3_DISMISS_POSITION_DP = 56;
-/** Material `SheetDefaults.velocityThreshold` — 125dp/s as px/ms. */
+/** Material 'SheetDefaults.velocityThreshold' — 125dp/s as px/ms. */
 export const M3_DISMISS_VELOCITY = 125 / 1000;
 
 export type DragSettleMode = 'snap' | 'dismiss';
@@ -64,17 +64,17 @@ export interface DragOptions {
   /** Return false to ignore this pointerdown */
   canStart?: (e: PointerEvent) => boolean;
   /**
-   * Called when movement crosses `threshold`. Return false to keep waiting
+   * Called when movement crosses 'threshold'. Return false to keep waiting
    * (e.g. axis lock: dismiss wants horizontal, sort wants vertical).
-   * `dx`/`dy` are raw (pre-axis-clamp) deltas from pointer-down.
+   * 'dx'/'dy' are raw (pre-axis-clamp) deltas from pointer-down.
    */
   shouldActivate?: (d: DragDetail) => boolean;
   disabled?: boolean | (() => boolean);
   /** Prevent default on move once active (helps avoid scroll) */
   preventScroll?: boolean;
   /**
-   * Override `touch-action` on the surface.
-   * Pass `null` to leave CSS untouched (needed when the surface also scrolls).
+   * Override 'touch-action' on the surface.
+   * Pass 'null' to leave CSS untouched (needed when the surface also scrolls).
    */
   touchAction?: string | null;
   onStart?: (d: DragDetail) => void;
@@ -110,7 +110,7 @@ function isDisabled(opt: DragOptions): boolean {
 }
 
 /**
- * Attach pointer-driven drag to `surface` (usually a handle).
+ * Attach pointer-driven drag to 'surface' (usually a handle).
  * Uses setPointerCapture; cleans up on destroy.
  */
 export function attachDrag(surface: HTMLElement, options: DragOptions = {}): DragController {
@@ -316,7 +316,7 @@ function computeVelocity(samples: Sample[]): { velocityX: number; velocityY: num
 
 /**
  * Resolve a dismiss threshold to CSS px.
- * Values in (0, 1] are treated as a fraction of `size` (legacy API).
+ * Values in (0, 1] are treated as a fraction of 'size' (legacy API).
  */
 export function resolveDismissThresholdPx(
   threshold: number,
@@ -347,7 +347,7 @@ export function shouldDismissDrag(opts: {
   return opts.offset >= pos || opts.velocity >= vel;
 }
 
-/** Set `translateX/Y` inline (dismiss axis). `sign` flips side-sheet RTL/LTR. */
+/** Set 'translateX/Y' inline (dismiss axis). 'sign' flips side-sheet RTL/LTR. */
 export function setAxisTranslate(
   el: HTMLElement,
   axis: 'x' | 'y',
@@ -359,9 +359,9 @@ export function setAxisTranslate(
 }
 
 /**
- * Animate inline axis translate to `offset`.
- * - `snap` — standard decelerate (no overshoot; keeps docked edge glued)
- * - `dismiss` — spatial-fast expressive slide-off
+ * Animate inline axis translate to 'offset'.
+ * - 'snap' — standard decelerate (no overshoot; keeps docked edge glued)
+ * - 'dismiss' — spatial-fast expressive slide-off
  */
 export async function animateAxisTranslate(
   el: HTMLElement,

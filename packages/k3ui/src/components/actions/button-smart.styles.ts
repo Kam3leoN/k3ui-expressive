@@ -18,14 +18,14 @@ const px = (dp: number) => unsafeCSS(`${dp}px`);
 /**
  * Button Smart — shadow styles (tile chrome + marquee).
  *
- * Geometry matches AOSP Compose `CommonTileDefaults` (height 72 · padding 8 ·
- * icon box 56 · glyph 28 · grid gap 8). Runtime sets snapped `--k3-button-smart-*`
+ * Geometry matches AOSP Compose 'CommonTileDefaults' (height 72 · padding 8 ·
+ * icon box 56 · glyph 28 · grid gap 8). Runtime sets snapped '--k3-button-smart-*'
  * px vars so fractional DPR (Windows 125%) stays integer device pixels.
  *
  * OFF keeps a dark charcoal QS surface for strong contrast on light themes
- * (override via `--k3-button-smart-off-*`). ON uses M3 `primary-container`.
+ * (override via '--k3-button-smart-off-*'). ON uses M3 'primary-container'.
  *
- * Light-DOM 2-col layout: adopt {@link buttonSmartGridStyles} (`.btn-smart-grid`).
+ * Light-DOM 2-col layout: adopt {@link buttonSmartGridStyles} ('.btn-smart-grid').
  */
 export const buttonSmartStyles = css`
   :host {
@@ -275,8 +275,8 @@ export const buttonSmartStyles = css`
 /**
  * Light-DOM helper — 2-column Quick Settings grid.
  *
- * Gap fallback 8dp (`qs_tile_margin_horizontal`). Prefer runtime snap via
- * `k3-button-smart` (sets `gap` on a parent `.btn-smart-grid`).
+ * Gap fallback 8dp ('qs_tile_margin_horizontal'). Prefer runtime snap via
+ * 'k3-button-smart' (sets 'gap' on a parent '.btn-smart-grid').
  *
  * ```html
  * <div class="btn-smart-grid">

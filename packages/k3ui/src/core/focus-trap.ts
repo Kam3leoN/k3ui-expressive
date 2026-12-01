@@ -4,9 +4,9 @@ import { deepActiveElement } from './focus-nav.js';
  * Tab-cycling focus trap for modal surfaces (dialog · sheet · modal pickers).
  *
  * Walks the **composed** tree: open shadow roots of nested components and the
- * nodes assigned to `<slot>`s. A panel living in a component's shadow root
- * therefore sees the `<k3-button slot="actions">` of its light DOM — and the
- * `<button>` inside it. Querying the container alone (light DOM only) missed
+ * nodes assigned to '<slot>'s. A panel living in a component's shadow root
+ * therefore sees the '<k3-button slot="actions">' of its light DOM — and the
+ * '<button>' inside it. Querying the container alone (light DOM only) missed
  * every slotted control, so Tab left the modal.
  */
 
@@ -54,8 +54,8 @@ function childrenOf(node: Element | ShadowRoot): Element[] {
 }
 
 /**
- * Tabbable elements under `root`, in composed-tree order (flat tree).
- * Positive `tabindex` values are rare in components and treated as 0.
+ * Tabbable elements under 'root', in composed-tree order (flat tree).
+ * Positive 'tabindex' values are rare in components and treated as 0.
  */
 export function tabbableElements(root: Element | ShadowRoot): HTMLElement[] {
   const out: HTMLElement[] = [];
@@ -72,7 +72,7 @@ export function tabbableElements(root: Element | ShadowRoot): HTMLElement[] {
   return out;
 }
 
-/** True when `node` is `container` or one of its composed-tree descendants. */
+/** True when 'node' is 'container' or one of its composed-tree descendants. */
 function composedContains(container: Node, node: Node | null): boolean {
   let n: Node | null = node;
   while (n) {
@@ -88,8 +88,8 @@ export class FocusTrap {
   private onKey: ((e: KeyboardEvent) => void) | null = null;
 
   /**
-   * Trap Tab inside `container` and move focus to its first tabbable element
-   * (or to the container itself, made focusable with `tabindex="-1"`).
+   * Trap Tab inside 'container' and move focus to its first tabbable element
+   * (or to the container itself, made focusable with 'tabindex="-1"').
    */
   activate(container: HTMLElement): void {
     this.deactivate({ restore: false });

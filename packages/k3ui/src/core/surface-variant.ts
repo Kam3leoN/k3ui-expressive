@@ -2,15 +2,15 @@
  * M3 surface variant — docked popover vs modal dialog (date/time pickers).
  */
 
-/** Author-facing variant (`auto` resolves by compact breakpoint). */
+/** Author-facing variant ('auto' resolves by compact breakpoint). */
 export type SurfaceVariant = 'docked' | 'modal' | 'auto';
-/** Runtime surface after resolving `auto`. */
+/** Runtime surface after resolving 'auto'. */
 export type ResolvedSurfaceVariant = 'docked' | 'modal';
 
 /** Compact viewport — M3 window class compact (~600dp). */
 export const SURFACE_COMPACT_MQ = '(max-width: 599.98px)';
 
-/** `auto` → compact ? modal : docked. */
+/** 'auto' → compact ? modal : docked. */
 export function resolveSurfaceVariant(
   variant: SurfaceVariant,
   compact: boolean,
@@ -19,7 +19,7 @@ export function resolveSurfaceVariant(
   return variant === 'modal' ? 'modal' : 'docked';
 }
 
-/** Sync `data-resolved-variant` + `aria-modal` on the host. */
+/** Sync 'data-resolved-variant' + 'aria-modal' on the host. */
 export function syncResolvedSurface(
   host: HTMLElement,
   resolved: ResolvedSurfaceVariant,
@@ -29,7 +29,7 @@ export function syncResolvedSurface(
 }
 
 export interface DockedFitOptions {
-  /** When false, `bind` is a no-op / `unbind` still cleans up. */
+  /** When false, 'bind' is a no-op / 'unbind' still cleans up. */
   isActive: () => boolean;
   onReposition: () => void;
   /** Element(s) to observe with ResizeObserver. Default: none. */
@@ -43,7 +43,7 @@ export interface DockedFitController {
 
 /**
  * Resize / scroll / ResizeObserver while a docked surface is open.
- * Call `bind` when open+docked; `unbind` on close or disconnect.
+ * Call 'bind' when open+docked; 'unbind' on close or disconnect.
  */
 export function attachDockedFit(options: DockedFitOptions): DockedFitController {
   let listening = false;

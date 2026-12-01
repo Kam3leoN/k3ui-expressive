@@ -47,7 +47,7 @@ export async function register(tag: string, seen: Set<string> = new Set()): Prom
 }
 
 export async function registerAll(tags: 'all' | string[] = 'all'): Promise<void> {
-  /* `'all'` = everything this build holds; a pack simply holds less. */
+  /* ''all'' = everything this build holds; a pack simply holds less. */
   const list = tags === 'all' ? catalog.map((c) => c.tag).filter(isKnown) : tags;
   await Promise.all(list.map((t) => register(t)));
 }
@@ -56,23 +56,23 @@ export function isRegistered(tag: string): boolean {
   return registered.has(tag) || !!customElements.get(tag);
 }
 
-/** `true` when this build can load `tag` (in the catalog — and in the pack, if it is one). */
+/** 'true' when this build can load 'tag' (in the catalog — and in the pack, if it is one). */
 export function isKnown(tag: string): boolean {
   return catalog.some((c) => c.tag === tag) && inPack(tag);
 }
 
-/** `true` when `tag` is a K3UI element this build was made without (custom pack). */
+/** 'true' when 'tag' is a K3UI element this build was made without (custom pack). */
 export function isMissing(tag: string): boolean {
   return catalog.some((c) => c.tag === tag) && !isKnown(tag);
 }
 
-/** `true` for a custom pack: some K3UI elements are not in this file. */
+/** 'true' for a custom pack: some K3UI elements are not in this file. */
 export function isPartial(): boolean {
   return !!packInfo();
 }
 
 /**
- * Wait for `trigger`, then define every k3 element used under `root` (with the
+ * Wait for 'trigger', then define every k3 element used under 'root' (with the
  * elements they render — see deps.ts). Resolves with the tags it registered.
  *
  * ```ts
@@ -86,14 +86,14 @@ export async function registerWhen(
 ): Promise<string[]> {
   await whenTriggered(root, trigger, options);
   const pending = pendingCustomElements(root);
-  /* `root` itself may be the lazy k3 element (`registerWhen(cardEl, 'visible')`). */
+  /* 'root' itself may be the lazy k3 element ('registerWhen(cardEl, 'visible')'). */
   if (root.localName.includes('-') && !customElements.get(root.localName)) pending.unshift(root.localName);
   const tags = [...new Set(pending)].filter(isKnown);
   await registerAll(tags);
   return tags;
 }
 
-/** Known k3 tags used under `root` (light DOM, `root` included) that are not defined yet. */
+/** Known k3 tags used under 'root' (light DOM, 'root' included) that are not defined yet. */
 function pendingKnown(root: ParentNode): string[] {
   const tags = new Set(pendingCustomElements(root));
   const self = (root as Element).localName;
@@ -107,7 +107,7 @@ function pendingKnown(root: ParentNode): string[] {
 }
 
 /**
- * Define every catalog element used under `root` right now (with the elements
+ * Define every catalog element used under 'root' right now (with the elements
  * they render — see deps.ts). Resolves with the tags it registered.
  */
 export async function registerPresent(root: ParentNode = document): Promise<string[]> {
@@ -126,14 +126,14 @@ export interface RegistryObserver {
 const observers = new WeakMap<Node, RegistryObserver>();
 
 /**
- * On-demand registration: define the catalog elements present under `root`,
- * then keep watching — any k3 element added later (router view, `innerHTML`,
+ * On-demand registration: define the catalog elements present under 'root',
+ * then keep watching — any k3 element added later (router view, 'innerHTML',
  * framework render…) is defined as it enters the DOM. One observer per root;
  * calling it again returns the same handle. Shadow roots are not crossed:
- * pass a `ShadowRoot` to watch your own component's tree.
+ * pass a 'ShadowRoot' to watch your own component's tree.
  *
  * ```ts
- * registry.observe();              // whole document — `init({ components: 'auto' })`
+ * registry.observe();              // whole document — 'init({ components: 'auto' })'
  * registry.observe(el.shadowRoot); // light DOM of a host you own
  * ```
  */

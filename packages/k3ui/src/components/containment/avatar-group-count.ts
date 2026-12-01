@@ -6,7 +6,7 @@ import type { AvatarSize } from './avatar.js';
 import type { K3AvatarGroup } from './avatar-group.js';
 
 /**
- * Overflow chip in an avatar group — text (`+3`) or Material Symbol `icon`.
+ * Overflow chip in an avatar group — text ('+3') or Material Symbol 'icon'.
  */
 export class K3AvatarGroupCount extends K3Element {
   static override styles = [

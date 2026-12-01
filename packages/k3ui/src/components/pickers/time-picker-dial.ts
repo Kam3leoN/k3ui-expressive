@@ -21,10 +21,10 @@ import {
 type DialKind = 'hour' | 'minute' | 'second';
 
 /**
- * Clock-face dial for `k3-time-picker` — hour / minute / second rings.
+ * Clock-face dial for 'k3-time-picker' — hour / minute / second rings.
  * Pointer + keyboard (listbox / options).
  *
- * @fires k3-change — `{ hour?, minute?, second? }` when selection moves
+ * @fires k3-change — '{ hour?, minute?, second? }' when selection moves
  */
 export class K3TimePickerDial extends K3Element {
   static override styles = [hostReset, focusRingStyles, timePickerDialStyles];

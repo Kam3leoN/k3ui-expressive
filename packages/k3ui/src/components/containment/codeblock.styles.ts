@@ -3,7 +3,7 @@ import { edgeScrollbarStyles } from '../../core/scrollbar.js';
 
 /**
  * Dark code panel + M3 chrome (tabs + icon actions).
- * Default palette: GitHub-dark inspired token colours on `#24292e`.
+ * Default palette: GitHub-dark inspired token colours on '#24292e'.
  */
 export const codeblockStyles = [
   edgeScrollbarStyles,

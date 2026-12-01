@@ -27,8 +27,8 @@ export type TextMarqueeHandle = {
 
 /**
  * Bind an AOSP marquee to a viewport that contains:
- * `.meta-track` > `.meta-label` + `.meta-label.ghost`
- * (or `.track` > `.label` + `.label.ghost` — button-smart names also work).
+ * '.meta-track' > '.meta-label' + '.meta-label.ghost'
+ * (or '.track' > '.label' + '.label.ghost' — button-smart names also work).
  */
 export function attachTextMarquee(
   marquee: HTMLElement,

@@ -35,9 +35,9 @@ type BannerPhase = 'idle' | 'entering' | 'open' | 'leaving';
 /**
  * Site / screen banner — promo, alert, or status strip above sticky app bars.
  *
- * When `position="fixed"` (default), the painted surface is viewport-fixed and
+ * When 'position="fixed"' (default), the painted surface is viewport-fixed and
  * the host keeps an in-flow spacer so app bars and content drop below. Stacked
- * banners publish `--k3-banner-offset` on `<html>` for sticky app bars,
+ * banners publish '--k3-banner-offset' on '<html>' for sticky app bars,
  * nav rails, and sheets (top inset / max-height).
  *
  * Enter: scaleY from the top edge (sheet) while the spacer grows and pushes
@@ -46,14 +46,14 @@ type BannerPhase = 'idle' | 'entering' | 'open' | 'leaving';
  * @fires k3-dismiss — dismiss / leave completed
  * @fires k3-enter — enter animation finished
  *
- * @slot - Message body (text, `k3-marquee`, …)
+ * @slot - Message body (text, 'k3-marquee', …)
  * @slot icon - Leading icon override
  * @slot action - Trailing action (button, link, …)
  *
- * @cssprop --k3-banner-offset — total stacked height on `:root` (app bars · rails · sheets)
+ * @cssprop --k3-banner-offset — total stacked height on ':root' (app bars · rails · sheets)
  * @cssprop --k3-banner-z — stacking level (default 40)
- * @cssprop --k3-banner-container — strip fill (overridden by `color`)
- * @cssprop --k3-banner-on-container — strip ink (overridden by `color-on` / auto)
+ * @cssprop --k3-banner-container — strip fill (overridden by 'color')
+ * @cssprop --k3-banner-on-container — strip ink (overridden by 'color-on' / auto)
  */
 export class K3Banner extends K3Element {
   static override styles = [hostReset, bannerStyles];
@@ -62,7 +62,7 @@ export class K3Banner extends K3Element {
   @property({ reflect: true }) variant: BannerVariant = BannerSpecs.defaultVariant;
 
   /**
-   * `fixed` — viewport top + layout push · `static` — in-flow only (demos).
+   * 'fixed' — viewport top + layout push · 'static' — in-flow only (demos).
    * @default fixed
    */
   @property({ reflect: true }) position: BannerPosition = BannerSpecs.defaultPosition;
@@ -72,11 +72,11 @@ export class K3Banner extends K3Element {
 
   /**
    * Forced container fill (hex / CSS color) — bypasses theme variants.
-   * Pair with `color-on`, or leave empty for auto WCAG ink on `#rrggbb`.
+   * Pair with 'color-on', or leave empty for auto WCAG ink on '#rrggbb'.
    */
   @property({ reflect: true }) color: string | undefined;
 
-  /** Forced ink / icon / dismiss color when `color` is set. */
+  /** Forced ink / icon / dismiss color when 'color' is set. */
   @property({ attribute: 'color-on', reflect: true }) colorOn: string | undefined;
 
   /** Material Symbol ligature — empty hides default; omit for variant default. */
@@ -143,7 +143,7 @@ export class K3Banner extends K3Element {
     this.position = resolveBannerPosition(this.position);
   }
 
-  /** Apply / clear forced `color` + `color-on` onto container CSS vars. */
+  /** Apply / clear forced 'color' + 'color-on' onto container CSS vars. */
   private applyForcedColors(): void {
     const bg = (this.color ?? '').trim();
     const on = (this.colorOn ?? '').trim();
@@ -501,7 +501,7 @@ function parseMs(raw: string, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
-/** `#rgb` / `#rrggbb` — enough for {@link onColorFor} auto ink. */
+/** '#rgb' / '#rrggbb' — enough for {@link onColorFor} auto ink. */
 function isHexColor(raw: string): boolean {
   return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw.trim());
 }

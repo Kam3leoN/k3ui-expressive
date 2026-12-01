@@ -1,0 +1,11 @@
+dist
+node_modules
+vendor
+.temp
+coverage
+package-lock.json
+packages/k3ui/custom-elements.json
+packages/k3ui/ide
+packages/k3ui/playground/dist
+**/*.woff2
+**/*.svg

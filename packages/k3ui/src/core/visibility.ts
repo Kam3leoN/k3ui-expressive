@@ -1,12 +1,12 @@
 /**
  * Shared "is it worth animating?" signal for continuous animation loops.
  *
- * One `IntersectionObserver` for every subscriber (instead of one per
- * component instance) plus the page `visibilitychange` event. A loop that
+ * One 'IntersectionObserver' for every subscriber (instead of one per
+ * component instance) plus the page 'visibilitychange' event. A loop that
  * subscribes pauses while its element is off-screen or the tab is hidden and
  * resumes when both become true again.
  *
- * Environments without `IntersectionObserver` (SSR, jsdom) always report
+ * Environments without 'IntersectionObserver' (SSR, jsdom) always report
  * "on screen" — loops behave as before.
  */
 
@@ -15,7 +15,7 @@ type Listener = (active: boolean) => void;
 interface Entry {
   listeners: Set<Listener>;
   onScreen: boolean;
-  /** The observer reported at least once (before that, `onScreen` is a guess). */
+  /** The observer reported at least once (before that, 'onScreen' is a guess). */
   known: boolean;
 }
 
@@ -54,17 +54,17 @@ function ensureObserver(): IntersectionObserver | null {
   return observer;
 }
 
-/** True when `el` is subscribed, on screen and the page is visible. */
+/** True when 'el' is subscribed, on screen and the page is visible. */
 export function isActivelyVisible(el: Element): boolean {
   const entry = entries.get(el);
   return (entry?.onScreen ?? true) && pageVisible();
 }
 
 /**
- * Call `listener(active)` whenever `el` starts / stops being worth animating —
+ * Call 'listener(active)' whenever 'el' starts / stops being worth animating —
  * always once shortly after subscribing (the first observer report, or at
- * once without `IntersectionObserver`). Returns the unsubscribe function —
- * call it from `disconnectedCallback`.
+ * once without 'IntersectionObserver'). Returns the unsubscribe function —
+ * call it from 'disconnectedCallback'.
  */
 export function observeActiveVisibility(el: Element, listener: Listener): () => void {
   let entry = entries.get(el);

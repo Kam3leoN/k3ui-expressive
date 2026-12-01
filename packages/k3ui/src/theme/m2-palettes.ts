@@ -1,9 +1,9 @@
 /**
  * Material Design 2 reference palettes (static 50–900 + accents).
- * Exposed as `--k3-ref-palette-{name}-{tone}` — never overwritten by theme.apply.
+ * Exposed as '--k3-ref-palette-{name}-{tone}' — never overwritten by theme.apply.
  *
  * Use for intentional local accents while the app theme stays M3 dynamic:
- * `background: var(--k3-ref-palette-indigo-500);`
+ * 'background: var(--k3-ref-palette-indigo-500);'
  *
  * @see https://m2.material.io/design/color/the-color-system.html#tools-for-picking-colors
  */
@@ -360,7 +360,7 @@ export function m2PaletteHex(name: M2PaletteName, tone: M2Tone): string | undefi
   return M2_PALETTES[name][tone];
 }
 
-/** `var(--k3-ref-palette-…)` ready for inline style / CSS. */
+/** 'var(--k3-ref-palette-…)' ready for inline style / CSS. */
 export function m2PaletteVar(name: M2PaletteName, tone: M2Tone): string {
   return `var(${m2PaletteCssVar(name, tone)})`;
 }

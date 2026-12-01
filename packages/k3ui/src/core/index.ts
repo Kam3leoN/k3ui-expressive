@@ -1,5 +1,41 @@
-export { K3Element, type Density } from './k3-element.js';
-/* Interaction SFX engine → companion package `k3ux` (`getSoundFx`). */
+export {
+  K3Element,
+  FORWARDED_ARIA,
+  type Density,
+  type ForwardedAria,
+} from './k3-element.js';
+export {
+  TYPEAHEAD_RESET_MS,
+  TypeaheadBuffer,
+  elementTypeaheadLabel,
+  findTypeaheadMatch,
+  findTypeaheadIndex,
+  handleTypeaheadKeydown,
+  isTypeaheadKey,
+  typeaheadLabelFromElement,
+  type TypeaheadOptions,
+  type TypeaheadKeydownOptions,
+} from './typeahead.js';
+export {
+  forwardedAriaBindings,
+  readForwardedAria,
+  syncInternalsAriaFromHost,
+  type ForwardedAriaBindings,
+} from './aria-forward.js';
+export {
+  isNativeControlDisabled,
+  disabledLinkTabIndex,
+} from './disabled-interactive.js';
+export { forcedColorsInteractiveStyles } from './forced-colors-interactive.js';
+export {
+  INPUT_MASK_PRESETS,
+  formatMaskValue,
+  normalizeMaskPreset,
+  type InputMaskPreset,
+} from './input-mask.js';
+export { subscribeLocaleChange, type LocaleListener } from './locale-bus.js';
+export { observeResize } from './shared-resize-observer.js';
+/* Interaction SFX engine → companion package 'k3ux' ('getSoundFx'). */
 export { hasSlot, hasLightSlot, hasNamedSlot, slotHasContent } from './slots.js';
 export { LayerPortal } from './layer-portal.js';
 export {
@@ -64,108 +100,35 @@ export { stateLayerStyles } from './state-layer.js';
 export { focusRingStyles } from './focus-ring.js';
 export { selectionTargetStyles, selectionThumbStateStyles } from './selection-target.js';
 export { edgeScrollbarStyles } from './scrollbar.js';
-export { attachInternals, setFormValue } from './form-associated.js';
 export {
-  attachDrag,
-  setAxisTranslate,
-  animateAxisTranslate,
-  clearAxisTranslate,
-  shouldDismissDrag,
-  resolveDismissThresholdPx,
-  M3_DISMISS_POSITION_DP,
-  M3_DISMISS_VELOCITY,
-  type DragAxis,
-  type DragDetail,
-  type DragOptions,
-  type DragController,
-  type DragSettleMode,
-} from './drag.js';
+  attachInternals,
+  setFormValue,
+  runFormSubmitterAction,
+  scheduleFormSubmitterAction,
+  requestAssociatedFormSubmitOnEnter,
+  type FormSubmitterType,
+  type FormEnterSubmitOptions,
+} from './form-associated.js';
 export {
-  dnd,
-  attachSortable,
-  attachDraggable,
-  attachDroppable,
-  getActiveDndPayload,
-  type DndPayload,
-  type SortableOptions,
-  type SortableDetail,
-  type SortableReorderDetail,
-  type SortableController,
-  type DraggableOptions,
-  type DraggableController,
-  type DroppableOptions,
-  type DroppableDetail,
-  type DroppableController,
-} from './dnd.js';
+  isToggleControl,
+  ariaPressedAttr,
+  type ToggleA11yFlags,
+} from './toggle-a11y.js';
+/* Drag / DnD — import from './drag.js' / './dnd.js' (kept out of the lazy base). */
 export { haptic, type HapticNamed, type HapticPattern } from './haptic.js';
-export {
-  keyboard,
-  attachKeyboard,
-  bindChord,
-  bindChords,
-  normalizeKey,
-  parseChord,
-  matchChord,
-  chordId,
-  type KeyId,
-  type KeyboardPhase,
-  type KeyboardKeyDetail,
-  type KeyboardChordDetail,
-  type KeyboardController,
-  type AttachKeyboardOptions,
-  type BindChordOptions,
-} from './keyboard.js';
-export {
-  mouse,
-  attachMouse,
-  normalizeMouseButton,
-  buttonsFromBitfield,
-  type MouseButton,
-  type MousePhase,
-  type MousePoint,
-  type MouseDetail,
-  type MouseController,
-  type AttachMouseOptions,
-} from './mouse.js';
-export {
-  bindMediaHotkeys,
-  type MediaHotkeyHandlers,
-  type MediaHotkeyOptions,
-} from './media-hotkeys.js';
-export {
-  gestures,
-  detectGesture,
-  phase,
-  tap,
-  longPress,
-  swipe,
-  pan,
-  rotate,
-  scale,
-  repeat,
-  sequence,
-  defineGestureElements,
-  type GesturePhase,
-  type GestureDetail,
-  type GestureListener,
-  type GesturePhaseHandlers,
-  type GestureOptions,
-  type GestureController,
-  type GestureRecognizer,
-  type TapGestureDetail,
-  type LongPressGestureDetail,
-  type SwipeGestureDetail,
-  type PanGestureDetail,
-  type RotateGestureDetail,
-  type ScaleGestureDetail,
-  type RepeatGestureDetail,
-  type SequenceGestureDetail,
-  type SwipeDirection,
-} from './gestures/index.js';
+/* keyboard / mouse / gestures / media-hotkeys — import from their modules
+ * (kept out of the lazy base barrel). */
 
 /* Shared helpers (menus, overlays, pickers, chips, …) */
 export { isRtl } from './rtl.js';
 export { normalizeLabel } from './text.js';
+export {
+  highlightMatches,
+  highlightMatchesHtml,
+  highlightMatchesTemplate,
+  normForHighlight,
+  type HighlightSegment,
+} from './search-highlight.js';
 export { createMotionGate, type MotionGate } from './motion-gate.js';
 export { runWhenConnected, type ReconnectHost } from './reconnect.js';
 export {
@@ -224,10 +187,12 @@ export {
   type WhenTriggeredOptions,
 } from './lazy.js';
 export {
-  sanitizeHTML,
-  sanitizeHTMLDetailed,
-  sanitizeSVG,
-  type SanitizeOptions,
-  type SanitizeResult,
-  type SanitizeSVGOptions,
-} from './sanitize.js';
+  OVERLAY_SHOW_COMMANDS,
+  OVERLAY_HIDE_COMMANDS,
+  OVERLAY_TOGGLE_COMMANDS,
+  commandFromEvent,
+  attachOverlayInvokerCommands,
+  installInvokerCommandsPolyfill,
+  type InvokerOverlayHost,
+} from './invoker-commands.js';
+/* Sanitize — import from '../core/sanitize.js' (kept out of the lazy base). */

@@ -10,7 +10,7 @@ export type TimePickerMode = 'dial' | 'input' | 'auto';
 /** Dial layout only — keyboard always uses the vertical field layout. */
 export type TimePickerOrientation = 'vertical' | 'horizontal' | 'auto';
 
-/** Hour cycle. `auto` follows the active locale. */
+/** Hour cycle. 'auto' follows the active locale. */
 export type TimePickerFormat = '12' | '24' | 'auto';
 
 /** Which segment is being edited. */
@@ -39,7 +39,7 @@ export interface TimeDraft {
   second: number;
 }
 
-/** Payload for `k3-input` / `k3-change`. */
+/** Payload for 'k3-input' / 'k3-change'. */
 export interface TimePickerValueDetail {
   value: string;
   hour: number | null;

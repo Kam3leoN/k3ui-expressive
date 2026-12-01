@@ -13,7 +13,7 @@ import { rippleStyles } from './ripple.styles.js';
  * @see https://material-web.dev/components/ripple/
  * @see https://m3.material.io/foundations/interaction/states/state-layers
  *
- * Parent must be `position: relative` (and usually `overflow: hidden`).
+ * Parent must be 'position: relative' (and usually 'overflow: hidden').
  *
  * ```html
  * <button style="position:relative; overflow:hidden">
@@ -22,7 +22,7 @@ import { rippleStyles } from './ripple.styles.js';
  * </button>
  * ```
  *
- * Or attach to a control: `<k3-ripple for="btn"></k3-ripple>`
+ * Or attach to a control: '<k3-ripple for="btn"></k3-ripple>'
  */
 const PRESS_GROW_MS = 450;
 const MINIMUM_PRESS_MS = 225;
@@ -32,7 +32,7 @@ const SOFT_EDGE_MINIMUM_SIZE = 75;
 const SOFT_EDGE_CONTAINER_RATIO = 0.35;
 const TOUCH_DELAY_MS = 150;
 
-/** `K3UI.init({ interaction: { ripple: false } })` → `<html data-k3-ripple="off">`. */
+/** 'K3UI.init({ interaction: { ripple: false } })' → '<html data-k3-ripple="off">'. */
 function ripplesDisabledGlobally(): boolean {
   return typeof document !== 'undefined' && document.documentElement.dataset.k3Ripple === 'off';
 }

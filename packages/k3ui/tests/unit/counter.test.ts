@@ -85,6 +85,13 @@ describe('k3-counter', () => {
     expect(el.getValue()).toBe(0);
   });
 
+  it('declares form-associated API', () => {
+    const Ctor = customElements.get('k3-counter') as CustomElementConstructor & {
+      formAssociated?: boolean;
+    };
+    expect(Ctor?.formAssociated).toBe(true);
+  });
+
   it('disabled blocks interaction but setValue still works', async () => {
     const el = await mount(`<k3-counter value="3" min="0" max="9" disabled></k3-counter>`);
     const { inc, dec } = buttons(el);

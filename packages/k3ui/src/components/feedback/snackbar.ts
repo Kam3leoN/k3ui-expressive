@@ -31,9 +31,9 @@ import { SnackbarGoo, GOO_TIMING } from './snackbar-goo.js';
 export type SnackbarPosition = 'auto' | 'center' | 'start' | 'end';
 /** Screen edge the snackbar enters from and leaves through. */
 export type SnackbarEdge = 'bottom' | 'top';
-/** `expressive` (M3E icon button that stretches) · `standard` (M3 bar). */
+/** 'expressive' (M3E icon button that stretches) · 'standard' (M3 bar). */
 export type SnackbarMode = 'expressive' | 'standard';
-/** Color role of the container. `inverse` = M3 spec. */
+/** Color role of the container. 'inverse' = M3 spec. */
 export type SnackbarVariant = 'inverse' | 'emphasized' | 'tonal' | 'error';
 export type SnackbarDuration = 'short' | 'long' | 'indefinite' | number;
 
@@ -46,7 +46,7 @@ export const SNACKBAR_DURATION_MS = {
   indefinite: 0,
 } as const;
 
-/** Resolve duration token / ms → milliseconds (`0` = stay open). */
+/** Resolve duration token / ms → milliseconds ('0' = stay open). */
 export function resolveSnackbarDuration(
   duration: SnackbarDuration | undefined,
   hasAction: boolean,
@@ -126,10 +126,10 @@ const sleep = (ms: number): Promise<void> =>
 /**
  * M3 / M3E Snackbar — short process updates on a screen edge.
  *
- * `mode="expressive"` (default): an icon button rises from the edge, its icon
+ * 'mode="expressive"' (default): an icon button rises from the edge, its icon
  * (or a brand mark) scales in, then it stretches from the center into a full
- * radius pill. `mode="standard"`: the M3 bar slides in at full width.
- * Stack mode (`snackbarQueue.setStack(3)`): up to 3 visible in vertical
+ * radius pill. 'mode="standard"': the M3 bar slides in at full width.
+ * Stack mode ('snackbarQueue.setStack(3)'): up to 3 visible in vertical
  * perspective, the rest queued.
  *
  * @see https://m3.material.io/components/snackbar/overview
@@ -139,7 +139,7 @@ export class K3Snackbar extends K3Element {
   static override styles = [hostReset, stateLayerStyles, snackbarStyles];
 
   /**
-   * Auto-dismiss — `short` (4s) · `long` (10s) · `indefinite` / `0`.
+   * Auto-dismiss — 'short' (4s) · 'long' (10s) · 'indefinite' / '0'.
    * With an action and no duration set, defaults to indefinite.
    */
   @property({
@@ -153,13 +153,13 @@ export class K3Snackbar extends K3Element {
   /** Show built-in trailing close (after action). */
   @property({ type: Boolean, reflect: true }) dismissible = false;
 
-  /** Text action label (optional). Prefer slot `action` for custom controls. */
+  /** Text action label (optional). Prefer slot 'action' for custom controls. */
   @property({ type: String }) action = '';
 
   /** Accessible name for the dismiss control. */
   @property({ type: String, attribute: 'close-label' }) closeLabel = '';
 
-  /** Horizontal placement — default `center` (MDC). `start` / `end` opt-in. */
+  /** Horizontal placement — default 'center' (MDC). 'start' / 'end' opt-in. */
   @property({ type: String, reflect: true }) position: SnackbarPosition = 'center';
 
   /**
@@ -168,33 +168,33 @@ export class K3Snackbar extends K3Element {
    */
   @property({ type: Boolean, reflect: true }) stacked = false;
 
-  /** Queue behavior when `show()` is called — `queue` · `replace` · `bypass`. */
+  /** Queue behavior when 'show()' is called — 'queue' · 'replace' · 'bypass'. */
   @property({ type: String, attribute: 'queue-behavior', reflect: true })
   queueBehavior: SnackbarQueueBehavior = 'queue';
 
   /** Nudge above FAB / bottom bar when open (default on). */
   @property({ type: Boolean, attribute: 'chrome-inset' }) chromeInset = true;
 
-  /** `expressive` (default) · `standard`. `data-k3-motion="standard"` forces standard. */
+  /** 'expressive' (default) · 'standard'. 'data-k3-motion="standard"' forces standard. */
   @property({ type: String, reflect: true }) mode: SnackbarMode = 'expressive';
 
-  /** Container color role — `inverse` (M3) · `emphasized` · `tonal` · `error`. */
+  /** Container color role — 'inverse' (M3) · 'emphasized' · 'tonal' · 'error'. */
   @property({ type: String, reflect: true }) variant: SnackbarVariant = 'inverse';
 
-  /** Edge it enters from and leaves through — `bottom` (default) · `top`. */
+  /** Edge it enters from and leaves through — 'bottom' (default) · 'top'. */
   @property({ type: String, reflect: true }) edge: SnackbarEdge = 'bottom';
 
   /**
    * Leading Material Symbol. Names in SNACKBAR_ICONS render as SVG (pixel
    * centered on iOS); others use the ligature font. Expressive falls back to
-   * `check_circle` when nothing else is set.
+   * 'check_circle' when nothing else is set.
    */
   @property({ type: String }) icon = '';
 
-  /** Custom leading SVG path (viewBox `0 -960 960 960`). Wins over `icon`. */
+  /** Custom leading SVG path (viewBox '0 -960 960 960'). Wins over 'icon'. */
   @property({ type: String, attribute: 'icon-path' }) iconPath = '';
 
-  /** Round image (avatar, cover…) instead of the icon. Wins over `icon`. */
+  /** Round image (avatar, cover…) instead of the icon. Wins over 'icon'. */
   @property({ type: String }) avatar = '';
 
   /**
@@ -216,7 +216,7 @@ export class K3Snackbar extends K3Element {
    */
   @property({ type: Boolean, reflect: true }) loading = false;
 
-  /** Stack depth set by the queue (0 = front). `null` = standalone. */
+  /** Stack depth set by the queue (0 = front). 'null' = standalone. */
   @property({ attribute: false }) stackDepth: number | null = null;
 
   /** Set by the queue: others wait behind → close slides out instead of collapsing. */
@@ -457,6 +457,7 @@ export class K3Snackbar extends K3Element {
   private async playEnter(): Promise<void> {
     this.reduced = prefersReducedMotion();
     this.toggleAttribute('data-reduce', this.reduced);
+    this.toggleAttribute('data-fluid-scheme', isFluidMotionScheme());
     this.effMode = this.mode === 'expressive' && allowsExpressiveMotion() ? 'expressive' : 'standard';
     this.enterBehind = (this.stackDepth ?? 0) > 0;
     this.exitKind = null;

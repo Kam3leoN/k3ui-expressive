@@ -1,6 +1,6 @@
 /**
- * Popover top-layer helpers for `k3-time-picker`.
- * UA uses `display:none !important` until `:popover-open`.
+ * Popover top-layer helpers for 'k3-time-picker'.
+ * UA uses 'display:none !important' until ':popover-open'.
  */
 
 type PopoverHost = HTMLElement & {

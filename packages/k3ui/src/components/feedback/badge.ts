@@ -5,8 +5,8 @@ import { hostReset } from '../_shared.js';
 import { badgeStyles } from './badge.styles.js';
 
 /**
- * Corner of the anchor — logical (`*-start` / `*-end`, RTL-aware)
- * or physical (`*-left` / `*-right`).
+ * Corner of the anchor — logical ('*-start' / '*-end', RTL-aware)
+ * or physical ('*-left' / '*-right').
  */
 export type BadgePosition =
   | 'top-end'
@@ -18,10 +18,10 @@ export type BadgePosition =
   | 'bottom-right'
   | 'bottom-left';
 
-/** Cap numeric labels (M3 max 4 characters including `+`). */
+/** Cap numeric labels (M3 max 4 characters including '+'). */
 export const BADGE_DEFAULT_MAX = 999;
 
-/** Format count / label for a large badge — numbers above `max` → `{max}+`. */
+/** Format count / label for a large badge — numbers above 'max' → '{max}+'. */
 export function formatBadgeLabel(value: string | number, max = BADGE_DEFAULT_MAX): string {
   const raw = String(value ?? '').trim();
   if (!raw) return '';
@@ -50,18 +50,18 @@ export function formatBadgeLabel(value: string | number, max = BADGE_DEFAULT_MAX
 export class K3Badge extends K3Element {
   static override styles = [hostReset, badgeStyles];
 
-  /** Count or short label (large badge). Ignored when `dot`. */
+  /** Count or short label (large badge). Ignored when 'dot'. */
   @property() value = '';
-  /** Above this number → `{max}+`. Default 999. */
+  /** Above this number → '{max}+'. Default 999. */
   @property({ type: Number }) max = BADGE_DEFAULT_MAX;
   /** Small 6dp notification dot (no label). */
   @property({ type: Boolean, reflect: true }) dot = false;
   /**
    * Corner on the anchor.
-   * Logical default `top-end` (M3 upper trailing). Physical `*-left`/`*-right` ignore RTL.
+   * Logical default 'top-end' (M3 upper trailing). Physical '*-left'/'*-right' ignore RTL.
    */
   @property({ reflect: true }) position: BadgePosition = 'top-end';
-  /** Show large badge when value is `0` (hidden by default). */
+  /** Show large badge when value is '0' (hidden by default). */
   @property({ type: Boolean, attribute: 'show-zero' }) showZero = false;
 
   private get label(): string {

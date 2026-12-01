@@ -24,7 +24,7 @@ import { shapeChipStyles } from './shape-chip.styles.js';
  * Shape Chip — informative pill + Material shape on leading or trailing edge.
  *
  * Custom K3ui **Actions** control — not an M3 Chip / Input. Default is static
- * (legend / label). Pass `toggle` only when selection is needed.
+ * (legend / label). Pass 'toggle' only when selection is needed.
  *
  * Sizes xs→xl match the Buttons height ladder; shape/icon scale with the pill.
  *
@@ -38,7 +38,7 @@ import { shapeChipStyles } from './shape-chip.styles.js';
  * </k3-shape-chip>
  * ```
  *
- * Tokens: `--k3-shape-chip-color` · `--k3-shape-chip-shape` · `--k3-shape-chip-pill-h`
+ * Tokens: '--k3-shape-chip-color' · '--k3-shape-chip-shape' · '--k3-shape-chip-pill-h'
  */
 export class K3ShapeChip extends K3Element {
   static override styles = [
@@ -60,7 +60,7 @@ export class K3ShapeChip extends K3Element {
   @property({ reflect: true })
   placement: ShapeChipPlacement = 'leading';
 
-  /** Selected visual — only meaningful with `toggle`. */
+  /** Selected visual — only meaningful with 'toggle'. */
   @property({ type: Boolean, reflect: true }) selected = false;
 
   /** Opt-in interactive toggle (default: static / informative). */

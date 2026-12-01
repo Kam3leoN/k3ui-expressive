@@ -2,7 +2,7 @@ import { css, unsafeCSS } from 'lit';
 import { BubbleSpecs } from './bubble.specs.js';
 
 /**
- * Styles for `k3-bubble` — v1 bubble layout + M3 tokens.
+ * Styles for 'k3-bubble' — v1 bubble layout + M3 tokens.
  */
 export const bubbleStyles = css`
   :host {

@@ -8,8 +8,8 @@ const iconEasing = unsafeCSS(FabRailSpecs.iconPlusEasing);
 const pressRadius = unsafeCSS(FabRailSpecs.pressRadius);
 
 /**
- * Styles for `k3-fab-rail`.
- * Host = trigger footprint · actions absolute with `--x` / `--y` / stagger delays.
+ * Styles for 'k3-fab-rail'.
+ * Host = trigger footprint · actions absolute with '--x' / '--y' / stagger delays.
  */
 export const fabRailStyles = css`
   :host {

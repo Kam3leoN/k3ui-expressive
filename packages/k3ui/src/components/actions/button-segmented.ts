@@ -2,7 +2,7 @@ import { html, nothing, type PropertyValues } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { K3Element, haptic } from '../../core/index.js';
+import { K3Element, attachInternals, haptic, setFormValue } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import {
   ButtonSegmentedSpecs,
@@ -23,14 +23,19 @@ export {
 } from './button-segmented.specs.js';
 
 /**
- * M3 Expressive segmented button — JSON `segments`, optional multi-select + check mark.
+ * M3 Expressive segmented button — JSON 'segments', optional multi-select + check mark.
  *
- * @fires k3-change — `{ indices, values }` after user selection
+ * @fires k3-change — '{ indices, values }' after user selection
  *
  * @see ./button-segmented.specs.ts
  */
 export class K3ButtonSegmented extends K3Element {
+  static formAssociated = true;
   static override styles = [hostReset, buttonSegmentedStyles];
+
+  internals = attachInternals(this);
+
+  @property({ reflect: true }) name = '';
 
   @property({
     attribute: 'segments',
@@ -60,7 +65,7 @@ export class K3ButtonSegmented extends K3Element {
   })
   selectedIndices: number[] = [...ButtonSegmentedSpecs.defaultSelectedIndices];
 
-  /** Initial selection when `selected-indices` is omitted (v1 `default-selected`). */
+  /** Initial selection when 'selected-indices' is omitted (v1 'default-selected'). */
   @property({
     attribute: 'default-selected',
     converter: {
@@ -79,11 +84,16 @@ export class K3ButtonSegmented extends K3Element {
     super.connectedCallback();
     this._selected = this.resolveInitialSelection();
     this.syncHostRole();
+    const values = this.selectedValues();
+    setFormValue(
+      this.internals,
+      this.multiSelect ? values.join(',') : (values[0] ?? null),
+    );
   }
 
   override willUpdate(changed: PropertyValues): void {
     super.willUpdate(changed);
-    /* External `selectedIndices` writes (property or attribute) drive the selection */
+    /* External 'selectedIndices' writes (property or attribute) drive the selection */
     if (changed.has('selectedIndices') && changed.get('selectedIndices') !== undefined) {
       let next = clampSelectedIndices(this.selectedIndices, this.segments.length);
       if (!this.multiSelect) next = next.slice(0, 1);
@@ -116,7 +126,7 @@ export class K3ButtonSegmented extends K3Element {
   }
 
   /**
-   * Programmatic selection — does not emit `k3-change`.
+   * Programmatic selection — does not emit 'k3-change'.
    * @param indices - Segment indices to select
    */
   setSelectedIndices(indices: number[]): void {
@@ -155,7 +165,23 @@ export class K3ButtonSegmented extends K3Element {
   private emitChange(): void {
     const indices = this.getSelectedIndices();
     this.selectedIndices = [...indices];
-    this.emit('k3-change', { indices, values: this.selectedValues() });
+    const values = this.selectedValues();
+    setFormValue(
+      this.internals,
+      this.multiSelect ? values.join(',') : (values[0] ?? null),
+    );
+    this.emit('k3-change', { indices, values });
+  }
+
+  formResetCallback(): void {
+    this._selected = this.resolveInitialSelection();
+    this.selectedIndices = [...this._selected];
+    const values = this.selectedValues();
+    setFormValue(
+      this.internals,
+      this.multiSelect ? values.join(',') : (values[0] ?? null),
+    );
+    this.requestUpdate();
   }
 
   private toggle(index: number): void {

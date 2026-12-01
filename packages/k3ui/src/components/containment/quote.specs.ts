@@ -1,5 +1,5 @@
 /**
- * Specs for `k3-quote` — tilted testimonial card (author | citation split).
+ * Specs for 'k3-quote' — tilted testimonial card (author | citation split).
  */
 
 export type QuoteLayout = 'author-start' | 'author-end';

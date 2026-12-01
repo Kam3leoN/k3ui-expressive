@@ -2,7 +2,7 @@ import { resolveCssLengthPx, rootRemPx } from '../../core/css-length.js';
 
 /**
  * Compute bottom inset (px) so the snackbar sits above FAB / bottom bar.
- * Returns `null` when the CSS default (`1rem` / safe-area) should apply.
+ * Returns 'null' when the CSS default ('1rem' / safe-area) should apply.
  */
 export function computeChromeInsetBottomPx(enabled: boolean): number | null {
   if (!enabled || typeof document === 'undefined') return null;
@@ -34,7 +34,7 @@ export function computeChromeInsetBottomPx(enabled: boolean): number | null {
   return bottom > base + 0.5 ? Math.round(bottom) : null;
 }
 
-/** Apply or clear `--k3-snackbar-inset-bottom` on a host. */
+/** Apply or clear '--k3-snackbar-inset-bottom' on a host. */
 export function applyChromeInset(host: HTMLElement, enabled: boolean): void {
   const px = computeChromeInsetBottomPx(enabled);
   if (px == null) {

@@ -118,4 +118,49 @@
   --k3-sys-state-focus-opacity: 0.12;
   --k3-sys-state-pressed-opacity: 0.12;
   --k3-sys-state-dragged-opacity: 0.16;
+
+  /* Status chip tone defaults (light) — overridden by data-k3-color-mode */
+  --k3-status-tone-success: #2fc77f;
+  --k3-status-tone-error: #ff6b85;
+  --k3-status-tone-warning: #f5a524;
+  --k3-status-tone-info: #4c8dff;
+  --k3-status-tone-neutral: #8a94a6;
+  --k3-status-tone-text-tint: #000;
+  --k3-status-tone-text-shift: 6%;
+  --k3-status-tone-bg-amount: 12%;
+}
+
+:root[data-k3-color-mode='dark'] {
+  --k3-status-tone-success: var(--k3-status-success-dark, #34d68a);
+  --k3-status-tone-error: var(--k3-status-error-dark, #ff7a91);
+  --k3-status-tone-warning: var(--k3-status-warning-dark, #ffb547);
+  --k3-status-tone-info: var(--k3-status-info-dark, #6aa1ff);
+  --k3-status-tone-neutral: var(--k3-status-neutral-dark, #9aa3b5);
+  --k3-status-tone-text-tint: #fff;
+  --k3-status-tone-text-shift: 28%;
+  --k3-status-tone-bg-amount: 16%;
+}
+
+:root[data-k3-color-mode='light'] {
+  --k3-status-tone-success: var(--k3-status-success, #2fc77f);
+  --k3-status-tone-error: var(--k3-status-error, #ff6b85);
+  --k3-status-tone-warning: var(--k3-status-warning, #f5a524);
+  --k3-status-tone-info: var(--k3-status-info, #4c8dff);
+  --k3-status-tone-neutral: var(--k3-status-neutral, #8a94a6);
+  --k3-status-tone-text-tint: #000;
+  --k3-status-tone-text-shift: 6%;
+  --k3-status-tone-bg-amount: 12%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-k3-color-mode='light']) {
+    --k3-status-tone-success: var(--k3-status-success-dark, #34d68a);
+    --k3-status-tone-error: var(--k3-status-error-dark, #ff7a91);
+    --k3-status-tone-warning: var(--k3-status-warning-dark, #ffb547);
+    --k3-status-tone-info: var(--k3-status-info-dark, #6aa1ff);
+    --k3-status-tone-neutral: var(--k3-status-neutral-dark, #9aa3b5);
+    --k3-status-tone-text-tint: #fff;
+    --k3-status-tone-text-shift: 28%;
+    --k3-status-tone-bg-amount: 16%;
+  }
 }

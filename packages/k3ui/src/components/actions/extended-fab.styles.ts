@@ -3,7 +3,7 @@ import { css, type CSSResultGroup } from 'lit';
 /**
  * k3-extended-fab styles — M3 Expressive.
  *
- * Nav-rail morph (`data-rail-collapsed`): host width springs; label stays put;
+ * Nav-rail morph ('data-rail-collapsed'): host width springs; label stays put;
  * overflow:hidden on the host is the reveal (no max-width/opacity text shift).
  */
 export const extendedFabStyles: CSSResultGroup = css`

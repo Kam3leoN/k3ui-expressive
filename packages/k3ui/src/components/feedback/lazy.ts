@@ -22,14 +22,14 @@ const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms)
 /**
  * Lazy region — loads its content when needed and shows a placeholder until then.
  *
- * - **When** — `trigger`: `visible` (default, with `root-margin`) · `idle` ·
- *   `interaction` · `eager` · `manual` (call `load()`).
+ * - **When** — 'trigger': 'visible' (default, with 'root-margin') · 'idle' ·
+ *   'interaction' · 'eager' · 'manual' (call 'load()').
  * - **What** — every k3 element inside that is not defined yet is registered
- *   (with what it renders), then the optional `loader` promise is awaited.
- * - **Meanwhile** — `fallback="skeleton"` wraps the real content in
- *   `k3-skeleton` (same box, no layout shift); `indicator` shows
- *   `k3-loading-indicator` only for loads longer than 150 ms and keeps it
- *   300 ms; a `slot="fallback"` child replaces both.
+ *   (with what it renders), then the optional 'loader' promise is awaited.
+ * - **Meanwhile** — 'fallback="skeleton"' wraps the real content in
+ *   'k3-skeleton' (same box, no layout shift); 'indicator' shows
+ *   'k3-loading-indicator' only for loads longer than 150 ms and keeps it
+ *   300 ms; a 'slot="fallback"' child replaces both.
  *
  * ```html
  * <k3-lazy>
@@ -40,9 +40,9 @@ const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms)
  * @slot - Content revealed once ready
  * @slot fallback - Custom placeholder (replaces skeleton / indicator)
  * @slot error - Custom error message (default: text + Retry)
- * @fires k3-load-start - `{ source: 'auto' | 'api' }`
- * @fires k3-load-end - `{ ok, tags }` — tags registered for this region
- * @fires k3-error - `{ error }` when the loader or a registration fails
+ * @fires k3-load-start - '{ source: 'auto' | 'api' }'
+ * @fires k3-load-end - '{ ok, tags }' — tags registered for this region
+ * @fires k3-error - '{ error }' when the loader or a registration fails
  * @csspart skeleton - Default skeleton wrapper
  * @csspart content - Content wrapper (indicator / custom fallback modes)
  * @csspart fallback - Placeholder layer
@@ -55,7 +55,7 @@ export class K3Lazy extends K3Element {
 
   /** When loading starts. */
   @property({ reflect: true }) trigger: LazyTrigger = LazySpecs.defaultTrigger;
-  /** Grows the viewport for `trigger="visible"` (CSS margin syntax). */
+  /** Grows the viewport for 'trigger="visible"' (CSS margin syntax). */
   @property({ attribute: 'root-margin' }) rootMargin: string = LazySpecs.defaultRootMargin;
   /** Placeholder while not ready. */
   @property({ reflect: true }) fallback: LazyFallback = LazySpecs.defaultFallback;
@@ -146,7 +146,7 @@ export class K3Lazy extends K3Element {
     }
   }
 
-  /** Wait for the trigger (except `manual`), then load. */
+  /** Wait for the trigger (except 'manual'), then load. */
   private arm(): void {
     if (this.state !== 'idle' || this.trigger === 'manual' || !this.isConnected) return;
     this.waiting?.abort();

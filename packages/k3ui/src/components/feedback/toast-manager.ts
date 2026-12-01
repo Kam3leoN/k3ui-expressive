@@ -20,7 +20,7 @@ export interface ToastOptions {
   /** Picks the icon and its color. Omit for a plain toast. */
   type?: ToastType;
   action?: ToastAction;
-  /** ms before auto-dismiss; `0` keeps it open. Defaults to the host timeout. */
+  /** ms before auto-dismiss; '0' keeps it open. Defaults to the host timeout. */
   timeout?: number;
 }
 
@@ -30,7 +30,7 @@ export interface ToastRecord {
   description: string;
   type?: ToastType;
   action?: ToastAction;
-  /** Resolved timeout for this toast (`0` = indefinite). */
+  /** Resolved timeout for this toast ('0' = indefinite). */
   timeout: number;
   createdAt: number;
 }
@@ -57,8 +57,8 @@ function nextId(): string {
 
 /**
  * Global toast store — host CE subscribes and paints the stack.
- * Max visible = `limit` (default 3); older entries stay queued behind
- * (`data-limited`) until a slot frees.
+ * Max visible = 'limit' (default 3); older entries stay queued behind
+ * ('data-limited') until a slot frees.
  */
 export class ToastManager {
   private items: ToastRecord[] = [];
@@ -153,7 +153,7 @@ export class ToastManager {
     this.emit();
   }
 
-  /** Close one toast, or all when `id` is omitted. */
+  /** Close one toast, or all when 'id' is omitted. */
   dismiss(id?: string): void {
     if (id == null) {
       if (!this.items.length) return;
@@ -178,7 +178,7 @@ export class ToastManager {
   error = this.typed('error');
 
   /**
-   * Loading toast that becomes success / error when `promise` settles.
+   * Loading toast that becomes success / error when 'promise' settles.
    * Returns the toast id (stable across the transition).
    */
   promise<T>(
@@ -218,7 +218,7 @@ export class ToastManager {
 
 export const toastManager = new ToastManager();
 
-/** Public imperative API (Expressive `useToast()` surface). */
+/** Public imperative API (Expressive 'useToast()' surface). */
 export const toast = {
   show: (options: ToastOptions) => toastManager.show(options),
   info: (title: string, options?: Shorthand) => toastManager.info(title, options),

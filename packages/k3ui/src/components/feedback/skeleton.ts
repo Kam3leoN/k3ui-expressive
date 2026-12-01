@@ -15,16 +15,16 @@ export type SkeletonAnimation = 'pulse' | 'wave' | 'none';
 
 /**
  * Skeleton shape — M3E parity.
- * - `auto` → rounded (or first slotted child’s border-radius when present)
- * - `circular` · `rounded` · `square`
+ * - 'auto' → rounded (or first slotted child’s border-radius when present)
+ * - 'circular' · 'rounded' · 'square'
  */
 export type SkeletonShape = 'circular' | 'rounded' | 'square' | 'auto';
 
 /**
  * Material 3 skeleton — loading placeholder that preserves layout.
  *
- * Mirrors [`m3e-skeleton`](https://github.com/matraic/m3e/tree/main/packages/web/src/skeleton):
- * `animation` · `shape` · `loaded` + default slot for content to mimic.
+ * Mirrors ['m3e-skeleton'](https://github.com/matraic/m3e/tree/main/packages/web/src/skeleton):
+ * 'animation' · 'shape' · 'loaded' + default slot for content to mimic.
  *
  * Standalone bone (no slot):
  * ```html

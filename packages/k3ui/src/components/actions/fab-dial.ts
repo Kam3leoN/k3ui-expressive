@@ -70,11 +70,11 @@ function parseItemsAttr(value: string | null): FabDialItem[] {
 /**
  * Material-style FAB speed dial — radial flower fan.
  *
- * - Host footprint = trigger only; actions overlay with `--x` / `--y`
+ * - Host footprint = trigger only; actions overlay with '--x' / '--y'
  * - Max 4 flower actions
  * - Scrim + Escape + outside click dismiss
- * - `haptic.light` on open / close
- * - Linear / vertical stacks → `k3-fab-rail`
+ * - 'haptic.light' on open / close
+ * - Linear / vertical stacks → 'k3-fab-rail'
  *
  * @see ./fab-dial.specs.ts
  */
@@ -96,8 +96,8 @@ export class K3FabDial extends K3Element {
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   /**
-   * Actions — prefer property array; JSON also accepted via `items` attribute.
-   * When empty, slotted `k3-fab-dial-item` children are collected.
+   * Actions — prefer property array; JSON also accepted via 'items' attribute.
+   * When empty, slotted 'k3-fab-dial-item' children are collected.
    */
   @property({
     type: Array,

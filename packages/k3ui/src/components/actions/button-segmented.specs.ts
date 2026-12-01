@@ -1,5 +1,5 @@
 /**
- * Specs for `k3-button-segmented` — M3 Expressive segmented control.
+ * Specs for 'k3-button-segmented' — M3 Expressive segmented control.
  */
 
 export type ButtonSegmentedShape = 'rounded' | 'square';

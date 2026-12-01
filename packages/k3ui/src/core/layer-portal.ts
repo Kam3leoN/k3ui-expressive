@@ -1,5 +1,5 @@
 /**
- * Reparent a host to `document.body` while open, then restore its light-DOM home.
+ * Reparent a host to 'document.body' while open, then restore its light-DOM home.
  * Shared by snackbar · dialog · sheet (escape shell overflow / stacking).
  */
 export class LayerPortal {
@@ -7,7 +7,7 @@ export class LayerPortal {
   private homeNext: ChildNode | null = null;
   private elevating = false;
 
-  /** True while `appendChild` runs — skip home clear in disconnectedCallback. */
+  /** True while 'appendChild' runs — skip home clear in disconnectedCallback. */
   get isElevating(): boolean {
     return this.elevating;
   }

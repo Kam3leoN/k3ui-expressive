@@ -1,10 +1,10 @@
 /**
- * Spécifications `k3-lazy` — région chargée à la demande, avec squelette ou
+ * Spécifications 'k3-lazy' — région chargée à la demande, avec squelette ou
  * indicateur de chargement pendant l’attente (M3 Expressive).
  */
 import type { LazyTrigger } from '../../core/lazy.js';
 
-/** skeleton (default) · indicator · none — a `slot="fallback"` child overrides both */
+/** skeleton (default) · indicator · none — a 'slot="fallback"' child overrides both */
 export type LazyFallback = 'skeleton' | 'indicator' | 'none';
 
 /** idle → loading → ready | error */

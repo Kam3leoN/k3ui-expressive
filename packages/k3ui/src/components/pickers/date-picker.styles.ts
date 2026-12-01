@@ -3,8 +3,8 @@ import { enterScaleYPopover } from '../../motion/enter.js';
 
 /**
  * M3 / M3E date picker — docked popover or modal.
- * Open enter = same FastSpatial scaleY spring as menus / dialogs (`enterScaleYPopover`).
- * Docked: origin top (flip → bottom). Modal: center, like `enterDialogMotion`.
+ * Open enter = same FastSpatial scaleY spring as menus / dialogs ('enterScaleYPopover').
+ * Docked: origin top (flip → bottom). Modal: center, like 'enterDialogMotion'.
  *
  * @see https://m3.material.io/components/date-pickers/specs
  * @see https://matraic.github.io/m3e/components/datepicker.html

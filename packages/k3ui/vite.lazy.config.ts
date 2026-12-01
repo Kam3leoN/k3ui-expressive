@@ -194,6 +194,8 @@ export default defineConfig({
     },
     assetsInlineLimit: 0,
     rollupOptions: {
+      /* Lit is a peer — keep it out of the lazy base (m3e-style tree-shake). */
+      external: ['lit', 'lit/decorators.js', /^lit\//],
       output: {
         chunkFileNames: 'chunks/[name]-[hash].js',
         manualChunks: (id, { getModuleInfo }) => chunkOf(id, getModuleInfo),

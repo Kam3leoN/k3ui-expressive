@@ -108,7 +108,7 @@ export class K3Tooltip extends K3Element {
         z-index: var(--k3-tooltip-elevate-z, 50);
       }
       :host(:dir(rtl)),
-      :host-context([dir='rtl']) {
+      :host([dir='rtl']) {
         --k3-tooltip-inline-sign: -1;
       }
 
@@ -321,11 +321,11 @@ export class K3Tooltip extends K3Element {
         --k3-tooltip-ay: 0;
       }
       :host(:dir(rtl))[position='start'] .tip,
-      :host-context([dir='rtl'])[position='start'] .tip {
+      :host([dir='rtl'])[position='start'] .tip {
         --k3-tooltip-ox: 0%;
       }
       :host(:dir(rtl))[position='end'] .tip,
-      :host-context([dir='rtl'])[position='end'] .tip {
+      :host([dir='rtl'])[position='end'] .tip {
         --k3-tooltip-ox: 100%;
       }
 
@@ -377,14 +377,14 @@ export class K3Tooltip extends K3Element {
       /* RTL mirrors start/end attachment corners */
       :host(:dir(rtl))[position='top-start'] .tip,
       :host(:dir(rtl))[position='bottom-start'] .tip,
-      :host-context([dir='rtl'])[position='top-start'] .tip,
-      :host-context([dir='rtl'])[position='bottom-start'] .tip {
+      :host([dir='rtl'])[position='top-start'] .tip,
+      :host([dir='rtl'])[position='bottom-start'] .tip {
         --k3-tooltip-ox: 100%;
       }
       :host(:dir(rtl))[position='top-end'] .tip,
       :host(:dir(rtl))[position='bottom-end'] .tip,
-      :host-context([dir='rtl'])[position='top-end'] .tip,
-      :host-context([dir='rtl'])[position='bottom-end'] .tip {
+      :host([dir='rtl'])[position='top-end'] .tip,
+      :host([dir='rtl'])[position='bottom-end'] .tip {
         --k3-tooltip-ox: 0%;
       }
 
@@ -425,15 +425,15 @@ export class K3Tooltip extends K3Element {
     `,
   ];
 
-  /** Plain label · rich supporting text when no `content` slot. */
+  /** Plain label · rich supporting text when no 'content' slot. */
   @property() content = '';
   /** Rich tooltip subhead / title. */
   @property() headline = '';
-  /** `plain` (default) · `rich` (header + body + actions). */
+  /** 'plain' (default) · 'rich' (header + body + actions). */
   @property({ reflect: true }) variant: TooltipVariant = 'plain';
   /**
-   * Side of the anchor — physical (`top`/`bottom`/`left`/`right`),
-   * logical (`start`/`end`), or corners (`top-start`…).
+   * Side of the anchor — physical ('top'/'bottom'/'left'/'right'),
+   * logical ('start'/'end'), or corners ('top-start'…).
    */
   @property({ reflect: true }) position: TooltipPosition = 'top';
 
@@ -446,7 +446,7 @@ export class K3Tooltip extends K3Element {
   /** Guards overlapping show() while the enter paint settles. */
   private _opening = false;
   /**
-   * Pointer/focus intent — separate from painted `open`.
+   * Pointer/focus intent — separate from painted 'open'.
    * Fixes sticky tip when mouseleave races an in-flight show() (nav-rail).
    */
   private _wantOpen = false;

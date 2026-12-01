@@ -17,7 +17,13 @@ describe('registry graph (build scripts)', () => {
   });
 
   it('resolves dependencies transitively, in catalog order', () => {
-    expect(closure(['k3-select'])).toEqual(['k3-text-field', 'k3-select', 'k3-menu', 'k3-menu-item']);
+    expect(closure(['k3-select'])).toEqual([
+      'k3-text-field',
+      'k3-select',
+      'k3-menu',
+      'k3-menu-item',
+      'k3-menu-group',
+    ]);
     /* date-picker → button → ripple, icon-button → ripple, calendar… */
     const picker = closure(['date-picker']);
     for (const tag of ['k3-date-picker', 'k3-calendar', 'k3-button', 'k3-ripple', 'k3-text-field']) {
@@ -62,8 +68,15 @@ describe('custom pack builder', () => {
   it('reports the children added to a selection', () => {
     const pack = resolvePack(['select', 'k3-select', 'dialog']);
     expect(pack.requested).toEqual(['k3-select', 'k3-dialog']);
-    expect(pack.added.sort()).toEqual(['k3-button', 'k3-menu', 'k3-menu-item', 'k3-ripple', 'k3-text-field']);
-    expect(pack.tags).toHaveLength(7);
+    expect(pack.added.sort()).toEqual([
+      'k3-button',
+      'k3-menu',
+      'k3-menu-group',
+      'k3-menu-item',
+      'k3-ripple',
+      'k3-text-field',
+    ]);
+    expect(pack.tags).toHaveLength(8);
   });
 
   it('filterCatalog keeps every tag but only the selected loaders', () => {

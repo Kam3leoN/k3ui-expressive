@@ -5,7 +5,7 @@ import { enterScaleY } from '../../motion/enter.js';
  * M3E Toolbar styles — docked / floating · standard / vibrant · H/V.
  *
  * Tokens live as host CSS vars so layout variants can override gaps/pads.
- * Expand panel (`slot=expand`) uses the same scaleY enter as menus.
+ * Expand panel ('slot=expand') uses the same scaleY enter as menus.
  */
 export const toolbarStyles: CSSResultGroup = [
   /* Bottom origin — strip grows upward (toolbars sit at screen bottom). */

@@ -1,5 +1,5 @@
 /**
- * Haptic feedback — `navigator.vibrate` with named patterns.
+ * Haptic feedback — 'navigator.vibrate' with named patterns.
  * Safe no-op when unsupported (desktop / iOS Safari) or disabled.
  *
  * ```ts

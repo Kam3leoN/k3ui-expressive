@@ -31,7 +31,7 @@ function parseItemsAttr(value: string | null): string[] {
 /**
  * A–Z index strip — counts optional, horizontal or vertical.
  *
- * @fires k3-select - `{ letter }`
+ * @fires k3-select - '{ letter }'
  */
 export class K3PaginationAlpha extends K3Element {
   static override styles = [hostReset, paginationAlphaStyles];

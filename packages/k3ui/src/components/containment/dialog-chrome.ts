@@ -1,6 +1,6 @@
 /**
  * Derive footer / close chrome for basic vs fullscreen (M3 Adaptive).
- * Shared by `syncSlots` and `render` so the two stay in lockstep.
+ * Shared by 'syncSlots' and 'render' so the two stay in lockstep.
  */
 export interface DialogFooterChrome {
   headerInFooter: boolean;

@@ -13,7 +13,7 @@ import {
 export interface VerticalDockResult {
   top: number;
   above: boolean;
-  /** Cap panel height; `null` clears maxHeight. */
+  /** Cap panel height; 'null' clears maxHeight. */
   maxHeight: number | null;
 }
 
@@ -32,7 +32,7 @@ export interface VerticalDockOpts {
 
 /**
  * Vertical dock — keep the panel glued to the trigger.
- * Cap `maxHeight` on overflow instead of clamping `top` alone.
+ * Cap 'maxHeight' on overflow instead of clamping 'top' alone.
  */
 export function placeVerticalDocked(
   tr: DOMRectReadOnly,
@@ -74,7 +74,7 @@ export function placeVerticalDocked(
   return { top: Math.round(top), above: false, maxHeight: null };
 }
 
-/** Apply vertical dock result onto a panel (`top` + optional `maxHeight`). */
+/** Apply vertical dock result onto a panel ('top' + optional 'maxHeight'). */
 export function applyVerticalDockStyles(
   panel: HTMLElement,
   result: VerticalDockResult,
@@ -88,7 +88,7 @@ export function applyVerticalDockStyles(
 
 /**
  * Inline placement for above/below surfaces.
- * End-align anchors via `right` (LTR) so under-measured width grows left.
+ * End-align anchors via 'right' (LTR) so under-measured width grows left.
  */
 export function placeInlineStartEnd(
   panel: HTMLElement,
@@ -188,7 +188,7 @@ export function computeDockedPosition(
   };
 }
 
-/** Apply docked CSS vars + flip on the host (`--k3-tp-top` / `--k3-tp-left`). */
+/** Apply docked CSS vars + flip on the host ('--k3-tp-top' / '--k3-tp-left'). */
 export function applyDockedPosition(
   host: HTMLElement,
   anchorEl: HTMLElement,

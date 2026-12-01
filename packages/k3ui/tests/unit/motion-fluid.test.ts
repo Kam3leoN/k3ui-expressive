@@ -88,6 +88,17 @@ describe('theme motion=fluid', () => {
     expect(el.style.getPropertyValue('--k3-sys-motion-easing-spatial')).toContain(
       'fluid-spatial',
     );
+    expect(el.style.getPropertyValue('--k3-motion-fluid')).toBe('1');
+    expect(el.style.getPropertyValue('--k3-dialog-enter-name')).toBe('k3-dialog-enter-fluid');
     el.remove();
+  });
+
+  it('clears --k3-motion-fluid for expressive / standard', () => {
+    const el = document.createElement('div');
+    applyMotionSchemeVars(el.style, 'expressive');
+    expect(el.style.getPropertyValue('--k3-motion-fluid')).toBe('0');
+    applyMotionSchemeVars(el.style, 'standard');
+    expect(el.style.getPropertyValue('--k3-motion-fluid')).toBe('0');
+    expect(el.style.getPropertyValue('--k3-motion-enter-enabled')).toBe('0');
   });
 });

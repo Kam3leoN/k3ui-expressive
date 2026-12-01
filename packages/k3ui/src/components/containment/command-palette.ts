@@ -3,6 +3,7 @@ import { property, state } from 'lit/decorators.js';
 import {
   K3Element,
   runOpenClose,
+  highlightMatchesHtml,
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { i18n } from '../../i18n/index.js';
@@ -22,7 +23,7 @@ export interface CommandPaletteItem {
   supporting?: string;
   /** Material Symbols ligature for leading icon. */
   icon?: string;
-  /** Shortcut shown with `k3-kbd` (e.g. `Ctrl+K`). */
+  /** Shortcut shown with 'k3-kbd' (e.g. 'Ctrl+K'). */
   shortcut?: string;
   /** Optional group heading. */
   group?: string;
@@ -45,13 +46,13 @@ function stemQuery(q: string): string {
 }
 
 /**
- * Command palette — search + emphasized list hosted in a `k3-dialog`.
+ * Command palette — search + emphasized list hosted in a 'k3-dialog'.
  *
- * Light-DOM children should be `k3-list-item` (optional group labels).
- * Or set `items` and the host rebuilds rows into the dialog body.
+ * Light-DOM children should be 'k3-list-item' (optional group labels).
+ * Or set 'items' and the host rebuilds rows into the dialog body.
  *
- * @fires k3-command-select `{ value, item? }`
- * @fires k3-command-close `{ source }`
+ * @fires k3-command-select '{ value, item? }'
+ * @fires k3-command-close '{ source }'
  * @fires k3-open-start · k3-open-end · k3-close-start · k3-close-end
  */
 export class K3CommandPalette extends K3Element {
@@ -69,16 +70,16 @@ export class K3CommandPalette extends K3Element {
   @state() private matchCount = 0;
 
   /**
-   * Cached before `k3-dialog` elevates to `document.body` — `@query` would
+   * Cached before 'k3-dialog' elevates to 'document.body' — '@query' would
    * miss nodes that left this shadow root.
    */
   private dialogRef: K3Dialog | null = null;
   private searchInput: HTMLInputElement | null = null;
   private resultsEl: HTMLElement | null = null;
 
-  /** True while `hide()` drives dialog close — skip duplicate close emit. */
+  /** True while 'hide()' drives dialog close — skip duplicate close emit. */
   private suppressCloseEmit = false;
-  /** Guard against re-entrant show / `open` attribute sync. */
+  /** Guard against re-entrant show / 'open' attribute sync. */
   private opening = false;
 
   override connectedCallback(): void {
@@ -130,7 +131,7 @@ export class K3CommandPalette extends K3Element {
     this.resultsEl = dlg.querySelector('.k3-cp__results');
   }
 
-  /** Open via underlying `k3-dialog` (scrim, focus trap, Escape). */
+  /** Open via underlying 'k3-dialog' (scrim, focus trap, Escape). */
   async show(): Promise<boolean> {
     this.cacheDialogParts();
     if (this.dialogRef?.open) {
@@ -200,7 +201,7 @@ export class K3CommandPalette extends K3Element {
     }
   }
 
-  /** Backdrop / Escape on the dialog — keep host `open` in sync. */
+  /** Backdrop / Escape on the dialog — keep host 'open' in sync. */
   private onDialogCloseEnd = (e: Event): void => {
     if (this.suppressCloseEmit) return;
     const source =
@@ -264,6 +265,7 @@ export class K3CommandPalette extends K3Element {
       const headline = document.createElement('span');
       headline.slot = 'headline';
       headline.textContent = item.label;
+      headline.dataset.k3Label = item.label;
       row.append(headline);
       if (item.supporting) {
         const support = document.createElement('span');
@@ -325,6 +327,20 @@ export class K3CommandPalette extends K3Element {
     this.matchCount = visible.length;
     this.activeIndex = visible.length ? Math.min(this.activeIndex, visible.length - 1) : 0;
     this.syncActive(visible);
+    this.refreshHeadlineMarks(visible);
+  }
+
+  private refreshHeadlineMarks(visible = this.visibleItems()): void {
+    const q = this.query.trim();
+    for (const row of visible) {
+      const headline = row.querySelector('[slot="headline"]') as HTMLElement | null;
+      if (!headline) continue;
+      const raw =
+        headline.dataset.k3Label ?? headline.textContent?.trim() ?? '';
+      if (!headline.dataset.k3Label) headline.dataset.k3Label = raw;
+      if (!q) headline.textContent = raw;
+      else headline.innerHTML = highlightMatchesHtml(raw, q);
+    }
   }
 
   private syncActive(visible = this.visibleItems()): void {

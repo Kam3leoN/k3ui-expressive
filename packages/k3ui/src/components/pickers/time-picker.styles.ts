@@ -6,7 +6,7 @@ import { enterScaleYPopover } from '../../motion/enter.js';
  * Horizontal orientation applies to dial layout only; keyboard is always vertical.
  * Field boxes: 96×80 everywhere (dial · keyboard · 12h · 24h · V/H).
  *
- * Open enter = FastSpatial scaleY spring (`enterScaleYPopover`, same as menus / dialogs).
+ * Open enter = FastSpatial scaleY spring ('enterScaleYPopover', same as menus / dialogs).
  * Dial face: scale 0.8→1 when switching keyboard→dial (Noph ClockDial enter).
  *
  * @see https://m3.material.io/components/time-pickers/specs
@@ -452,10 +452,10 @@ export const timePickerStyles: CSSResultGroup = [
     margin-block-start: 1.5rem; /* 24 */
     min-height: 2.5rem;
   }
-  /* Hold footer invisible while keyboard→dial morphs; fade in with dial enter. */
+  /* Hold footer invisible while keyboard→dial morphs; fade in with dial enter.
+   * Scheme tokens already remap under standard / reduce (durations → 0 / short). */
   @media (prefers-reduced-motion: no-preference) {
-    :host-context([data-k3-motion='expressive']) .actions,
-    :host-context(:root:not([data-k3-motion='standard']):not([data-k3-reduce-motion])) .actions {
+    .actions {
       transition: opacity var(--k3-sys-motion-duration-effects-fast)
         var(--k3-sys-motion-easing-effects-fast, var(--k3-sys-motion-easing-effects));
     }
@@ -518,10 +518,9 @@ export const timePickerStyles: CSSResultGroup = [
    * - data-dial-leaving: scale 1→0.8 before dial→keyboard (WAAPI / CSS)
    * Not on first open already in dial. Panel height morphs via morphSize().
    */
-  /* Dial face motion — spatial-fast (snappy); standard / reduce = brute. */
+  /* Dial face motion — spatial-fast (snappy); standard / reduce via tokens. */
   @media (prefers-reduced-motion: no-preference) {
-    :host-context([data-k3-motion='expressive']) .dial-host,
-    :host-context(:root:not([data-k3-motion='standard']):not([data-k3-reduce-motion])) .dial-host {
+    .dial-host {
       transition:
         transform var(--k3-sys-motion-duration-spatial-fast)
           var(--k3-sys-motion-easing-spatial-fast, var(--k3-sys-motion-easing-expressive-spatial-fast)),

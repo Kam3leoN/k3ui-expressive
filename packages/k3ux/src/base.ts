@@ -2,6 +2,7 @@
  * Shared API without component modules — used by `k3ux/lazy` and custom packs.
  * Named component exports stay on the full `k3ux` entry (`src/index.ts`).
  */
+import './i18n/register.js';
 export { VERSION } from './version.js';
 export {
   init,

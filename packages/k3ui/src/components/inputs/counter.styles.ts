@@ -31,7 +31,7 @@ const lgFs = unsafeCSS(`${CounterFontRem.lg}rem`);
 const xlFs = unsafeCSS(`${CounterFontRem.xl}rem`);
 
 /**
- * Styles for `k3-counter` — primary pill + tonal value spinbutton.
+ * Styles for 'k3-counter' — primary pill + tonal value spinbutton.
  *
  * @see ./counter.specs.ts
  */

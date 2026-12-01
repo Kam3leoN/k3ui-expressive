@@ -7,19 +7,19 @@ import { i18n } from '../../i18n/index.js';
 /**
  * Docs pager — M3 documentation “Previous / Up next” cards.
  *
- * Layout uses the same column count + gutter as `.k3-layout-grid` /
- * `.k3-layout-grid-overlay`, so each card spans half the grid (6 of 12,
+ * Layout uses the same column count + gutter as '.k3-layout-grid' /
+ * '.k3-layout-grid-overlay', so each card spans half the grid (6 of 12,
  * 4 of 8, full width when stacked) and never overflows the container.
  *
  * Interaction (aligned with m3.material.io mio-card-set):
- * - rest: identical `surface-container`, radius 24
- * - hover / focus / active: `secondary-container`
+ * - rest: identical 'surface-container', radius 24
+ * - hover / focus / active: 'secondary-container'
  * - pressed (+ focus): radius morph 24 → 48
  *
  * i18n keys (component-scoped):
- * - `doc-nav.label` — nav aria-label
- * - `doc-nav.previous` — eyebrow (default “Previous”)
- * - `doc-nav.next` — eyebrow (default “Up next”)
+ * - 'doc-nav.label' — nav aria-label
+ * - 'doc-nav.previous' — eyebrow (default “Previous”)
+ * - 'doc-nav.next' — eyebrow (default “Up next”)
  */
 export class K3DocNav extends K3Element {
   static override styles = [
@@ -146,11 +146,11 @@ export class K3DocNav extends K3Element {
 
   @property({ attribute: 'previous-href' }) previousHref = '';
   @property({ attribute: 'previous-title' }) previousTitle = '';
-  /** Override eyebrow; empty → `doc-nav.previous`. */
+  /** Override eyebrow; empty → 'doc-nav.previous'. */
   @property({ attribute: 'previous-label' }) previousLabel = '';
   @property({ attribute: 'next-href' }) nextHref = '';
   @property({ attribute: 'next-title' }) nextTitle = '';
-  /** Override eyebrow; empty → `doc-nav.next`. */
+  /** Override eyebrow; empty → 'doc-nav.next'. */
   @property({ attribute: 'next-label' }) nextLabel = '';
 
   private onLocale = (): void => {

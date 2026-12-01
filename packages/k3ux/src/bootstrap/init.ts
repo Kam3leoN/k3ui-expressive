@@ -1,5 +1,6 @@
 import { VERSION } from '../version.js';
 import { registry } from '../registry/register.js';
+import { registerK3uxMessages } from '../i18n/register.js';
 
 export interface InitOptions {
   /** Register all catalog tags (default) or a subset. */
@@ -28,6 +29,7 @@ export function getInitOptions(): InitOptions {
 
 export async function init(options: InitOptions = {}): Promise<void> {
   lastOptions = { ...lastOptions, ...options };
+  registerK3uxMessages();
   const tags = lastOptions.components ?? 'all';
   await registry.registerAll(tags);
 

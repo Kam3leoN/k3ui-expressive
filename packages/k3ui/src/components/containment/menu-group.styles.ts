@@ -1,10 +1,10 @@
 import { css } from 'lit';
 
 /**
- * Styles for `k3-menu-group` — one elevated plate in a gap stack.
+ * Styles for 'k3-menu-group' — one elevated plate in a gap stack.
  *
  * Pad 4 all (= menu container pad, visible on every gap surface).
- * Outer corner 16 · gap-facing inner via `--k3-menu-group-radius` from parent.
+ * Outer corner 16 · gap-facing inner via '--k3-menu-group-radius' from parent.
  * Soft box-shadow here (never filter on elev — that broke fixed flyouts).
  */
 export const menuGroupStyles = css`

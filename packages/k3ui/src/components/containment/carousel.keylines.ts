@@ -2,7 +2,7 @@
  * Carousel keyline engine — pure math, no DOM (unit-testable).
  *
  * Port (simplified) of the M3 / MDC "keyline" model:
- * - Every item is laid out *unmasked* at `i * step` (step = large + gap).
+ * - Every item is laid out *unmasked* at 'i * step' (step = large + gap).
  * - A keyline state is a list of anchors in the viewport, each with
  *   a masked size and a masked center. Items between two keylines interpolate
  *   size + position → items grow / shrink as they travel (M3 masking).
@@ -291,7 +291,7 @@ export function mapThroughState(
   return { center: last.offset + (unmasked - last.loc), size: last.size };
 }
 
-/** Geometry for item `index` at `scroll` (px, logical / inline-start based). */
+/** Geometry for item 'index' at 'scroll' (px, logical / inline-start based). */
 export function itemGeometry(model: CarouselModel, index: number, scroll: number): ItemGeometry {
   const { start, middle, end, step, large, small, startShift, endShift, maxScroll } = model;
   const anchor = start.keylines[start.firstFocal].offset;
@@ -315,7 +315,7 @@ export function itemGeometry(model: CarouselModel, index: number, scroll: number
   return { ...g, progress };
 }
 
-/** Scroll position that brings `index` onto the first focal keyline. */
+/** Scroll position that brings 'index' onto the first focal keyline. */
 export function scrollForIndex(model: CarouselModel, index: number): number {
   const anchor = model.start.keylines[model.start.firstFocal].offset;
   const focal = model.middle.keylines[model.middle.firstFocal].offset;
@@ -359,7 +359,7 @@ export function adjacentSnap(points: number[], scroll: number, dir: 1 | -1): num
 /**
  * Infinite loop (keyline layouts). Only the *middle* keyline state is used and
  * item positions are periodic: period = count × step. The scroller gets
- * `LOOP_CYCLES` periods of runway and is silently re-centred when it settles.
+ * 'LOOP_CYCLES' periods of runway and is silently re-centred when it settles.
  */
 export const LOOP_CYCLES = 5;
 
@@ -379,7 +379,7 @@ export function loopMaxScroll(model: CarouselModel): number {
 
 const mod = (a: number, n: number): number => ((a % n) + n) % n;
 
-/** Geometry of item `index` at `scroll` in loop mode. */
+/** Geometry of item 'index' at 'scroll' in loop mode. */
 export function loopItemGeometry(
   model: CarouselModel,
   index: number,
@@ -401,7 +401,7 @@ export function loopPosition(model: CarouselModel, scroll: number): number {
   return mod(scroll, loopPeriod(model)) / model.step;
 }
 
-/** Shortest scroll delta that brings `index` to the focal keyline. */
+/** Shortest scroll delta that brings 'index' to the focal keyline. */
 export function loopDeltaTo(model: CarouselModel, scroll: number, index: number): number {
   const N = loopPeriod(model);
   let delta = mod(index * model.step - scroll, N);
@@ -419,7 +419,7 @@ export function loopSnapPoints(model: CarouselModel): number[] {
 
 /**
  * Indicator weights — active dot = 1, neighbours blend while scrolling.
- * `positions` are the scroll offsets of each indicator, ascending.
+ * 'positions' are the scroll offsets of each indicator, ascending.
  */
 export function indicatorWeights(positions: number[], scroll: number): number[] {
   const w = positions.map(() => 0);

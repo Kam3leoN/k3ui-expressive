@@ -295,10 +295,13 @@
 
         <!-- HOME — component index -->
         <article class="comp-page home-page is-active" data-page="home" id="page-home">
-                    <section class="home-hero-banner" aria-labelledby="home-hero-title">
+                    <section
+            class="home-hero-banner k3-layout-grid"
+            aria-labelledby="home-hero-title"
+          >
             <!-- Solar orbits (Bulma-inspired) — behind title · home-orbits/mount.ts -->
             <div class="home-hero-orbits" id="home-hero-orbits" aria-hidden="true"></div>
-            <div class="home-hero-banner__copy">
+            <div class="home-hero-banner__copy k3-col-span-6">
               <div class="home-hero-banner__chips" role="list" aria-label="Highlights">
                 <k3-chip role="listitem">
                   <span
@@ -387,7 +390,7 @@
                 <span data-i18n="playground.home.meta.free">100% free · No ads</span>
               </p>
             </div>
-            <div class="home-hero-banner__visual" aria-hidden="true">
+            <div class="home-hero-banner__visual k3-col-span-6" aria-hidden="true">
               <div
                 class="home-hero-morph"
                 id="home-hero-morph"
@@ -621,8 +624,8 @@
             aria-labelledby="home-about-title"
             data-home-about
           >
-            <div class="home-about__grid">
-              <figure class="home-about__portrait">
+            <div class="home-about__grid k3-layout-grid">
+              <figure class="home-about__portrait k3-col-span-5">
                 <!-- Spinning Cookie clip injected by home-about/mount.ts -->
                 <div class="home-about__frame"></div>
                 <figcaption class="home-about__caption">
@@ -635,7 +638,7 @@
                 </figcaption>
               </figure>
 
-              <div class="home-about__copy">
+              <div class="home-about__copy k3-col-span-7">
                 <h2
                   id="home-about-title"
                   class="home-about__title"
@@ -793,10 +796,10 @@
             <p class="comp-category" data-i18n="doc.nav.quick-start">Quick Start</p>
             <h1 data-i18n="doc.quick-start.title">Quick Start</h1>
             <p data-i18n="doc.quick-start.blurb">
-              Install K3ui web components (and optional K3ux UX) in Angular, React, Vue, or plain HTML.
+              Install K3ui web components (and optional K3ux UX) in Angular, React, Vue, Svelte, or plain HTML.
             </p>
             <p class="doc-intro" data-i18n="doc.quick-start.intro">
-              Pick a path that matches your stack. CDN for a quick try in plain HTML, npm when you already have a bundler, or the framework notes for Angular, React, and Vue. After install, call K3UI.init once, import k3ui.css, and register only the components you use so first paint stays light. Add k3ux when you need decorative animations (`k3-text-bounce`, `k3-holo-card`…).
+              Pick a path that matches your stack. CDN for a quick try in plain HTML, npm when you already have a bundler, or the framework notes below. After install, call K3UI.init once, import k3ui.css, and register only the components you need. React can use `k3ui-react` wrappers (`@lit/react`); other frameworks use tags as-is. Add k3ux when you need decorative animations (`k3-text-bounce`, `k3-holo-card`…).
             </p>
             <div class="qs-chips" aria-label="Tags">
               <k3-chip data-i18n="doc.quick-start.chip.m3">Material 3</k3-chip>
@@ -806,7 +809,7 @@
           </header>
 
           <div class="qs-grid k3-layout-grid">
-            <section class="qs-card qs-card--pack" style="grid-column: span 12">
+            <section class="qs-card qs-card--pack k3-col-full">
               <header class="qs-card-head">
                 <span class="ms qs-card-icon notranslate" translate="no" lang="zxx" data-k3-icon="inventory_2" aria-hidden="true"></span>
                 <div>
@@ -822,7 +825,42 @@
                 ></a
               >
             </section>
-            <section class="qs-section" style="grid-column: span 12">
+            <section class="qs-section k3-col-full">
+              <header class="qs-card-head">
+                <span
+                  class="ms qs-card-icon notranslate"
+                  translate="no"
+                  lang="zxx"
+                  data-k3-icon="star"
+                  aria-hidden="true"
+                ></span>
+                <div>
+                  <h2 data-i18n="doc.differentiators.title">What you get beyond m3e</h2>
+                  <p data-i18n="doc.differentiators.blurb">
+                    Command palette, expressive snackbar, coverflow, pack builder, i18n, and a real
+                    data table — keep these as product strengths.
+                  </p>
+                </div>
+              </header>
+              <p class="doc-intro" data-i18n="doc.differentiators.intro">
+                m3e covers many M3 building blocks. k3ui already ships extras that m3e does not:
+                command palette + kbd, codeblock, data table, alert/banner, pin-field, counter,
+                coverflow, avatar-group, side-sheet, scroll-to-top, alphabetic pagination,
+                multi-month date range, expressive snackbar — plus i18n, HTML/SVG sanitizer, auto
+                component loading, pack builder with missing-component reports, time-following
+                theme, and tokens.json export. Stay faithful to M3 Expressive (button groups, FAB
+                menu, split button, toolbar, loading indicator, vertical menus, 35 morphing shapes,
+                spring motion).
+              </p>
+              <div class="qs-chips" aria-label="Highlights">
+                <a href="#/table"><k3-chip>k3-table data grid</k3-chip></a>
+                <a href="#/command-palette"><k3-chip>command palette</k3-chip></a>
+                <a href="#/coverflow"><k3-chip>coverflow</k3-chip></a>
+                <a href="#/snackbar"><k3-chip>snackbar</k3-chip></a>
+                <a href="#/pack"><k3-chip>pack builder</k3-chip></a>
+              </div>
+            </section>
+            <section class="qs-section k3-col-full">
               <header class="qs-card-head">
                 <span class="ms qs-card-icon" data-k3-icon="cloud_download" aria-hidden="true"></span>
                 <div>
@@ -838,7 +876,7 @@
 <k3-button variant=&quot;filled&quot;>Click me</k3-button>"></k3-codeblock>
             </section>
 
-            <section class="qs-section" style="grid-column: span 12">
+            <section class="qs-section k3-col-full">
               <header class="qs-card-head">
                 <span class="ms qs-card-icon" data-k3-icon="inventory_2" aria-hidden="true"></span>
                 <div>
@@ -861,7 +899,7 @@ await K3UI.init({
 });"></k3-codeblock>
             </section>
 
-            <section class="qs-section" style="grid-column: span 4">
+            <section class="qs-section k3-col-span-4">
               <header class="qs-card-head">
                 <span class="ms qs-card-icon" data-k3-icon="code" aria-hidden="true"></span>
                 <div>
@@ -883,7 +921,7 @@ import 'k3ui/k3ui.css';
 export class AppComponent {}"></k3-codeblock>
             </section>
 
-            <section class="qs-section" style="grid-column: span 4">
+            <section class="qs-section k3-col-span-4">
               <header class="qs-card-head">
                 <span class="ms qs-card-icon" data-k3-icon="code" aria-hidden="true"></span>
                 <div>
@@ -906,7 +944,7 @@ export default function App() {
 }"></k3-codeblock>
             </section>
 
-            <section class="qs-section" style="grid-column: span 4">
+            <section class="qs-section k3-col-span-4">
               <header class="qs-card-head">
                 <span class="ms qs-card-icon" data-k3-icon="code" aria-hidden="true"></span>
                 <div>
@@ -927,10 +965,30 @@ import 'k3ui/k3ui.css';
   </k3-button>
 </template>"></k3-codeblock>
             </section>
+
+            <section class="qs-section k3-col-span-4">
+              <header class="qs-card-head">
+                <span class="ms qs-card-icon" data-k3-icon="code" aria-hidden="true"></span>
+                <div>
+                  <h2 data-i18n="doc.quick-start.svelte.title">Svelte</h2>
+                  <p data-i18n="doc.quick-start.svelte.blurb">
+                    Use k3-* tags in markup — enable customElement or rely on Svelte 5 custom element interop.
+                  </p>
+                </div>
+              </header>
+              <k3-codeblock language="html" code="<script>
+  import 'k3ui';
+  import 'k3ui/k3ui.css';
+</script>
+
+<k3-button variant=&quot;filled&quot; on:click={() => {}}>
+  Svelte
+</k3-button>"></k3-codeblock>
+            </section>
           </div>
 
           <div class="qs-grid k3-layout-grid qs-grid--k3ux">
-            <section class="qs-card qs-card--pack" style="grid-column: span 12">
+            <section class="qs-card qs-card--pack k3-col-full">
               <header class="qs-card-head">
                 <span class="ms qs-card-icon notranslate" translate="no" lang="zxx" data-k3-icon="inventory_2" aria-hidden="true"></span>
                 <div>
@@ -946,7 +1004,7 @@ import 'k3ui/k3ui.css';
                 ></a
               >
             </section>
-            <section class="qs-section" style="grid-column: span 12">
+            <section class="qs-section k3-col-full">
               <header class="qs-card-head">
                 <span class="ms qs-card-icon" data-k3-icon="inventory_2" aria-hidden="true"></span>
                 <div>
@@ -969,7 +1027,7 @@ import 'k3ux/holo-effects.css';
 <k3-text-bounce text=&quot;HELLO&quot; loop></k3-text-bounce>
 <k3-confetti id=&quot;celebrate&quot;></k3-confetti>"></k3-codeblock>
             </section>
-            <section class="qs-card" style="grid-column: span 12">
+            <section class="qs-card k3-col-full">
               <header class="qs-card-head">
                 <span class="ms qs-card-icon" data-k3-icon="animation" aria-hidden="true"></span>
                 <div>
@@ -2772,7 +2830,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               Selected: <span id="grid-val" class="notranslate" translate="no">—</span>
             </p>
             <div class="demo-block">
-              <div class="demo-frame demo-frame--cases items-end" data-demo-enhance="off">
+              <div class="demo-frame demo-frame--cases items-end k3-layout-grid" data-demo-enhance="off">
                 <div class="demo-case-row">
                   <div class="demo-case">
                     <div class="demo-case-stage">
@@ -3712,7 +3770,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               </p>
             </header>
             <div class="demo-block">
-              <div class="demo-frame demo-frame--cases demo-frame--stack" data-demo-enhance="off">
+              <div class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid" data-demo-enhance="off">
                 <div class="demo-case">
                   <div class="demo-case-stage" style="width: min(100%, 22rem)">
                     <div class="btn-smart-grid">
@@ -4073,7 +4131,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             </header>
             <!-- Balanced wrap: row1 xs+sm+md · row2 lg+xl — never overlap / clip menus -->
             <div class="demo-block">
-              <div class="demo-frame demo-frame--cases items-end" data-demo-enhance="off">
+              <div class="demo-frame demo-frame--cases items-end k3-layout-grid" data-demo-enhance="off">
                 <div class="demo-case-row">
                   <div class="demo-case">
                     <div class="demo-case-stage">
@@ -4320,7 +4378,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               Direction: <span id="pad-val" class="notranslate" translate="no">—</span>
             </p>
             <div class="demo-block">
-              <div class="demo-frame demo-frame--cases items-end" data-demo-enhance="off">
+              <div class="demo-frame demo-frame--cases items-end k3-layout-grid" data-demo-enhance="off">
                 <div class="demo-case-row">
                   <div class="demo-case">
                     <div class="demo-case-stage">
@@ -5742,7 +5800,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               </p>
             </header>
             <div class="demo-block">
-              <div class="demo-frame demo-frame--cases" data-demo-enhance="off">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-3" data-demo-enhance="off">
                 <div class="demo-case">
                   <div class="demo-case-stage" style="width: min(100%, 16rem)">
                     <k3-signature></k3-signature>
@@ -5812,7 +5870,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               </p>
             </header>
             <div class="demo-block">
-              <div class="demo-frame demo-frame--cases items-end" data-demo-enhance="off">
+              <div class="demo-frame demo-frame--cases items-end k3-layout-grid" data-demo-enhance="off">
                 <div class="demo-case-row">
                   <div class="demo-case">
                     <div class="demo-case-stage">
@@ -5878,7 +5936,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               </p>
             </header>
             <div class="demo-block">
-              <div class="demo-frame demo-frame--cases items-end" data-demo-enhance="off">
+              <div class="demo-frame demo-frame--cases items-end k3-layout-grid" data-demo-enhance="off">
                 <div class="demo-case-row">
                   <div class="demo-case">
                     <div class="demo-case-stage">
@@ -8140,7 +8198,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               </p>
             </header>
             <div class="demo-block" id="progress-lab">
-              <div class="demo-frame demo-frame--cases demo-frame--stack" data-demo-enhance="off">
+              <div class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid" data-demo-enhance="off">
                 <div class="demo-case">
                   <div class="demo-case-stage progress-lab-stage">
                     <k3-progress
@@ -8464,7 +8522,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                 <span data-i18n="doc.lazy.replay">Replay</span>
               </k3-button>
             </div>
-            <div class="demo-frame demo-frame--cases demo-frame--stack items-start" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases demo-frame--stack items-start k3-layout-grid" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage" style="width: 100%">
                   <k3-lazy class="lazy-demo" trigger="manual" data-latency="1600" style="width: 100%">
@@ -8868,7 +8926,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                 Theme roles and semantic tones — container + accent bar.
               </p>
             </header>
-            <div class="stack gap-sm" style="max-width: 40rem">
+            <div class="stack gap-sm">
               <k3-alert variant="secondary" label="Secondary">
                 <span data-i18n="doc.alert.demo.body"
                   >Lorem ipsum dolor sit amet, consectetur adipiscing elit. Supplemental details
@@ -8970,7 +9028,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                 Optional close control (k3-dismiss) and trailing action slot.
               </p>
             </header>
-            <div class="stack gap-sm" style="max-width: 40rem">
+            <div class="stack gap-sm">
               <k3-alert variant="info" dismissible label="Info">
                 <span data-i18n="doc.alert.demo.body"
                   >Lorem ipsum dolor sit amet, consectetur adipiscing elit. Supplemental details
@@ -12308,7 +12366,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             </p>
           </header>
           <div class="demo-block">
-            <div class="demo-frame demo-frame--cases" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage">
                   <k3-toolbar
@@ -12680,6 +12738,52 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               columns="Token, Value"
               rows='[["row.height","56 dp"],["pad.inline","16 dp"],["shape","medium 12 dp"],["header","surface-container"]]'
             ></k3-table>
+
+            <header class="section-head sub">
+              <h3 data-i18n="doc.table.option.data">Data table (sort · select · sticky · page)</h3>
+              <p data-i18n="doc.table.option.data.desc">
+                Generated mode with client sort, multi-select, frozen header/columns, and pagination.
+              </p>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--stack" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-table
+                      variant="outlined"
+                      sticky-header
+                      sticky-cols="1"
+                      sortable
+                      select="multiple"
+                      page-size="5"
+                      columns="Component,Category,Status"
+                      rows='[
+                        ["Button","Actions","Available"],
+                        ["Dialog","Containment","Available"],
+                        ["Select","Inputs","Available"],
+                        ["Snackbar","Feedback","Available"],
+                        ["Coverflow","Containment","Available"],
+                        ["Command palette","Containment","Available"],
+                        ["Pin field","Inputs","Available"],
+                        ["Counter","Inputs","Available"],
+                        ["Scroll to top","Navigation","Available"],
+                        ["Pagination α","Navigation","Available"],
+                        ["Tree","Containment","Available"],
+                        ["Stepper","Navigation","Available"]
+                      ]'
+                      align="start,start,end"
+                    ></k3-table>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num">1</span
+                  ><span class="variant-label">sort · select · sticky · page-size 5</span>
+                </li>
+              </ol>
+            </div>
           </div>
           </div>
 
@@ -12688,7 +12792,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               <h2 data-i18n="doc.section.states">States</h2>
             </header>
             <p data-i18n="doc.table.states.blurb">
-              No disabled host state — presentation only.
+              Selection and sort are opt-in; presentation-only tables stay unchanged.
             </p>
           </div>
 </article>
@@ -13092,7 +13196,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               </p>
             </header>
 <div class="demo-block">
-            <div class="demo-frame demo-frame--cases" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-3" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage">
                   <k3-bubble placement="start">
@@ -13378,7 +13482,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
                 <k3-menu-item value="all" data-i18n="doc.carousel.control.count.all">All</k3-menu-item>
               </k3-select>
             </div>
-            <div class="demo-frame demo-frame--cases demo-frame--stack" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage" style="width: 100%">
                   <k3-carousel
@@ -13444,7 +13548,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
               </p>
             </header>
           <div class="demo-block">
-            <div class="demo-frame demo-frame--cases demo-frame--stack" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage" style="width: 100%">
                   <k3-carousel layout="hero" align="start" label="Hero start" controls>
@@ -13529,7 +13633,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
               </p>
             </header>
           <div class="demo-block">
-            <div class="demo-frame demo-frame--cases demo-frame--stack" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage" style="width: 100%">
                   <k3-carousel layout="uncontained" label="Uncontained" controls>
@@ -13579,7 +13683,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
               </p>
             </header>
           <div class="demo-block">
-            <div class="demo-frame demo-frame--cases demo-frame--stack" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage" style="width: 100%; max-width: 22rem; margin-inline: auto">
                   <k3-carousel
@@ -13658,7 +13762,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
             <p data-i18n="doc.iso-filter.section.demo.blurb">
               Filter by element group — masonry tiles rearrange.
             </p>
-            <div class="demo-frame demo-frame--cases demo-frame--stack demo-frame--iso" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases demo-frame--stack demo-frame--iso k3-layout-grid" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage" style="width: 100%">
                   <k3-iso-filter
@@ -13710,7 +13814,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
             <p data-i18n="doc.masonry.section.demo.blurb">
               Mixed tile heights — packs into columns.
             </p>
-            <div class="demo-frame demo-frame--cases demo-frame--stack demo-frame--masonry" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases demo-frame--stack demo-frame--masonry k3-layout-grid" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage" style="width: 100%">
                   <k3-masonry id="demo-masonry" gap="12" column-width="160">
@@ -13761,7 +13865,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
             </p>
           </header>
           <div class="demo-block">
-            <div class="demo-frame demo-frame--cases items-end" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases items-end k3-layout-grid k3-demo-cols-4" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage">
                   <k3-qr-code value="https://github.com/Kam3leoN/k3ui-expressive" size="sm"></k3-qr-code>
@@ -14018,7 +14122,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
             </p>
           </header>
           <div class="demo-block">
-            <div class="demo-frame demo-frame--cases" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage">
                   <k3-wheel-picker length="3" value="K3U" show-preview show-submit-button></k3-wheel-picker>
@@ -14066,7 +14170,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
                 Pick a target — the countdown ticks to that moment.
               </p>
             </header>
-            <div class="stack gap-md" style="max-width: 28rem">
+            <div class="stack gap-md">
               <k3-text-field
                 id="countdown-end-input"
                 type="datetime-local"
@@ -14093,7 +14197,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
               </p>
             </header>
             <div class="demo-block">
-              <div class="demo-frame demo-frame--cases items-end" data-demo-enhance="off">
+              <div class="demo-frame demo-frame--cases items-end k3-layout-grid k3-demo-cols-2" data-demo-enhance="off">
                 <div class="demo-case">
                   <div class="demo-case-stage">
                     <k3-countdown time="90061000" format="HH : mm : ss"></k3-countdown>
@@ -15047,7 +15151,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
             </p>
           </section>
           <div class="demo-block">
-            <div class="demo-frame demo-frame--cases demo-frame--stack" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage" style="min-height: 6rem; align-items: center">
                   <k3-text-bounce
@@ -15794,7 +15898,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
           </header>
           <k3-sound-fx sounds-path="/sounds/" volume="0.45"></k3-sound-fx>
           <div class="demo-block" style="margin-block-start: 1rem">
-            <div class="demo-frame demo-frame--cases" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage">
                   <k3-button
@@ -15851,7 +15955,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
             </p>
           </header>
           <div class="demo-block">
-            <div class="demo-frame demo-frame--cases" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage" style="width: 100%; max-width: 24rem">
                   <k3-audio-player
@@ -15946,7 +16050,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
             </p>
           </header>
           <div class="demo-block">
-            <div class="demo-frame demo-frame--cases" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage demo-audio-phone-stage">
                   <k3-audio-player
@@ -16037,7 +16141,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
               <p data-i18n="doc.breadcrumb.option.variant.desc">plain · tonal · filled · chevron/slash/dot · sm|md|lg.</p>
             </header>
 <div class="demo-block">
-            <div class="demo-frame demo-frame--cases demo-frame--stack" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage">
                   <k3-breadcrumb
@@ -16177,7 +16281,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
               <p data-i18n="doc.pagination.option.page.desc">Current page, total count, sibling window, first/prev/next/last.</p>
             </header>
 <div class="demo-block">
-            <div class="demo-frame demo-frame--cases demo-frame--stack" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage">
                   <k3-pagination page="3" count="7"></k3-pagination>
@@ -16231,7 +16335,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
               <p data-i18n="doc.pagination-alpha.option.orientation.desc">horizontal · vertical; sm|md|lg hit targets.</p>
             </header>
 <div class="demo-block">
-            <div class="demo-frame demo-frame--cases" data-demo-enhance="off">
+            <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage">
                   <k3-pagination-alpha
@@ -17019,7 +17123,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
               <h2 data-i18n="doc.section.examples">Examples</h2>
             </header>
             <div class="demo-block">
-              <div class="demo-frame demo-frame--cases" data-demo-enhance="off">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
                 <div class="demo-case">
                   <div class="demo-case-stage">
                     <k3-accordion id="demo-accordion">
@@ -17214,7 +17318,7 @@ bindMediaHotkeys({
               </p>
             </header>
             <div class="demo-block">
-              <div class="demo-frame demo-frame--cases" data-demo-enhance="off">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
                 <div class="demo-case">
                   <div class="demo-case-stage" style="width: 100%; max-width: 22rem">
                     <k3-audio-player
@@ -18512,6 +18616,139 @@ K3UI.theme.apply({ seed: '#3F51B5', mode: 'auto', variant: 'tonalspot' });
           <div class="surface surface-flush stack gap-lg">
             <div id="grid-scale" class="token-scale" aria-label="Grid tokens"></div>
           </div>
+        </article>
+
+        <!-- STYLES: ICONS -->
+        <article class="comp-page" data-page="icons" id="page-icons" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.styles">Styles</p>
+            <h1 data-i18n="doc.icons.title">Icons</h1>
+            <p data-i18n="doc.icons.blurb">
+              Material Symbols — sizes 20·24·40·48, FILL / wght / GRAD / opsz axes.
+            </p>
+            <p class="doc-intro" data-i18n="doc.icons.intro">
+              Material Symbols power every ligature icon in K3ui. Prefer data-k3-icon with
+              notranslate markup, keep names in the playground font subset, and tune FILL /
+              wght / GRAD / opsz axes via tokens. Never put spaces inside a ligature name or
+              Chrome Translate will break the glyph.
+            </p>
+          </header>
+          <div class="demo-block">
+            <h2 data-i18n="doc.icons.section.demo">Playground</h2>
+            <p data-i18n="doc.icons.section.demo.blurb">
+              Four optical sizes — same ligature, tokens for size + opsz.
+            </p>
+            <div
+              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-4"
+              data-demo-enhance="off"
+            >
+              <div class="demo-case">
+                <div class="demo-case-stage demo-case-stage--icons">
+                  <span
+                    class="ms k3-icon--small notranslate"
+                    translate="no"
+                    lang="zxx"
+                    data-k3-icon="favorite"
+                    aria-hidden="true"
+                  ></span>
+                  <code class="elevation-card__token">20 · small</code>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">1</span>
+              </div>
+              <div class="demo-case">
+                <div class="demo-case-stage demo-case-stage--icons">
+                  <span
+                    class="ms notranslate"
+                    translate="no"
+                    lang="zxx"
+                    data-k3-icon="favorite"
+                    aria-hidden="true"
+                  ></span>
+                  <code class="elevation-card__token">24 · medium</code>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">2</span>
+              </div>
+              <div class="demo-case">
+                <div class="demo-case-stage demo-case-stage--icons">
+                  <span
+                    class="ms k3-icon--large notranslate"
+                    translate="no"
+                    lang="zxx"
+                    data-k3-icon="favorite"
+                    aria-hidden="true"
+                  ></span>
+                  <code class="elevation-card__token">40 · large</code>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">3</span>
+              </div>
+              <div class="demo-case">
+                <div class="demo-case-stage demo-case-stage--icons">
+                  <span
+                    class="ms k3-icon--xl notranslate"
+                    translate="no"
+                    lang="zxx"
+                    data-k3-icon="favorite"
+                    aria-hidden="true"
+                  ></span>
+                  <code class="elevation-card__token">48 · XL</code>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">4</span>
+              </div>
+            </div>
+            <ol class="variant-guide">
+              <li>
+                <span class="pill-num">1</span
+                ><span class="variant-label" data-i18n="doc.icons.size.small">SM · 20</span>
+              </li>
+              <li>
+                <span class="pill-num">2</span
+                ><span class="variant-label" data-i18n="doc.icons.size.medium">MD · 24</span>
+              </li>
+              <li>
+                <span class="pill-num">3</span
+                ><span class="variant-label" data-i18n="doc.icons.size.large">LG · 40</span>
+              </li>
+              <li>
+                <span class="pill-num">4</span
+                ><span class="variant-label" data-i18n="doc.icons.size.xl">XL · 48</span>
+              </li>
+            </ol>
+            <k3-codeblock
+              language="html"
+              code="<span
+  class=&quot;ms notranslate&quot;
+  translate=&quot;no&quot;
+  lang=&quot;zxx&quot;
+  data-k3-icon=&quot;favorite&quot;
+  aria-hidden=&quot;true&quot;
+></span>"
+            ></k3-codeblock>
+          </div>
+          <div class="surface surface-flush stack gap-lg">
+            <div id="icons-scale" class="token-scale" aria-label="Icon size tokens"></div>
+          </div>
+          <p class="doc-intro" data-i18n="doc.icons.resources.hint">
+            Browse the full ligature catalog under Resources → Material Symbols.
+          </p>
+        </article>
+
+        <!-- RESOURCES: BROWSERS -->
+        <article class="comp-page" data-page="browsers" id="page-browsers" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.resources">Resources</p>
+            <h1 data-i18n="doc.browsers.title">Browsers supported</h1>
+            <p data-i18n="doc.browsers.blurb">
+              Evergreen Chromium, Firefox, and Safari — Lit 3, native custom elements, no IE.
+            </p>
+            <p class="doc-intro" data-i18n="doc.browsers.intro">
+              K3ui targets modern evergreen browsers with ES modules and Custom Elements. Invoker
+              Commands for overlay controls follow the baseline landing around Chrome 134+ (Dec 2025)
+              where components opt in; other engines keep click and keyboard fallbacks. Run Playwright
+              on Chromium by default, or set K3UI_E2E_ALL_BROWSERS=1 for Firefox and WebKit.
+            </p>
+          </header>
+          <k3-codeblock language="bash" code="# Optional cross-browser e2e (k3ui playground)
+K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
         </article>
 
         <!-- RESOURCES: MATERIAL SYMBOLS -->

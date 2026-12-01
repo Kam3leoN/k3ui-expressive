@@ -41,10 +41,10 @@ export {
 } from './card-set.geometry.js';
 
 /**
- * M3 card set — groups `k3-card` with optional connected joins, sortable
+ * M3 card set — groups 'k3-card' with optional connected joins, sortable
  * reorder + dismiss a11y.
  *
- * `variant="connected"` — tight gap (2dp) + outer/inner corner radii like
+ * 'variant="connected"' — tight gap (2dp) + outer/inner corner radii like
  * button-group connected / M3E card-list (works for stack and bento grids).
  *
  * ```html
@@ -63,8 +63,8 @@ export class K3CardSet extends K3Element {
   @property({ reflect: true }) variant: CardSetVariant = 'standard';
   @property({ reflect: true }) layout: CardSetLayout = 'stack';
   /**
-   * Fixed column count for `layout="grid"` (especially connected bentos).
-   * `0` / omitted → layout tracks (`--k3-layout-columns`).
+   * Fixed column count for 'layout="grid"' (especially connected bentos).
+   * '0' / omitted → layout tracks ('--k3-layout-columns').
    */
   @property({
     type: Number,
@@ -80,8 +80,8 @@ export class K3CardSet extends K3Element {
   /** Enable reorder via pointer drag (shared K3 DnD). */
   @property({ type: Boolean, reflect: true }) sortable = false;
   /**
-   * Propagate `dismissible` onto child cards and remove them on `k3-dismiss`
-   * (unless `cancelable` listener calls `preventDefault`).
+   * Propagate 'dismissible' onto child cards and remove them on 'k3-dismiss'
+   * (unless 'cancelable' listener calls 'preventDefault').
    */
   @property({ type: Boolean, reflect: true }) dismissible = false;
 

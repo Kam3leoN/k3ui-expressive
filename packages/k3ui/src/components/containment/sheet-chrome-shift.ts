@@ -3,15 +3,15 @@
  *
  * M3 FAB guidelines: on major layout changes the FAB should **disappear** and
  * **reappear** when the new surface settles. We:
- * 1. Toggle `data-k3-sheet-chrome-hidden` on `<html>` (sticky audio, legacy CSS).
+ * 1. Toggle 'data-k3-sheet-chrome-hidden' on '<html>' (sticky audio, legacy CSS).
  * 2. Conceal only FABs that **intersect the sheet/dialog panel trajectory**
  *    via show/hide (fab-visibility) — never nav-rail / nav-bar chrome.
  *
- * Call `markSheetChromeOpening` **before** the sheet enter animation so chrome
+ * Call 'markSheetChromeOpening' **before** the sheet enter animation so chrome
  * on the path starts fading during elevate/paint — no extra delay on open.
  *
  * Nav bar clearance (compact): consumers set
- * `--k3-nav-chrome-inset-block-end` (e.g. 4rem) so fixed chrome sits above
+ * '--k3-nav-chrome-inset-block-end' (e.g. 4rem) so fixed chrome sits above
  * the bar — independent of sheet hide/show.
  */
 

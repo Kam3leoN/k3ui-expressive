@@ -1,7 +1,7 @@
 /**
  * Bottom floating chrome → logical end/start insets.
  *
- * Sticky audio (and similar) shorten `inset-inline-end` / `inset-inline-start`
+ * Sticky audio (and similar) shorten 'inset-inline-end' / 'inset-inline-start'
  * so they never paint over FAB / extended FAB / FAB menu / scroll-to-top on the
  * same edge — works LTR (end=right) and RTL (end=left), and for chrome on either
  * bottom corner.
@@ -16,7 +16,7 @@ export const FLOATING_CHROME_INSET_INLINE_START_VAR =
   '--k3-floating-chrome-inset-inline-start';
 /**
  * Compact nav-bar lift for corner FAB / STT
- * (`bottom: edge(16) + var(--k3-nav-chrome-inset-block-end)`).
+ * ('bottom: edge(16) + var(--k3-nav-chrome-inset-block-end)').
  * Value = distance from viewport bottom to the **top** of the bar so the FAB
  * clears the chrome by the M3 16dp edge margin.
  * @see https://m3.material.io/components/navigation-bar/guidelines
@@ -91,8 +91,8 @@ function geometricSide(el: HTMLElement): FloatingChromeSide | null {
 }
 
 /**
- * True when the host is fixed/sticky bottom chrome on `side`
- * (`end` = inline-end · `start` = inline-start).
+ * True when the host is fixed/sticky bottom chrome on 'side'
+ * ('end' = inline-end · 'start' = inline-start).
  */
 export function isBottomFloatingChrome(
   el: HTMLElement,
@@ -110,7 +110,7 @@ export function isBottomFloatingChrome(
   return resolved === side;
 }
 
-/** @deprecated Prefer `isBottomFloatingChrome(el, 'end')`. */
+/** @deprecated Prefer 'isBottomFloatingChrome(el, 'end')'. */
 export function isBottomEndFloatingChrome(el: HTMLElement): boolean {
   return isBottomFloatingChrome(el, 'end');
 }
@@ -137,7 +137,7 @@ function measureSide(side: FloatingChromeSide): number {
 }
 
 /**
- * Distance (px) from the viewport bottom to the top of `#nav-bar` / `k3-nav-bar`.
+ * Distance (px) from the viewport bottom to the top of '#nav-bar' / 'k3-nav-bar'.
  * Used so fixed FAB menus sit **16dp above** the bar (docked or XR orbiter).
  */
 export function measureNavChromeInsetBlockEnd(
@@ -150,7 +150,7 @@ export function measureNavChromeInsetBlockEnd(
   return Math.max(0, Math.round(vh - r.top));
 }
 
-/** Write `--k3-nav-chrome-inset-block-end` from the live nav-bar box. */
+/** Write '--k3-nav-chrome-inset-block-end' from the live nav-bar box. */
 export function syncNavChromeInsetBlockEnd(
   root: HTMLElement = document.documentElement,
   bar?: HTMLElement | null,
@@ -171,7 +171,7 @@ export function measureFloatingChromeInsetInlineStart(): number {
   return measureSide('start');
 }
 
-/** Write both floating-chrome inset vars on `root` (default `<html>`). */
+/** Write both floating-chrome inset vars on 'root' (default '<html>'). */
 export function syncFloatingChromeInsetInlineEnd(
   root: HTMLElement = document.documentElement,
 ): number {

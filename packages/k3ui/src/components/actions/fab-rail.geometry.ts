@@ -1,6 +1,6 @@
 /**
  * FAB Rail geometry — linear offsets along an axis.
- * Ported from v1 `rail-geometry.ts`.
+ * Ported from v1 'rail-geometry.ts'.
  */
 
 import type { FabCornerPosition, FabOffset } from './fab-dial.geometry.js';

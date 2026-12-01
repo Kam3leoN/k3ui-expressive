@@ -40,7 +40,7 @@
     "build:playground": "vite build --config playground/vite.config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "tsc --noEmit",
+    "lint": "tsc --noEmit && eslint .",
     "check": "npm run lint && npm test && npm run build",
     "preview": "vite preview --config playground/vite.config.ts"
   },

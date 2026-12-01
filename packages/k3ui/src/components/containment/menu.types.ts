@@ -1,25 +1,25 @@
 /**
- * Public types + attribute parsers for `k3-menu`.
+ * Public types + attribute parsers for 'k3-menu'.
  *
  * Kept in a tiny module so styles / gaps helpers can import them without
  * pulling the Lit class graph (avoids circular imports with menu-item).
  */
 
-/** Visual chrome. `vertical` = M3 Expressive (default). */
+/** Visual chrome. 'vertical' = M3 Expressive (default). */
 export type MenuVariant = 'baseline' | 'vertical';
 
 /**
  * M3 list density (web) — reduces item block padding / height.
- * `0` = default · `-3` = densest.
+ * '0' = default · '-3' = densest.
  */
 export type MenuDensity = 0 | -1 | -2 | -3;
 
-/** Surface tint. `vibrant` uses tertiary container fills. */
+/** Surface tint. 'vibrant' uses tertiary container fills. */
 export type MenuColor = 'standard' | 'vibrant';
 
 /**
  * How the slotted trigger opens the panel.
- * `hover` requires a fine pointer with hover (`(hover: hover) and (pointer: fine)`);
+ * 'hover' requires a fine pointer with hover ('(hover: hover) and (pointer: fine)');
  * otherwise the menu falls back to click (touch / coarse pointers).
  */
 export type MenuOpenOn = 'click' | 'hover';
@@ -41,7 +41,7 @@ export type MenuPosition =
   /** Beside trigger — start edge, bottom-aligned. */
   | 'start-end';
 
-/** Attribute → density (also accepts legacy `compact` → −2). */
+/** Attribute → density (also accepts legacy 'compact' → −2). */
 export function parseMenuDensity(value: string | null): MenuDensity {
   if (value === null || value === '' || value === 'default') return 0;
   if (value === 'compact') return -2;
@@ -50,7 +50,7 @@ export function parseMenuDensity(value: string | null): MenuDensity {
   return 0;
 }
 
-/** Attribute → open-on (`hover` or default `click`). */
+/** Attribute → open-on ('hover' or default 'click'). */
 export function parseMenuOpenOn(value: string | null): MenuOpenOn {
   return value === 'hover' ? 'hover' : 'click';
 }
@@ -63,7 +63,7 @@ export function canHoverOpen(): boolean {
   );
 }
 
-/** True for side placements (`end-*` / `start-*`). */
+/** True for side placements ('end-*' / 'start-*'). */
 export function isSideMenuPosition(position: MenuPosition): boolean {
   return position.startsWith('end') || position.startsWith('start');
 }

@@ -6,6 +6,8 @@ import {
   K3Element,
   stateLayerStyles,
   focusRingStyles,
+  attachInternals,
+  setFormValue,
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { i18n } from '../../i18n/index.js';
@@ -30,13 +32,14 @@ export {
  * The centre spinbutton supports pointer drag: drag past half the value
  * width toward a side to increment or decrement (v1 behaviour).
  *
- * @fires k3-change - `{ value }` after the value changes
- * @fires k3-increment - `{ value }` after an increment
- * @fires k3-decrement - `{ value }` after a decrement
+ * @fires k3-change - '{ value }' after the value changes
+ * @fires k3-increment - '{ value }' after an increment
+ * @fires k3-decrement - '{ value }' after a decrement
  *
  * @see ./counter.specs.ts
  */
 export class K3Counter extends K3Element {
+  static formAssociated = true;
   static override styles = [
     hostReset,
     stateLayerStyles,
@@ -54,6 +57,9 @@ export class K3Counter extends K3Element {
   @property({ reflect: true }) size: CounterSize = CounterSpecs.defaultSize;
   @property({ type: Boolean, reflect: true }) readonly = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
+  @property({ reflect: true }) name = '';
+
+  internals = attachInternals(this);
 
   private dragOffset = 0;
   private dragCleanup: (() => void) | null = null;
@@ -64,8 +70,8 @@ export class K3Counter extends K3Element {
   }
 
   /**
-   * Set the value, clamp / round, update UI, and emit `k3-change`.
-   * Programmatic sets work even when `disabled` / `readonly`.
+   * Set the value, clamp / round, update UI, and emit 'k3-change'.
+   * Programmatic sets work even when 'disabled' / 'readonly'.
    */
   setValue(next: number): void {
     const v = this.clampValue(next);
@@ -74,10 +80,25 @@ export class K3Counter extends K3Element {
       return;
     }
     this.value = v;
+    setFormValue(this.internals, String(this.value));
     this.emit('k3-change', { value: this.value });
   }
 
-  /** Negatives when `allow-negative` or an explicit `min < 0`. */
+  override connectedCallback(): void {
+    super.connectedCallback();
+    setFormValue(this.internals, String(this.value));
+  }
+
+  formResetCallback(): void {
+    const raw = this.getAttribute('value');
+    this.setValue(raw != null && raw !== '' ? Number(raw) : CounterSpecs.defaultValue);
+  }
+
+  formDisabledCallback(disabled: boolean): void {
+    this.disabled = disabled;
+  }
+
+  /** Negatives when 'allow-negative' or an explicit 'min < 0'. */
   private negativesAllowed(): boolean {
     return this.allowNegative || (this.min !== undefined && this.min < 0);
   }

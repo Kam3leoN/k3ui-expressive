@@ -9,6 +9,9 @@ import {
   runWhenConnected,
   devicePixelSnapCss,
   watchDevicePixelRatio,
+  TypeaheadBuffer,
+  handleTypeaheadKeydown,
+  elementTypeaheadLabel,
 } from '../../core/index.js';
 import { attachSortable, type SortableController } from '../../core/dnd.js';
 import { hostReset } from '../_shared.js';
@@ -30,24 +33,24 @@ export type ListSelection = 'none' | 'single' | 'multiple' | 'switch';
 const LEADING_RESERVE_ORDER = ['video', 'image', 'avatar', 'icon'] as const;
 
 /**
- * M3 / M3 Expressive List — groups `k3-list-item`.
+ * M3 / M3 Expressive List — groups 'k3-list-item'.
  *
- * Variants: `standard` · `segmented` (default, M3E gaps + shape morph).
- * Selection: `none` · `single` (radio) · `multiple` (checkbox) · `switch`;
- * `multi` turns `none` / `single` into `multiple`.
- * `hide-selection-indicator` keeps selected surface without control chrome
+ * Variants: 'standard' · 'segmented' (default, M3E gaps + shape morph).
+ * Selection: 'none' · 'single' (radio) · 'multiple' (checkbox) · 'switch';
+ * 'multi' turns 'none' / 'single' into 'multiple'.
+ * 'hide-selection-indicator' keeps selected surface without control chrome
  * (the indicator otherwise replaces non-control trailing content).
- * Lifecycle: `k3-select-start` (cancelable) → `k3-select` / `k3-change` →
- * `k3-select-end`. `value` = selected value(s) (`null` · string · string[]).
- * Dividers: `k3-divider` / `hr` children — standard only, `inset` honoured.
+ * Lifecycle: 'k3-select-start' (cancelable) → 'k3-select' / 'k3-change' →
+ * 'k3-select-end'. 'value' = selected value(s) ('null' · string · string[]).
+ * Dividers: 'k3-divider' / 'hr' children — standard only, 'inset' honoured.
  * Leading alignment: rows without leading content reserve the width of the
  * leading media used by siblings (icon · avatar · image · video).
- * Density: `density="-1…-3"` or `--k3-list-density-scale` (4 dp per step).
- * Action rows: `k3-list-item href` (+ `target` · `rel` · `download`).
- * Expand (Google M3E): `k3-list-item expandable` — standard = continuous,
- * segmented = 2 dp gaps. `accordion` = exclusive (one row open). Nested
- * `k3-list` in expand slot = folder. `embedded` = nested radii.
- * DnD / dismiss: `sortable` · `dismissible` + a11y actions menu.
+ * Density: 'density="-1…-3"' or '--k3-list-density-scale' (4 dp per step).
+ * Action rows: 'k3-list-item href' (+ 'target' · 'rel' · 'download').
+ * Expand (Google M3E): 'k3-list-item expandable' — standard = continuous,
+ * segmented = 2 dp gaps. 'accordion' = exclusive (one row open). Nested
+ * 'k3-list' in expand slot = folder. 'embedded' = nested radii.
+ * DnD / dismiss: 'sortable' · 'dismissible' + a11y actions menu.
  *
  * @see https://m3.material.io/components/lists/overview
  * @see https://m3.material.io/components/lists/specs
@@ -56,7 +59,7 @@ const LEADING_RESERVE_ORDER = ['video', 'image', 'avatar', 'icon'] as const;
 export class K3List extends K3Element {
   static override styles = [hostReset, edgeScrollbarStyles, listStyles];
 
-  /** Row density (−1…−3 or compact) — see `--k3-list-density-scale`. */
+  /** Row density (−1…−3 or compact) — see '--k3-list-density-scale'. */
   @property({ reflect: true })
   override density: Density = 'default';
 
@@ -71,7 +74,7 @@ export class K3List extends K3Element {
   @property({ type: Boolean, reflect: true }) accordion = false;
   /**
    * Nested under an expandable header — all corners inner (4);
-   * last / only child bottom uses `--k3-list-item-radius-end` (outer).
+   * last / only child bottom uses '--k3-list-item-radius-end' (outer).
    */
   @property({ type: Boolean, reflect: true }) embedded = false;
   @property({ type: Boolean, reflect: true }) elevated = false;
@@ -79,7 +82,7 @@ export class K3List extends K3Element {
   @property({ type: Boolean, reflect: true }) emphasized = false;
   @property({ type: Boolean, reflect: true }) sortable = false;
   @property({ type: Boolean, reflect: true }) dismissible = false;
-  /** Multiple selection — promotes `selection` `none` / `single` to `multiple`. */
+  /** Multiple selection — promotes 'selection' 'none' / 'single' to 'multiple'. */
   @property({ type: Boolean, reflect: true }) multi = false;
   @property() label = '';
 
@@ -88,10 +91,11 @@ export class K3List extends K3Element {
 
   private sortableCtrl: SortableController | null = null;
   private sortingActive = false;
+  private readonly _typeahead = new TypeaheadBuffer();
   private unwatchDpr: (() => void) | null = null;
   private syncQueued = false;
 
-  /** Effective selection mode (`multi` promotes none / single → multiple). */
+  /** Effective selection mode ('multi' promotes none / single → multiple). */
   get resolvedSelection(): ListSelection {
     if (this.multi && (this.selection === 'none' || this.selection === 'single')) {
       return 'multiple';
@@ -100,7 +104,7 @@ export class K3List extends K3Element {
   }
 
   /**
-   * Selected (enabled) value(s): `null` when nothing is selected, a string
+   * Selected (enabled) value(s): 'null' when nothing is selected, a string
    * for one value, an array for several.
    */
   get value(): string | string[] | null {
@@ -189,7 +193,7 @@ export class K3List extends K3Element {
 
         /*
          * Closed item next to an open expandable — outer edge toward the gap.
-         * Prefer reflected attr over Lit `.expanded` so first sync (and
+         * Prefer reflected attr over Lit '.expanded' so first sync (and
          * microtask after toggle) stays correct even if a sibling isn't
          * fully upgraded yet.
          */
@@ -443,6 +447,25 @@ export class K3List extends K3Element {
   private onKeydown = (e: KeyboardEvent): void => {
     const hosts = this.items().filter((c) => !c.disabled) as HTMLElement[];
     if (!hosts.length) return;
+    const focused = hosts.find((h) => h.matches(':focus-within'));
+    const focusedIdx = focused ? hosts.indexOf(focused) : -1;
+    if (
+      handleTypeaheadKeydown({
+        e,
+        buffer: this._typeahead,
+        items: hosts,
+        labelOf: (item) => elementTypeaheadLabel(item),
+        focusItem: (el) => {
+          const surface = (el.shadowRoot?.querySelector('[part="link"]') ??
+            el.shadowRoot?.querySelector('[part="container"]')) as HTMLElement | null;
+          (surface ?? el).focus?.();
+        },
+        focusedIndex: focusedIdx,
+      })
+    ) {
+      e.preventDefault();
+      return;
+    }
     const nav = handleFocusNavKey(e, hosts, {
       orientation: 'vertical',
       wrap: false,
@@ -508,6 +531,7 @@ export class K3List extends K3Element {
     this.removeEventListener('k3-actions-request', this.onActionsRequest);
     this.removeEventListener('k3-expand', this.onExpand);
     this.removeEventListener('keydown', this.onKeydown);
+    this._typeahead.dispose();
     super.disconnectedCallback();
   }
 

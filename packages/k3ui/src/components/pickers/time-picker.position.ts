@@ -2,7 +2,7 @@
  * Docked surface placement for date/time pickers.
  *
  * Prefer **below** the field outline (M3 docked). Flip above only when below
- * is clearly worse. Never lift `top` off the anchor (that caused dial/keyboard
+ * is clearly worse. Never lift 'top' off the anchor (that caused dial/keyboard
  * to sit at different heights). Clip with maxHeight when space is tight.
  */
 
@@ -18,7 +18,7 @@ const MARGIN = 8;
 const MIN_BELOW = 160;
 
 /**
- * Prefer the outlined field box inside `k3-text-field` (excludes label /
+ * Prefer the outlined field box inside 'k3-text-field' (excludes label /
  * supporting text) so the panel docks flush under the input.
  */
 export function pickerAnchorRect(el: HTMLElement): DOMRect {
@@ -31,7 +31,7 @@ export function pickerAnchorRect(el: HTMLElement): DOMRect {
 }
 
 /**
- * Natural content height — must NOT use `offsetHeight` while clipped:
+ * Natural content height — must NOT use 'offsetHeight' while clipped:
  * offsetHeight collapses to maxHeight → next pass thinks we fit → unclips →
  * grows → clips again (scrollbar / window flash loop).
  */

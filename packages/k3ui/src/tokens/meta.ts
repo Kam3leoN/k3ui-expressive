@@ -1,6 +1,6 @@
 /**
  * M3 Styles token catalogs — for docs / playground / tooling.
- * Values live in CSS (`src/tokens/_*.scss`); this lists names + labels.
+ * Values live in CSS ('src/tokens/_*.scss'); this lists names + labels.
  *
  * @see https://m3.material.io/styles
  */
@@ -41,8 +41,8 @@ export const SPACING_TOKENS = [
 ] as const;
 
 /**
- * Layout breakpoints (mobile-first min-widths) — same as `_layout.scss` /
- * helper prefixes `sm` · `md` · `lg` · `xl`.
+ * Layout breakpoints (mobile-first min-widths) — same as '_layout.scss' /
+ * helper prefixes 'sm' · 'md' · 'lg' · 'xl'.
  */
 export const LAYOUT_BREAKPOINTS = [
   { name: 'xs', minPx: 0, maxPx: 599, columns: 4, label: 'Compact' },
@@ -52,13 +52,13 @@ export const LAYOUT_BREAKPOINTS = [
   { name: 'xl', minPx: 1440, maxPx: null, columns: 12, label: 'Extra-large' },
 ] as const;
 
-/** Spacing step numbers used by base `.k3-p-*` / `.k3-m-*` / `.k3-gap-*` helpers. */
+/** Spacing step numbers used by base '.k3-p-*' / '.k3-m-*' / '.k3-gap-*' helpers. */
 export const HELPER_SPACE_STEPS = [
   0, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 300, 400, 450, 500, 600, 700,
   800, 900,
 ] as const;
 
-/** Compact steps for responsive `.k3-{sm|md|lg|xl}-p/m/gap-*` helpers. */
+/** Compact steps for responsive '.k3-{sm|md|lg|xl}-p/m/gap-*' helpers. */
 export const HELPER_SPACE_STEPS_RESPONSIVE = [
   0, 50, 100, 150, 200, 300, 400, 600,
 ] as const;
@@ -110,7 +110,7 @@ export const TYPE_ROLES = [
   'label-small',
 ] as const;
 
-/** Roles that ship an Expressive emphasized-weight token (+ `.k3-*-emphasized`). */
+/** Roles that ship an Expressive emphasized-weight token (+ '.k3-*-emphasized'). */
 export const TYPE_EMPHASIZED_ROLES = [
   'display-large',
   'headline-large',

@@ -4,9 +4,15 @@ import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import {
   K3Element,
-  focusRingStyles,
+  ariaPressedAttr,
+  attachInternals,
   emitLifecycle,
+  focusRingStyles,
+  forcedColorsInteractiveStyles,
   hasNamedSlot,
+  isNativeControlDisabled,
+  scheduleFormSubmitterAction,
+  type FormSubmitterType,
 } from '../../core/index.js';
 import { FluidPressController } from '../../motion/fluid-press-controller.js';
 import { hostReset } from '../_shared.js';
@@ -42,18 +48,29 @@ if (!customElements.get('k3-ripple')) {
  * Material 3 Expressive icon button.
  *
  * Four variants (filled default) · five sizes · round/square · narrow/default/wide
- * · toggle with optional `selected-icon` · ≥48dp target on XS/S.
+ * · toggle with optional 'selected-icon' · ≥48dp target on XS/S.
  *
  * @see ./icon-button.specs.ts
  * @see https://m3.material.io/components/icon-buttons/specs
  * @see https://m3.material.io/components/icon-buttons/accessibility
  */
 export class K3IconButton extends K3Element {
-  private readonly _fluidPress = new FluidPressController(this, () =>
-    this.shadowRoot?.querySelector<HTMLElement>('.container'),
-  );
+  static formAssociated = true;
+  static override styles = [
+    hostReset,
+    focusRingStyles,
+    forcedColorsInteractiveStyles,
+    iconButtonStyles,
+  ];
 
-  static override styles = [hostReset, focusRingStyles, iconButtonStyles];
+  internals = attachInternals(this);
+
+  constructor() {
+    super();
+    new FluidPressController(this, () =>
+      this.shadowRoot?.querySelector<HTMLElement>('.container'),
+    );
+  }
 
   @property({ reflect: true }) variant: IconButtonVariant =
     IconButtonSpecs.defaultVariant;
@@ -63,31 +80,42 @@ export class K3IconButton extends K3Element {
   @property({ reflect: true }) width: IconButtonWidth =
     IconButtonSpecs.defaultWidth;
   @property({ type: Boolean, reflect: true }) disabled = false;
-  /** Toggle mode — click flips `selected` and emits `k3-change`. */
+  /**
+   * With 'disabled': stay focusable (tabindex 0) + 'aria-disabled' so tooltips
+   * can explain why — activation is still blocked. Without this attr, native
+   * disabled (not focusable).
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'disabled-interactive' })
+  disabledInteractive = false;
+  /** Toggle mode — click flips 'selected' and emits 'k3-change'. */
   @property({ type: Boolean, reflect: true }) toggle = false;
   @property({ type: Boolean, reflect: true }) selected = false;
-  /** Single-select button group — `role=radio` + `aria-checked`. */
+  /** Single-select button group — 'role=radio' + 'aria-checked'. */
   @property({ type: Boolean, reflect: true, attribute: 'data-radio' }) radio =
     false;
   /** Accessible name — required (describes the action, not the glyph). */
   @property() label = '';
+  @property({ reflect: true }) name = '';
   @property() value = '';
-  @property() type: 'button' | 'submit' | 'reset' = 'button';
+  @property() type: FormSubmitterType = 'button';
 
   @state() private pressed = false;
   @state() private hasSelectedIcon = false;
 
   /**
-   * Group (`data-bg`) owns selection — do not self-toggle.
-   * Standalone `toggle` flips `selected` on click.
+   * Group ('data-bg') owns selection — do not self-toggle.
+   * Standalone 'toggle' flips 'selected' on click.
    */
   private get ownsToggle(): boolean {
     return this.toggle && !this.hasAttribute('data-bg');
   }
 
-  /** Toggle a11y — self toggle, group child, or radio. */
-  private get isToggleControl(): boolean {
-    return this.toggle || this.hasAttribute('data-bg') || this.radio;
+  private get inGroup(): boolean {
+    return this.hasAttribute('data-bg');
+  }
+
+  private get nativeDisabled(): boolean {
+    return isNativeControlDisabled(this.disabled, this.disabledInteractive);
   }
 
   private syncSelectedIcon = (): void => {
@@ -134,19 +162,27 @@ export class K3IconButton extends K3Element {
       });
     }
     this.emit('k3-click', { source: 'user', selected: this.selected });
+    scheduleFormSubmitterAction(
+      e,
+      this,
+      this.internals,
+      this.type,
+      this.value,
+      this.name,
+    );
   };
 
-  /** Select without emitting `k3-change` (API / group). */
+  /** Select without emitting 'k3-change' (API / group). */
   select(): void {
     this.selected = true;
   }
 
-  /** Deselect without emitting `k3-change`. */
+  /** Deselect without emitting 'k3-change'. */
   deselect(): void {
     this.selected = false;
   }
 
-  /** Flip selection without emitting `k3-change`. */
+  /** Flip selection without emitting 'k3-change'. */
   toggleSelected(): void {
     this.selected = !this.selected;
   }
@@ -154,6 +190,15 @@ export class K3IconButton extends K3Element {
   override render() {
     const name = this.label.trim();
     const a11yLabel = name || this.forwardedAria('aria-label');
+    const pressed = ariaPressedAttr({
+      toggle: this.toggle,
+      radio: this.radio,
+      inGroup: this.inGroup,
+      selected: this.selected,
+    });
+    const hostDisabled = this.forwardedAria('aria-disabled');
+    const ariaDisabled =
+      hostDisabled ?? (this.disabled ? 'true' : undefined);
     return html`
       <button
         part="container"
@@ -162,22 +207,25 @@ export class K3IconButton extends K3Element {
           [this.variant]: true,
           'k3-focus-ring': true,
         })}
-        ?disabled=${this.disabled}
+        ?disabled=${this.nativeDisabled}
         type=${this.type}
         value=${ifDefined(this.value || undefined)}
         role=${this.radio ? 'radio' : nothing}
         aria-label=${ifDefined(a11yLabel)}
+        aria-labelledby=${ifDefined(this.forwardedAria('aria-labelledby'))}
+        aria-describedby=${ifDefined(this.forwardedAria('aria-describedby'))}
         aria-expanded=${ifDefined(this.forwardedAria('aria-expanded'))}
         aria-haspopup=${ifDefined(this.forwardedAria('aria-haspopup'))}
         aria-controls=${ifDefined(this.forwardedAria('aria-controls'))}
+        aria-current=${ifDefined(this.forwardedAria('aria-current'))}
+        aria-busy=${ifDefined(this.forwardedAria('aria-busy'))}
+        aria-live=${ifDefined(this.forwardedAria('aria-live'))}
+        aria-keyshortcuts=${ifDefined(this.forwardedAria('aria-keyshortcuts'))}
+        aria-roledescription=${ifDefined(this.forwardedAria('aria-roledescription'))}
+        aria-disabled=${ifDefined(ariaDisabled)}
         aria-checked=${this.radio ? (this.selected ? 'true' : 'false') : nothing}
-        aria-pressed=${
-          this.isToggleControl && !this.radio
-            ? this.selected
-              ? 'true'
-              : 'false'
-            : nothing
-        }
+        aria-pressed=${pressed ?? nothing}
+        tabindex=${this.disabled && this.disabledInteractive ? 0 : nothing}
         @pointerdown=${this.onPointerDown}
         @pointerup=${this.onPointerUp}
         @pointerleave=${this.onPointerUp}

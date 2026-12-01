@@ -79,8 +79,8 @@ if (!customElements.get('k3-button')) {
  * Material 3 Expressive time picker — dial + keyboard, 12/24h, docked or modal.
  *
  * Opens empty when unset (no “now” fill-in). OK disabled until hour + minute set.
- * `orientation` affects dial layout only; keyboard is always vertical + AM/PM beside.
- * `mode` = initial surface; runtime dial↔keyboard is `uiMode` (not reset by format).
+ * 'orientation' affects dial layout only; keyboard is always vertical + AM/PM beside.
+ * 'mode' = initial surface; runtime dial↔keyboard is 'uiMode' (not reset by format).
  *
  * @see https://m3.material.io/components/time-pickers
  * @see https://matraic.github.io/m3e/#/components/timepicker.html
@@ -131,7 +131,7 @@ export class K3TimePicker extends K3Element {
 
   @property({ type: Boolean, reflect: true }) open = false;
 
-  /** Surface id for `aria-controls` on toggle hosts. */
+  /** Surface id for 'aria-controls' on toggle hosts. */
   readonly surfaceId = `k3-tp-surface-${Math.random().toString(36).slice(2, 9)}`;
 
   @state() private draft: TimeDraft = emptyDraft();
@@ -491,7 +491,7 @@ export class K3TimePicker extends K3Element {
   }
 
   /**
-   * Toggle dial ↔ keyboard while open (Noph TimePickerDialog `setMode`):
+   * Toggle dial ↔ keyboard while open (Noph TimePickerDialog 'setMode'):
    * dial scales out/in + panel morphSize so the dialog does not jump.
    */
   private toggleMode(): void {
@@ -564,7 +564,7 @@ export class K3TimePicker extends K3Element {
     if (this.resolvedVariant === 'docked') this.positionDocked();
   }
 
-  /** Focus the hour / minute / second `<input>` matching `view` (input mode). */
+  /** Focus the hour / minute / second '<input>' matching 'view' (input mode). */
   private focusActiveInput(): void {
     if (this.uiMode !== 'input') return;
     const inputs = [...this.renderRoot.querySelectorAll<HTMLInputElement>('.field-input')];

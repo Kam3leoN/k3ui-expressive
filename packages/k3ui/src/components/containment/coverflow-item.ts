@@ -4,22 +4,22 @@ import { K3Element, emitLifecycle } from '../../core/index.js';
 import { safeCoverflowHref } from './coverflow.specs.js';
 
 /**
- * `k3-coverflow-item` — one cover of a `k3-coverflow`.
+ * 'k3-coverflow-item' — one cover of a 'k3-coverflow'.
  *
- * - `href` → the centred cover is a link (`target`, `rel` supported).
- * - `flip` → the centred cover turns over to show `slot="back"`.
+ * - 'href' → the centred cover is a link ('target', 'rel' supported).
+ * - 'flip' → the centred cover turns over to show 'slot="back"'.
  * - neither → a plain cover.
  *
  * A cover that is not centred only comes to the centre on click; the link /
  * flip acts once it is centred.
  *
- * Slots: default (front, usually an `<img>`), `back` (with `flip`).
+ * Slots: default (front, usually an '<img>'), 'back' (with 'flip').
  *
- * Events: `k3-flip` `{ flipped }` (cancelable via `k3-change-start`).
+ * Events: 'k3-flip' '{ flipped }' (cancelable via 'k3-change-start').
  *
  * @csspart card  - the 3D card (shape, shadow)
- * @csspart front - front face (the link when `href` is set)
- * @csspart back  - back face (`flip`)
+ * @csspart front - front face (the link when 'href' is set)
+ * @csspart back  - back face ('flip')
  */
 export class K3CoverflowItem extends K3Element {
   static override styles = css`
@@ -109,9 +109,6 @@ export class K3CoverflowItem extends K3Element {
         transition: none;
       }
     }
-    :host-context([data-k3-reduce-motion]) .card {
-      transition: none;
-    }
     @media (forced-colors: active) {
       .face {
         border: 1px solid CanvasText;
@@ -123,20 +120,20 @@ export class K3CoverflowItem extends K3Element {
   @property() href = '';
   @property() target = '';
   @property() rel = '';
-  /** Turn over on activation to show `slot="back"`. */
+  /** Turn over on activation to show 'slot="back"'. */
   @property({ type: Boolean, reflect: true }) flip = false;
-  /** Back side showing (with `flip`). */
+  /** Back side showing (with 'flip'). */
   @property({ type: Boolean, reflect: true }) flipped = false;
-  /** Accessible name of the cover (else the image `alt` is read). */
+  /** Accessible name of the cover (else the image 'alt' is read). */
   @property() label = '';
 
-  /** Centred in its coverflow — set by `k3-coverflow`. */
+  /** Centred in its coverflow — set by 'k3-coverflow'. */
   @property({ type: Boolean, reflect: true }) active = false;
 
-  /** The parent opens this link in its lightbox — set by `k3-coverflow`. */
+  /** The parent opens this link in its lightbox — set by 'k3-coverflow'. */
   @property({ type: Boolean, attribute: 'data-lightbox' }) protected lightboxed = false;
 
-  /** Position in the coverflow — set by `k3-coverflow`. */
+  /** Position in the coverflow — set by 'k3-coverflow'. */
   index = 0;
 
   private get link(): string {
@@ -174,7 +171,7 @@ export class K3CoverflowItem extends K3Element {
     if (this.flip) this.toggle();
   }
 
-  /** Turn the card over (`flip` only). */
+  /** Turn the card over ('flip' only). */
   toggle(force?: boolean): void {
     if (!this.flip) return;
     const next = force ?? !this.flipped;

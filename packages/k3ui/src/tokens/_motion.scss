@@ -10,8 +10,8 @@
   --k3-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
 
   /*
-   * Fluid — soft springs as CSS `linear()` (sampled from spring physics).
-   * Shape stretch / jelly needs JS (`attachFluidPress` / FluidPressController).
+   * Fluid — soft springs as CSS 'linear()' (sampled from spring physics).
+   * Shape stretch / jelly needs JS ('attachFluidPress' / FluidPressController).
    * @see https://expressive.grenishrai.pro/docs/motion
    */
   --k3-sys-motion-easing-fluid-spatial-fast: linear(
@@ -236,10 +236,39 @@
   --k3-sys-motion-easing-effects: var(--k3-sys-motion-easing-expressive-effects);
   --k3-sys-motion-easing-effects-fast: var(--k3-sys-motion-easing-expressive-effects);
   --k3-sys-motion-easing-active: var(--k3-sys-motion-easing-spatial);
+
+  /*
+   * Cross-browser scheme flags (inherit into shadow DOM).
+   * Replaces :host-context([data-k3-motion=…]) / [data-k3-reduce-motion].
+   */
+  --k3-motion-fluid: 0;
+  --k3-motion-enter-enabled: 1;
+  --k3-reduce-motion: 0;
+  --k3-dialog-enter-name: k3-dialog-enter-basic;
+  --k3-dialog-enter-transform: translate(-50%, -50%) scaleY(1);
+  --k3-fab-menu-item-in-spatial: k3-fab-menu-item-in-spatial;
+  --k3-fab-menu-item-out-spatial: k3-fab-menu-item-out-spatial;
+  --k3-fab-menu-item-open-transform: scaleX(1);
+  --k3-fab-menu-item-close-transform: scaleX(0.8);
+  --k3-nav-indicator-selected-transform: scaleX(1);
+  --k3-nav-indicator-enter-transform: scaleX(0.4);
+  --k3-nav-hover-enter-transform: scaleX(0.4);
+  --k3-snackbar-fluid-rest: none;
+  --k3-snackbar-fluid-expanded: none;
+  --k3-snackbar-fluid-leaving: none;
+  --k3-snackbar-fluid-in-name: none;
+  --k3-snackbar-fluid-out-name: none;
+  --k3-scroll-behavior: smooth;
+  /* Quote tilt hover extras (0 under reduce) */
+  --k3-quote-tilt-hover-extra: 2deg;
+  --k3-quote-tilt-lift: 1;
+  --k3-quote-offset-hover-delta: 0.25rem;
 }
 
 /* Standard scheme — functional, little / no overshoot (springs.ts standard.*) */
 :root[data-k3-motion='standard'] {
+  --k3-motion-fluid: 0;
+  --k3-motion-enter-enabled: 0;
   --k3-sys-motion-easing-spatial-fast: var(--k3-sys-motion-easing-standard);
   --k3-sys-motion-easing-spatial: var(--k3-sys-motion-easing-standard);
   --k3-sys-motion-easing-spatial-slow: var(--k3-sys-motion-easing-standard);
@@ -256,6 +285,8 @@
 
 /* Fluid scheme — soft springs + droplet shape (springs.ts fluid.*) */
 :root[data-k3-motion='fluid'] {
+  --k3-motion-fluid: 1;
+  --k3-motion-enter-enabled: 1;
   --k3-sys-motion-easing-spatial-fast: var(--k3-sys-motion-easing-fluid-spatial-fast);
   --k3-sys-motion-easing-spatial: var(--k3-sys-motion-easing-fluid-spatial);
   --k3-sys-motion-easing-spatial-slow: var(--k3-sys-motion-easing-fluid-spatial-slow);
@@ -268,6 +299,20 @@
   --k3-sys-motion-duration-effects-fast: 247ms;
   --k3-sys-motion-duration-effects-default: 349ms;
   --k3-sys-motion-duration-effects-slow: 487ms;
+  --k3-dialog-enter-name: k3-dialog-enter-fluid;
+  --k3-dialog-enter-transform: translate(-50%, -50%) scale(1, 1);
+  --k3-fab-menu-item-in-spatial: k3-fab-menu-item-in-spatial-fluid;
+  --k3-fab-menu-item-out-spatial: k3-fab-menu-item-out-spatial-fluid;
+  --k3-fab-menu-item-open-transform: scale(1, 1);
+  --k3-fab-menu-item-close-transform: scale(0.72, 1.06);
+  --k3-nav-indicator-selected-transform: scale(1, 1);
+  --k3-nav-indicator-enter-transform: scale(0.5, 1.12);
+  --k3-nav-hover-enter-transform: scale(0.5, 1.1);
+  --k3-snackbar-fluid-rest: scale(1.08, 0.62);
+  --k3-snackbar-fluid-expanded: scale(1, 1);
+  --k3-snackbar-fluid-leaving: scale(1.06, 0.5);
+  --k3-snackbar-fluid-in-name: k3-snackbar-fluid-in;
+  --k3-snackbar-fluid-out-name: k3-snackbar-fluid-out;
 }
 
 /* rAF owns transform while fluid press jelly is active */
@@ -279,6 +324,13 @@
 /* OS preference OR explicit opt-out via data-k3-reduce-motion (docs toggle) */
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --k3-reduce-motion: 1;
+    --k3-loading-spin-animation: none;
+    --k3-scroll-behavior: auto;
+    --k3-motion-enter-enabled: 0;
+    --k3-quote-tilt-hover-extra: 0deg;
+    --k3-quote-tilt-lift: 0;
+    --k3-quote-offset-hover-delta: 0;
     --k3-sys-motion-duration-short1: 0ms;
     --k3-sys-motion-duration-short2: 0ms;
     --k3-sys-motion-duration-short3: 0ms;
@@ -305,6 +357,13 @@
 }
 
 :root[data-k3-reduce-motion] {
+  --k3-reduce-motion: 1;
+  --k3-loading-spin-animation: none;
+  --k3-scroll-behavior: auto;
+  --k3-motion-enter-enabled: 0;
+  --k3-quote-tilt-hover-extra: 0deg;
+  --k3-quote-tilt-lift: 0;
+  --k3-quote-offset-hover-delta: 0;
   --k3-sys-motion-duration-short1: 0ms;
   --k3-sys-motion-duration-short2: 0ms;
   --k3-sys-motion-duration-short3: 0ms;
@@ -331,7 +390,7 @@
 
 /**
  * Component SCSS — zero transitions / transforms under OS reduce-motion
- * or explicit `data-k3-reduce-motion` on `:root`.
+ * or explicit 'data-k3-reduce-motion' on ':root'.
  *
  * ```scss
  * .panel {
@@ -343,8 +402,8 @@
  * }
  * ```
  *
- * Lit `css` templates cannot import this mixin — keep a matching
- * `@media (prefers-reduced-motion: reduce)` block in those files.
+ * Lit 'css' templates cannot import this mixin — keep a matching
+ * '@media (prefers-reduced-motion: reduce)' block in those files.
  */
 @mixin k3-reduce-motion {
   @media (prefers-reduced-motion: reduce) {

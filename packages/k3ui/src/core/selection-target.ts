@@ -11,7 +11,7 @@ import { css } from 'lit';
  * @see https://m3.material.io/components/switch
  */
 
-/** Host row + 48dp `.target` wrapper (radio / checkbox). */
+/** Host row + 48dp '.target' wrapper (radio / checkbox). */
 export const selectionTargetStyles = css`
   :host {
     display: inline-flex;
@@ -87,8 +87,8 @@ export const selectionTargetStyles = css`
 `;
 
 /**
- * 48×48 overlay centered on switch thumb (`.handle::after`).
- * Parent hover/focus lives on `.track`.
+ * 48×48 overlay centered on switch thumb ('.handle::after').
+ * Parent hover/focus lives on '.track'.
  */
 export const selectionThumbStateStyles = css`
   .handle::after {

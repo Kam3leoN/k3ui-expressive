@@ -14,7 +14,7 @@ const lg = SplitButtonSizeDp.lg;
 const xl = SplitButtonSizeDp.xl;
 
 /**
- * Styles for `k3-split-button`.
+ * Styles for 'k3-split-button'.
  *
  * @see ./split-button.specs.ts
  * @see https://m3.material.io/components/split-button/specs
@@ -365,11 +365,6 @@ export const splitButtonStyles = css`
     .chev {
       transition-duration: 0.01ms !important;
     }
-  }
-  :host-context([data-k3-reduce-motion]) .leading,
-  :host-context([data-k3-reduce-motion]) .trailing,
-  :host-context([data-k3-reduce-motion]) .chev {
-    transition-duration: 0.01ms !important;
   }
 
   ::slotted([slot='icon']) {

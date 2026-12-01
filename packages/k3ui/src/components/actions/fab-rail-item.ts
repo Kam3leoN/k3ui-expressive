@@ -4,7 +4,7 @@ import { K3Element } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 
 /**
- * Declarative action for `k3-fab-rail` (light-DOM data source).
+ * Declarative action for 'k3-fab-rail' (light-DOM data source).
  * Hidden when slotted — parent renders shadow actions from these props.
  */
 export class K3FabRailItem extends K3Element {
@@ -17,7 +17,7 @@ export class K3FabRailItem extends K3Element {
     `,
   ];
 
-  /** Stable action id (falls back to native `id` attribute). */
+  /** Stable action id (falls back to native 'id' attribute). */
   @property({ attribute: 'item-id' }) itemId = '';
   @property() label = '';
   @property() icon = 'edit';

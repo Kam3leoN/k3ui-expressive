@@ -2,11 +2,10 @@
  * Extended semantic color roles (Success / Warning / Info / Note).
  * Not in core MCU MaterialDynamicColors.
  *
- * Seed hex is kept as the main role color (light) so brand accents stay recognizable.
- * `on*` is chosen by WCAG contrast (white vs neutral dark) — never a muddy tinted brown.
+ * Precomputed tonal ladders for fixed brand seeds — no MCU import (keeps the
+ * lazy base free of the color engine).
  */
 
-import { Hct, TonalPalette, argbFromHex, hexFromArgb } from '@material/material-color-utilities';
 import { sysColorCssVars } from './css-vars.js';
 
 export type SemanticName = 'success' | 'warning' | 'info' | 'note';
@@ -44,9 +43,47 @@ export const SEMANTIC_COLOR_ROLES = [
 const ON_DARK = '#1C1B1F';
 const ON_LIGHT = '#FFFFFF';
 
-function capitalize(name: string): string {
-  return name.charAt(0).toUpperCase() + name.slice(1);
-}
+type RoleMap = Record<(typeof SEMANTIC_COLOR_ROLES)[number], string>;
+
+/** Frozen MCU tonal recipes for {@link SEMANTIC_SEEDS} (light / dark). */
+const SEMANTIC_ROLES = {
+  light: {
+    success: '#146C2E',
+    onSuccess: ON_LIGHT,
+    successContainer: '#a1f6a8',
+    onSuccessContainer: ON_DARK,
+    warning: '#FB8C00',
+    onWarning: ON_DARK,
+    warningContainer: '#ffdcc2',
+    onWarningContainer: ON_DARK,
+    info: '#0061A4',
+    onInfo: ON_LIGHT,
+    infoContainer: '#d1e4ff',
+    onInfoContainer: ON_DARK,
+    note: '#FFE57F',
+    onNote: ON_DARK,
+    noteContainer: '#fff0c1',
+    onNoteContainer: ON_DARK,
+  },
+  dark: {
+    success: '#85d98e',
+    onSuccess: ON_DARK,
+    successContainer: '#00531e',
+    onSuccessContainer: ON_LIGHT,
+    warning: '#FB8C00',
+    onWarning: ON_DARK,
+    warningContainer: '#6d3a00',
+    onWarningContainer: ON_LIGHT,
+    info: '#9fcaff',
+    onInfo: ON_DARK,
+    infoContainer: '#00497d',
+    onInfoContainer: ON_LIGHT,
+    note: '#FFE57F',
+    onNote: ON_DARK,
+    noteContainer: '#544600',
+    onNoteContainer: ON_LIGHT,
+  },
+} as const satisfies Record<'light' | 'dark', RoleMap>;
 
 function normalizeSeed(hex: string): string {
   return hex.startsWith('#') ? hex.toUpperCase() : `#${hex.toUpperCase()}`;
@@ -77,7 +114,7 @@ function contrastRatio(a: string, b: string): number {
 }
 
 /**
- * Pick white or neutral dark for content on `bg`.
+ * Pick white or neutral dark for content on 'bg'.
  * Prefer white only when it meets AA (4.5:1); otherwise dark ink
  * (bright warning / note fills keep their seed and use dark on*).
  */
@@ -90,65 +127,12 @@ export function onColorFor(bgHex: string): string {
   return rWhite >= rDark ? ON_LIGHT : ON_DARK;
 }
 
-/**
- * Preserve seed as the main role color (light).
- * Containers / dark scheme still use the tonal ladder of that seed.
- */
-function rolesFromSeed(
-  seedHex: string,
-  dark: boolean,
-): { color: string; onColor: string; container: string; onContainer: string } {
-  const seed = normalizeSeed(seedHex);
-  const argb = argbFromHex(seed);
-  const palette = TonalPalette.fromInt(argb);
-  const seedTone = Hct.fromInt(argb).tone;
-
-  if (!dark) {
-    const containerTone = seedTone >= 85 ? 95 : 90;
-    const container = hexFromArgb(palette.tone(containerTone));
-    return {
-      color: seed,
-      onColor: onColorFor(seed),
-      container,
-      onContainer: onColorFor(container),
-    };
-  }
-
-  /* Dark: keep light seeds visible; lift darker seeds to tone 80 */
-  if (seedTone >= 60) {
-    const container = hexFromArgb(palette.tone(30));
-    return {
-      color: seed,
-      onColor: onColorFor(seed),
-      container,
-      onContainer: onColorFor(container),
-    };
-  }
-  const color = hexFromArgb(palette.tone(80));
-  const container = hexFromArgb(palette.tone(30));
-  return {
-    color,
-    onColor: onColorFor(color),
-    container,
-    onContainer: onColorFor(container),
-  };
-}
-
 /** CSS vars for success / warning / info / note (+ on* / *Container). */
 export function buildSemanticCssVars(dark: boolean): Record<string, string> {
+  const roles = dark ? SEMANTIC_ROLES.dark : SEMANTIC_ROLES.light;
   const vars: Record<string, string> = {};
-  for (const name of Object.keys(SEMANTIC_SEEDS) as SemanticName[]) {
-    const r = rolesFromSeed(SEMANTIC_SEEDS[name], dark);
-    const Cap = capitalize(name);
-    const map: Record<string, string> = {
-      [name]: r.color,
-      [`on${Cap}`]: r.onColor,
-      [`${name}Container`]: r.container,
-      [`on${Cap}Container`]: r.onContainer,
-    };
-    for (const [key, hex] of Object.entries(map)) {
-      Object.assign(vars, sysColorCssVars(key, hex));
-    }
+  for (const [key, hex] of Object.entries(roles)) {
+    Object.assign(vars, sysColorCssVars(key, hex));
   }
   return vars;
 }

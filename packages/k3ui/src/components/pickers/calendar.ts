@@ -39,20 +39,20 @@ import {
   civilToValue,
 } from './calendar.utils.js';
 
-/** Default months preloaded when `layout="scroll"` (opt-in). */
+/** Default months preloaded when 'layout="scroll"' (opt-in). */
 const SCROLL_MONTHS_DEFAULT = 24;
 
 /**
  * Material 3 calendar — month / year / multi-year.
  * Header: month (left) + year (right). Year menu scrolls continuously;
  * month menu is a fixed column grid (12 fit).
- * Multi-month ranges use side-by-side panes (`months` ≥ 2, `layout` paged).
+ * Multi-month ranges use side-by-side panes ('months' ≥ 2, 'layout' paged).
  *
  * @see https://m3.material.io/components/date-pickers/guidelines
  * @see https://matraic.github.io/m3e/components/calendar.html
  *
- * @fires k3-change — `{ value, date, rangeStart, rangeEnd }`
- * @fires k3-view-change — `{ view }`
+ * @fires k3-change — '{ value, date, rangeStart, rangeEnd }'
+ * @fires k3-view-change — '{ view }'
  */
 export class K3Calendar extends K3Element {
   static override styles = [hostReset, focusRingStyles, edgeScrollbarStyles, calendarStyles];
@@ -66,19 +66,19 @@ export class K3Calendar extends K3Element {
   @property({ type: Boolean, reflect: true }) range = false;
   /**
    * Range: which end the next day click edits.
-   * `auto` = start then end; `start` / `end` = dual-field targeting.
+   * 'auto' = start then end; 'start' / 'end' = dual-field targeting.
    */
   @property({ attribute: 'selection-target', reflect: true })
   selectionTarget: CalendarSelectionTarget = 'auto';
   @property({ attribute: 'start-view', reflect: true }) startView: CalendarView = 'month';
   /**
    * How months are presented.
-   * `auto` / `paged` → side-by-side panes (`months`).
-   * `scroll` → vertical month list (opt-in).
+   * 'auto' / 'paged' → side-by-side panes ('months').
+   * 'scroll' → vertical month list (opt-in).
    */
   @property({ reflect: true }) layout: CalendarLayout = 'auto';
   /**
-   * Visible month panes in `paged` (side-by-side), or scroll viewport hint.
+   * Visible month panes in 'paged' (side-by-side), or scroll viewport hint.
    * Clamped 1…6. Use 2 for short ranges; 1 for long dual-field ranges.
    */
   @property({ type: Number, reflect: true }) months = 1;
@@ -153,7 +153,7 @@ export class K3Calendar extends K3Element {
     this.rStart = parseCivilDate(this.rangeStart);
     this.rEnd = parseCivilDate(this.rangeEnd);
     /*
-     * Only re-seed `active` / scroll list on open or explicit startAt — never on
+     * Only re-seed 'active' / scroll list on open or explicit startAt — never on
      * rangeEnd (2nd tap): that used to yank active back to the start month and
      * scrollIntoView jumped the dialog to the top.
      */
@@ -276,7 +276,7 @@ export class K3Calendar extends K3Element {
     super.disconnectedCallback();
   }
 
-  /** True when `d`'s month is already shown in the current paged/scroll panes. */
+  /** True when 'd''s month is already shown in the current paged/scroll panes. */
   private isMonthVisible(d: CivilDate): boolean {
     if (this.resolvedLayout === 'scroll') {
       return true; /* continuous list — never page-jump on day tap */
@@ -310,7 +310,7 @@ export class K3Calendar extends K3Element {
     if (isDisabledCivil(d, this.min, this.max, this.blackoutDates)) return;
     if (this.range) {
       /* Noph range: 1st tap = start, 2nd = end, tap before start = new range.
-       * `selectionTarget` start|end only when a dual field explicitly retargets. */
+       * 'selectionTarget' start|end only when a dual field explicitly retargets. */
       if (this.selectionTarget === 'start') {
         this.applyRangeStart(d);
       } else if (this.selectionTarget === 'end') {

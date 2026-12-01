@@ -4,13 +4,13 @@ import { K3Element } from '../../core/index.js';
 import { carouselItemStyles } from './carousel.styles.js';
 
 /**
- * `k3-carousel-item` — one masked slide of a `k3-carousel`.
+ * 'k3-carousel-item' — one masked slide of a 'k3-carousel'.
  *
  * Slots:
  * - default — media (img / video / any content, laid out at the large width)
- * - `label` — text label, shown on large items only (M3), fades while masked
+ * - 'label' — text label, shown on large items only (M3), fades while masked
  *
- * Events: `k3-click` `{ index }` (pointer or Enter / Space).
+ * Events: 'k3-click' '{ index }' (pointer or Enter / Space).
  *
  * @csspart mask    - clipping surface (shape, state layer, focus ring)
  * @csspart content - unmasked content (keeps large width → parallax)

@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for `k3-autocomplete` — text field + anchored listbox panel.
+ * Styles for 'k3-autocomplete' — text field + anchored listbox panel.
  *
  * @see ./autocomplete.specs.ts
  */
@@ -16,6 +16,19 @@ export const autocompleteStyles = css`
 
   :host([disabled]) {
     pointer-events: none;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k3-sys-spacing-space100);
+    margin-block-end: var(--k3-sys-spacing-space100);
+    max-width: 100%;
+  }
+
+  .chips k3-chip {
+    max-width: 100%;
   }
 
   .field {

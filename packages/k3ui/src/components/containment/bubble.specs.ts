@@ -1,5 +1,5 @@
 /**
- * Specs for `k3-bubble` — chat conversation row (placement, body color).
+ * Specs for 'k3-bubble' — chat conversation row (placement, body color).
  */
 
 export type BubblePlacement = 'start' | 'end';

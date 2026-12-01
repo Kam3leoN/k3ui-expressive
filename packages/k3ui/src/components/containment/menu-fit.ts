@@ -75,7 +75,7 @@ function measurePanel(panel: HTMLElement): { w: number; h: number } {
 
 /**
  * Inline placement for above/below menus.
- * End-align anchors via `right` (LTR) so under-measured width grows left —
+ * End-align anchors via 'right' (LTR) so under-measured width grows left —
  * never past the window beside an app-bar trailing control.
  */
 function placeInline(
@@ -140,7 +140,7 @@ export function resolveFitRect(trigger: HTMLElement | DOMRectReadOnly): DOMRectR
 }
 
 /**
- * Synthetic 0-width rect for side menus: vertical band from `item`,
+ * Synthetic 0-width rect for side menus: vertical band from 'item',
  * horizontal origin from the chrome edge (e.g. nav-rail content face).
  */
 export function sideAnchorRect(
@@ -156,11 +156,11 @@ export function sideAnchorRect(
 
 /**
  * Cap panel height when the preferred dock overflows the viewport.
- * Prefer maxHeight over shifting `top` alone — keeps side menus glued to the
+ * Prefer maxHeight over shifting 'top' alone — keeps side menus glued to the
  * trigger band (nav-rail) and avoids a gap on flip-above near the bottom.
  *
- * @param shrinkFrom When `preferredTop < EDGE`, set maxHeight from this edge
- *   (e.g. trigger bottom). Omit to only pin `top` without shrinking.
+ * @param shrinkFrom When 'preferredTop < EDGE', set maxHeight from this edge
+ *   (e.g. trigger bottom). Omit to only pin 'top' without shrinking.
  */
 function dockTopWithMaxHeight(
   panel: HTMLElement,
@@ -286,9 +286,9 @@ export type FitMenuPanelOptions = {
 };
 
 /**
- * Place a menu panel with `position:fixed`, flipping on viewport overflow.
+ * Place a menu panel with 'position:fixed', flipping on viewport overflow.
  * Uses logical start/end so LTR and RTL stay correct.
- * `trigger` may be an element (live) or a rect (e.g. rail edge × item band).
+ * 'trigger' may be an element (live) or a rect (e.g. rail edge × item band).
  */
 export function fitMenuPanel(
   panel: HTMLElement,

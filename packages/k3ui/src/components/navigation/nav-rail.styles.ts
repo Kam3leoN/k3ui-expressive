@@ -5,7 +5,7 @@ import { css, type CSSResultGroup } from 'lit';
  *
  * Motion:
  * - **modal expand/collapse** — host stays compact (no content push); absolute
- *   `.rail` overlays surface + content + app bar and springs its **width**
+ *   '.rail' overlays surface + content + app bar and springs its **width**
  *   (spatial overshoot both ways). Not scaleX.
  * - **standard / xr expand** — host width spring (spatial overshoot)
  * - **effects default** — opacities (labels / crossfades)

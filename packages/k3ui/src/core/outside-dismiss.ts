@@ -12,7 +12,7 @@ export interface OutsideDismissOptions {
   ignoreNodes?: () => Iterable<EventTarget | null | undefined>;
   /** Comma-separated or list of CSS selectors (matches / closest on path). */
   ignoreSelectors?: string | (() => string);
-  /** Ignore pointerdowns until this timestamp (`performance.now()`). */
+  /** Ignore pointerdowns until this timestamp ('performance.now()'). */
   getIgnoreUntil?: () => number;
   /** Capture phase. Default true. */
   capture?: boolean;
@@ -22,7 +22,7 @@ export interface OutsideDismissController {
   detach: () => void;
 }
 
-/** Attach capture `pointerdown` outside-dismiss on `document`. */
+/** Attach capture 'pointerdown' outside-dismiss on 'document'. */
 export function attachOutsideDismiss(
   host: EventTarget,
   options: OutsideDismissOptions,

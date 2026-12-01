@@ -22,15 +22,15 @@ export {
 } from './scroll-to-top.specs.js';
 
 /**
- * Floating scroll-to-top — shows after `threshold`, optional SVG progress ring.
- * Color roles match `k3-fab-menu` trigger (`variant`, default `primary`).
+ * Floating scroll-to-top — shows after 'threshold', optional SVG progress ring.
+ * Color roles match 'k3-fab-menu' trigger ('variant', default 'primary').
  *
  * @fires k3-scroll-top — after scroll animation completes (if enabled)
  */
 export class K3ScrollToTop extends K3Element {
   static override styles = [hostReset, scrollToTopStyles];
 
-  /** Same roles as `k3-fab-menu` / `k3-fab` — default `primary`. */
+  /** Same roles as 'k3-fab-menu' / 'k3-fab' — default 'primary'. */
   @property({ reflect: true })
   variant: ScrollToTopVariant = ScrollToTopSpecs.behaviors.defaultVariant;
 
@@ -47,13 +47,13 @@ export class K3ScrollToTop extends K3Element {
   @property({ type: Number, attribute: 'scroll-duration' }) scrollDuration =
     ScrollToTopSpecs.motion.scrollDuration;
   /**
-   * CSS selector for a scrollable element (e.g. `.shell-scroll`).
-   * Empty = `window`.
+   * CSS selector for a scrollable element (e.g. '.shell-scroll').
+   * Empty = 'window'.
    */
   @property({ attribute: 'scroll-container' }) scrollContainer = '';
   /** Material icon ligature for the inner glyph. */
   @property() icon = ScrollToTopSpecs.behaviors.icon;
-  /** Dispatch `k3-scroll-top` when scroll-to-top animation finishes. */
+  /** Dispatch 'k3-scroll-top' when scroll-to-top animation finishes. */
   @property({ type: Boolean, attribute: 'emit-on-complete' }) emitOnComplete = true;
 
   @state() private visible = false;
@@ -99,7 +99,7 @@ export class K3ScrollToTop extends K3Element {
     return el instanceof HTMLElement ? el : window;
   }
 
-  /** Vitest/jsdom: `instanceof Window` can fail across realms — prefer identity. */
+  /** Vitest/jsdom: 'instanceof Window' can fail across realms — prefer identity. */
   private isWindowRoot(root: Window | HTMLElement): root is Window {
     return root === window || !(root instanceof Element);
   }

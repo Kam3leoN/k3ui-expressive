@@ -1,7 +1,7 @@
 /**
  * FAB Rail (speed dial) — linear expansion along an axis.
  *
- * Trigger aligns with `k3-fab` default (56dp); action buttons stay 46dp.
+ * Trigger aligns with 'k3-fab' default (56dp); action buttons stay 46dp.
  */
 
 import { springs } from '../../motion/springs.js';
@@ -22,7 +22,7 @@ const fastSpatial = springs.expressive.spatial.fast;
 const fastEffects = springs.expressive.effects.fast;
 
 export const FabRailSpecs = {
-  /** Align with `k3-fab` size=`default` (M3 Expressive). */
+  /** Align with 'k3-fab' size='default' (M3 Expressive). */
   triggerSizeDp: 56,
   actionSizeDp: 46,
   gapDp: 14,

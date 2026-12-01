@@ -1,5 +1,5 @@
 /**
- * Real PCM waveform peaks for oscillation seek — Web Audio `decodeAudioData`.
+ * Real PCM waveform peaks for oscillation seek — Web Audio 'decodeAudioData'.
  * High-res cache per URL, then max-pool resample to the canvas bar count.
  */
 
@@ -90,7 +90,7 @@ export function resamplePeaks(peaks: ArrayLike<number>, count: number): Float32A
   return out;
 }
 
-/** Bar count that fits a seek width (same geometry as `drawOscillationBars`). */
+/** Bar count that fits a seek width (same geometry as 'drawOscillationBars'). */
 export function oscillationBarCount(width: number): number {
   const W = Math.max(0, width);
   const bar = Math.max(1.5, Math.min(3, W / 120));

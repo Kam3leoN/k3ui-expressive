@@ -1,5 +1,5 @@
 /**
- * Lit controller — press jelly when `data-k3-motion="fluid"`.
+ * Lit controller — press jelly when 'data-k3-motion="fluid"'.
  * Attach once per interactive host (button, FAB, icon-button, …).
  */
 import type { ReactiveController, ReactiveControllerHost } from 'lit';

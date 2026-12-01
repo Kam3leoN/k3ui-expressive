@@ -1,7 +1,7 @@
 /**
  * Button Smart tokens — Material You Quick Settings tile.
  *
- * Geometry from AOSP Compose `CommonTileDefaults` (SystemUI infinitegrid).
+ * Geometry from AOSP Compose 'CommonTileDefaults' (SystemUI infinitegrid).
  * Morph pill (OFF) ⇄ squircle (ON), AOSP marquee, light haptic.
  *
  * @see CommonTileDefaults in frameworks/base/.../qs/panels/ui/compose/infinitegrid/CommonTile.kt
@@ -13,12 +13,12 @@ import {
   TextMarqueeRestartDelayMs,
 } from '../feedback/text-marquee.specs.js';
 
-/** Tile height — Compose `CommonTileDefaults.TileHeight`. */
+/** Tile height — Compose 'CommonTileDefaults.TileHeight'. */
 export const ButtonSmartHeightDp = 72;
 
 /**
- * Uniform chrome inset — Compose `TilePadding` (8).
- * Icon box = height − 2×padding = 56 (`ToggleTargetSize`).
+ * Uniform chrome inset — Compose 'TilePadding' (8).
+ * Icon box = height − 2×padding = 56 ('ToggleTargetSize').
  */
 export const ButtonSmartInsetDp = 8;
 
@@ -28,10 +28,10 @@ export const ButtonSmartPadInlineStartDp = ButtonSmartInsetDp;
 /** Trailing pad — alias of inset (Compose TilePadding is uniform). */
 export const ButtonSmartPadInlineEndDp = ButtonSmartInsetDp;
 
-/** Icon circle / squircle — Compose `ToggleTargetSize`. */
+/** Icon circle / squircle — Compose 'ToggleTargetSize'. */
 export const ButtonSmartIconBoxDp = ButtonSmartHeightDp - 2 * ButtonSmartInsetDp;
 
-/** Glyph inside icon box — Compose `LargeTileIconSize`. */
+/** Glyph inside icon box — Compose 'LargeTileIconSize'. */
 export const ButtonSmartGlyphDp = 28;
 
 /**
@@ -43,16 +43,16 @@ export const ButtonSmartRadiusOnDp = 24;
 /** Marquee edge fade mask (dp). */
 export const ButtonSmartFadeDp = 14;
 
-/** Gap icon → label — Compose `TileArrangementPadding`. */
+/** Gap icon → label — Compose 'TileArrangementPadding'. */
 export const ButtonSmartLabelGapDp = 6;
 
-/** Label type size — AOSP `qs_tile_text_size` (14sp ≈ 14dp). */
+/** Label type size — AOSP 'qs_tile_text_size' (14sp ≈ 14dp). */
 export const ButtonSmartLabelSizeDp = 14;
 
 /** Subtitle type size (dp). */
 export const ButtonSmartSubtitleSizeDp = 12;
 
-/** Parent grid gap — AOSP `qs_tile_margin_horizontal`. */
+/** Parent grid gap — AOSP 'qs_tile_margin_horizontal'. */
 export const ButtonSmartGridGapDp = 8;
 
 /** Morph duration (ms) — M3 spatial-fast / emphasized. */
@@ -63,19 +63,19 @@ export const ButtonSmartMarqueeDelayMs = TextMarqueeDelayMs;
 export const ButtonSmartMarqueeRestartDelayMs = TextMarqueeRestartDelayMs;
 export const ButtonSmartMarqueeDpPerSecond = TextMarqueeDpPerSecond;
 
-/** Default haptic pulse (ms). `0` → `haptic.light()`. */
+/** Default haptic pulse (ms). '0' → 'haptic.light()'. */
 export const ButtonSmartDefaultHapticDuration = 15;
 
 /**
  * Default active subtitle (English).
- * For locale-aware UI use `i18n.t('switch.on')` (FR: « Activé »).
+ * For locale-aware UI use 'i18n.t('switch.on')' (FR: « Activé »).
  */
 export const ButtonSmartDefaultActiveSubtitle = 'On';
 
 export const ButtonSmartDefaultInactiveSubtitle = '';
 
 /**
- * Host CSS custom properties snapped at runtime via `devicePixelSnapCss`
+ * Host CSS custom properties snapped at runtime via 'devicePixelSnapCss'
  * (Windows 125% integer device pixels).
  */
 export const ButtonSmartGeometryCssVars = [

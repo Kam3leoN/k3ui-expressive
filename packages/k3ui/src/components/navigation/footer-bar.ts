@@ -5,7 +5,7 @@ import { hostReset } from '../_shared.js';
 
 /**
  * Footer bar (bottom app bar) — actions + optional FAB slot.
- * `sticky` pins to the bottom of the scrollport.
+ * 'sticky' pins to the bottom of the scrollport.
  */
 export class K3FooterBar extends K3Element {
   static override styles = [

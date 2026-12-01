@@ -1,5 +1,5 @@
 /**
- * Spécifications `k3-button-pad` — pad 4 directions M3 Expressive.
+ * Spécifications 'k3-button-pad' — pad 4 directions M3 Expressive.
  *
  * Géométrie Small (S) : cellules 48 · gap 2 · grille 98×98 · outer-r 24 ·
  * inner-r 4 · icon 28. Cardinal = host 45° · icônes contre-rotées −45°.
@@ -10,7 +10,7 @@
 export type ButtonPadMode = 'diagonal' | 'cardinal';
 export type ButtonPadVariant = 'filled' | 'tonal' | 'outlined';
 
-/** Direction émise par `k3-navigate`. */
+/** Direction émise par 'k3-navigate'. */
 export type ButtonPadDirection =
   | 'up'
   | 'down'

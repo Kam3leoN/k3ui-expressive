@@ -10,7 +10,7 @@ export function canHoverOpen(): boolean {
   );
 }
 
-/** True if `node` appears in an event composed path. */
+/** True if 'node' appears in an event composed path. */
 export function pathIncludes(
   path: readonly EventTarget[],
   node: EventTarget | null | undefined,

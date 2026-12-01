@@ -22,7 +22,7 @@ export type NavItemLayout = 'vertical' | 'horizontal';
  *   not the active indicator (M3: one active destination = current page)
  * - Selected (::after) — secondary-container; scaleX(0.4)→1 + opacity (M3)
  *
- * `menu-open` keeps the pill while a secondary menu/sheet is open and the
+ * 'menu-open' keeps the pill while a secondary menu/sheet is open and the
  * pointer has left the item.
  *
  * @see https://m3.material.io/components/navigation-rail/guidelines
@@ -223,13 +223,10 @@ export class K3NavItem extends K3Element {
         z-index: -1;
       }
       .shell.selected::after {
-        transform: scaleX(1);
+        /* Fluid scheme remaps via --k3-nav-indicator-selected-transform */
+        transform: var(--k3-nav-indicator-selected-transform, scaleX(1));
         opacity: 1;
         background-color: var(--k3-sys-color-secondary-container);
-      }
-      /* Fluid — indicator settles as a droplet (not flat scaleX only). */
-      :host-context([data-k3-motion='fluid']) .shell.selected::after {
-        transform: scale(1, 1);
       }
 
       /* First match springs from 40% + faded (M3 indicator enter) */
@@ -237,22 +234,14 @@ export class K3NavItem extends K3Element {
         .item:hover .shell::before,
         .item:focus-visible .shell::before,
         .shell.highlight::before {
-          transform: scaleX(0.4);
+          transform: var(--k3-nav-hover-enter-transform, scaleX(0.4));
           opacity: 0;
           background-color: transparent;
         }
         .shell.selected::after {
-          transform: scaleX(0.4);
+          transform: var(--k3-nav-indicator-enter-transform, scaleX(0.4));
           opacity: 0;
           background-color: transparent;
-        }
-        :host-context([data-k3-motion='fluid']) .shell.selected::after {
-          transform: scale(0.5, 1.12);
-        }
-        :host-context([data-k3-motion='fluid']) .item:hover .shell::before,
-        :host-context([data-k3-motion='fluid']) .item:focus-visible .shell::before,
-        :host-context([data-k3-motion='fluid']) .shell.highlight::before {
-          transform: scale(0.5, 1.1);
         }
       }
 
@@ -452,9 +441,10 @@ export class K3NavItem extends K3Element {
        * Rail destinations — collapsed baseline = centered in the compact
        * content track. Same inset when expanded so expand only grows the
        * shell / fades labels (no L/R slide).
+       * data-rail is set by k3-nav-rail (replaces :host-context).
        */
-      :host([layout='horizontal']):host-context(k3-nav-rail),
-      :host([layout='vertical']):host-context(k3-nav-rail) {
+      :host([layout='horizontal'][data-rail]),
+      :host([layout='vertical'][data-rail]) {
         --k3-nav-icon-track: var(
           --k3-nav-rail-content,
           calc(var(--k3-nav-rail-compact, 6rem) - 1rem)
@@ -472,9 +462,7 @@ export class K3NavItem extends K3Element {
        * Expand morph — Android expressive spatial overshoot on width only.
        * Collapse keeps host decelerate (no bounce).
        */
-      :host([layout='horizontal']):host-context(
-          k3-nav-rail:is([size='large'], [expanded], [mode='expanded']):not([data-collapsing])
-        ) {
+      :host([layout='horizontal'][data-rail]:not([data-collapsing])) {
         --k3-nav-pill-motion: var(--k3-sys-motion-duration-spatial-default, 500ms)
           var(
             --k3-sys-motion-easing-spatial,
@@ -486,7 +474,7 @@ export class K3NavItem extends K3Element {
        * Expanded (horizontal) — pin to compact-track inset so icons keep the
        * same X while the pill grows (Android expand baseline).
        */
-      :host([layout='vertical']):host-context(k3-nav-rail) .item {
+      :host([layout='vertical'][data-rail]) .item {
         flex-direction: column;
         align-items: center;
         justify-content: center;
@@ -499,7 +487,7 @@ export class K3NavItem extends K3Element {
         padding-inline: 0;
         box-sizing: border-box;
       }
-      :host([layout='horizontal']):host-context(k3-nav-rail) .item {
+      :host([layout='horizontal'][data-rail]) .item {
         flex-direction: column;
         align-items: flex-start;
         justify-content: center;
@@ -513,32 +501,32 @@ export class K3NavItem extends K3Element {
         padding-inline-end: var(--k3-nav-icon-inset);
         box-sizing: border-box;
       }
-      :host([layout='horizontal']):host-context(k3-nav-rail) .shell,
-      :host([layout='vertical']):host-context(k3-nav-rail) .shell {
+      :host([layout='horizontal'][data-rail]) .shell,
+      :host([layout='vertical'][data-rail]) .shell {
         display: inline-flex;
         flex-direction: row;
         align-items: center;
         justify-content: flex-start;
       }
-      :host([layout='vertical']):host-context(k3-nav-rail) .shell {
+      :host([layout='vertical'][data-rail]) .shell {
         width: var(--k3-nav-pill-w);
         height: var(--k3-nav-pill-h); /* collapsed indicator 56×32 */
         padding-inline: 0;
         gap: 0;
       }
-      :host([layout='horizontal']):host-context(k3-nav-rail) .shell {
+      :host([layout='horizontal'][data-rail]) .shell {
         width: auto;
         max-width: calc(100% - var(--k3-nav-icon-inset));
         height: var(--k3-nav-pill-h-row); /* expanded pill 56 tall */
         padding-inline: 0 1.5rem;
       }
       /* Center glyph in the 56dp indicator — same X when the pill grows */
-      :host([layout='horizontal']):host-context(k3-nav-rail) .icon,
-      :host([layout='vertical']):host-context(k3-nav-rail) .icon {
+      :host([layout='horizontal'][data-rail]) .icon,
+      :host([layout='vertical'][data-rail]) .icon {
         margin-inline-start: calc((var(--k3-nav-pill-w) - 1.5rem) / 2);
       }
       /* Collapsed stack label — full column, centered under the pill */
-      :host([layout='vertical']):host-context(k3-nav-rail) .label--stack {
+      :host([layout='vertical'][data-rail]) .label--stack {
         box-sizing: border-box;
         width: 100%;
         max-width: 100%;
@@ -553,7 +541,7 @@ export class K3NavItem extends K3Element {
         max-height: 1rem;
       }
       /* Expand/collapse flight — stack label stays on compact track */
-      :host([layout='horizontal']):host-context(k3-nav-rail) .label--stack {
+      :host([layout='horizontal'][data-rail]) .label--stack {
         box-sizing: border-box;
         width: var(--k3-nav-icon-track);
         max-width: var(--k3-nav-icon-track);
@@ -570,7 +558,7 @@ export class K3NavItem extends K3Element {
         line-height: 1rem;
         max-height: 1rem;
       }
-      :host([layout='vertical']):host-context(k3-nav-rail) .label--stack {
+      :host([layout='vertical'][data-rail]) .label--stack {
         opacity: 1;
         height: 1rem;
         max-height: 1rem;
@@ -581,9 +569,10 @@ export class K3NavItem extends K3Element {
        * Two width-only morphs (height snaps, never transitions):
        * - expand: start at collapsed 32h box → release to expanded 56h + width
        * - collapse: snap to collapsed 32h immediately, then tuck width
+       * Morph flags mirrored onto items by k3-nav-rail.
        */
-      :host([layout='horizontal']):host-context(k3-nav-rail[data-expanding]) .shell,
-      :host([layout='horizontal']):host-context(k3-nav-rail[data-collapsing]) .shell {
+      :host([layout='horizontal'][data-rail][data-expanding]) .shell,
+      :host([layout='horizontal'][data-rail][data-collapsing]) .shell {
         width: var(--k3-nav-pill-w);
         max-width: var(--k3-nav-pill-w);
         height: var(--k3-nav-pill-h);
@@ -591,8 +580,8 @@ export class K3NavItem extends K3Element {
         gap: 0;
         justify-content: flex-start;
       }
-      :host([layout='horizontal']):host-context(k3-nav-rail[data-expanding]) .label--row,
-      :host([layout='horizontal']):host-context(k3-nav-rail[data-collapsing]) .label--row {
+      :host([layout='horizontal'][data-rail][data-expanding]) .label--row,
+      :host([layout='horizontal'][data-rail][data-collapsing]) .label--row {
         max-width: 0;
         width: 0;
         opacity: 0;
@@ -605,8 +594,8 @@ export class K3NavItem extends K3Element {
        * Expand: visible at final Y. Collapse: start 4dp below + faded, then
        * data-stack-in (rail arms after one paint) rises to final Y.
        */
-      :host([layout='horizontal']):host-context(k3-nav-rail[data-expanding]) .label--stack,
-      :host([layout='horizontal']):host-context(k3-nav-rail[data-collapsing]) .label--stack {
+      :host([layout='horizontal'][data-rail][data-expanding]) .label--stack,
+      :host([layout='horizontal'][data-rail][data-collapsing]) .label--stack {
         height: 1rem;
         max-height: 1rem;
         margin: 0;
@@ -617,15 +606,15 @@ export class K3NavItem extends K3Element {
         pointer-events: none;
         overflow: hidden;
       }
-      :host([layout='horizontal']):host-context(k3-nav-rail[data-expanding]) .label--stack {
+      :host([layout='horizontal'][data-rail][data-expanding]) .label--stack {
         opacity: 1;
         transform: translateY(0);
       }
-      :host([layout='horizontal']):host-context(k3-nav-rail[data-collapsing]) .label--stack {
+      :host([layout='horizontal'][data-rail][data-collapsing]) .label--stack {
         opacity: 0;
         transform: translateY(0.25rem);
       }
-      :host([layout='horizontal']):host-context(k3-nav-rail[data-collapsing][data-stack-in])
+      :host([layout='horizontal'][data-rail][data-collapsing][data-stack-in])
         .label--stack {
         opacity: 1;
         transform: translateY(0);
@@ -644,14 +633,14 @@ export class K3NavItem extends K3Element {
   @property() label = '';
   @property() href = '';
   /**
-   * Icon-only destination — hide stack/row labels; `label` becomes the
-   * accessible name on the control (`aria-label`). Shell rail/bar use this.
+   * Icon-only destination — hide stack/row labels; 'label' becomes the
+   * accessible name on the control ('aria-label'). Shell rail/bar use this.
    */
   @property({ type: Boolean, reflect: true, attribute: 'hide-label' }) hideLabel = false;
   /**
    * Count / short label for an M3 large badge on the icon
    * (e.g. component catalog size on the Components destination).
-   * Empty → no badge. Numbers above 999 → `999+`.
+   * Empty → no badge. Numbers above 999 → '999+'.
    */
   @property() badge = '';
 
@@ -703,7 +692,7 @@ export class K3NavItem extends K3Element {
     opts.apply(true);
   }
 
-  /** Collapse → paint → arm `.selected` (same spring as hover / highlight). */
+  /** Collapse → paint → arm '.selected' (same spring as hover / highlight). */
   private armSelectedPill(on: boolean): Promise<void> {
     return this.armPillClass(on, {
       gen: () => this.selectGen,
@@ -718,7 +707,7 @@ export class K3NavItem extends K3Element {
     });
   }
 
-  /** Collapse → paint → arm `.highlight` for menu-open state layer. */
+  /** Collapse → paint → arm '.highlight' for menu-open state layer. */
   private armHighlightPill(on: boolean): Promise<void> {
     /*
      * If the pointer is already over the item, ::before is painted by :hover.
@@ -769,7 +758,7 @@ export class K3NavItem extends K3Element {
 
   private body() {
     /* Dual labels always mounted (Android labelGroup + expandedLabelGroup),
-     * except icon-only (`hide-label`) — name comes from aria-label then. */
+     * except icon-only ('hide-label') — name comes from aria-label then. */
     const row = this.layout === 'horizontal';
     const count = this.badgeLabel;
     const labels = this.hideLabel
@@ -827,7 +816,7 @@ export class K3NavItem extends K3Element {
     const expanded = this.menuOpen ? 'true' : this.href ? nothing : 'false';
     /*
      * Visible label → accessible name from content (WCAG 2.5.3).
-     * Icon-only (`hide-label`) → aria-label from the `label` property.
+     * Icon-only ('hide-label') → aria-label from the 'label' property.
      */
     const ariaLabel = this.hideLabel && this.label ? this.label : nothing;
     if (this.href) {

@@ -25,7 +25,7 @@ import { buttonSmartStyles } from './button-smart.styles.js';
 /**
  * Button Smart — Material You Quick Settings tile (AOSP Compose).
  *
- * OFF: pill · charcoal surface · ON: squircle · `primary-container`.
+ * OFF: pill · charcoal surface · ON: squircle · 'primary-container'.
  * Label marquee via {@link attachTextMarquee} when overflowing.
  *
  * ```html
@@ -34,10 +34,10 @@ import { buttonSmartStyles } from './button-smart.styles.js';
  * </k3-button-smart>
  * ```
  *
- * Parent 2-col grid: adopt `buttonSmartGridStyles` (`.btn-smart-grid`) from
- * `button-smart.styles.js` — see JSDoc there.
+ * Parent 2-col grid: adopt 'buttonSmartGridStyles' ('.btn-smart-grid') from
+ * 'button-smart.styles.js' — see JSDoc there.
  *
- * @fires k3-toggle — `{ active: boolean }` after state change
+ * @fires k3-toggle — '{ active: boolean }' after state change
  */
 export class K3ButtonSmart extends K3Element {
   static override styles = [hostReset, focusRingStyles, buttonSmartStyles];
@@ -46,8 +46,8 @@ export class K3ButtonSmart extends K3Element {
   @property() label = '';
 
   /**
-   * Subtitle when `active`.
-   * Default English `'On'` — prefer `i18n.t('switch.on')` for locale (FR: Activé).
+   * Subtitle when 'active'.
+   * Default English ''On'' — prefer 'i18n.t('switch.on')' for locale (FR: Activé).
    */
   @property({ attribute: 'active-subtitle' })
   activeSubtitle = ButtonSmartDefaultActiveSubtitle;
@@ -56,15 +56,15 @@ export class K3ButtonSmart extends K3Element {
   @property({ attribute: 'inactive-subtitle' })
   inactiveSubtitle = '';
 
-  /** Toggle state — reflects as `active` attribute. */
+  /** Toggle state — reflects as 'active' attribute. */
   @property({ type: Boolean, reflect: true }) active = false;
 
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   /**
-   * Vibration duration (ms). Default `15`.
-   * When `> 0` → `navigator.vibrate(duration)` via `haptic.pulse`;
-   * when `0` → `haptic.light()`.
+   * Vibration duration (ms). Default '15'.
+   * When '> 0' → 'navigator.vibrate(duration)' via 'haptic.pulse';
+   * when '0' → 'haptic.light()'.
    */
   @property({ type: Number, attribute: 'haptic-duration' })
   hapticDuration = ButtonSmartDefaultHapticDuration;
@@ -127,7 +127,7 @@ export class K3ButtonSmart extends K3Element {
     this.setActive(!this.active);
   }
 
-  /** Set active state; emits `k3-toggle` when the value changes. */
+  /** Set active state; emits 'k3-toggle' when the value changes. */
   setActive(active: boolean): void {
     if (this.disabled) return;
     if (this.active === active) return;

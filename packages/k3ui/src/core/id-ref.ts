@@ -1,6 +1,6 @@
 /**
- * Resolve an IDREF (`for="…"`) in the element's own tree first — a document
- * or a shadow root — then in the document. `document.getElementById` alone
+ * Resolve an IDREF ('for="…"') in the element's own tree first — a document
+ * or a shadow root — then in the document. 'document.getElementById' alone
  * cannot see targets rendered inside another component's shadow DOM.
  */
 export function resolveIdRef<T extends HTMLElement = HTMLElement>(

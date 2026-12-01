@@ -4,10 +4,10 @@ import { ScrollToTopSpecs } from './scroll-to-top.specs.js';
 const inset = unsafeCSS(`${ScrollToTopSpecs.behaviors.rightOffset / 16}rem`);
 
 /**
- * Styles for `k3-scroll-to-top`.
+ * Styles for 'k3-scroll-to-top'.
  *
  * Host = floating chrome container (position / show-hide).
- * `.control` = circular surface — color roles match `k3-fab-menu` trigger.
+ * '.control' = circular surface — color roles match 'k3-fab-menu' trigger.
  *
  * @see ./scroll-to-top.specs.ts
  * @see ../actions/fab-menu.styles.ts

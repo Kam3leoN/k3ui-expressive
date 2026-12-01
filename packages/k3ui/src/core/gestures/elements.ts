@@ -1,6 +1,6 @@
 /**
- * Declarative gesture elements — `<k3-*-gesture for="id">` (M3E-compatible).
- * Emit `k3-gesture` CustomEvent with detail = gesture detail.
+ * Declarative gesture elements — '<k3-*-gesture for="id">' (M3E-compatible).
+ * Emit 'k3-gesture' CustomEvent with detail = gesture detail.
  */
 
 import { detectGesture } from './detect.js';

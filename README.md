@@ -16,7 +16,8 @@ and each package is versioned and published on its own:
 npm ci                 # one install for both packages (k3ui ↔ k3ux linked)
 npm run dev            # k3ui playground (k3ux docs included)
 npm run dev:k3ux       # k3ux standalone playground
-npm run lint           # tsc --noEmit in each package
+npm run lint           # tsc --noEmit + ESLint in each package
+npm run format:check   # Prettier (optional locally)
 npm run build          # k3ui then k3ux
 npm test               # Vitest in each package (run after build: some tests read dist/lazy)
 npm run test:e2e       # Playwright (k3ui playground)
@@ -31,12 +32,14 @@ Each package is released separately. Bump the version in `packages/<name>/packag
 then push a tag named `<name>@<version>`:
 
 ```bash
-git tag k3ui@1.2.8 && git push origin k3ui@1.2.8
+git tag k3ui@1.2.7 && git push origin k3ui@1.2.7
 git tag k3ux@0.2.3 && git push origin k3ux@0.2.3
 ```
 
 `.github/workflows/release.yml` checks that the tag matches the version, runs lint, build
 and tests, then runs `npm publish -w <name>` (secret `NPM_TOKEN`).
+
+Browser support: [docs/BROWSERS.md](docs/BROWSERS.md). Agent summary: [llms.txt](llms.txt) → `packages/k3ui/llms.txt`.
 
 ## License
 

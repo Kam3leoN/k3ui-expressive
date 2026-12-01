@@ -65,6 +65,41 @@ k3-table td[align='end'] {
   text-align: end;
 }
 
+k3-table th.center,
+k3-table td.center,
+k3-table th[align='center'],
+k3-table td[align='center'] {
+  text-align: center;
+}
+
+/* Sticky header (slotted tables) */
+k3-table[sticky-header] thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+k3-table[sticky-cols] th.sticky-col,
+k3-table[sticky-cols] td.sticky-col {
+  position: sticky;
+  left: var(--k3-table-sticky-left, 0);
+  z-index: 1;
+  background: var(--k3-sys-color-surface);
+}
+
+k3-table[sticky-cols] thead th.sticky-col {
+  z-index: 3;
+  background: var(--k3-sys-color-surface-container);
+}
+
+k3-table tbody tr[aria-selected='true'] {
+  background: color-mix(
+    in srgb,
+    var(--k3-sys-color-secondary-container) 40%,
+    transparent
+  );
+}
+
 k3-table a {
   color: var(--k3-sys-color-primary);
   text-decoration: underline;

@@ -8,8 +8,8 @@ const iconEasing = unsafeCSS(FabDialSpecs.iconPlusEasing);
 const pressRadius = unsafeCSS(FabDialSpecs.pressRadius);
 
 /**
- * Styles for `k3-fab-dial`.
- * Host = trigger footprint · actions absolute with `--x` / `--y` / stagger delays.
+ * Styles for 'k3-fab-dial'.
+ * Host = trigger footprint · actions absolute with '--x' / '--y' / stagger delays.
  */
 export const fabDialStyles = css`
   :host {

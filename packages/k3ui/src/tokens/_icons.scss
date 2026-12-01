@@ -25,8 +25,8 @@
 
 /* Ligature / slotted Material Symbol helper
  *
- * Chrome / Google Translate rewrites text ligatures (`home` → junk) and breaks
- * glyphs. Prefer `data-k3-icon` + empty text (rendered via ::before) and always
+ * Chrome / Google Translate rewrites text ligatures ('home' → junk) and breaks
+ * glyphs. Prefer 'data-k3-icon' + empty text (rendered via ::before) and always
  * set translate="no" class="notranslate" (see icons/ligature.ts).
  */
 .k3-icon,

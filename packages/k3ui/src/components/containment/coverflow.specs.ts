@@ -1,7 +1,7 @@
 /**
- * `k3-coverflow` geometry — pure functions (no DOM), unit-tested.
+ * 'k3-coverflow' geometry — pure functions (no DOM), unit-tested.
  *
- * Positions are measured in items: the stage has a continuous `position`
+ * Positions are measured in items: the stage has a continuous 'position'
  * (0 = first item centred, 2.5 = halfway between items 2 and 3). Each item's
  * signed offset from the centre decides its translate / rotate / depth.
  */
@@ -41,25 +41,25 @@ export const CoverflowSpecs = {
   clickSlop: 6,
   /** Viewport perspective, as a multiple of the cover width (matches the CSS). */
   perspective: 3.2,
-  /** `full-width`: widest spacing between side covers (× width). */
+  /** 'full-width': widest spacing between side covers (× width). */
   maxSpacing: 1.2,
   /** Active bullet width, as a multiple of the inactive one. */
   bulletStretch: 3,
-  /** `effect="slide"`: scale of the centred cover. */
+  /** 'effect="slide"': scale of the centred cover. */
   slideScale: 1.4,
-  /** `effect="slide"`: space between two covers (× width). */
+  /** 'effect="slide"': space between two covers (× width). */
   slideGap: 0.1,
 } as const;
 
-/** Wrap `value` into `[0, count)`. */
+/** Wrap 'value' into '[0, count)'. */
 export function wrapIndex(value: number, count: number): number {
   if (count <= 0) return 0;
   return ((value % count) + count) % count;
 }
 
 /**
- * Signed distance (in items) of `index` from the stage `position`. With
- * `loop`, the shortest way round the ring: −count/2 … +count/2.
+ * Signed distance (in items) of 'index' from the stage 'position'. With
+ * 'loop', the shortest way round the ring: −count/2 … +count/2.
  */
 export function coverflowOffset(index: number, position: number, count: number, loop: boolean): number {
   const d = index - position;
@@ -80,11 +80,11 @@ export interface CoverflowPose {
   zIndex: number;
   /** Outside the visible window — not rendered. */
   hidden: boolean;
-  /** Uniform scale (`effect="slide"`); absent = 1. */
+  /** Uniform scale ('effect="slide"'); absent = 1. */
   scale?: number;
 }
 
-/** Pose of an item at signed offset `d` from the centre (`rtl` mirrors x / rotation). */
+/** Pose of an item at signed offset 'd' from the centre ('rtl' mirrors x / rotation). */
 export function coverflowPose(d: number, g: CoverflowGeometry, rtl = false): CoverflowPose {
   const a = Math.abs(d);
   const sign = d === 0 ? 0 : d > 0 ? 1 : -1;
@@ -116,7 +116,7 @@ export function coverflowPose(d: number, g: CoverflowGeometry, rtl = false): Cov
 
 /**
  * CSS transform for a pose (items are centred on the stage beforehand).
- * `vertical`: the offset runs down the y axis and covers tilt around x —
+ * 'vertical': the offset runs down the y axis and covers tilt around x —
  * those below the centre lean back at the top, those above at the bottom.
  */
 export function coverflowTransform(p: CoverflowPose, vertical = false): string {
@@ -130,9 +130,9 @@ export function coverflowTransform(p: CoverflowPose, vertical = false): string {
 }
 
 /**
- * `effect="slide"` — flat carousel: covers side by side, the centred one grows
- * to `scale`. Neighbours make room for it progressively, so nothing overlaps
- * while sliding. `g.width` is the cover size on the main axis.
+ * 'effect="slide"' — flat carousel: covers side by side, the centred one grows
+ * to 'scale'. Neighbours make room for it progressively, so nothing overlaps
+ * while sliding. 'g.width' is the cover size on the main axis.
  */
 export function coverflowSlidePose(
   d: number,
@@ -161,7 +161,7 @@ export function coverflowSlidePose(
   };
 }
 
-/** Side covers needed so a flat row reaches the edges of `containerSize`. */
+/** Side covers needed so a flat row reaches the edges of 'containerSize'. */
 export function coverflowSlideVisible(
   containerSize: number,
   width: number,
@@ -175,7 +175,7 @@ export function coverflowSlideVisible(
 
 /**
  * One step of a critically damped spring (exact solution — stable whatever
- * the frame time). `position` / `velocity` in items and items / s.
+ * the frame time). 'position' / 'velocity' in items and items / s.
  */
 export function coverflowSpring(
   position: number,
@@ -194,7 +194,7 @@ export function coverflowSpring(
   };
 }
 
-/** Target index after a drag release, with momentum (`velocity` in items / s). */
+/** Target index after a drag release, with momentum ('velocity' in items / s). */
 export function coverflowSnap(position: number, velocity: number, count: number, loop: boolean): number {
   const projected = Math.round(position + velocity * CoverflowSpecs.throw);
   if (loop || count <= 0) return projected;
@@ -203,11 +203,10 @@ export function coverflowSnap(position: number, velocity: number, count: number,
 
 /**
  * Link targets: http(s), mailto, tel, relative and fragment URLs only —
- * `javascript:`, `data:`, `vbscript:`… are dropped.
+ * 'javascript:', 'data:', 'vbscript:'… are dropped.
  */
 export function safeCoverflowHref(raw: string | null | undefined): string {
   /* Browsers ignore control characters and spaces inside a scheme */
-  // eslint-disable-next-line no-control-regex
   const value = String(raw ?? '').replace(/[\u0000- \u007f-\u009f]/g, '');
   if (!value) return '';
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(value)?.[1]?.toLowerCase();
@@ -216,7 +215,7 @@ export function safeCoverflowHref(raw: string | null | undefined): string {
 }
 
 /**
- * Half-width on screen (px) reached by the side cover at offset `d`: its outer
+ * Half-width on screen (px) reached by the side cover at offset 'd': its outer
  * edge after rotation and perspective projection (origin at the centre).
  */
 export function coverflowExtent(d: number, g: CoverflowGeometry, perspective: number = CoverflowSpecs.perspective): number {
@@ -234,10 +233,10 @@ export function coverflowExtent(d: number, g: CoverflowGeometry, perspective: nu
 }
 
 /**
- * `full-width`: side covers per side and spacing so that the outermost cover
- * reaches the edges of a `containerWidth` wide viewport. Uses as many of the
- * `maxSide` covers as fit without packing them tighter than ¾ of `g.spacing`;
- * keeps `g` when even two side covers do not fit (narrow screens).
+ * 'full-width': side covers per side and spacing so that the outermost cover
+ * reaches the edges of a 'containerWidth' wide viewport. Uses as many of the
+ * 'maxSide' covers as fit without packing them tighter than ¾ of 'g.spacing';
+ * keeps 'g' when even two side covers do not fit (narrow screens).
  */
 export function coverflowFit(
   containerWidth: number,
@@ -261,7 +260,7 @@ export function coverflowFit(
   return { visible: g.visible, spacing: g.spacing };
 }
 
-/** Bullet emphasis 0…1 for an item at signed offset `d` (1 = centred). */
+/** Bullet emphasis 0…1 for an item at signed offset 'd' (1 = centred). */
 export function coverflowBulletWeight(d: number): number {
   return Math.max(0, 1 - Math.abs(d));
 }

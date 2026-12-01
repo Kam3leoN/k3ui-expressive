@@ -25,8 +25,8 @@ export class PauseableTimeout {
   }
 
   /**
-   * Arm later: keep the full `ms` without running (snackbar held behind a
-   * stack or while loading). `resume()` starts it.
+   * Arm later: keep the full 'ms' without running (snackbar held behind a
+   * stack or while loading). 'resume()' starts it.
    */
   prime(ms: number): void {
     this.clear();
@@ -53,7 +53,7 @@ export class PauseableTimeout {
     this.paused = true;
   }
 
-  /** Resume a paused / primed timer, never with less than `minMs` left. */
+  /** Resume a paused / primed timer, never with less than 'minMs' left. */
   resume(minMs = 0): void {
     if (!this.paused) return;
     this.paused = false;

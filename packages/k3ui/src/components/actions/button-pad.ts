@@ -38,7 +38,7 @@ export {
 /**
  * Pad 4 directions — diagonal (↖↗↙↘) ou cardinal roté 45° (↑→↓←).
  *
- * @fires k3-navigate — `{ direction }`
+ * @fires k3-navigate — '{ direction }'
  * @see ./button-pad.specs.ts
  */
 export class K3ButtonPad extends K3Element {

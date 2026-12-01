@@ -1,5 +1,5 @@
 /**
- * Floating tip geometry — shared by `K3Tooltip.syncFloatingTip` and unit tests.
+ * Floating tip geometry — shared by 'K3Tooltip.syncFloatingTip' and unit tests.
  * Corner placements follow Floating UI / Popper: preferred side + edge flush
  * (NE mirrors NW, SE mirrors SW). Enter motion stays axial via transform-origin.
  */

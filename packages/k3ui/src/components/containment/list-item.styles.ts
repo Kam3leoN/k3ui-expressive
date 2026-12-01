@@ -4,10 +4,10 @@ import { expandCollapseStyles } from './expand-collapse.styles.js';
 /**
  * M3 Expressive list item styles.
  *
- * Every visual decision goes through a `--k3-list-item-*` token whose
+ * Every visual decision goes through a '--k3-list-item-*' token whose
  * fallback is the default value — set the token on the item, the list or
  * any ancestor to theme it. Segmented lists remap the container / shape
- * tokens through `--k3-segmented-list-*` (see `list.styles.ts`).
+ * tokens through '--k3-segmented-list-*' (see 'list.styles.ts').
  *
  * @see https://m3.material.io/components/lists/specs
  */
@@ -132,7 +132,8 @@ export const listItemStyles = css`
       var(--k3-sys-state-pressed-opacity, 0.1)
     );
   }
-  :host([dismissible]) {
+  :host([dismissible]),
+  :host([data-swipe-actions]) {
     touch-action: pan-y;
   }
   :host([dismissing]) {
@@ -142,6 +143,42 @@ export const listItemStyles = css`
         var(--k3-sys-motion-easing-expressive-effects, ease),
       transform var(--k3-sys-motion-duration-medium2, 300ms)
         var(--k3-sys-motion-easing-expressive-spatial, ease);
+  }
+
+  /* Swipe-reveal — actions sit under the surface; surface translates on drag */
+  .swipe-root {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+  .swipe-actions {
+    position: absolute;
+    inset-block: 0;
+    display: none;
+    align-items: stretch;
+    z-index: 0;
+  }
+  .swipe-actions.has {
+    display: flex;
+  }
+  .swipe-actions.leading {
+    inset-inline-start: 0;
+  }
+  .swipe-actions.trailing {
+    inset-inline-end: 0;
+  }
+  .swipe-surface {
+    position: relative;
+    z-index: 1;
+    background: var(--k3-list-item-container-color, var(--k3-sys-color-surface));
+    transition: transform var(--k3-sys-motion-duration-medium2, 300ms)
+      var(--k3-sys-motion-easing-expressive-spatial, ease);
+    will-change: transform;
+  }
+  :host([data-revealed]) .swipe-surface {
+    transition-duration: var(--k3-sys-motion-duration-short4, 200ms);
   }
 
   .item {

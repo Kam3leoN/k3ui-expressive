@@ -15,7 +15,7 @@ import { buttonPillStyles } from './button-pill.styles.js';
  * - **vertical** (default): icon inside a 56×32 pill; label below
  * - **horizontal**: 56dp pill wraps icon + label (inline)
  *
- * Selected / hover / `menu-open` use the same scaleX spring as former `k3-nav-item`.
+ * Selected / hover / 'menu-open' use the same scaleX spring as former 'k3-nav-item'.
  * Not wired into nav yet — drop-in ready for rail / bar.
  *
  * ```html

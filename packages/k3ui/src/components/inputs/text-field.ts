@@ -5,8 +5,14 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import {
   K3Element,
   attachInternals,
-  setFormValue,
+  isNativeControlDisabled,
   hasNamedSlot,
+  requestAssociatedFormSubmitOnEnter,
+  setFormValue,
+  formatMaskValue,
+  normalizeMaskPreset,
+  INPUT_MASK_PRESETS,
+  forcedColorsInteractiveStyles,
 } from '../../core/index.js';
 import { i18n } from '../../i18n/index.js';
 import { hostReset } from '../_shared.js';
@@ -17,7 +23,7 @@ export type { TextFieldType, TextFieldVariant } from './field-types.js';
 
 /** Material Web STANDARD easing — label float WAAPI. */
 const LABEL_EASING = 'cubic-bezier(0.2, 0, 0, 1)';
-/** Matches cutout `--k3-tf-cutout-motion` (short3). */
+/** Matches cutout '--k3-tf-cutout-motion' (short3). */
 const LABEL_MS = 150;
 
 /**
@@ -31,9 +37,13 @@ const LABEL_MS = 150;
  */
 export class K3TextField extends K3Element {
   static formAssociated = true;
-  static override styles = [hostReset, textFieldStyles];
+  static override styles = [hostReset, forcedColorsInteractiveStyles, textFieldStyles];
 
   internals = attachInternals(this);
+
+  private get nativeDisabled(): boolean {
+    return isNativeControlDisabled(this.disabled, this.disabledInteractive);
+  }
 
   // ── Public API ──────────────────────────────────────────────────────────
   @property() label = '';
@@ -53,10 +63,16 @@ export class K3TextField extends K3Element {
   @property() placeholder = '';
   @property() type: TextFieldType = 'text';
   @property({ reflect: true }) variant: TextFieldVariant = 'filled';
-  /** Prefer `k3-textarea` for multi-line. */
+  /** Prefer 'k3-textarea' for multi-line. */
   @property({ type: Boolean, reflect: true }) multiline = false;
+  /** Auto-grow multiline via `field-sizing: content`. */
+  @property({ type: Boolean, reflect: true }) grow = false;
+  /** Mask presets: phone · iban · card · siret */
+  @property({ attribute: 'mask-preset', reflect: true }) maskPreset = '';
   @property({ type: Number }) rows = 3;
   @property({ type: Boolean, reflect: true }) disabled = false;
+  @property({ type: Boolean, reflect: true, attribute: 'disabled-interactive' })
+  disabledInteractive = false;
   @property({ type: Boolean }) readonly = false;
   @property({ type: Boolean }) required = false;
   @property({ attribute: 'supporting-text' }) supportingText = '';
@@ -69,7 +85,7 @@ export class K3TextField extends K3Element {
   @property() pattern = '';
   @property({ type: Boolean, attribute: 'password-toggle' }) passwordToggle = true;
   @property({ type: Boolean, reflect: true }) clearable = false;
-  /** Skip form association (e.g. `k3-select` trigger). */
+  /** Skip form association (e.g. 'k3-select' trigger). */
   @property({ type: Boolean, attribute: 'no-form', reflect: true }) noForm = false;
 
   // ── Internal state ──────────────────────────────────────────────────────
@@ -147,8 +163,8 @@ export class K3TextField extends K3Element {
 
   /**
    * Mirror the inner control's constraint validation (required, pattern,
-   * type, min/max length…) into ElementInternals, so `form.checkValidity()`,
-   * `:invalid` and native submit blocking see this field.
+   * type, min/max length…) into ElementInternals, so 'form.checkValidity()',
+   * ':invalid' and native submit blocking see this field.
    */
   private syncValidity(): void {
     const internals = this.internals;
@@ -199,7 +215,7 @@ export class K3TextField extends K3Element {
     return this.internals.willValidate;
   }
 
-  /** The owning `<form>`, if any. */
+  /** The owning '<form>', if any. */
   get form(): HTMLFormElement | null {
     return this.internals.form;
   }
@@ -215,18 +231,18 @@ export class K3TextField extends K3Element {
     return this.internals.reportValidity();
   }
 
-  /** Custom error (empty string clears it) — same contract as `HTMLInputElement`. */
+  /** Custom error (empty string clears it) — same contract as 'HTMLInputElement'. */
   setCustomValidity(message: string): void {
     this.customValidity = String(message ?? '');
     this.syncValidity();
   }
 
-  /** `<form>.reset()` — back to the `value` attribute. */
+  /** '<form>.reset()' — back to the 'value' attribute. */
   formResetCallback(): void {
     this.value = this.getAttribute('value') ?? '';
   }
 
-  /** Disabled `<fieldset>` ancestor. */
+  /** Disabled '<fieldset>' ancestor. */
   formDisabledCallback(disabled: boolean): void {
     this.disabled = disabled;
   }
@@ -273,7 +289,7 @@ export class K3TextField extends K3Element {
   /**
    * Label float: arm direction before render; measure in one rAF after paint
    * (avoids sync layout in willUpdate). Gen token: prior cancel must not clear
-   * `animating` (that hid the descent).
+   * 'animating' (that hid the descent).
    */
   private armFloatAnimation(toFloating: boolean): void {
     this.pendingFloatTo = toFloating;
@@ -557,6 +573,11 @@ export class K3TextField extends K3Element {
   private onInput = (e: Event): void => {
     const el = e.target as HTMLInputElement | HTMLTextAreaElement;
     let v = el.value;
+    const preset = normalizeMaskPreset(this.maskPreset);
+    if (preset) {
+      v = formatMaskValue(preset, v);
+      if (el.value !== v) el.value = v;
+    }
     if (this.maxLength != null && this.maxLength > 0 && v.length > this.maxLength) {
       v = v.slice(0, this.maxLength);
       el.value = v;
@@ -570,14 +591,30 @@ export class K3TextField extends K3Element {
     this.emit('k3-change', { value: this.value });
   };
 
+  /** Enter → associated form 'requestSubmit()' (m3e / native input parity). */
+  private onKeyDown = (e: KeyboardEvent): void => {
+    requestAssociatedFormSubmitOnEnter({
+      event: e,
+      internals: this.internals,
+      control: this.controlEl,
+      multiline: this.multiline,
+      disabled: this.disabled,
+      readonly: this.readonly,
+      noForm: this.noForm,
+    });
+  };
+
   // ── Render ──────────────────────────────────────────────────────────────
   private renderControl(): TemplateResult {
-    const describedBy = this.supporting ? 'tf-supporting' : undefined;
+    const hostDescribed = this.forwardedAria('aria-describedby');
+    const supportId = this.supporting ? 'tf-supporting' : undefined;
+    const describedBy = [hostDescribed, supportId].filter(Boolean).join(' ') || undefined;
+    const hostDisabled = this.forwardedAria('aria-disabled');
     const shared = {
       class: 'control',
       part: 'input',
       name: this.name || undefined,
-      disabled: this.disabled,
+      disabled: this.nativeDisabled,
       readonly: this.readonly,
       required: this.required,
       placeholder: this.placeholder || undefined,
@@ -585,14 +622,24 @@ export class K3TextField extends K3Element {
       'aria-invalid': this.error ? 'true' : 'false',
       'aria-describedby': describedBy,
       /* The visible label is a styled span (dual float labels), not a <label for>:
-         name the inner control explicitly — host `aria-label` when there is none. */
-      'aria-label': this.label || this.getAttribute('aria-label') || undefined,
+         name the inner control explicitly — host 'aria-label' when there is none. */
+      'aria-label': this.label || this.forwardedAria('aria-label') || undefined,
+      'aria-labelledby': this.forwardedAria('aria-labelledby'),
+      'aria-current': this.forwardedAria('aria-current'),
+      'aria-disabled':
+        hostDisabled ?? (this.disabled ? 'true' : undefined),
+      'aria-busy': this.forwardedAria('aria-busy'),
+      tabIndex:
+        this.disabled && this.disabledInteractive && !this.readonly ? 0 : undefined,
     } as const;
+
+    const mask = normalizeMaskPreset(this.maskPreset);
+    const maskCfg = mask ? INPUT_MASK_PRESETS[mask] : null;
 
     if (this.multiline) {
       return html`
         <textarea
-          class=${shared.class}
+          class=${classMap({ control: true, 'tf-grow': this.grow })}
           part=${shared.part}
           name=${ifDefined(shared.name)}
           .value=${this.value}
@@ -605,6 +652,11 @@ export class K3TextField extends K3Element {
           aria-invalid=${shared['aria-invalid']}
           aria-describedby=${ifDefined(shared['aria-describedby'])}
           aria-label=${ifDefined(shared['aria-label'])}
+          aria-labelledby=${ifDefined(shared['aria-labelledby'])}
+          aria-current=${ifDefined(shared['aria-current'])}
+          aria-disabled=${ifDefined(shared['aria-disabled'])}
+          aria-busy=${ifDefined(shared['aria-busy'])}
+          tabindex=${ifDefined(shared.tabIndex)}
           @input=${this.onInput}
           @change=${this.onChange}
           @focus=${this.onFocus}
@@ -618,6 +670,8 @@ export class K3TextField extends K3Element {
         class=${shared.class}
         part=${shared.part}
         type=${this.controlType}
+        inputmode=${ifDefined(maskCfg?.inputmode)}
+        pattern=${ifDefined(maskCfg?.pattern ?? (this.pattern || undefined))}
         name=${ifDefined(shared.name)}
         .value=${this.value}
         ?disabled=${shared.disabled}
@@ -625,13 +679,18 @@ export class K3TextField extends K3Element {
         ?required=${shared.required}
         placeholder=${ifDefined(shared.placeholder)}
         autocomplete=${ifDefined(this.autocomplete || undefined)}
-        pattern=${ifDefined(this.pattern || undefined)}
         maxlength=${ifDefined(shared.maxlength)}
         aria-invalid=${shared['aria-invalid']}
         aria-describedby=${ifDefined(shared['aria-describedby'])}
         aria-label=${ifDefined(shared['aria-label'])}
+        aria-labelledby=${ifDefined(shared['aria-labelledby'])}
+        aria-current=${ifDefined(shared['aria-current'])}
+        aria-disabled=${ifDefined(shared['aria-disabled'])}
+        aria-busy=${ifDefined(shared['aria-busy'])}
+        tabindex=${ifDefined(shared.tabIndex)}
         @input=${this.onInput}
         @change=${this.onChange}
+        @keydown=${this.onKeyDown}
         @focus=${this.onFocus}
         @blur=${this.onBlur}
       />
@@ -725,7 +784,7 @@ export class K3TextField extends K3Element {
     `;
   }
 
-  /** Dual-label span — floating stays painted while `animating`. */
+  /** Dual-label span — floating stays painted while 'animating'. */
   private renderLabel(floating: boolean): TemplateResult | typeof nothing {
     if (!this.label || this.isStandard) return nothing;
 

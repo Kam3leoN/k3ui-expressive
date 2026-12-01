@@ -36,8 +36,8 @@ const tiltConverter = {
 /**
  * Testimonial quote card — tilted surface, primary offset, author | citation.
  *
- * Job title attribute is `role` (plan API); the JS property is `job` so it does
- * not clash with the ARIA `role` IDL. ARIA `figure` lives on the inner `.wrap`.
+ * Job title attribute is 'role' (plan API); the JS property is 'job' so it does
+ * not clash with the ARIA 'role' IDL. ARIA 'figure' lives on the inner '.wrap'.
  *
  * ```html
  * <k3-quote author="Rodrigo" job-title="Python educator" layout="author-start" tilt>
@@ -50,31 +50,31 @@ const tiltConverter = {
 export class K3Quote extends K3Element {
   static override styles = [hostReset, quoteStyles];
 
-  /** Display name (or use `slot="author"`). */
+  /** Display name (or use 'slot="author"'). */
   @property()
   author = '';
 
   /**
-   * Job title / subtitle (or use `slot="role"`).
-   * Legacy attribute `role` — prefer `job-title`: a `role` attribute on the
+   * Job title / subtitle (or use 'slot="role"').
+   * Legacy attribute 'role' — prefer 'job-title': a 'role' attribute on the
    * host is read by assistive tech as an (invalid) ARIA role.
    */
   @property({ attribute: 'role' })
   job = '';
 
-  /** Job title / subtitle — attribute `job-title` (wins over the legacy `role`). */
+  /** Job title / subtitle — attribute 'job-title' (wins over the legacy 'role'). */
   @property({ attribute: 'job-title' })
   jobTitle = '';
 
   /**
-   * Column order: `author-start` (avatar left) or `author-end` (avatar right).
+   * Column order: 'author-start' (avatar left) or 'author-end' (avatar right).
    */
   @property({ reflect: true })
   layout: QuoteLayout = QuoteSpecs.defaultLayout;
 
   /**
    * Slight card tilt with colored offset layer behind.
-   * Default on — set `tilt="false"` to disable.
+   * Default on — set 'tilt="false"' to disable.
    * Motion (deeper tilt) runs on hover only.
    */
   @property({
@@ -84,8 +84,8 @@ export class K3Quote extends K3Element {
   tilt: boolean = QuoteSpecs.defaultTilt;
 
   /**
-   * Tilt sense: `auto` (random once, same ±3° size), `ccw` (−), or `cw` (+).
-   * Auto resolves to `ccw`/`cw` on connect and reflects for stable CSS.
+   * Tilt sense: 'auto' (random once, same ±3° size), 'ccw' (−), or 'cw' (+).
+   * Auto resolves to 'ccw'/'cw' on connect and reflects for stable CSS.
    */
   @property({ reflect: true, attribute: 'tilt-dir' })
   tiltDir: QuoteTiltDir = QuoteSpecs.defaultTiltDir;
@@ -128,7 +128,7 @@ export class K3Quote extends K3Element {
     this.syncSlots();
   }
 
-  /** Resolve `auto` → concrete ccw|cw once (same ±3° size, random sense). */
+  /** Resolve 'auto' → concrete ccw|cw once (same ±3° size, random sense). */
   private resolveTiltDir(): void {
     if (!this.tilt) return;
     if (this.tiltDir === 'ccw' || this.tiltDir === 'cw') return;

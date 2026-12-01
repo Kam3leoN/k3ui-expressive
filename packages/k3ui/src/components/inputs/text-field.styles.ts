@@ -39,9 +39,12 @@ export const textFieldStyles = css`
     --k3-tf-h: 2.5rem; /* 40 */
   }
 
-  :host([disabled]) {
+  :host([disabled]:not([disabled-interactive])) {
     opacity: 0.38;
     pointer-events: none;
+  }
+  :host([disabled][disabled-interactive]) {
+    opacity: 0.38;
   }
 
   /* ── Color roles ───────────────────────────────────────────────────────── */
@@ -320,7 +323,7 @@ export const textFieldStyles = css`
   }
   /*
    * The panels only paint their bottom border (top style is none), so their
-   * computed border-top-width is 0 and \`border: inherit\` copied that 0 into
+   * computed border-top-width is 0 and \'border: inherit\' copied that 0 into
    * the pseudo-elements — the notch stayed open on every empty field.
    */
   .outline-panel-inactive::before,
@@ -654,6 +657,11 @@ export const textFieldStyles = css`
   :host([variant='standard']) .control::placeholder {
     opacity: 1;
   }
+  :host([grow]) textarea.control {
+    field-sizing: content;
+    min-height: 3.5rem;
+  }
+
   textarea.control {
     min-height: 3.5rem;
     field-sizing: content;

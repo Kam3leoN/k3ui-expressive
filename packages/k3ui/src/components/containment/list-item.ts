@@ -6,12 +6,12 @@ import {
   K3Element,
   stateLayerStyles,
   focusRingStyles,
+  forcedColorsInteractiveStyles,
   emitLifecycle,
   waitForMotion,
   hasLightSlot,
-  attachDrag,
-  type DragController,
 } from '../../core/index.js';
+import { attachDrag, type DragController } from '../../core/drag.js';
 import { hostReset, dropSlotStyles } from '../_shared.js';
 import K3Checkbox from '../inputs/checkbox.js';
 import K3Radio from '../inputs/radio.js';
@@ -25,7 +25,7 @@ if (!customElements.get('k3-switch')) customElements.define('k3-switch', K3Switc
 export type ListItemLines = 'one' | 'two' | 'three' | 'auto';
 export type ListItemLeading = '' | 'icon' | 'avatar' | 'image' | 'video';
 export type ListItemSelection = 'none' | 'single' | 'multiple' | 'switch';
-/** Detected kind of leading / trailing content (`undefined` = empty slot). */
+/** Detected kind of leading / trailing content ('undefined' = empty slot). */
 export type ListItemContentType = 'video' | 'image' | 'avatar' | 'icon' | 'text' | undefined;
 
 type DismissSource = 'swipe' | 'menu' | 'api';
@@ -52,20 +52,20 @@ function contentTypeOf(els: Element[]): ListItemContentType {
  * M3 / M3 Expressive list item.
  *
  * Anatomy: leading · overline · headline · supporting · trailing · optional expand.
- * Leading: icon · avatar · image · video (slot `leading` / `start` / `icon` /
- * `leading-icon`) — media kind is detected from the slotted element when the
- * `leading` attribute is not set.
- * Trailing: meta · icon · checkbox · radio · switch · chevron (slot `trailing` /
- * `end` / `trailing-icon` / `trailing-supporting-text`).
+ * Leading: icon · avatar · image · video (slot 'leading' / 'start' / 'icon' /
+ * 'leading-icon') — media kind is detected from the slotted element when the
+ * 'leading' attribute is not set.
+ * Trailing: meta · icon · checkbox · radio · switch · chevron (slot 'trailing' /
+ * 'end' / 'trailing-icon' / 'trailing-supporting-text').
  *
- * Density: one 56 · two 72 · three 88 (or `auto` from slots), minus 4 dp per
- * density step (`density="-1…-3"` or `--k3-list-density-scale`).
- * Selection / dismiss / expand wired via parent `k3-list` or local props.
- * Action row: `href` (+ `target` · `rel` · `download`) renders a link surface.
- * Expand: `expandable` + `expanded` (alias `open`) · slot `expand` / `content`
- * / `items` (nested `k3-list` = folder) · slot `toggle-icon` replaces chevron.
- * Lifecycle: `k3-expand-start` / `k3-collapse-start` (cancelable on user
- * toggle) · `k3-expand-end` / `k3-collapse-end` after motion.
+ * Density: one 56 · two 72 · three 88 (or 'auto' from slots), minus 4 dp per
+ * density step ('density="-1…-3"' or '--k3-list-density-scale').
+ * Selection / dismiss / expand wired via parent 'k3-list' or local props.
+ * Action row: 'href' (+ 'target' · 'rel' · 'download') renders a link surface.
+ * Expand: 'expandable' + 'expanded' (alias 'open') · slot 'expand' / 'content'
+ * / 'items' (nested 'k3-list' = folder) · slot 'toggle-icon' replaces chevron.
+ * Lifecycle: 'k3-expand-start' / 'k3-collapse-start' (cancelable on user
+ * toggle) · 'k3-expand-end' / 'k3-collapse-end' after motion.
  *
  * @see https://m3.material.io/components/lists/specs
  * @see https://m3.material.io/components/lists/guidelines
@@ -75,6 +75,7 @@ export class K3ListItem extends K3Element {
     hostReset,
     stateLayerStyles,
     focusRingStyles,
+    forcedColorsInteractiveStyles,
     dropSlotStyles,
     listItemStyles,
   ];
@@ -82,13 +83,22 @@ export class K3ListItem extends K3Element {
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true }) selected = false;
   @property({ type: Boolean, reflect: true }) interactive = false;
-  /** Emphasized typography (M3 Expressive) — also inherited from parent `k3-list[emphasized]`. */
+  /** Emphasized typography (M3 Expressive) — also inherited from parent 'k3-list[emphasized]'. */
   @property({ type: Boolean, reflect: true }) emphasized = false;
   @property({ type: Boolean, reflect: true }) dragged = false;
   @property({ type: Boolean, reflect: true }) dismissible = false;
+  /**
+   * Swipe-reveal action panes — also auto-enabled when 'leading-actions' /
+   * 'trailing-actions' slots have content. Swipe exposes the actions; full
+   * dismiss still requires 'dismissible'.
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'swipe-actions' })
+  swipeActions = false;
+  /** Snap-open distance as a fraction of width (0–1) — default 0.28 */
+  @property({ type: Number, attribute: 'reveal-threshold' }) revealThreshold = 0.28;
   @property({ type: Boolean, reflect: true }) expandable = false;
   @property({ type: Boolean, reflect: true }) expanded = false;
-  /** Alias of `expanded` — both stay in sync. */
+  /** Alias of 'expanded' — both stay in sync. */
   @property({ type: Boolean, reflect: true }) open = false;
   /** Non-last segmented item marker (spacing = parent list flex gap). */
   @property({ type: Boolean, reflect: true, attribute: 'data-seg-gap' })
@@ -96,7 +106,7 @@ export class K3ListItem extends K3Element {
   /** Hide auto radio/checkbox while keeping selected surface (M3 hide indicator). */
   @property({ type: Boolean, reflect: true, attribute: 'hide-selection-indicator' })
   hideSelectionIndicator = false;
-  /** Visual density — `auto` derives from overline / supporting slots. */
+  /** Visual density — 'auto' derives from overline / supporting slots. */
   @property({ reflect: true }) lines: ListItemLines = 'auto';
   /** Leading media size cue. */
   @property({ reflect: true }) leading: ListItemLeading = '';
@@ -106,7 +116,7 @@ export class K3ListItem extends K3Element {
   /** Where auto selection control renders — M3 default = trailing (end). */
   @property({ reflect: true, attribute: 'selection-position' })
   selectionPosition: 'leading' | 'trailing' = 'trailing';
-  /** Trailing meta text (time, count…) — or `slot="meta"`. */
+  /** Trailing meta text (time, count…) — or 'slot="meta"'. */
   @property() meta = '';
   /** Selection / form value. */
   @property() value = '';
@@ -115,11 +125,11 @@ export class K3ListItem extends K3Element {
   @property({ type: Number, attribute: 'dismiss-velocity' }) dismissVelocity = 0.55;
   /** Action row — URL the row points to (renders a link surface). */
   @property() href = '';
-  /** Link target (`_blank`…) — with `href`. */
+  /** Link target ('_blank'…) — with 'href'. */
   @property() target = '';
-  /** Link relationship — with `href`. */
+  /** Link relationship — with 'href'. */
   @property() rel = '';
-  /** Download the linked resource (optional file name) — with `href`. */
+  /** Download the linked resource (optional file name) — with 'href'. */
   @property() download?: string;
 
   @state() private pressed = false;
@@ -131,19 +141,24 @@ export class K3ListItem extends K3Element {
   @state() private hasExpand = false;
   @state() private hasTrailingControl = false;
   @state() private hasDefaultSlot = false;
+  @state() private hasLeadingActions = false;
+  @state() private hasTrailingActions = false;
   @state() private leadingType: ListItemContentType = undefined;
   @state() private trailingType: ListItemContentType = undefined;
   @state() private focusVisible = false;
+  /** Signed reveal offset in px (negative = trailing actions visible). */
+  @state() private revealOffset = 0;
 
   private lightDomObserver: MutationObserver | null = null;
   private dismissDrag: DragController | null = null;
+  private revealOpen = false;
   private longPressTimer: number | null = null;
   private longPressOrigin: { x: number; y: number } | null = null;
   /** Expand toggled by the user (start event already emitted, cancelable). */
   private expandFromUser = false;
   private expandMotionToken = 0;
 
-  /** Light-DOM children assigned to one of `names`. */
+  /** Light-DOM children assigned to one of 'names'. */
   private slotted(names: readonly string[]): Element[] {
     return [...this.children].filter((c) => names.includes(c.getAttribute('slot') ?? ''));
   }
@@ -166,6 +181,12 @@ export class K3ListItem extends K3Element {
       hasLightSlot(this, 'items');
     if (this.hasExpand && !this.expandable) this.expandable = true;
 
+    this.hasLeadingActions = hasLightSlot(this, 'leading-actions');
+    this.hasTrailingActions = hasLightSlot(this, 'trailing-actions');
+    if ((this.hasLeadingActions || this.hasTrailingActions) && !this.swipeActions) {
+      this.swipeActions = true;
+    }
+
     const trailing = this.slotted(TRAILING_SLOTS);
     this.hasTrailingControl = trailing.some((el) => SELECTION_CONTROLS.has(el.localName));
 
@@ -187,23 +208,23 @@ export class K3ListItem extends K3Element {
     });
   }
 
-  /** Parent `k3-list` re-measures leading alignment (direct children only). */
+  /** Parent 'k3-list' re-measures leading alignment (direct children only). */
   private notifyParentList(): void {
     const parent = this.parentElement as (HTMLElement & { requestSync?: () => void }) | null;
     if (parent?.localName === 'k3-list') parent.requestSync?.();
   }
 
-  /** Detected kind of leading content (slot `leading` / `start` / `icon` / `leading-icon`). */
+  /** Detected kind of leading content (slot 'leading' / 'start' / 'icon' / 'leading-icon'). */
   get leadingContentType(): ListItemContentType {
     return this.leadingType;
   }
 
-  /** Detected kind of trailing content (slot `trailing` / `end` / `trailing-*`). */
+  /** Detected kind of trailing content (slot 'trailing' / 'end' / 'trailing-*'). */
   get trailingContentType(): ListItemContentType {
     return this.trailingType;
   }
 
-  /** Leading media kind used for sizing — explicit `leading` wins over detection. */
+  /** Leading media kind used for sizing — explicit 'leading' wins over detection. */
   get resolvedLeading(): ListItemLeading {
     if (this.leading) return this.leading;
     const t = this.leadingType;
@@ -211,7 +232,7 @@ export class K3ListItem extends K3Element {
   }
 
   /**
-   * M3E folder expand = nested `k3-list` in expand slot (separate segments).
+   * M3E folder expand = nested 'k3-list' in expand slot (separate segments).
    * Otherwise unified body — revealed content shares the trigger surface.
    * Attr drives CSS (:host(:has()) is unreliable across shadow boundaries).
    */
@@ -319,6 +340,7 @@ export class K3ListItem extends K3Element {
   private clearDismissVisual(): void {
     this.style.transform = '';
     this.style.opacity = '';
+    if (!this.revealOpen) this.applyRevealOffset(0);
   }
 
   private playDismissOut(
@@ -349,10 +371,35 @@ export class K3ListItem extends K3Element {
     this.playDismissOut(source, 1);
   }
 
+  private get swipeRevealEnabled(): boolean {
+    return this.swipeActions && (this.hasLeadingActions || this.hasTrailingActions);
+  }
+
+  private revealMaxPx(dir: 1 | -1): number {
+    const w = this.offsetWidth || 1;
+    const pane = Math.min(w * 0.45, 7.5 * 16); /* ≤120dp */
+    if (dir > 0 && this.hasLeadingActions) return pane;
+    if (dir < 0 && this.hasTrailingActions) return pane;
+    return 0;
+  }
+
+  private applyRevealOffset(px: number): void {
+    this.revealOffset = px;
+    const surface = this.renderRoot.querySelector('.swipe-surface') as HTMLElement | null;
+    if (surface) surface.style.transform = px ? `translateX(${px}px)` : '';
+    this.toggleAttribute('data-revealed', Math.abs(px) > 4);
+  }
+
+  private closeReveal(): void {
+    this.revealOpen = false;
+    this.applyRevealOffset(0);
+  }
+
   private bindDismissDrag(): void {
     this.dismissDrag?.destroy();
     this.dismissDrag = null;
-    if (!this.dismissible || this.disabled) return;
+    const reveal = this.swipeRevealEnabled;
+    if ((!this.dismissible && !reveal) || this.disabled) return;
 
     this.dismissDrag = attachDrag(this, {
       axis: 'x',
@@ -380,6 +427,23 @@ export class K3ListItem extends K3Element {
           this.clearDismissVisual();
           return;
         }
+        if (reveal) {
+          const width = this.offsetWidth || 1;
+          const base = this.revealOpen ? this.revealOffset : 0;
+          let next = base + dx;
+          const maxL = this.revealMaxPx(1);
+          const maxR = this.revealMaxPx(-1);
+          const lo = maxR > 0 ? -maxR : this.dismissible ? -width : 0;
+          const hi = maxL > 0 ? maxL : this.dismissible ? width : 0;
+          next = Math.max(lo, Math.min(hi, next));
+          if (this.dismissible && Math.abs(next) > width * 0.55) {
+            this.style.opacity = String(Math.max(0.35, 1 - Math.abs(next) / width));
+          } else {
+            this.style.opacity = '';
+          }
+          this.applyRevealOffset(next);
+          return;
+        }
         this.style.transform = `translateX(${dx}px)`;
         this.style.opacity = String(
           Math.max(0.35, 1 - Math.abs(dx) / (this.offsetWidth || 1)),
@@ -388,9 +452,38 @@ export class K3ListItem extends K3Element {
       onEnd: ({ dx, velocityX, active }) => {
         if (!active || this.closest('k3-list[sorting]')) {
           this.clearDismissVisual();
+          if (reveal) this.applyRevealOffset(this.revealOpen ? this.revealOffset : 0);
           return;
         }
         const w = this.offsetWidth || 1;
+        if (reveal) {
+          const offset = this.revealOffset;
+          const abs = Math.abs(offset);
+          const shouldDismiss =
+            this.dismissible &&
+            (abs / w >= this.dismissThreshold || Math.abs(velocityX) >= this.dismissVelocity) &&
+            abs > this.revealMaxPx(offset >= 0 ? 1 : -1) * 0.95;
+          if (shouldDismiss) {
+            const sign: 1 | -1 = offset >= 0 ? 1 : -1;
+            this.playDismissOut('swipe', sign, { dx, velocityX });
+            return;
+          }
+          const dir: 1 | -1 = offset >= 0 ? 1 : -1;
+          const max = this.revealMaxPx(dir);
+          const open =
+            max > 0 &&
+            (abs / w >= this.revealThreshold || Math.abs(velocityX) >= this.dismissVelocity * 0.7);
+          if (open) {
+            this.revealOpen = true;
+            this.applyRevealOffset(dir * max);
+            this.emit('k3-reveal', { open: true, side: dir > 0 ? 'leading' : 'trailing' });
+          } else {
+            this.closeReveal();
+            this.emit('k3-reveal', { open: false });
+          }
+          this.style.opacity = '';
+          return;
+        }
         const should =
           Math.abs(dx) / w >= this.dismissThreshold ||
           Math.abs(velocityX) >= this.dismissVelocity;
@@ -446,7 +539,7 @@ export class K3ListItem extends K3Element {
     this.emit('k3-expand', { expanded: this.expanded, item: this });
   }
 
-  /** `*-start` (API changes) then `*-end` once the expand motion settles. */
+  /** '*-start' (API changes) then '*-end' once the expand motion settles. */
   private runExpandLifecycle(): void {
     const expanded = this.expanded;
     const source = this.expandFromUser ? 'user' : 'api';
@@ -542,7 +635,7 @@ export class K3ListItem extends K3Element {
     this.reflectLinesAttr();
   }
 
-  /** Keep `open` ⇄ `expanded` in sync (no extra render). */
+  /** Keep 'open' ⇄ 'expanded' in sync (no extra render). */
   override willUpdate(changed: Map<string, unknown>): void {
     const o = changed.has('open');
     const x = changed.has('expanded');
@@ -571,7 +664,16 @@ export class K3ListItem extends K3Element {
     const media = this.resolvedLeading;
     if (media) this.setAttribute('data-leading', media);
     else this.removeAttribute('data-leading');
-    if (changed.has('dismissible') || changed.has('disabled')) this.bindDismissDrag();
+    if (
+      changed.has('dismissible') ||
+      changed.has('disabled') ||
+      changed.has('swipeActions') ||
+      changed.has('hasLeadingActions') ||
+      changed.has('hasTrailingActions')
+    ) {
+      this.bindDismissDrag();
+    }
+    this.toggleAttribute('data-swipe-actions', this.swipeRevealEnabled);
     if (
       changed.has('lines') ||
       changed.has('hasOverline') ||
@@ -584,7 +686,7 @@ export class K3ListItem extends K3Element {
   private reflectLinesAttr(): void {
     const r = this.resolvedLines;
     if (this.getAttribute('lines') !== r && this.lines === 'auto') {
-      /* Keep visual lines via data attr without fighting user `lines` prop */
+      /* Keep visual lines via data attr without fighting user 'lines' prop */
       this.setAttribute('data-lines', r);
     } else if (this.lines !== 'auto') {
       this.removeAttribute('data-lines');
@@ -646,7 +748,7 @@ export class K3ListItem extends K3Element {
     ></a>`;
   }
 
-  /** Empty leading column for sibling alignment (parent `data-leading-reserve`). */
+  /** Empty leading column for sibling alignment (parent 'data-leading-reserve'). */
   private wantsLeadingSpacer(): boolean {
     const list = this.closest('k3-list');
     return !!list?.hasAttribute('data-leading-reserve');
@@ -755,7 +857,7 @@ export class K3ListItem extends K3Element {
     </div>`;
   }
 
-  override render() {
+  private renderItemRow() {
     const lines = this.resolvedLines;
     const actionable = this.isActionable;
     const link = this.isLink;
@@ -789,7 +891,15 @@ export class K3ListItem extends K3Element {
         part="container"
         role=${this.selection === 'none' ? 'listitem' : 'option'}
         tabindex=${tabindex}
-        aria-disabled=${this.disabled ? 'true' : 'false'}
+        aria-label=${ifDefined(this.forwardedAria('aria-label'))}
+        aria-labelledby=${ifDefined(this.forwardedAria('aria-labelledby'))}
+        aria-describedby=${ifDefined(this.forwardedAria('aria-describedby'))}
+        aria-current=${ifDefined(this.forwardedAria('aria-current'))}
+        aria-busy=${ifDefined(this.forwardedAria('aria-busy'))}
+        aria-live=${ifDefined(this.forwardedAria('aria-live'))}
+        aria-disabled=${ifDefined(
+          this.forwardedAria('aria-disabled') ?? (this.disabled ? 'true' : undefined),
+        )}
         aria-selected=${this.selection !== 'none'
           ? this.selected
             ? 'true'
@@ -821,6 +931,27 @@ export class K3ListItem extends K3Element {
         ${this.renderTrailing(trailingSel, hasTrailingCol)}
       </div>
       ${this.renderExpandSection()}
+    `;
+  }
+
+  override render() {
+    if (!this.swipeRevealEnabled) return this.renderItemRow();
+    return html`
+      <div class="swipe-root" part="swipe-root">
+        <div
+          class="swipe-actions leading ${this.hasLeadingActions ? 'has' : ''}"
+          part="leading-actions"
+        >
+          <slot name="leading-actions"></slot>
+        </div>
+        <div
+          class="swipe-actions trailing ${this.hasTrailingActions ? 'has' : ''}"
+          part="trailing-actions"
+        >
+          <slot name="trailing-actions"></slot>
+        </div>
+        <div class="swipe-surface" part="swipe-surface">${this.renderItemRow()}</div>
+      </div>
     `;
   }
 }

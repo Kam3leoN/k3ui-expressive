@@ -27,7 +27,7 @@ export const IndexListSpecs = {
   stickyOffset: 0,
   hideEmptyKeys: true,
   railScrub: true,
-  /** Rail index change → `haptic.selection` when global haptics are on. */
+  /** Rail index change → 'haptic.selection' when global haptics are on. */
   haptic: true,
   indexKeyAttr: 'data-index-key',
 } as const;
@@ -50,7 +50,7 @@ export function resolveIndexKeyFromLabel(label: string, locale = IndexListSpecs.
   return '#';
 }
 
-/** Accessible rail label — mirrors K3ui v1 `indexKeyToAriaLabel`. */
+/** Accessible rail label — mirrors K3ui v1 'indexKeyToAriaLabel'. */
 export function indexKeyToAriaLabel(key: string, sectionLabel = 'Section {key}'): string {
   const names: Record<string, string> = {
     '#': 'symboles',

@@ -29,9 +29,9 @@ export {
 } from './breadcrumb.specs.js';
 
 /**
- * M3 Expressive breadcrumb — items via property or `items` JSON attribute.
+ * M3 Expressive breadcrumb — items via property or 'items' JSON attribute.
  *
- * @fires k3-select — `{ item, index }` when a non-current crumb is activated
+ * @fires k3-select — '{ item, index }' when a non-current crumb is activated
  */
 export class K3Breadcrumb extends K3Element {
   static override styles = [hostReset, breadcrumbStyles];

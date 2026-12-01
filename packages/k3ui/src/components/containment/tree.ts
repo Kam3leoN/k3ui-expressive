@@ -11,11 +11,11 @@ if (!customElements.get('k3-tree-item')) {
 }
 
 /**
- * Hierarchical tree — API aligned with M3E `m3e-tree`
+ * Hierarchical tree — API aligned with M3E 'm3e-tree'
  * (@see https://matraic.github.io/m3e/#/components/tree.html).
  *
- * - `multi` — multi-select (+ checkboxes on items)
- * - `cascade` — with `multi`, selection propagates to descendants / ancestors
+ * - 'multi' — multi-select (+ checkboxes on items)
+ * - 'cascade' — with 'multi', selection propagates to descendants / ancestors
  */
 export class K3Tree extends K3Element {
   static override styles = [hostReset, ...treeStyles];
@@ -26,7 +26,7 @@ export class K3Tree extends K3Element {
   @property({ type: Boolean, reflect: true }) cascade = false;
 
   /**
-   * @deprecated use `multi` — `selection="multiple"` still maps.
+   * @deprecated use 'multi' — 'selection="multiple"' still maps.
    */
   @property({ reflect: true })
   get selection(): 'none' | 'single' | 'multiple' {
@@ -40,8 +40,8 @@ export class K3Tree extends K3Element {
   @property() label = '';
 
   /**
-   * Row height density — `0` (48) · `-1`/`compact` (40) · `-2` (36) · `-3` (32).
-   * Applied via attribute for `:host-context` item styles.
+   * Row height density — '0' (48) · '-1'/'compact' (40) · '-2' (36) · '-3' (32).
+   * Applied via CSS vars on the tree host (inherited by items).
    */
   @property({ reflect: true }) density: '0' | '-1' | '-2' | '-3' | 'compact' = '0';
 
@@ -59,7 +59,7 @@ export class K3Tree extends K3Element {
   private readonly onFocusIn = () => this.syncFocusVisual();
   private readonly onFocusOut = () => this.syncFocusVisual();
 
-  /** Selected items (M3E `selected`). */
+  /** Selected items (M3E 'selected'). */
   get selected(): readonly K3TreeItem[] {
     return [...this.selectedSet];
   }

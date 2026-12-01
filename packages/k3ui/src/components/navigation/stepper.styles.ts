@@ -1,6 +1,6 @@
 import { css } from 'lit';
 
-/** Styles for `k3-stepper` — M3E header / panel layout. */
+/** Styles for 'k3-stepper' — M3E header / panel layout. */
 export const stepperStyles = css`
   :host {
     display: flex;

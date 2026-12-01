@@ -8,6 +8,7 @@ import {
   iconButtonWidthDp,
 } from '../../src/components/actions/icon-button.specs.js';
 import type { K3IconButton } from '../../src/components/actions/icon-button.js';
+import { hasAssociatedForm, listenSubmit } from './helpers/form-submit.js';
 
 describe('icon-button specs (M3E)', () => {
   it('matches m3.material.io icon-buttons/specs tokens', () => {
@@ -171,5 +172,46 @@ describe('k3-icon-button', () => {
     expect(el.getAttribute('width')).toBe('wide');
     expect(el.getAttribute('shape')).toBe('square');
     expect(el.getAttribute('variant')).toBe('tonal');
+  });
+
+  it('disabled-interactive focuses but does not click-activate', async () => {
+    const el = await mount(
+      `<k3-icon-button disabled disabled-interactive label="Edit"><span class="ms">edit</span></k3-icon-button>`,
+    );
+    const btn = el.shadowRoot!.querySelector('button')!;
+    expect(btn.disabled).toBe(false);
+    expect(btn.getAttribute('aria-disabled')).toBe('true');
+    expect(btn.tabIndex).toBe(0);
+    btn.focus();
+    expect(el.shadowRoot!.activeElement).toBe(btn);
+
+    const clicks: string[] = [];
+    el.addEventListener('k3-click', () => clicks.push('click'));
+    btn.click();
+    expect(clicks).toEqual([]);
+  });
+
+  it('type=submit requests form submit via ElementInternals', async () => {
+    host.innerHTML = `
+      <form>
+        <k3-icon-button type="submit" label="Send">
+          <span class="ms">send</span>
+        </k3-icon-button>
+      </form>
+    `;
+    const form = host.querySelector('form')!;
+    const el = host.querySelector('k3-icon-button') as K3IconButton;
+    await el.updateComplete;
+    if (!hasAssociatedForm(el)) {
+      expect(el.internals).toBeTruthy();
+      return;
+    }
+    const sub = listenSubmit(form);
+    el.shadowRoot!.querySelector('button')!.click();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(sub.count).toBe(1);
+    expect(sub.submitter).toBe(el);
+    sub.dispose();
   });
 });

@@ -11,7 +11,7 @@ import type {
   TimePickerView,
 } from './time-picker.types.js';
 
-/** Parse "8:15 AM", "17:30", "17:30:45", or ISO datetime → `TimeParts` or null. */
+/** Parse "8:15 AM", "17:30", "17:30:45", or ISO datetime → 'TimeParts' or null. */
 export function parseTimeToParts(raw: string | null | undefined): TimeParts | null {
   if (!raw?.trim()) return null;
   const s = raw.trim();
@@ -161,7 +161,7 @@ export function resolveFormat(format: TimePickerFormat, locale = 'en'): '12' | '
   }
 }
 
-/** `mode` prop → runtime surface (`auto` → dial). */
+/** 'mode' prop → runtime surface ('auto' → dial). */
 export function resolveUiMode(mode: TimePickerMode): TimePickerUiMode {
   return mode === 'input' ? 'input' : 'dial';
 }
@@ -232,7 +232,7 @@ export function snapToStep(value: number, step: number): number {
   return (Math.round(value / s) * s) % 60;
 }
 
-/** Values 0…59 at `step`, filtered by predicate. */
+/** Values 0…59 at 'step', filtered by predicate. */
 export function steppedRange(
   step: number,
   accept: (n: number) => boolean = () => true,

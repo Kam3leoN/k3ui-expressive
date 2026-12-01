@@ -26,7 +26,7 @@ export type IconButtonSizeTokens = {
 
 /**
  * M3E measurement table (md3 / m3.material.io).
- * Default width equals `container` (uniform).
+ * Default width equals 'container' (uniform).
  */
 export const IconButtonSizeDp: Record<IconButtonSize, IconButtonSizeTokens> = {
   xs: {

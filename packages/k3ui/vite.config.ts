@@ -2,11 +2,13 @@ import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import dts from 'vite-plugin-dts';
+import { stripDocLocales } from './scripts/build-plugins.mjs';
 
 export default defineConfig({
   define: { __K3UI_LIB__: 'true' },
   plugins: [
     tailwindcss(),
+    stripDocLocales(),
     dts({
       include: ['src'],
       outDir: 'dist',

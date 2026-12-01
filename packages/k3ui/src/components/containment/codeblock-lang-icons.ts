@@ -1,5 +1,5 @@
 /**
- * Language brand marks for `k3-codeblock` primary tabs — monochrome via `currentColor`
+ * Language brand marks for 'k3-codeblock' primary tabs — monochrome via 'currentColor'
  * (follows active = primary / idle = on-surface-variant).
  */
 
@@ -31,7 +31,7 @@ const BY_LANG: Record<string, string> = {
   cts: LANG_ICON_TYPESCRIPT,
 };
 
-/** Icon for a language id/alias — inline SVG (`currentColor`) or MS ligature. */
+/** Icon for a language id/alias — inline SVG ('currentColor') or MS ligature. */
 export function langTabIcon(language: string): string {
   const key = (language || '').trim().toLowerCase();
   return BY_LANG[key] ?? MS_FALLBACK;

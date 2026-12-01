@@ -1,7 +1,7 @@
 /**
  * Mouse utility — button press/release, move, click, dblclick, wheel, drag.
  *
- * Button ids: `left` · `middle` · `right` · `back` · `forward`
+ * Button ids: 'left' · 'middle' · 'right' · 'back' · 'forward'
  */
 
 export type MouseButton = 'left' | 'middle' | 'right' | 'back' | 'forward';
@@ -338,7 +338,7 @@ export function attachMouse(
   };
 }
 
-/** Namespace for `K3UI.mouse`. */
+/** Namespace for 'K3UI.mouse'. */
 export const mouse = {
   attach: attachMouse,
   normalizeButton: normalizeMouseButton,

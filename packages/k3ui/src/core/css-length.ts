@@ -1,6 +1,6 @@
 /**
  * Resolve a CSS length custom property (or raw string) to device pixels.
- * Handles `1rem` correctly — never `parseFloat('1rem') === 1`.
+ * Handles '1rem' correctly — never 'parseFloat('1rem') === 1'.
  */
 export function resolveCssLengthPx(
   raw: string,
@@ -31,7 +31,7 @@ export function rootRemPx(): number {
   return Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
 }
 
-/** Current `window.devicePixelRatio` (1 when unavailable). */
+/** Current 'window.devicePixelRatio' (1 when unavailable). */
 export function devicePixelRatioSafe(): number {
   if (typeof window === 'undefined') return 1;
   const dpr = window.devicePixelRatio;
@@ -41,7 +41,7 @@ export function devicePixelRatioSafe(): number {
 /**
  * Snap a CSS px length so it covers an **integer** number of device pixels.
  *
- * At Windows 125% DPI, `2px` → 2.5 physical pixels. Browsers then round each
+ * At Windows 125% DPI, '2px' → 2.5 physical pixels. Browsers then round each
  * flex-gap / margin independently (Chrome vs Electron can disagree which gap
  * “disappears”). Snapping to N physical pixels keeps every hairline stable.
  *
@@ -70,7 +70,7 @@ export function devicePixelSnapCss(
 }
 
 /**
- * Call `onChange` when `devicePixelRatio` changes (zoom / monitor move).
+ * Call 'onChange' when 'devicePixelRatio' changes (zoom / monitor move).
  * Returns an unsubscribe function.
  */
 export function watchDevicePixelRatio(onChange: (dpr: number) => void): () => void {

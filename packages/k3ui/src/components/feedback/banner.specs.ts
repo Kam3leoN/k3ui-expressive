@@ -1,6 +1,6 @@
 /**
  * Banner — full-bleed announcement strip above sticky app bars.
- * Promo / alert / status. Optional slotted `k3-marquee` (k3ux) — not required.
+ * Promo / alert / status. Optional slotted 'k3-marquee' (k3ux) — not required.
  */
 
 export type BannerVariant =
@@ -13,7 +13,7 @@ export type BannerVariant =
   | 'success'
   | 'inverse';
 
-/** `fixed` pins to the viewport and publishes `--k3-banner-offset`. */
+/** 'fixed' pins to the viewport and publishes '--k3-banner-offset'. */
 export type BannerPosition = 'fixed' | 'static';
 
 export const BANNER_VARIANTS: readonly BannerVariant[] = [

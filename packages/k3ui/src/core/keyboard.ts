@@ -1,10 +1,10 @@
 /**
  * Keyboard utility — press / release tracking, chords (2–3+ keys), bindings.
  *
- * Key ids are lowercase tokens: `a`, `space`, `arrowleft`, `control`, `shift`,
- * `alt`, `meta`, `escape`, `enter`, `tab`, `f1`…
+ * Key ids are lowercase tokens: 'a', 'space', 'arrowleft', 'control', 'shift',
+ * 'alt', 'meta', 'escape', 'enter', 'tab', 'f1'…
  *
- * Chord strings use `+`: `control+shift+k`, `shift+arrowright`.
+ * Chord strings use '+': 'control+shift+k', 'shift+arrowright'.
  */
 
 export type KeyId = string;
@@ -44,7 +44,7 @@ export interface AttachKeyboardOptions {
   /** When false, ignore events. */
   enabled?: () => boolean;
   /**
-   * Track modifier keys from `e.ctrlKey` etc. even without a dedicated
+   * Track modifier keys from 'e.ctrlKey' etc. even without a dedicated
    * keydown (default true).
    */
   syncModifiers?: boolean;
@@ -109,7 +109,7 @@ export function normalizeKey(input: string | KeyboardEvent): KeyId {
   return ALIASES[raw] ?? raw;
 }
 
-/** Parse `ctrl+shift+k` → sorted unique KeyIds (modifiers first by convention). */
+/** Parse 'ctrl+shift+k' → sorted unique KeyIds (modifiers first by convention). */
 export function parseChord(chord: string | readonly KeyId[]): KeyId[] {
   const parts =
     typeof chord === 'string'
@@ -182,7 +182,7 @@ export interface KeyboardController {
 }
 
 /**
- * Attach keyboard tracking to `document` or an element.
+ * Attach keyboard tracking to 'document' or an element.
  */
 export function attachKeyboard(
   target: Document | HTMLElement = document,
@@ -355,7 +355,7 @@ export function bindChord(
 
 /**
  * Bind many chords at once (one shared keyboard attachment).
- * Map keys are chord strings (`' '`, `'control+k'`, `'arrowright'`).
+ * Map keys are chord strings ('' '', ''control+k'', ''arrowright'').
  */
 export function bindChords(
   target: Document | HTMLElement,
@@ -403,7 +403,7 @@ export function bindChords(
   };
 }
 
-/** Namespace for `K3UI.keyboard`. */
+/** Namespace for 'K3UI.keyboard'. */
 export const keyboard = {
   attach: attachKeyboard,
   bindChord,

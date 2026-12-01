@@ -1,7 +1,7 @@
 /**
  * Button Pill tokens — destination control shared by nav-rail / nav-bar.
  *
- * Two layouts (same chrome as former `k3-nav-item`):
+ * Two layouts (same chrome as former 'k3-nav-item'):
  * - **vertical** — 56×32 indicator on the icon; label below
  * - **horizontal** — 56dp pill wraps icon + label (inline)
  *

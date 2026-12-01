@@ -84,6 +84,7 @@ const PAGE_TAGS: Record<string, string[]> = {
   ],
   tree: ['k3-tree', 'k3-tree-item'],
   'split-pane': ['k3-split-pane'],
+  'adaptive-layout': ['k3-adaptive-layout'],
   'expansion-panel': ['k3-expansion-panel', 'k3-accordion'],
   'navigation-bar': ['k3-nav-bar', 'k3-nav-item'],
   'navigation-rail': ['k3-nav-rail', 'k3-nav-item'],
@@ -93,6 +94,9 @@ const PAGE_TAGS: Record<string, string[]> = {
   'pagination-alpha': ['k3-pagination-alpha'],
   'scroll-to-top': ['k3-scroll-to-top'],
   toolbar: ['k3-toolbar'],
+  headline: ['k3-headline'],
+  truncate: ['k3-truncate'],
+  'search-view': ['k3-search-view'],
   /* extend as pages leave PENDING_PAGES */
 };
 

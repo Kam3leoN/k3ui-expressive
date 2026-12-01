@@ -159,10 +159,10 @@ test('components overview: Composants hub with connected card grids', async ({ p
     'variant',
     'connected',
   );
-  await expect(page.locator('#components-overview-root k3-card-set.comp-overview-set').first()).toHaveAttribute(
-    'columns',
-    /^(1|2|3)$/,
-  );
+  /* Layout tracks (no private columns=N) — same as overlay */
+  await expect(
+    page.locator('#components-overview-root k3-card-set.comp-overview-set').first(),
+  ).not.toHaveAttribute('columns');
   await expect(page.locator('#components-overview-root k3-card.comp-overview-card').first()).toBeVisible();
   /* Category title carries a count badge (components in that group) */
   const firstBadge = page.locator('#components-overview-root k3-badge.comp-overview-section__badge').first();

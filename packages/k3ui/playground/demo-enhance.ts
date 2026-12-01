@@ -20,7 +20,7 @@ const SKIP_HOST =
   '.color-tone-row, .color-role-swatch, .token-scale, .shell-sheet-link, [data-demo-enhance="off"]';
 
 const SKIP_PAGE =
-  '[data-page="home"], [data-page="quick-start"], [data-page="overview"], [data-page="sponsors"], [data-page^="color-"], [data-page="elevation"], [data-page="motion"], [data-page="shapes"], [data-page="spacing"], [data-page="typography"]';
+  '[data-page="home"], [data-page="quick-start"], [data-page="overview"], [data-page="sponsors"], [data-page="browsers"], [data-page="material-symbols"], [data-page^="color-"], [data-page="elevation"], [data-page="motion"], [data-page="shapes"], [data-page="spacing"], [data-page="typography"]';
 
 /** Components that need full-width stacked cases (not equal horizontal columns). */
 const WIDE_TAG = new Set([
@@ -412,6 +412,52 @@ function wrapSpecialHosts(root: ParentNode): number {
   return n;
 }
 
+/**
+ * Put every case frame on the same tracks as `.k3-layout-grid-overlay`.
+ * Skip width-matrix / fab-menu / enhance=off. Skip >4 equal cases (flex wrap OK) —
+ * never add `k3-layout-grid` alone without spans (auto-place = 1 col each).
+ */
+export function syncFrameLayoutTracks(frame: HTMLElement): void {
+  if (frame.matches(SKIP_FRAME)) return;
+  if (!frame.matches(CASE_FRAME) && !frame.classList.contains('demo-frame--cases')) return;
+
+  const cases = [...frame.querySelectorAll<HTMLElement>(':scope > .demo-case')];
+  const rows = frame.querySelectorAll(':scope > .demo-case-row').length;
+  if (!cases.length && !rows) return;
+
+  /* Already authored with an equal-pack / legacy helper — keep spans, ensure grid */
+  if (
+    [...frame.classList].some((c) => /^k3-demo-cols-[1-4]$/.test(c)) ||
+    frame.classList.contains('grid-2') ||
+    frame.classList.contains('grid-3')
+  ) {
+    frame.classList.add('k3-layout-grid');
+    return;
+  }
+
+  if (frame.classList.contains('demo-frame--stack')) {
+    frame.classList.add('k3-layout-grid');
+    for (const c of cases) c.classList.add('k3-col-full');
+    return;
+  }
+
+  /* Balanced wrap rows (3+2 sizes…) — grid frame + each row spans all tracks */
+  if (rows > 0) {
+    frame.classList.add('k3-layout-grid');
+    return;
+  }
+
+  const n = cases.length;
+  /* >4 → leave flex equal-width wrap (buttons, rating, chips…). Do NOT add bare grid. */
+  if (n < 1 || n > 4) return;
+
+  frame.classList.add('k3-layout-grid');
+  for (const c of [...frame.classList]) {
+    if (/^k3-demo-cols-[1-4]$/.test(c)) frame.classList.remove(c);
+  }
+  frame.classList.add(`k3-demo-cols-${n}`);
+}
+
 /** Run once at playground boot. */
 export function enhanceAllDemos(root: ParentNode = document): {
   frames: number;
@@ -463,6 +509,11 @@ export function enhanceAllDemos(root: ParentNode = document): {
 
   root.querySelectorAll<HTMLElement>(CASE_FRAME).forEach((frame) => {
     frames += enhanceDemoFrame(frame) > 0 ? 1 : 0;
+  });
+
+  /* After structure exists — align cases to layout overlay tracks */
+  root.querySelectorAll<HTMLElement>(CASE_FRAME).forEach((frame) => {
+    syncFrameLayoutTracks(frame);
   });
 
   return { frames, hosts, grids, stacks, surfaces, special };

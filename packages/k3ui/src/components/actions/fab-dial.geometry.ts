@@ -1,6 +1,6 @@
 /**
  * FAB Dial geometry — flower / vertical offsets relative to the trigger.
- * Ported from v1 `dial-geometry.ts`.
+ * Ported from v1 'dial-geometry.ts'.
  */
 
 export type FabDialLayout = 'flower' | 'vertical';
@@ -58,7 +58,7 @@ export function computeFabDialOffsets(input: FabDialGeometryInput): FabOffset[] 
   });
 }
 
-/** Trigger icon spin (deg) so `add` reads as `close` when open. */
+/** Trigger icon spin (deg) so 'add' reads as 'close' when open. */
 export function computeFabDialIconRotation(position: FabCornerPosition): number {
   const [vertical, horizontal] = position.split('-') as [
     'bottom' | 'top',

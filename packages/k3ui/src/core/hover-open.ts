@@ -23,7 +23,7 @@ export interface HoverOpenController {
 
 const DEFAULT_GRACE_MS = 120;
 
-/** Bind pointerenter / pointerleave hover-open on `host`. */
+/** Bind pointerenter / pointerleave hover-open on 'host'. */
 export function attachHoverOpen(
   host: HTMLElement,
   options: HoverOpenOptions,

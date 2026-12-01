@@ -20,8 +20,8 @@ if (!customElements.get('k3-text-field')) {
 }
 
 /**
- * M3 exposed dropdown / select — trigger is a real `k3-text-field`
- * (outlined · filled · standard) + `k3-menu` of `k3-menu-item`.
+ * M3 exposed dropdown / select — trigger is a real 'k3-text-field'
+ * (outlined · filled · standard) + 'k3-menu' of 'k3-menu-item'.
  *
  * Opens like Noph Select: menu **match-width** flush with the field,
  * elastic FastSpatial **scaleY** enter from the menu recipe.
@@ -52,7 +52,7 @@ export class K3Select extends K3Element {
       :host([open]) {
         z-index: 1000;
       }
-      :host([disabled]) {
+      :host([disabled]:not([disabled-interactive])) {
         pointer-events: none;
       }
 
@@ -108,6 +108,8 @@ export class K3Select extends K3Element {
   @property() placeholder = '';
   @property({ reflect: true }) variant: TextFieldVariant = 'outlined';
   @property({ type: Boolean, reflect: true }) disabled = false;
+  @property({ type: Boolean, reflect: true, attribute: 'disabled-interactive' })
+  disabledInteractive = false;
   @property({ type: Boolean }) required = false;
   @property() error = '';
   @property({ attribute: 'supporting-text' }) supportingText = '';
@@ -140,7 +142,7 @@ export class K3Select extends K3Element {
     return parts.join('').replace(/\s+/g, ' ').trim() || item.getAttribute('value') || '';
   }
 
-  /** Sync checkable + selected flags and trigger text from `value`. */
+  /** Sync checkable + selected flags and trigger text from 'value'. */
   syncSelection(): void {
     let label = '';
     for (const item of this.optionItems()) {
@@ -154,7 +156,7 @@ export class K3Select extends K3Element {
   }
 
   /**
-   * Chevron follows `:host([open])` — set the reflected attribute in the same
+   * Chevron follows ':host([open])' — set the reflected attribute in the same
    * turn as open-start / close-start so rotation does not wait for menu motion.
    */
   private syncOpenUI(next: boolean): void {
@@ -168,7 +170,7 @@ export class K3Select extends K3Element {
   }
 
   async show(): Promise<boolean> {
-    if (this.disabled) return false;
+    if (this.disabled && !this.disabledInteractive) return false;
     this.syncSelection();
     const menu = this.menuEl;
     if (!menu) return false;
@@ -224,7 +226,7 @@ export class K3Select extends K3Element {
 
   /** Cancel menu open when disabled; sync chevron + selection before enter. */
   private onMenuOpenStart = (e: Event): void => {
-    if (this.disabled) {
+    if (this.disabled && !this.disabledInteractive) {
       e.preventDefault();
       return;
     }
@@ -300,12 +302,12 @@ export class K3Select extends K3Element {
       this.menuEl &&
       this.open !== this.menuEl.open
     ) {
-      /* Host API `el.open = …` — defer past this update. */
+      /* Host API 'el.open = …' — defer past this update. */
       queueMicrotask(() => void (this.open ? this.show() : this.hide('api')));
     }
   }
 
-  /** `required` with no value → `valueMissing` (blocks native submit, `:invalid`). */
+  /** 'required' with no value → 'valueMissing' (blocks native submit, ':invalid'). */
   private syncValidity(): void {
     if (typeof this.internals.setValidity !== 'function') return;
     if (this.required && !this.value) {
@@ -327,7 +329,7 @@ export class K3Select extends K3Element {
     return this.internals.reportValidity();
   }
 
-  /** `<form>.reset()` — back to the `value` attribute. */
+  /** '<form>.reset()' — back to the 'value' attribute. */
   formResetCallback(): void {
     this.value = this.getAttribute('value') ?? '';
   }
@@ -364,6 +366,7 @@ export class K3Select extends K3Element {
           .error=${this.error}
           .supportingText=${this.supportingText}
           .disabled=${this.disabled}
+          .disabledInteractive=${this.disabledInteractive}
           .required=${this.required}
           .passwordToggle=${false}
           aria-haspopup="listbox"

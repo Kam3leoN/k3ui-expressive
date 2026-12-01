@@ -1,12 +1,12 @@
 /**
- * Modal overlay stack — shared by `k3-dialog` and modal `k3-sheet`.
+ * Modal overlay stack — shared by 'k3-dialog' and modal 'k3-sheet'.
  *
  * - **Escape**: only the top-most overlay closes. Inner widgets (menu, select,
- *   autocomplete, tooltip…) that consume Escape call `preventDefault()`; the
+ *   autocomplete, tooltip…) that consume Escape call 'preventDefault()'; the
  *   overlay then ignores that key press (existing K3UI convention).
- * - **Scroll lock** (opt-in, `K3UI.init({ overlays: { scrollLock: true } })`):
- *   ref-counted `overflow: hidden` on `<html>` while ≥ 1 modal is open, with
- *   `scrollbar-gutter: stable` so the layout does not shift.
+ * - **Scroll lock** (opt-in, 'K3UI.init({ overlays: { scrollLock: true } })'):
+ *   ref-counted 'overflow: hidden' on '<html>' while ≥ 1 modal is open, with
+ *   'scrollbar-gutter: stable' so the layout does not shift.
  */
 
 export interface OverlayEntry {
@@ -53,7 +53,7 @@ function syncScrollLock(): void {
 }
 
 export const overlayStack = {
-  /** Register `host` as the top-most open modal (idempotent — moves it to the top). */
+  /** Register 'host' as the top-most open modal (idempotent — moves it to the top). */
   push(host: HTMLElement, onEscape: () => void): void {
     const i = stack.findIndex((e) => e.host === host);
     if (i !== -1) stack.splice(i, 1);
@@ -62,7 +62,7 @@ export const overlayStack = {
     syncScrollLock();
   },
 
-  /** Unregister `host` (no-op when absent). */
+  /** Unregister 'host' (no-op when absent). */
   remove(host: HTMLElement): void {
     const i = stack.findIndex((e) => e.host === host);
     if (i === -1) return;
@@ -71,18 +71,18 @@ export const overlayStack = {
     syncScrollLock();
   },
 
-  /** True when `host` is the top-most open modal. */
+  /** True when 'host' is the top-most open modal. */
   isTop(host: HTMLElement): boolean {
     return stack[stack.length - 1]?.host === host;
   },
 
-  /** Top-most modal host, or `null`. */
+  /** Top-most modal host, or 'null'. */
   topHost(): HTMLElement | null {
     return stack[stack.length - 1]?.host ?? null;
   },
 
   /**
-   * True when opening `host` from `anchor` would sit beside an existing
+   * True when opening 'host' from 'anchor' would sit beside an existing
    * modal scrim (anchor outside the top modal). Nested opens from inside
    * the top modal (confirm, etc.) are allowed.
    */

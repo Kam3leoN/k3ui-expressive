@@ -153,12 +153,12 @@ export class K3Tabs extends K3Element {
   @property({ type: Number }) index = 0;
   /** Comma-separated labels */
   @property() labels = 'Tab 1,Tab 2';
-  /** Comma-separated Material Symbol ligatures (primary) — prefer `customIcons` for SVG. */
+  /** Comma-separated Material Symbol ligatures (primary) — prefer 'customIcons' for SVG. */
   @property() icons = '';
   /**
    * Per-tab icons for primary variant (JS only — SVGs contain commas).
-   * Each entry is either inline `<svg>…</svg>` (`fill="currentColor"`) or an MS ligature.
-   * SVG markup goes through `sanitizeSVG` (shapes + presentation attributes only).
+   * Each entry is either inline '<svg>…</svg>' ('fill="currentColor"') or an MS ligature.
+   * SVG markup goes through 'sanitizeSVG' (shapes + presentation attributes only).
    */
   @property({ attribute: false }) customIcons: readonly string[] = [];
 
@@ -266,7 +266,7 @@ export class K3Tabs extends K3Element {
   private svgIcon(i: number, raw: string): SVGSVGElement | null {
     const hit = this.svgIcons.get(i);
     if (hit?.raw === raw) return hit.node;
-    /* Inside this shadow root ids cannot clobber `window` — keep gradients working. */
+    /* Inside this shadow root ids cannot clobber 'window' — keep gradients working. */
     const node = sanitizeSVG(raw, { allowIds: true });
     this.svgIcons.set(i, { raw, node });
     return node;

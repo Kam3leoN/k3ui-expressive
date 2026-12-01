@@ -9,7 +9,7 @@ import { fieldGroupStyles } from './field-group.styles.js';
  * Form group — fieldset shell with legend cut into the top border.
  *
  * Slot standard K3ui controls (text-field, select, textarea, pin…).
- * Side-label rows (`k3-field-row`) are deferred.
+ * Side-label rows ('k3-field-row') are deferred.
  *
  * @example
  * ```html

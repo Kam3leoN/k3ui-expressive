@@ -24,7 +24,7 @@ function getMorph(from: MaterialShapeName, to: MaterialShapeName): Morph {
 }
 
 /**
- * Feature-matched Material morph → SVG `d` (unit square).
+ * Feature-matched Material morph → SVG 'd' (unit square).
  * Catalog paths in material-shapes-svg.ts remain the static source of truth.
  */
 export function morphMaterialShapes(options: MorphShapeOptions): string {

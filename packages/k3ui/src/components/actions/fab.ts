@@ -1,26 +1,30 @@
-import { html, css, unsafeCSS, nothing } from 'lit';
+import { html, css, unsafeCSS } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { K3Element, stateLayerStyles, focusRingStyles, emitLifecycle } from '../../core/index.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import {
+  K3Element,
+  stateLayerStyles,
+  focusRingStyles,
+  forcedColorsInteractiveStyles,
+  emitLifecycle,
+} from '../../core/index.js';
 import { FluidPressController } from '../../motion/fluid-press-controller.js';
 import { hostReset } from '../_shared.js';
 import { fabHide, fabShow, fabVisibilityCss } from './fab-visibility.js';
 
 /**
  * FAB — M3 Expressive sizes: default 56 / medium 80 / large 96.
- * `small` (40) is deprecated and no longer recommended.
+ * 'small' (40) is deprecated and no longer recommended.
  *
  * Visibility: {@link show} / {@link hide} (scale + fade, like Android FAB).
  */
 export class K3Fab extends K3Element {
-  private readonly _fluidPress = new FluidPressController(this, () =>
-    this.shadowRoot?.querySelector<HTMLElement>('.fab'),
-  );
-
   static override styles = [
     hostReset,
     stateLayerStyles,
     focusRingStyles,
+    forcedColorsInteractiveStyles,
     unsafeCSS(fabVisibilityCss),
     css`
       :host {
@@ -240,15 +244,22 @@ export class K3Fab extends K3Element {
     `,
   ];
 
-  /** M3e: `default` 56 · `medium` 80 · `large` 96 (`small` 40 deprecated). */
+  /** M3e: 'default' 56 · 'medium' 80 · 'large' 96 ('small' 40 deprecated). */
   @property({ reflect: true }) size: 'default' | 'small' | 'medium' | 'large' = 'default';
   @property({ reflect: true }) variant: 'primary' | 'surface' | 'secondary' | 'tertiary' =
     'primary';
-  /** @deprecated Prefer `k3-extended-fab` for labeled FABs. */
+  /** @deprecated Prefer 'k3-extended-fab' for labeled FABs. */
   @property({ type: Boolean, reflect: true }) extended = false;
   /** Soft → circle spring morph (FAB menu open). */
   @property({ type: Boolean, reflect: true }) round = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
+
+  constructor() {
+    super();
+    new FluidPressController(this, () =>
+      this.shadowRoot?.querySelector<HTMLElement>('.fab'),
+    );
+  }
 
   private visibilityGen = 0;
 
@@ -259,7 +270,7 @@ export class K3Fab extends K3Element {
     return gen === this.visibilityGen;
   }
 
-  /** Animate out then `hidden` (M3 FAB hide). */
+  /** Animate out then 'hidden' (M3 FAB hide). */
   async hide(): Promise<boolean> {
     const gen = ++this.visibilityGen;
     await fabHide(this);
@@ -268,6 +279,7 @@ export class K3Fab extends K3Element {
 
   override render() {
     const name = this.forwardedAria('aria-label') || this.ariaLabel || undefined;
+    const hostDisabled = this.forwardedAria('aria-disabled');
     return html`
       <button
         part="container"
@@ -280,10 +292,15 @@ export class K3Fab extends K3Element {
         })}
         ?disabled=${this.disabled}
         type="button"
-        aria-label=${name ?? nothing}
-        aria-expanded=${this.forwardedAria('aria-expanded') ?? nothing}
-        aria-haspopup=${this.forwardedAria('aria-haspopup') ?? nothing}
-        aria-controls=${this.forwardedAria('aria-controls') ?? nothing}
+        aria-label=${ifDefined(name)}
+        aria-labelledby=${ifDefined(this.forwardedAria('aria-labelledby'))}
+        aria-describedby=${ifDefined(this.forwardedAria('aria-describedby'))}
+        aria-expanded=${ifDefined(this.forwardedAria('aria-expanded'))}
+        aria-haspopup=${ifDefined(this.forwardedAria('aria-haspopup'))}
+        aria-controls=${ifDefined(this.forwardedAria('aria-controls'))}
+        aria-current=${ifDefined(this.forwardedAria('aria-current'))}
+        aria-busy=${ifDefined(this.forwardedAria('aria-busy'))}
+        aria-disabled=${ifDefined(hostDisabled ?? (this.disabled ? 'true' : undefined))}
         @pointerdown=${() => {
           if (this.disabled) return;
           this.setAttribute('data-pressed', '');

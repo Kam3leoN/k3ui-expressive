@@ -5,6 +5,14 @@ import {
   K3Element,
   runOpenClose,
   afterPaint,
+  haptic,
+  edgeScrollbarStyles,
+  isRtl as readRtl,
+  waitForMotion,
+  FocusTrap,
+  attachOverlayInvokerCommands,
+} from '../../core/index.js';
+import {
   attachDrag,
   setAxisTranslate,
   animateAxisTranslate,
@@ -13,14 +21,9 @@ import {
   resolveDismissThresholdPx,
   M3_DISMISS_POSITION_DP,
   M3_DISMISS_VELOCITY,
-  haptic,
-  edgeScrollbarStyles,
-  isRtl as readRtl,
-  waitForMotion,
   type DragController,
   type DragDetail,
-  FocusTrap,
-} from '../../core/index.js';
+} from '../../core/drag.js';
 import { overlayStack } from '../../core/overlay-stack.js';
 import { enterSheetBottom, enterSheetSide } from '../../motion/enter.js';
 import { FluidEdgeCurve, isFluidMotionActive } from '../../motion/index.js';
@@ -38,20 +41,20 @@ export type SheetPlacement = 'bottom' | 'side';
 export type SheetSide = 'start' | 'end';
 /**
  * Bottom sheet horizontal layout ([M3 specs](https://m3.material.io/components/bottom-sheets/specs)):
- * - `standard` — full width up to **640dp**, then centered (56dp side margins grow)
- * - `full` — always edge-to-edge (opt-in; not the M3 default)
+ * - 'standard' — full width up to **640dp**, then centered (56dp side margins grow)
+ * - 'full' — always edge-to-edge (opt-in; not the M3 default)
  */
 export type SheetWidth = 'standard' | 'full';
 
 /**
  * M3 Sheet — bottom (modal) · side (standard / modal).
- * Drag-to-dismiss via shared `attachDrag` + haptic pulses on mobile.
+ * Drag-to-dismiss via shared 'attachDrag' + haptic pulses on mobile.
  *
  * Bottom: 28dp top corners · optional drag handle (48dp target) ·
- * `width=standard` max 640dp centered · `width=full` edge-to-edge.
+ * 'width=standard' max 640dp centered · 'width=full' edge-to-edge.
  *
- * Open sheets elevate to `document.body` so they stack above chrome
- * (nav-rail, app bar, …). Opt out with `rail-attached` when the sheet
+ * Open sheets elevate to 'document.body' so they stack above chrome
+ * (nav-rail, app bar, …). Opt out with 'rail-attached' when the sheet
  * is a nav-rail extension (stays in place / under the rail).
  *
  * Header: title at **start**, close icon at **end** (flips with LTR/RTL).
@@ -408,8 +411,8 @@ export class K3Sheet extends K3Element {
   /** Side sheet edge (when placement=side) */
   @property({ reflect: true }) side: SheetSide = 'end';
   /**
-   * Bottom sheet width — `standard` = M3 max 640dp centered;
-   * `full` = always edge-to-edge. Ignored for side sheets.
+   * Bottom sheet width — 'standard' = M3 max 640dp centered;
+   * 'full' = always edge-to-edge. Ignored for side sheets.
    */
   @property({ reflect: true }) width: SheetWidth = 'standard';
   /** Modal shows scrim; standard side sheet can omit (still modal if true) */
@@ -449,16 +452,17 @@ export class K3Sheet extends K3Element {
   private drag: DragController | null = null;
   private crossedThreshold = false;
   private dragOffset = 0;
-  /** Light-DOM home when elevated to `document.body`. */
+  /** Light-DOM home when elevated to 'document.body'. */
   private homeParent: Node | null = null;
   private homeNext: ChildNode | null = null;
   /** True while reparenting to body — skip home clear in disconnectedCallback. */
   private elevating = false;
-  /** In-flight enter — shared by show() and `open` attribute. */
+  /** In-flight enter — shared by show() and 'open' attribute. */
   private enterPromise: Promise<void> | null = null;
   private readonly trap = new FocusTrap();
   /** Modal behaviours (focus trap, Escape stack, scroll lock) are live. */
   private modalActive = false;
+  private _invokerDispose: (() => void) | null = null;
   /** Fluid: free-edge curve during scale enter/exit (nav-rail recipe). */
   private curve: FluidEdgeCurve | null = null;
 
@@ -504,7 +508,7 @@ export class K3Sheet extends K3Element {
 
   /**
    * Escape ancestor stacking contexts (e.g. scrollport z-index:0) so the
-   * sheet paints above nav-rail / app bar. Skipped when `rail-attached`.
+   * sheet paints above nav-rail / app bar. Skipped when 'rail-attached'.
    */
   private elevateLayer(): void {
     if (this.railAttached) return;
@@ -527,7 +531,7 @@ export class K3Sheet extends K3Element {
   }
 
   /**
-   * Paint closed transform first, then flip `.open` — required after portal /
+   * Paint closed transform first, then flip '.open' — required after portal /
    * first open so the edge-scale + overshoot actually runs (no sudden pop-in).
    */
   private playEnter(): Promise<void> {
@@ -550,7 +554,7 @@ export class K3Sheet extends K3Element {
     return this.enterPromise;
   }
 
-  /** Used by sheet-chrome-shift (visible surface, not just `open` attr). */
+  /** Used by sheet-chrome-shift (visible surface, not just 'open' attr). */
   isSheetVisible(): boolean {
     return this.visible;
   }
@@ -575,7 +579,7 @@ export class K3Sheet extends K3Element {
       const band = Math.min(h, Math.max(h * 0.55, 20 * 16));
       return new DOMRect(0, h - band, w, band);
     }
-    /* Side — match default `.sheet.side` width (min(22rem, 100vw)). */
+    /* Side — match default '.sheet.side' width (min(22rem, 100vw)). */
     const strip = Math.min(22 * 16, w);
     const fromInlineEnd = this.side === 'end' !== this.isRtl();
     return fromInlineEnd
@@ -849,6 +853,8 @@ export class K3Sheet extends K3Element {
     super.connectedCallback();
     document.addEventListener('keydown', this.onKey);
     registerSheetChromeHost(this);
+    this._invokerDispose?.();
+    this._invokerDispose = attachOverlayInvokerCommands(this);
   }
 
   override disconnectedCallback(): void {
@@ -863,12 +869,14 @@ export class K3Sheet extends K3Element {
       unregisterSheetChromeHost(this);
       this.homeParent = null;
       this.homeNext = null;
+      this._invokerDispose?.();
+      this._invokerDispose = null;
     }
   }
 
   override updated(changed: PropertyValues): void {
     super.updated(changed);
-    /* Attribute `open` without show() — same enter path (slide, not pop) */
+    /* Attribute 'open' without show() — same enter path (slide, not pop) */
     if (changed.has('open')) {
       if (this.open && !this.visible) {
         markSheetChromeOpening(this);
@@ -907,7 +915,7 @@ export class K3Sheet extends K3Element {
   }
 
   override render() {
-    /* Only `visible` drives .open — `open` alone must not skip the enter slide */
+    /* Only 'visible' drives .open — 'open' alone must not skip the enter slide */
     const open = this.visible;
     const isBottom = this.placement === 'bottom';
     return html`

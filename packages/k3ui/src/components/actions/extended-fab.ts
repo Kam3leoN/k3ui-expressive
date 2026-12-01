@@ -11,7 +11,7 @@ const RAIL_MORPH_MS = 520;
 
 /**
  * Extended FAB — icon + label (always expanded).
- * Separate from `k3-fab` (icon-only sizes).
+ * Separate from 'k3-fab' (icon-only sizes).
  *
  * Visibility: {@link show} / {@link hide} (scale + fade).
  * Nav-rail: {@link setRailCollapsed} springs host width (pill ↔ square).
@@ -70,7 +70,7 @@ export class K3ExtendedFab extends K3Element {
   /**
    * Nav-rail morph — icon-only square ↔ extended pill.
    * Both directions spring on explicit px widths (fit-content alone snaps).
-   * Locks max-width during flight so collapsed CSS (`max-width: h`) doesn’t clip the glide.
+   * Locks max-width during flight so collapsed CSS ('max-width: h') doesn’t clip the glide.
    * @param animate false = instant (boot / reduced-motion)
    */
   setRailCollapsed(collapsed: boolean, animate = true): void {
@@ -121,7 +121,7 @@ export class K3ExtendedFab extends K3Element {
     return gen === this.visibilityGen;
   }
 
-  /** Animate out then `hidden` (M3 FAB hide). */
+  /** Animate out then 'hidden' (M3 FAB hide). */
   async hide(): Promise<boolean> {
     const gen = ++this.visibilityGen;
     await fabHide(this);

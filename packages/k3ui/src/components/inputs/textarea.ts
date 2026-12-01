@@ -2,8 +2,8 @@ import { property } from 'lit/decorators.js';
 import { K3TextField } from './text-field.js';
 
 /**
- * M3 textarea — multiline `k3-text-field` (filled · outlined · standard).
- * Same API; `multiline` locked on.
+ * M3 textarea — multiline 'k3-text-field' (filled · outlined · standard).
+ * Same API; 'multiline' locked on.
  *
  * @see https://m3.material.io/components/text-fields/specs
  */

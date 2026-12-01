@@ -1,6 +1,6 @@
 /**
- * Fluid curved edge — nav rail expand / collapse under `data-k3-motion="fluid"`.
- * Thin wrapper around shared `FluidEdgeCurve` (inline-end / layout width).
+ * Fluid curved edge — nav rail expand / collapse under 'data-k3-motion="fluid"'.
+ * Thin wrapper around shared 'FluidEdgeCurve' (inline-end / layout width).
  *
  * @see ../../motion/fluid-edge-curve.ts
  */

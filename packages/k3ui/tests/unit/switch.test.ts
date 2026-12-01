@@ -49,4 +49,24 @@ describe('k3-switch', () => {
   it('does not render a handle icon without icons', async () => {
     expect(el.shadowRoot?.querySelector('[part="icon"]')).toBeNull();
   });
+
+  it('disabled-interactive stays focusable without toggling', async () => {
+    el.disabled = true;
+    el.setAttribute('disabled-interactive', '');
+    await el.updateComplete;
+    const track = el.shadowRoot!.querySelector('.track') as HTMLButtonElement;
+    expect(track.disabled).toBe(false);
+    expect(track.getAttribute('aria-disabled')).toBe('true');
+    track.click();
+    await el.updateComplete;
+    expect(el.selected).toBe(false);
+  });
+
+  it('forwards aria-describedby onto the track', async () => {
+    el.setAttribute('aria-describedby', 'wifi-hint');
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('.track')?.getAttribute('aria-describedby')).toBe(
+      'wifi-hint',
+    );
+  });
 });

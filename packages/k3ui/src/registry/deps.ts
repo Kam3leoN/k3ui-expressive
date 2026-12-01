@@ -1,11 +1,11 @@
 /**
  * Custom elements each component renders in its own template (shadow DOM or
- * light-DOM children it manages). `registry.register(tag)` defines them first,
+ * light-DOM children it manages). 'registry.register(tag)' defines them first,
  * Kept in sync by tests/unit/registry-deps.test.ts.
- * (Audio / sound-fx deps live in companion package `k3ux`.)
+ * (Audio / sound-fx deps live in companion package 'k3ux'.)
  */
 export const COMPONENT_DEPS: Readonly<Record<string, readonly string[]>> = {
-  'k3-autocomplete': ['k3-text-field'],
+  'k3-autocomplete': ['k3-chip', 'k3-text-field'],
   'k3-bubble': ['k3-avatar'],
   'k3-button': ['k3-ripple'],
   'k3-button-menu': ['k3-button'],
@@ -26,6 +26,8 @@ export const COMPONENT_DEPS: Readonly<Record<string, readonly string[]>> = {
   'k3-list': ['k3-menu', 'k3-menu-item'],
   'k3-list-item': ['k3-checkbox', 'k3-radio', 'k3-switch'],
   'k3-command-palette': ['k3-dialog', 'k3-kbd', 'k3-list-item'],
+  'k3-truncate': ['k3-tooltip'],
+  'k3-search-view': ['k3-icon-button', 'k3-search'],
   /* divider="gap" → menu-gaps.ts wraps items in <k3-menu-group> (createElement, not template) */
   'k3-menu': ['k3-menu-group', 'k3-menu-item'],
   'k3-menu-group': ['k3-menu-item'],
@@ -37,7 +39,7 @@ export const COMPONENT_DEPS: Readonly<Record<string, readonly string[]>> = {
   'k3-snackbar': ['k3-loading-indicator'],
   'k3-split-button': ['k3-menu'],
   'k3-split-pane': [],
-  'k3-table': ['k3-chip'],
+  'k3-table': ['k3-checkbox', 'k3-chip', 'k3-pagination'],
   'k3-time-picker': ['k3-button', 'k3-icon-button', 'k3-text-field', 'k3-time-picker-dial', 'k3-time-picker-toggle'],
   'k3-time-picker-toggle': ['k3-icon-button', 'k3-time-picker'],
   'k3-toolbar': ['k3-fab', 'k3-icon-button'],

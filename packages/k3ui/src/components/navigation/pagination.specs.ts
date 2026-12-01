@@ -19,7 +19,7 @@ export const PaginationSpecs = {
 } as const;
 
 /**
- * Build visible page numbers with ellipsis (1-based `current`, `total` pages).
+ * Build visible page numbers with ellipsis (1-based 'current', 'total' pages).
  */
 export function buildPaginationPages(
   current: number,

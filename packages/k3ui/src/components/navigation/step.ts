@@ -9,10 +9,10 @@ import type { K3Stepper } from './stepper.js';
 let nextStepId = 0;
 
 /**
- * Step header in a `k3-stepper` — API aligned with M3E `m3e-step`
+ * Step header in a 'k3-stepper' — API aligned with M3E 'm3e-step'
  * (@see https://matraic.github.io/m3e/#/components/stepper.html).
  *
- * Slots: default label · `icon` · `done-icon` · `edit-icon` · `error-icon` · `hint` · `error`.
+ * Slots: default label · 'icon' · 'done-icon' · 'edit-icon' · 'error-icon' · 'hint' · 'error'.
  */
 export class K3Step extends K3Element {
   static override styles = [hostReset, stateLayerStyles, stepStyles];
@@ -23,7 +23,7 @@ export class K3Step extends K3Element {
   @property({ type: Boolean, reflect: true }) invalid = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true }) selected = false;
-  /** Id of the linked `k3-step-panel` (M3E `for`). */
+  /** Id of the linked 'k3-step-panel' (M3E 'for'). */
   @property({ attribute: 'for' }) htmlFor = '';
 
   /** @internal — set by owning stepper. */
@@ -31,7 +31,7 @@ export class K3Step extends K3Element {
 
   private readonly onClick = (e: Event) => this.handleClick(e);
 
-  /** Linked panel (via `for`). */
+  /** Linked panel (via 'for'). */
   get panel(): K3StepPanel | null {
     if (!this.htmlFor) return null;
     const root = this.getRootNode() as Document | ShadowRoot;

@@ -34,14 +34,18 @@ describe('home thoughtful section', () => {
     expect(css).toMatch(
       /\.home-thoughtful-card__link\s*\{[^}]*margin-block-start:\s*auto/,
     );
+    /* Head + cards sit on the same overlay tracks */
+    expect(css).toMatch(
+      /@media \(max-width:\s*904px\)\s*\{[^}]*\.home-thoughtful__titles/s,
+    );
   });
 
   it('exposes EN/FR i18n keys for the thoughtful block', () => {
-    const en = JSON.parse(fs.readFileSync(path.join(root, 'src/i18n/locales/en.json'), 'utf8')) as Record<
+    const en = JSON.parse(fs.readFileSync(path.join(root, 'playground/i18n/en.json'), 'utf8')) as Record<
       string,
       string
     >;
-    const fr = JSON.parse(fs.readFileSync(path.join(root, 'src/i18n/locales/fr.json'), 'utf8')) as Record<
+    const fr = JSON.parse(fs.readFileSync(path.join(root, 'playground/i18n/fr.json'), 'utf8')) as Record<
       string,
       string
     >;

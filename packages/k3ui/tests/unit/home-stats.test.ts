@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalog as k3uiCatalog } from '../../src/registry/catalog.js';
@@ -101,7 +101,9 @@ describe('home-stats', () => {
     expect(set).toBeTruthy();
     expect(set.getAttribute('variant') || set.variant).toBe('connected');
     expect(set.getAttribute('layout') || set.layout).toBe('grid');
-    expect(set.columns ?? Number(set.getAttribute('columns'))).toBe(4);
+    /* No private columns=N — tracks follow --k3-layout-columns (overlay) */
+    expect(set.hasAttribute('columns')).toBe(false);
+    expect(set.columns ?? 0).toBe(0);
     expect(host.querySelectorAll('k3-card.home-stat-card')).toHaveLength(4);
     expect(host.querySelectorAll('.home-stat')).toHaveLength(4);
     expect(host.querySelectorAll('.home-stat__blob')).toHaveLength(4);
@@ -114,13 +116,10 @@ describe('home-stats', () => {
     );
   });
 
-  it('mountHomeStats uses 1 column under 600px', async () => {
-    document.documentElement.setAttribute('data-k3-reduce-motion', '');
-    stubMatchMedia(true);
-    document.body.innerHTML = `<section id="home-stats"></section>`;
-    await mountHomeStats();
-    const set = document.querySelector('k3-card-set') as HTMLElement & { columns?: number };
-    expect(set.columns ?? Number(set.getAttribute('columns'))).toBe(1);
+  it('playground CSS spans stats on layout tracks (demo-cols-4 recipe)', () => {
+    const css = readFileSync(resolve(__dirname, '../../playground/playground.css'), 'utf8');
+    expect(css).toContain('--k3-card-set-connected-gap: var(--k3-layout-gutter');
+    expect(css).toContain('grid-column: span max(1, calc(var(--k3-layout-columns) / 4))');
   });
 
   it('syncHomeStatsI18n refreshes free copy', async () => {

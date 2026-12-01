@@ -13,6 +13,7 @@ export const catalog: ComponentDef[] = [
   // actions
   { tag: 'k3-button', load: () => import('../components/actions/button.js') },
   { tag: 'k3-ripple', load: () => import('../components/actions/ripple.js') },
+  { tag: 'k3-icon', load: () => import('../components/actions/icon.js') },
   { tag: 'k3-icon-button', load: () => import('../components/actions/icon-button.js') },
   { tag: 'k3-fab', load: () => import('../components/actions/fab.js') },
   { tag: 'k3-extended-fab', load: () => import('../components/actions/extended-fab.js') },
@@ -40,6 +41,7 @@ export const catalog: ComponentDef[] = [
   { tag: 'k3-field-group', load: () => import('../components/inputs/field-group.js') },
   { tag: 'k3-field-row', load: () => import('../components/inputs/field-row.js') },
   { tag: 'k3-pin-field', load: () => import('../components/inputs/pin-field.js') },
+  { tag: 'k3-date-field', load: () => import('../components/inputs/date-field.js') },
   { tag: 'k3-checkbox', load: () => import('../components/inputs/checkbox.js') },
   { tag: 'k3-switch', load: () => import('../components/inputs/switch.js') },
   { tag: 'k3-radio', load: () => import('../components/inputs/radio.js') },
@@ -50,6 +52,7 @@ export const catalog: ComponentDef[] = [
   { tag: 'k3-select', load: () => import('../components/inputs/select.js') },
   { tag: 'k3-autocomplete', load: () => import('../components/inputs/autocomplete.js') },
   { tag: 'k3-search', load: () => import('../components/inputs/search.js') },
+  { tag: 'k3-search-view', load: () => import('../components/inputs/search-view.js') },
   // feedback
   { tag: 'k3-progress', load: () => import('../components/feedback/progress.js') },
   { tag: 'k3-loading-indicator', load: () => import('../components/feedback/loading-indicator.js') },
@@ -62,6 +65,8 @@ export const catalog: ComponentDef[] = [
   { tag: 'k3-tooltip', load: () => import('../components/feedback/tooltip.js') },
   { tag: 'k3-badge', load: () => import('../components/feedback/badge.js') },
   { tag: 'k3-status', load: () => import('../components/feedback/status.js') },
+  { tag: 'k3-headline', load: () => import('../components/feedback/headline.js') },
+  { tag: 'k3-truncate', load: () => import('../components/feedback/truncate.js') },
   { tag: 'k3-kbd', load: () => import('../components/feedback/kbd.js') },
   // UX extras (countdown, marquee, sound-fx, chart, audio, qr, …) → package `k3ux`
   // containment
@@ -106,6 +111,10 @@ export const catalog: ComponentDef[] = [
     load: () => import('../components/containment/avatar-group-count.js'),
   },
   { tag: 'k3-split-pane', load: () => import('../components/containment/split-pane.js') },
+  {
+    tag: 'k3-adaptive-layout',
+    load: () => import('../components/containment/adaptive-layout.js'),
+  },
   // navigation
   { tag: 'k3-top-app-bar', load: () => import('../components/navigation/top-app-bar.js') },
   { tag: 'k3-footer-bar', load: () => import('../components/navigation/footer-bar.js') },

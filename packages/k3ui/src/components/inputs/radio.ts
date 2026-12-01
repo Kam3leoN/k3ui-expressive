@@ -1,19 +1,22 @@
-import { html, css } from 'lit';
+import { html, css, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import {
   K3Element,
   attachInternals,
   setFormValue,
   stateLayerStyles,
   selectionTargetStyles,
+  forcedColorsInteractiveStyles,
+  isNativeControlDisabled,
   haptic,
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 
 /**
  * Radio — outer 20dp / inner 12dp · stroke 2px (= checkbox).
- * 48×48 state target on the control (see `selectionTargetStyles`).
- * Selecting a new option fires `haptic.selection` (not when already checked).
+ * 48×48 state target on the control (see 'selectionTargetStyles').
+ * Selecting a new option fires 'haptic.selection' (not when already checked).
  */
 export class K3Radio extends K3Element {
   static formAssociated = true;
@@ -21,7 +24,11 @@ export class K3Radio extends K3Element {
     hostReset,
     stateLayerStyles,
     selectionTargetStyles,
+    forcedColorsInteractiveStyles,
     css`
+      :host([disabled]:not([disabled-interactive])) button {
+        pointer-events: none;
+      }
       .dot {
         --k3-radio-size: 1.25rem; /* 20dp */
         --k3-radio-inner: 0.75rem; /* 12dp */
@@ -61,8 +68,14 @@ export class K3Radio extends K3Element {
   internals = attachInternals(this);
   @property({ type: Boolean, reflect: true }) checked = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
+  @property({ type: Boolean, reflect: true, attribute: 'disabled-interactive' })
+  disabledInteractive = false;
   @property() name = '';
   @property() value = '';
+
+  private get nativeDisabled(): boolean {
+    return isNativeControlDisabled(this.disabled, this.disabledInteractive);
+  }
 
   /** Scope exclusive group to fieldset / form — never the whole document. */
   private groupScope(): ParentNode {
@@ -91,12 +104,20 @@ export class K3Radio extends K3Element {
   };
 
   override render() {
+    const hostDisabled = this.forwardedAria('aria-disabled');
     return html`<button
       type="button"
       part="container"
       role="radio"
       aria-checked=${String(this.checked)}
-      ?disabled=${this.disabled}
+      ?disabled=${this.nativeDisabled}
+      aria-label=${ifDefined(this.forwardedAria('aria-label'))}
+      aria-labelledby=${ifDefined(this.forwardedAria('aria-labelledby'))}
+      aria-describedby=${ifDefined(this.forwardedAria('aria-describedby'))}
+      aria-current=${ifDefined(this.forwardedAria('aria-current'))}
+      aria-busy=${ifDefined(this.forwardedAria('aria-busy'))}
+      aria-disabled=${ifDefined(hostDisabled ?? (this.disabled ? 'true' : undefined))}
+      tabindex=${this.disabled && this.disabledInteractive ? 0 : nothing}
       @click=${this.select}
     >
       <span class="target k3-state-layer" part="target">

@@ -7,8 +7,8 @@ import { TOGGLE_HOST_SELECTOR, syncTriggerAria } from './time-picker.utils.js';
 
 /**
  * Invisible hit-target nested inside a clickable host (icon-button, button).
- * Opens the `k3-time-picker` whose `id` matches `for`.
- * Host aria (`expanded` / `controls` / `haspopup`) is owned by the picker.
+ * Opens the 'k3-time-picker' whose 'id' matches 'for'.
+ * Host aria ('expanded' / 'controls' / 'haspopup') is owned by the picker.
  *
  * @example
  * ```html
@@ -32,7 +32,7 @@ export class K3TimePickerToggle extends K3Element {
     `,
   ];
 
-  /** Id of the `k3-time-picker` to open. */
+  /** Id of the 'k3-time-picker' to open. */
   @property() for = '';
 
   private hostEl: HTMLElement | null = null;

@@ -175,7 +175,7 @@ export function resolveStackConnectedCorners(
 
 /**
  * Synthetic grid packing when getBoundingClientRect is empty (jsdom / pre-layout).
- * Left-to-right, top-to-bottom; `spans[i]` = column span (clamped to `columns`).
+ * Left-to-right, top-to-bottom; 'spans[i]' = column span (clamped to 'columns').
  */
 export function packGridRects(
   count: number,
@@ -212,7 +212,7 @@ export function packGridRects(
   return rects;
 }
 
-/** Parse `col-span` attribute → column units (`full` = all columns). */
+/** Parse 'col-span' attribute → column units ('full' = all columns). */
 export function parseColSpan(el: Element, columns: number): number {
   const raw = (el.getAttribute('col-span') ?? '').trim().toLowerCase();
   if (!raw) return 1;

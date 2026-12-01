@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Styles for `k3-quote` — surface card, primary offset, author | quote split.
+ * Styles for 'k3-quote' — surface card, primary offset, author | quote split.
  * Resting tilt static · hover-only motion · mark top-right (see QuoteSpecs).
  */
 export const quoteStyles = css`
@@ -64,21 +64,27 @@ export const quoteStyles = css`
     transform: rotate(3deg);
   }
 
+  /* Hover extras collapse under reduce via inherited --k3-quote-tilt-* vars */
   :host([tilt][tilt-dir='ccw']:hover) .motion,
   :host([tilt][tilt-dir='ccw']:focus-within) .motion,
   :host([tilt]:not([tilt-dir]):hover) .motion,
   :host([tilt]:not([tilt-dir]):focus-within) .motion {
-    transform: rotate(-5deg) translate3d(0, -0.25rem, 0);
+    transform: rotate(calc(-3deg - var(--k3-quote-tilt-hover-extra, 2deg)))
+      translate3d(0, calc(-0.25rem * var(--k3-quote-tilt-lift, 1)), 0);
   }
 
   :host([tilt][tilt-dir='cw']:hover) .motion,
   :host([tilt][tilt-dir='cw']:focus-within) .motion {
-    transform: rotate(5deg) translate3d(0, -0.25rem, 0);
+    transform: rotate(calc(3deg + var(--k3-quote-tilt-hover-extra, 2deg)))
+      translate3d(0, calc(-0.25rem * var(--k3-quote-tilt-lift, 1)), 0);
   }
 
   :host([tilt]:hover) .offset,
   :host([tilt]:focus-within) .offset {
-    transform: translate(1rem, 1rem);
+    transform: translate(
+      calc(0.75rem + var(--k3-quote-offset-hover-delta, 0.25rem)),
+      calc(0.75rem + var(--k3-quote-offset-hover-delta, 0.25rem))
+    );
   }
 
   @media (min-width: 600px) {
@@ -247,44 +253,9 @@ export const quoteStyles = css`
   @media (prefers-reduced-motion: reduce) {
     :host([tilt]) .motion,
     :host([tilt]:hover) .motion,
-    :host([tilt]:focus-within) .motion {
+    :host([tilt]:focus-within) .motion,
+    .offset {
       transition: none;
     }
-
-    :host([tilt][tilt-dir='ccw']) .motion,
-    :host([tilt][tilt-dir='ccw']:hover) .motion,
-    :host([tilt]:not([tilt-dir])) .motion,
-    :host([tilt]:not([tilt-dir]):hover) .motion {
-      transform: rotate(-3deg);
-    }
-
-    :host([tilt][tilt-dir='cw']) .motion,
-    :host([tilt][tilt-dir='cw']:hover) .motion {
-      transform: rotate(3deg);
-    }
-
-    :host([tilt]:hover) .offset,
-    :host([tilt]:focus-within) .offset {
-      transform: translate(0.75rem, 0.75rem);
-      transition: none;
-    }
-  }
-
-  :host-context([data-k3-reduce-motion]) .motion,
-  :host-context([data-k3-reduce-motion]) .offset {
-    transition: none !important;
-  }
-
-  :host([tilt][tilt-dir='cw']):host-context([data-k3-reduce-motion]) .motion {
-    transform: rotate(3deg) !important;
-  }
-
-  :host([tilt][tilt-dir='ccw']):host-context([data-k3-reduce-motion]) .motion,
-  :host([tilt]:not([tilt-dir])):host-context([data-k3-reduce-motion]) .motion {
-    transform: rotate(-3deg) !important;
-  }
-
-  :host-context([data-k3-reduce-motion]) .offset {
-    transform: translate(0.75rem, 0.75rem) !important;
   }
 `;

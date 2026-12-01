@@ -4,7 +4,7 @@ import type { CivilDate } from './calendar.types.js';
 export const YEARS_PER_PAGE = 18;
 export const YEARS_PER_ROW = 3;
 export const MONTHS_PER_ROW = 4;
-/** Default year menu bounds when `min` / `max` omit a year (Noph `yearRange`). */
+/** Default year menu bounds when 'min' / 'max' omit a year (Noph 'yearRange'). */
 export const DEFAULT_YEAR_MIN = 1900;
 export const DEFAULT_YEAR_MAX = 2100;
 
@@ -12,7 +12,7 @@ export function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-/** Parse `yyyy-MM-dd` (or ISO datetime) → local civil date — no UTC drift. */
+/** Parse 'yyyy-MM-dd' (or ISO datetime) → local civil date — no UTC drift. */
 export function parseCivilDate(raw: string | null | undefined): CivilDate | null {
   if (!raw?.trim()) return null;
   const s = raw.trim();
@@ -92,7 +92,7 @@ export function weekday(d: CivilDate): number {
 
 /**
  * First day of week for locale — 0=Sun … 6=Sat.
- * Uses `Intl.Locale.weekInfo` when available (1=Mon … 7=Sun).
+ * Uses 'Intl.Locale.weekInfo' when available (1=Mon … 7=Sun).
  */
 export function firstWeekday(locale = 'en'): number {
   try {
@@ -159,7 +159,7 @@ export function buildMonthGrid(
   return cells;
 }
 
-/** Multi-year page base year containing `year` (aligned to YEARS_PER_PAGE). */
+/** Multi-year page base year containing 'year' (aligned to YEARS_PER_PAGE). */
 export function multiYearPageStart(year: number): number {
   return Math.floor(year / YEARS_PER_PAGE) * YEARS_PER_PAGE;
 }
@@ -264,7 +264,7 @@ export function formatRangeHeadline(
   return `${formatRangePart(start!, locale)} – ${formatRangePart(end!, locale)}`;
 }
 
-/** First `yyyy-MM-dd` in a string (dual Start/End fields: one date only). */
+/** First 'yyyy-MM-dd' in a string (dual Start/End fields: one date only). */
 export function extractSingleIsoDate(raw: string): string {
   const m = raw.match(/\d{4}-\d{2}-\d{2}/);
   if (m) return m[0]!;
@@ -274,7 +274,7 @@ export function extractSingleIsoDate(raw: string): string {
 
 /**
  * Single-field range — one compact ISO line (same height as dual Start/End fields):
- * `2026-10-21 - 2026-11-30`
+ * '2026-10-21 - 2026-11-30'
  */
 export function formatRangeFieldValue(
   start: string,
@@ -289,7 +289,7 @@ export function formatRangeFieldValue(
   return `${a} - ${b}`;
 }
 
-/** Locale digit order placeholder — e.g. `DD/MM/YYYY` (fr) or `MM/DD/YYYY` (en-US). */
+/** Locale digit order placeholder — e.g. 'DD/MM/YYYY' (fr) or 'MM/DD/YYYY' (en-US). */
 export function localeDatePlaceholder(locale: string): string {
   const parts = new Intl.DateTimeFormat(locale, {
     day: '2-digit',
@@ -340,7 +340,7 @@ export function parseLocaleInputDate(raw: string, locale: string): CivilDate | n
   return parseCivilDate(`${year}-${pad2(map.month)}-${pad2(map.day)}`);
 }
 
-/** Parse single-field range (two-line Du/Au, ` – `, `/`, ` · `, or embedded ISO dates). */
+/** Parse single-field range (two-line Du/Au, ' – ', '/', ' · ', or embedded ISO dates). */
 export function parseRangeFieldValue(raw: string): { start: string; end: string } {
   const s = raw.trim();
   if (!s) return { start: '', end: '' };
@@ -357,14 +357,14 @@ export function parseRangeFieldValue(raw: string): { start: string; end: string 
   return { start: extractSingleIsoDate(s) || s, end: '' };
 }
 
-/** Consecutive month anchors starting at `{year,month,1}`. */
+/** Consecutive month anchors starting at '{year,month,1}'. */
 export function monthSpan(start: CivilDate, count: number): CivilDate[] {
   const n = Math.max(1, Math.floor(count));
   const base = { year: start.year, month: start.month, day: 1 };
   return Array.from({ length: n }, (_, i) => addMonths(base, i));
 }
 
-/** Months needed to cover a range (inclusive), at least `minCount`. */
+/** Months needed to cover a range (inclusive), at least 'minCount'. */
 export function monthsToCoverRange(
   start: CivilDate | null,
   end: CivilDate | null,

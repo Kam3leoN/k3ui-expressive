@@ -2,7 +2,7 @@
  * M3 Expressive slider size tokens
  * @see https://m3.material.io/components/sliders/specs
  *
- * K3 API uses `xs`·`sm`·`md`·`lg`·`xl` (convention A).
+ * K3 API uses 'xs'·'sm'·'md'·'lg'·'xl' (convention A).
  */
 
 export type SliderSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -41,7 +41,7 @@ export const SLIDER_VALUE_INDICATOR_W = 48;
 export const SLIDER_VALUE_INDICATOR_H = 44;
 /** Gap between handle tip and value-indicator bubble (all sizes). */
 export const SLIDER_VALUE_INDICATOR_GAP = 4;
-/** Invisible handle hit target (dp) — M3 min touch / `--k3-sys-touch-target`. */
+/** Invisible handle hit target (dp) — M3 min touch / '--k3-sys-touch-target'. */
 export const SLIDER_HANDLE_TARGET_DP = 48;
 
 export const SLIDER_SIZES: Record<SliderSize, SliderSizeTokens> = {
@@ -68,9 +68,9 @@ export function canInsetIcon(size: SliderSize, variant: SliderVariant): boolean 
 }
 
 /**
- * Common Material Symbol “on → off” pairs for `slot="icon-min"`.
+ * Common Material Symbol “on → off” pairs for 'slot="icon-min"'.
  * The slider never hardcodes an icon — consumers slot any glyphs; this map
- * is a convenience when wiring `data-k3-icon` for the min state.
+ * is a convenience when wiring 'data-k3-icon' for the min state.
  *
  * @example
  * ```ts

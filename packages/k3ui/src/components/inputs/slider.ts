@@ -60,12 +60,12 @@ interface SegDesc {
   /** Inset gap+half-handle from the end edge (toward handle). */
   padEnd: boolean;
   /**
-   * Centered origin only — inset `thumbTrackGap` (no half-handle) at start.
+   * Centered origin only — inset 'thumbTrackGap' (no half-handle) at start.
    * Mutually exclusive with {@link padStart}.
    */
   originGapStart?: boolean;
   /**
-   * Centered origin only — inset `thumbTrackGap` (no half-handle) at end.
+   * Centered origin only — inset 'thumbTrackGap' (no half-handle) at end.
    * Mutually exclusive with {@link padEnd}.
    */
   originGapEnd?: boolean;
@@ -75,16 +75,16 @@ interface SegDesc {
  * M3 / M3 Expressive slider — handle is a ≥48×48 input target (like switch /
  * radio / checkbox) with state layer; painted thumb sits inside.
  *
- * - Variants: `standard` · `centered` · `range` (range = horizontal only)
- * - Sizes: `xs` · `sm` · `md` · `lg` · `xl`
- * - Orientation: `horizontal` · `vertical` (min at bottom; `top-to-bottom` flips)
- * - Color: `primary` · `secondary` · `tertiary` · `error`
- * - Stops + optional `stop-labels`, value indicator (range: one VI at a time)
- * - Inset icon (standard · md+) via `slot="icon"`; optional `slot="icon-min"`
+ * - Variants: 'standard' · 'centered' · 'range' (range = horizontal only)
+ * - Sizes: 'xs' · 'sm' · 'md' · 'lg' · 'xl'
+ * - Orientation: 'horizontal' · 'vertical' (min at bottom; 'top-to-bottom' flips)
+ * - Color: 'primary' · 'secondary' · 'tertiary' · 'error'
+ * - Stops + optional 'stop-labels', value indicator (range: one VI at a time)
+ * - Inset icon (standard · md+) via 'slot="icon"'; optional 'slot="icon-min"'
  *   for any alternate glyph at min (volume_off, mic_off, wifi_off, …) —
  *   see {@link sliderIconAtMin}
- * - Linked fields via `for` / `for-start` / `for-end`
- * - Optional `slot="start"` / `slot="end"` addons (±)
+ * - Linked fields via 'for' / 'for-start' / 'for-end'
+ * - Optional 'slot="start"' / 'slot="end"' addons (±)
  *
  * @see https://m3.material.io/components/sliders/specs
  * @see https://m3.material.io/components/sliders/guidelines
@@ -100,22 +100,22 @@ export class K3Slider extends K3Element {
 
   /** Current value (standard / centered). */
   @property({ type: Number }) value = 0;
-  /** Range start (variant=`range`). */
+  /** Range start (variant='range'). */
   @property({ type: Number, attribute: 'value-start' }) valueStart = 0;
-  /** Range end (variant=`range`). */
+  /** Range end (variant='range'). */
   @property({ type: Number, attribute: 'value-end' }) valueEnd = 100;
   @property({ type: Number }) min = 0;
   @property({ type: Number }) max = 100;
   @property({ type: Number }) step = 1;
   @property() name = '';
   @property({ type: Boolean, reflect: true }) disabled = false;
-  /** `xs` · `sm` · `md` · `lg` · `xl` (default `xs`). */
+  /** 'xs' · 'sm' · 'md' · 'lg' · 'xl' (default 'xs'). */
   @property({ reflect: true }) size: SliderSize = 'xs';
-  /** `horizontal` (default) · `vertical`. */
+  /** 'horizontal' (default) · 'vertical'. */
   @property({ reflect: true }) orientation: SliderOrientation = 'horizontal';
-  /** `standard` (default) · `centered` · `range`. */
+  /** 'standard' (default) · 'centered' · 'range'. */
   @property({ reflect: true }) variant: SliderVariant = 'standard';
-  /** Active/handle color role (default `primary`). */
+  /** Active/handle color role (default 'primary'). */
   @property({ reflect: true }) color: SliderColor = 'primary';
   /**
    * Vertical only — put min at the top (default is min at bottom).
@@ -126,7 +126,7 @@ export class K3Slider extends K3Element {
   @property({ type: Boolean, reflect: true }) stops = false;
   /**
    * Optional tick labels aligned to stops (comma-separated, same order as stops).
-   * Example: `stop-labels="Low,Med,High"` with `stops step="50"`.
+   * Example: 'stop-labels="Low,Med,High"' with 'stops step="50"'.
    */
   @property({ attribute: 'stop-labels' }) stopLabels = '';
   /** Show floating value indicator while dragging. */
@@ -134,7 +134,7 @@ export class K3Slider extends K3Element {
   valueIndicator = false;
   /**
    * Opt-in inset icon (standard · md/lg/xl only).
-   * `slot="icon"` = default · `slot="icon-min"` = optional alternate at min
+   * 'slot="icon"' = default · 'slot="icon-min"' = optional alternate at min
    * (any glyph — not volume-specific; see {@link sliderIconAtMin}).
    */
   @property({ type: Boolean, reflect: true, attribute: 'inset-icon' })
@@ -153,9 +153,9 @@ export class K3Slider extends K3Element {
   @state() private showIndicator = false;
   @state() private hasIconSlot = false;
   @state() private hasIconMinSlot = false;
-  /** Optional leading icon in the label row (`slot="label-icon"`). */
+  /** Optional leading icon in the label row ('slot="label-icon"'). */
   @state() private hasLabelIconSlot = false;
-  /** Optional ± / step affordances beside the track (`slot="start"` / `slot="end"`). */
+  /** Optional ± / step affordances beside the track ('slot="start"' / 'slot="end"'). */
   @state() private hasStartSlot = false;
   @state() private hasEndSlot = false;
   /** Track length along the value axis (px) — for exact 6dp gaps. */
@@ -179,7 +179,7 @@ export class K3Slider extends K3Element {
     return this.orientation === 'vertical';
   }
 
-  /** Vertical with min at top (attribute `top-to-bottom`). */
+  /** Vertical with min at top (attribute 'top-to-bottom'). */
   private get minAtTop(): boolean {
     return this.vertical && this.topToBottom;
   }
@@ -299,7 +299,7 @@ export class K3Slider extends K3Element {
     const r = area.getBoundingClientRect();
     if (this.vertical) {
       const y = e.clientY - r.top;
-      /* Default: min at bottom. `top-to-bottom`: min at top. */
+      /* Default: min at bottom. 'top-to-bottom': min at top. */
       const f = this.minAtTop ? y / r.height : 1 - y / r.height;
       return Math.min(1, Math.max(0, f));
     }
@@ -565,7 +565,7 @@ export class K3Slider extends K3Element {
 
   /**
    * Size tokens on the host — inherited by the shadow tree.
-   * Vertical track length lives on `.area` via `--k3-slider-vertical-len`
+   * Vertical track length lives on '.area' via '--k3-slider-vertical-len'
    * (host height stays content-sized so start/end addons fit).
    */
   private syncHostMetrics(): void {
@@ -613,7 +613,7 @@ export class K3Slider extends K3Element {
     this.linkedCleanup = null;
   }
 
-  /** Wire `for` / `for-start` / `for-end` to input or k3-text-field. */
+  /** Wire 'for' / 'for-start' / 'for-end' to input or k3-text-field. */
   private bindLinkedFields(): void {
     this.unlinkFields();
     const cleanups: Array<() => void> = [];
@@ -673,7 +673,7 @@ export class K3Slider extends K3Element {
     if (this.range) {
       if (this.forStart) write(this.forStart, this.valueStart);
       if (this.forEnd) write(this.forEnd, this.valueEnd);
-      /* Single `for` on range → "start–end" when no split fields. */
+      /* Single 'for' on range → "start–end" when no split fields. */
       if (this.for && !this.forStart && !this.forEnd) {
         const el = this.resolveField(this.for);
         if (el && el.value !== undefined) {
@@ -694,7 +694,7 @@ export class K3Slider extends K3Element {
 
   /**
    * Resting pad (gap + half-handle) in CSS px — for jump threshold / icon fit.
-   * Press geometry is animated purely in CSS via `--k3-slider-pad` / `--k3-slider-hw`.
+   * Press geometry is animated purely in CSS via '--k3-slider-pad' / '--k3-slider-hw'.
    */
   private handlePadRestPx(): number {
     return SLIDER_HANDLE_GAP + this.tokens.handleWidth / 2;
@@ -962,8 +962,8 @@ export class K3Slider extends K3Element {
   }
 
   /**
-   * Segment box — insets use `--k3-slider-pad` (handle) and/or
-   * `--k3-slider-gap` (centered origin), animated with `--k3-slider-hw`.
+   * Segment box — insets use '--k3-slider-pad' (handle) and/or
+   * '--k3-slider-gap' (centered origin), animated with '--k3-slider-hw'.
    */
   private segStyle(s: SegDesc): Record<string, string> {
     const startInset = this.edgeInset(s.padStart, !!s.originGapStart);
@@ -1024,7 +1024,7 @@ export class K3Slider extends K3Element {
   /**
    * Contrast tip on the trailing inactive track (M3). Hidden when discrete
    * stops are on, or when the max-side handle sits on that tip:
-   * standard/centered → `value` at max · range → `valueEnd` at max.
+   * standard/centered → 'value' at max · range → 'valueEnd' at max.
    */
   private renderEndStop(endStop: number) {
     if (this.stops) return nothing;
@@ -1042,7 +1042,7 @@ export class K3Slider extends K3Element {
   }
 
   /**
-   * Inset track icon — `icon` by default, `icon-min` when value is at min
+   * Inset track icon — 'icon' by default, 'icon-min' when value is at min
    * (consumer-supplied glyphs; not tied to volume).
    */
   private renderInsetIcon(
@@ -1095,7 +1095,7 @@ export class K3Slider extends K3Element {
       showIcon && !this.range && !this.centered && activePx < iconNeedPx;
     const endStop = this.endStopPct();
     const label = this.label.trim();
-    /* Accessible name of the handles: `label`, else the host's aria-label (not shown) */
+    /* Accessible name of the handles: 'label', else the host's aria-label (not shown) */
     const a11yName = label || this.forwardedAria('aria-label') || '';
     /* Sticky: active → leading edge · inactive → just past handle (not far end). */
     const iconEdgeKey = this.minAtTop ? 'top' : 'bottom';

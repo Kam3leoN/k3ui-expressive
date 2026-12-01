@@ -1,6 +1,6 @@
 /**
- * Coordinates stacked `k3-banner[position=fixed]` strips.
- * Publishes `--k3-banner-offset` on `<html>` so sticky app bars, nav rails,
+ * Coordinates stacked 'k3-banner[position=fixed]' strips.
+ * Publishes '--k3-banner-offset' on '<html>' so sticky app bars, nav rails,
  * and sheets sit below (or retract under) fixed banners.
  */
 import { BannerSpecs } from './banner.specs.js';
@@ -32,7 +32,7 @@ export function requestBannerOffsetSync(): void {
   });
 }
 
-/** Recompute stack tops + `--k3-banner-offset` from DOM order. */
+/** Recompute stack tops + '--k3-banner-offset' from DOM order. */
 export function syncBannerOffset(): void {
   const list = [...document.querySelectorAll('k3-banner')].filter(isActiveFixed);
   let top = 0;

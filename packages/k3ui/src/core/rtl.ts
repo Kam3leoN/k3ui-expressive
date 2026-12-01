@@ -2,7 +2,7 @@
  * Reading direction — shared by menus, sheets, chips, tabs, FAB menu.
  */
 
-/** True when `el` (or the document) is laid out RTL. */
+/** True when 'el' (or the document) is laid out RTL. */
 export function isRtl(el?: Element | null): boolean {
   if (el) {
     try {

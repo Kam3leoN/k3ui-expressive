@@ -2,7 +2,7 @@ import type { K3NavItem } from './nav-item.js';
 
 /**
  * Destinations under a nav host (bar / rail).
- * `data-nav-aux` items are managed outside `host.active` (optional aux destinations).
+ * 'data-nav-aux' items are managed outside 'host.active' (optional aux destinations).
  */
 export function queryNavItems(host: HTMLElement): K3NavItem[] {
   return [...host.querySelectorAll<K3NavItem>('k3-nav-item:not([data-nav-aux])')];
@@ -10,13 +10,13 @@ export function queryNavItems(host: HTMLElement): K3NavItem[] {
 
 /**
  * Destinations for density / layout sync (expand ↔ collapse morph).
- * Includes default-slot, `data-nav-aux`, and trailing/foot items.
+ * Includes default-slot, 'data-nav-aux', and trailing/foot items.
  */
 export function queryNavItemsForLayout(host: HTMLElement): K3NavItem[] {
   return [...host.querySelectorAll<K3NavItem>(':scope > k3-nav-item')];
 }
 
-/** Resolve the clicked `k3-nav-item` from a composed event path. */
+/** Resolve the clicked 'k3-nav-item' from a composed event path. */
 export function navItemFromEvent(
   e: Event,
   host: HTMLElement,
@@ -35,7 +35,7 @@ export function navItemFromEvent(
 export type ArmNavHandle = { cancel: () => void };
 
 /**
- * Clear all `active`, wait for Lit paint at scaleX(0), then arm the target
+ * Clear all 'active', wait for Lit paint at scaleX(0), then arm the target
  * index so each item’s selected pill can spring (same path as hover).
  */
 export function armNavActive(

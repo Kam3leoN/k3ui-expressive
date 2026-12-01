@@ -48,11 +48,11 @@ export {
   type CarouselMode,
 } from './carousel.specs.js';
 
-/** Forces an instant jump even when the scroller has `scroll-behavior: smooth`. */
+/** Forces an instant jump even when the scroller has 'scroll-behavior: smooth'. */
 const INSTANT = 'instant' as ScrollBehavior;
 
 /**
- * `k3-carousel` — M3 Expressive carousel.
+ * 'k3-carousel' — M3 Expressive carousel.
  *
  * ```html
  * <k3-carousel layout="multi-browse" label="Featured" controls indicators="bottom" mode="loop">
@@ -61,27 +61,27 @@ const INSTANT = 'instant' as ScrollBehavior;
  * </k3-carousel>
  * ```
  *
- * Layouts (M3): `multi-browse` (default) · `uncontained` · `hero` (`align="start|center"`) · `full-screen`.
+ * Layouts (M3): 'multi-browse' (default) · 'uncontained' · 'hero' ('align="start|center"') · 'full-screen'.
  *
  * - Masked keylines: items grow / shrink between large, medium and small sizes
  *   while their content keeps the large width (parallax), as in M3.
- * - `mode="loop"`: infinite wrap in keyline layouts (multi-browse / hero),
+ * - 'mode="loop"': infinite wrap in keyline layouts (multi-browse / hero),
  *   rewind to the other end in flow layouts (uncontained / full-screen).
- * - `indicators="top|bottom|left|right"`: page dots; the active one is 3× longer
+ * - 'indicators="top|bottom|left|right"': page dots; the active one is 3× longer
  *   and morphs continuously with the scroll position (spatial spring).
  * - Native scrolling (touch, trackpad, wheel) + scroll-snap; optional mouse drag.
  * - Keyboard: roving focus — ← → (↑ ↓ in full-screen), Home / End, Enter / Space.
- * - A11y: `role="region"` + `aria-roledescription="carousel"`, slides announce
+ * - A11y: 'role="region"' + 'aria-roledescription="carousel"', slides announce
  *   “n of total”; polite live region on change. No autoplay (M3 guidance).
  *
  * Events:
- * - `k3-change-start` (cancelable) / `k3-change-end` lifecycle
- * - `k3-change` `{ index }` — focal item settled
+ * - 'k3-change-start' (cancelable) / 'k3-change-end' lifecycle
+ * - 'k3-change' '{ index }' — focal item settled
  *
  * CSS custom properties:
- * `--k3-carousel-height` · `--k3-carousel-gap` · `--k3-carousel-padding-inline` ·
- * `--k3-carousel-padding-block` · `--k3-carousel-item-width` · `--k3-carousel-corner` ·
- * `--k3-carousel-dot-size` · `--k3-carousel-dot-color` · `--k3-carousel-dot-active-color`
+ * '--k3-carousel-height' · '--k3-carousel-gap' · '--k3-carousel-padding-inline' ·
+ * '--k3-carousel-padding-block' · '--k3-carousel-item-width' · '--k3-carousel-corner' ·
+ * '--k3-carousel-dot-size' · '--k3-carousel-dot-color' · '--k3-carousel-dot-active-color'
  *
  * @csspart viewport   - padded clipping box
  * @csspart scroller   - native scroll container
@@ -93,7 +93,7 @@ export class K3Carousel extends K3Element {
   static override styles = [hostReset, carouselStyles];
 
   @property({ reflect: true }) layout: CarouselLayout = CarouselSpecs.layout;
-  /** Hero only — `start` (large + small) or `center` (small + large + small). */
+  /** Hero only — 'start' (large + small) or 'center' (small + large + small). */
   @property({ reflect: true }) align: CarouselAlign = CarouselSpecs.align;
   /** Preferred large item width in px (multi-browse / uncontained). */
   @property({ type: Number, attribute: 'item-width' }) itemWidth: number = CarouselSpecs.itemWidth;
@@ -103,7 +103,7 @@ export class K3Carousel extends K3Element {
   @property({ type: Boolean, reflect: true }) controls = false;
   /** Page indicators position. */
   @property({ reflect: true }) indicators: CarouselIndicators = CarouselSpecs.indicators;
-  /** `continuous` (stops at the ends) or `loop` (wraps around). */
+  /** 'continuous' (stops at the ends) or 'loop' (wraps around). */
   @property({ reflect: true }) mode: CarouselMode = CarouselSpecs.mode;
   /** Allow click-and-drag scrolling with a mouse. */
   @property({ type: Boolean, reflect: true, attribute: 'mouse-drag' })
@@ -191,7 +191,7 @@ export class K3Carousel extends K3Element {
     return this.items.length;
   }
 
-  /** Scroll so that `i` becomes the focal (large) item. */
+  /** Scroll so that 'i' becomes the focal (large) item. */
   goTo(i: number, source: 'user' | 'api' = 'api', behavior?: ScrollBehavior): void {
     const n = this.items.length;
     if (!n) return;

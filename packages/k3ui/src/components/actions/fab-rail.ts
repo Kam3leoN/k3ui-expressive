@@ -75,10 +75,10 @@ function parseItemsAttr(value: string | null): FabRailItem[] {
 /**
  * Material-style FAB speed dial — linear rail along an axis.
  *
- * - Host footprint = trigger only; actions overlay with `--x` / `--y`
- * - Max 5 actions; `autoFit` scales action/gap to fit the viewport
+ * - Host footprint = trigger only; actions overlay with '--x' / '--y'
+ * - Max 5 actions; 'autoFit' scales action/gap to fit the viewport
  * - Scrim + Escape + outside click dismiss
- * - `haptic.light` on open / close
+ * - 'haptic.light' on open / close
  *
  * @see ./fab-rail.specs.ts
  */
@@ -92,7 +92,7 @@ export class K3FabRail extends K3Element {
   @property({ type: Boolean, reflect: true }) open = false;
   @property({ reflect: true }) position: FabCornerPosition = FabRailSpecs.defaultPosition;
   /**
-   * Expansion axis. Empty / unset → corner default (`DEFAULT_RAIL_DIRECTION`).
+   * Expansion axis. Empty / unset → corner default ('DEFAULT_RAIL_DIRECTION').
    */
   @property({ reflect: true }) direction: FabRailDirection | '' = '';
   /** Corner-docked; default false for playground / in-flow demos. */
@@ -105,8 +105,8 @@ export class K3FabRail extends K3Element {
   @property({ type: Boolean, reflect: true }) disabled = false;
 
   /**
-   * Actions — prefer property array; JSON also accepted via `items` attribute.
-   * When empty, slotted `k3-fab-rail-item` children are collected.
+   * Actions — prefer property array; JSON also accepted via 'items' attribute.
+   * When empty, slotted 'k3-fab-rail-item' children are collected.
    */
   @property({
     type: Array,

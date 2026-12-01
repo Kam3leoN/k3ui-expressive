@@ -3,8 +3,8 @@ import { css } from 'lit';
 /**
  * M3 Expressive outward focus ring (grow-shrink).
  *
- * Usage — add class `k3-focus-ring` on the focusable surface, and include
- * `focusRingStyles` in `static styles` (after `stateLayerStyles` if both):
+ * Usage — add class 'k3-focus-ring' on the focusable surface, and include
+ * 'focusRingStyles' in 'static styles' (after 'stateLayerStyles' if both):
  *
  * ```ts
  * static styles = [hostReset, stateLayerStyles, focusRingStyles, myStyles];
@@ -12,11 +12,11 @@ import { css } from 'lit';
  * ```
  *
  * Tokens (override on the element or a parent):
- * - `--k3-focus-ring-color` (default: secondary)
- * - `--k3-focus-ring-width` (rest, default: 3px)
- * - `--k3-focus-ring-active-width` (peak, default: 6px)
- * - `--k3-focus-ring-offset` (default: 2px)
- * - `--k3-focus-ring-duration` (default: long2 / 500ms)
+ * - '--k3-focus-ring-color' (default: secondary)
+ * - '--k3-focus-ring-width' (rest, default: 3px)
+ * - '--k3-focus-ring-active-width' (peak, default: 6px)
+ * - '--k3-focus-ring-offset' (default: 2px)
+ * - '--k3-focus-ring-duration' (default: long2 / 500ms)
  */
 export const focusRingStyles = css`
   .k3-focus-ring {

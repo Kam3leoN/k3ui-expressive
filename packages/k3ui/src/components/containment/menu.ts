@@ -11,6 +11,8 @@ import {
   handleFocusNavKey,
   resolveFocusNavKey,
   haptic,
+  TypeaheadBuffer,
+  handleTypeaheadKeydown,
 } from '../../core/index.js';
 import { FluidEdgeCurve, isFluidMotionActive } from '../../motion/index.js';
 import { hostReset } from '../_shared.js';
@@ -56,7 +58,7 @@ const HOVER_CLOSE_MS = 120;
 /** Fit passes after open — gap elev / icons / first paint settle. */
 const FIT_PASSES = 3;
 
-/** Options for `show` / `hide` — `fast` trims staging / exit wait. */
+/** Options for 'show' / 'hide' — 'fast' trims staging / exit wait. */
 export type MenuMotionOptions = {
   /**
    * Skip enter staging (paint closed → open) and exit motion wait.
@@ -69,21 +71,22 @@ export type MenuMotionOptions = {
  * M3 Menu — vertical Expressive (default) + baseline.
  *
  * ## Separators
- * - `<k3-menu-item divider>` → 1dp hairline (band 8 · baseline band 1px)
- * - `<k3-menu-item divider="gap">` → elevated surfaces (vertical only; not baseline)
+ * - '<k3-menu-item divider>' → 1dp hairline (band 8 · baseline band 1px)
+ * - '<k3-menu-item divider="gap">' → elevated surfaces (vertical only; not baseline)
  *
  * ## Keyboard
  * - Open: click · ↓ ↑ Enter Space on trigger → focus panel (no item highlight)
  * - Navigate: ↓ ↑ Tab Shift+Tab · Home End (wrap within level)
+ * - Typeahead: letter keys jump to matching labels (prefix, ~500 ms buffer)
  * - Submenu: → / Enter opens + focuses first child · ← / Escape steps out
  *
  * ## Modules
- * - `menu.styles.ts` — chrome / tokens
- * - `menu-geometry.ts` — layout rects + submenu flyout place
- * - `menu-fit.ts` — root panel viewport edge flip (LTR/RTL)
- * - `menu-gaps.ts` — `divider="gap"` → elev groups
- * - `menu-edges.ts` — first/last hover radii
- * - `menu-item.ts` / `menu-group.ts` — children
+ * - 'menu.styles.ts' — chrome / tokens
+ * - 'menu-geometry.ts' — layout rects + submenu flyout place
+ * - 'menu-fit.ts' — root panel viewport edge flip (LTR/RTL)
+ * - 'menu-gaps.ts' — 'divider="gap"' → elev groups
+ * - 'menu-edges.ts' — first/last hover radii
+ * - 'menu-item.ts' / 'menu-group.ts' — children
  *
  * @see https://m3.material.io/components/menus/specs
  */
@@ -96,7 +99,7 @@ export class K3Menu extends K3Element {
   @property({ reflect: true }) color: MenuColor = 'standard';
   @property({ reflect: true }) position: MenuPosition = 'bottom-start';
   /**
-   * M3 density: `0` (default) · `-1` · `-2` · `-3`.
+   * M3 density: '0' (default) · '-1' · '-2' · '-3'.
    * Shortens item height (padding) — label size stays label-large.
    */
   @property({
@@ -114,18 +117,18 @@ export class K3Menu extends K3Element {
    * Noph-style exposed dropdown: menu flush with the field + elastic scaleY.
    */
   @property({ type: Boolean, reflect: true, attribute: 'match-width' }) matchWidth = false;
-  /** Panel ARIA role — `listbox` when hosting a select. */
+  /** Panel ARIA role — 'listbox' when hosting a select. */
   @property({ attribute: 'panel-role' }) panelRole: 'menu' | 'listbox' = 'menu';
   /** Join items into one continuous shape (0 gap) — single-surface menus. */
   @property({ type: Boolean, reflect: true }) connected = false;
   /**
    * Comma-separated selectors — pointerdown on these does not auto-dismiss.
-   * Use for owner hosts that toggle the menu themselves (e.g. `#nav-rail,#nav-bar`).
+   * Use for owner hosts that toggle the menu themselves (e.g. '#nav-rail,#nav-bar').
    */
   @property({ attribute: 'dismiss-ignore' }) dismissIgnore = '';
   /**
-   * Trigger interaction: `click` (default) or `hover`.
-   * Hover needs `(hover: hover) and (pointer: fine)` — else click fallback.
+   * Trigger interaction: 'click' (default) or 'hover'.
+   * Hover needs '(hover: hover) and (pointer: fine)' — else click fallback.
    */
   @property({
     reflect: true,
@@ -140,8 +143,8 @@ export class K3Menu extends K3Element {
    */
   positioningAnchor: HTMLElement | null = null;
   /**
-   * Side positions (`end-*` / `start-*`): use this host’s content-facing edge as
-   * the horizontal origin (e.g. `#nav-rail`) while `positioningAnchor` supplies
+   * Side positions ('end-*' / 'start-*'): use this host’s content-facing edge as
+   * the horizontal origin (e.g. '#nav-rail') while 'positioningAnchor' supplies
    * the vertical band. Avoids gaps when the pill is narrower than the rail.
    */
   positioningEdge: HTMLElement | null = null;
@@ -158,7 +161,7 @@ export class K3Menu extends K3Element {
   }
 
   /**
-   * Re-run viewport fit after changing `positioningAnchor` / `positioningEdge`
+   * Re-run viewport fit after changing 'positioningAnchor' / 'positioningEdge'
    * while the menu stays open (e.g. nav-rail hover dest switches).
    */
   refit(): void {
@@ -182,6 +185,7 @@ export class K3Menu extends K3Element {
   private _hoverCloseTimer = 0;
   private _normalizing = false;
   private _navLockedUntil = 0;
+  private readonly _typeahead = new TypeaheadBuffer();
   private _pointerIgnoreUntil = 0;
   private _fitListening = false;
   private _fitRo: ResizeObserver | null = null;
@@ -264,8 +268,8 @@ export class K3Menu extends K3Element {
   }
 
   /**
-   * Light-DOM items, including those reprojected through a nested `<slot>`
-   * (e.g. `k3-select` → `k3-menu` → items).
+   * Light-DOM items, including those reprojected through a nested '<slot>'
+   * (e.g. 'k3-select' → 'k3-menu' → items).
    */
   private assignedRootElements(): HTMLElement[] {
     const slot = this.shadowRoot?.querySelector('.list > slot') as HTMLSlotElement | null;
@@ -414,7 +418,7 @@ export class K3Menu extends K3Element {
           this.removeAttribute('data-submenu-open');
           this.openSubmenuItems().forEach((i) => i.closeSubmenu());
           /*
-           * Keep `.open` while data-closing so enterScaleY exit (fluid-out /
+           * Keep '.open' while data-closing so enterScaleY exit (fluid-out /
            * spring collapse) can play, then drop open/visible.
            */
           if (!fast && this.open) {
@@ -470,7 +474,7 @@ export class K3Menu extends K3Element {
       .filter(Boolean);
   }
 
-  /** True if node is (or is inside) a dismiss-ignore host — e.g. `#nav-rail`. */
+  /** True if node is (or is inside) a dismiss-ignore host — e.g. '#nav-rail'. */
   private isDismissIgnoreTarget(node: EventTarget | Node | null): boolean {
     const sels = this.dismissIgnoreSelectors();
     if (!sels.length || !(node instanceof Node)) return false;
@@ -539,7 +543,7 @@ export class K3Menu extends K3Element {
   }
 
   /**
-   * Shell / context menus: live `positioningAnchor`, no slotted trigger —
+   * Shell / context menus: live 'positioningAnchor', no slotted trigger —
    * the host app owns open/close (rail pointerover). Menu-local hover leave
    * must not self-dismiss: a side panel painting on the rail edge clears
    * :hover without a mousemove and would kill the first open.
@@ -754,8 +758,22 @@ export class K3Menu extends K3Element {
     const inSubmenu =
       focused?.parentElement instanceof HTMLElement &&
       focused.parentElement.localName === 'k3-menu-item';
-    const list = this.levelItems(focused) as HTMLElement[];
+    const list = this.levelItems(focused);
     if (!list.length) return;
+
+    const focusedIdx = focused ? list.indexOf(focused) : -1;
+    if (
+      handleTypeaheadKeydown({
+        e,
+        buffer: this._typeahead,
+        items: list,
+        labelOf: (item) => item.typeaheadLabel,
+        focusItem: (item) => item.focusItem(),
+        focusedIndex: focusedIdx,
+      })
+    ) {
+      return;
+    }
 
     if (performance.now() < this._navLockedUntil) {
       e.preventDefault();
@@ -816,6 +834,7 @@ export class K3Menu extends K3Element {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this._typeahead.dispose();
     this.stopCurve();
     this.clearHoverClose();
     this.clearFit();

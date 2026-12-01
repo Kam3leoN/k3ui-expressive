@@ -3,16 +3,16 @@
  * @see https://m3.material.io/components/carousel/specs
  *
  * Layouts:
- * - `multi-browse` — large + medium + small items, snaps item by item (default)
- * - `uncontained`  — same-size items cut off at the edge, free scroll (no snap)
- * - `hero`         — one large item + small peek(s); `align="start" | "center"`
- * - `full-screen`  — one edge-to-edge item at a time, vertical scroll
+ * - 'multi-browse' — large + medium + small items, snaps item by item (default)
+ * - 'uncontained'  — same-size items cut off at the edge, free scroll (no snap)
+ * - 'hero'         — one large item + small peek(s); 'align="start" | "center"'
+ * - 'full-screen'  — one edge-to-edge item at a time, vertical scroll
  */
 export type CarouselLayout = 'multi-browse' | 'uncontained' | 'hero' | 'full-screen';
 export type CarouselAlign = 'start' | 'center';
 /** Page indicators: none, horizontal (top / bottom) or vertical (left / right). */
 export type CarouselIndicators = 'none' | 'top' | 'bottom' | 'left' | 'right';
-/** `continuous` stops at both ends; `loop` wraps around (infinite in keyline layouts). */
+/** 'continuous' stops at both ends; 'loop' wraps around (infinite in keyline layouts). */
 export type CarouselMode = 'continuous' | 'loop';
 
 export const CarouselSpecs = {

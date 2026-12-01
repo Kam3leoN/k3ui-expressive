@@ -19,7 +19,7 @@ export {
 /**
  * Numeric pagination — page buttons, ellipsis, first/prev/next/last.
  *
- * @fires k3-change - `{ page }` (1-based)
+ * @fires k3-change - '{ page }' (1-based)
  */
 export class K3Pagination extends K3Element {
   static override styles = [hostReset, paginationStyles];

@@ -22,6 +22,16 @@
     },
     "types": ["vitest/globals", "node"]
   },
-  "include": ["src", "tests", "playground", "types", "scripts", "vite.config.ts", "vite.lazy.config.ts", "vitest.config.ts"],
-  "exclude": ["dist", "node_modules"]
+  "include": [
+    "src",
+    "tests",
+    "playground",
+    "types",
+    "scripts",
+    "vite.config.ts",
+    "vite.lazy.config.ts",
+    "vite.es.config.ts",
+    "vitest.config.ts"
+  ],
+  "exclude": ["dist", "node_modules", ".temp", "scripts/gen-default-theme-entry.ts"]
 }

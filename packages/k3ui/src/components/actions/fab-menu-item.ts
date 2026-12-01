@@ -9,9 +9,9 @@ import { fabMenuItemStyles } from './fab-menu-item.styles.js';
 /**
  * Material 3 Expressive FAB menu item — one-size pill (icon + label).
  *
- * Parent `k3-fab-menu` drives `data-phase`, stagger, and `data-icon-end`
+ * Parent 'k3-fab-menu' drives 'data-phase', stagger, and 'data-icon-end'
  * (start-edge menus: icon last / outer — LTR & RTL).
- * Colors inherit `*-container` / `on-*-container` unless `tone` overrides.
+ * Colors inherit '*-container' / 'on-*-container' unless 'tone' overrides.
  *
  * @see https://m3.material.io/components/fab-menu/specs
  * @see ./fab-menu.specs.ts
@@ -24,7 +24,7 @@ export class K3FabMenuItem extends K3Element {
   @property({ reflect: true }) tone: FabMenuVariant | '' = '';
   @property({ type: Boolean, reflect: true }) disabled = false;
 
-  /** Roving tabindex — set by parent `k3-fab-menu`. */
+  /** Roving tabindex — set by parent 'k3-fab-menu'. */
   setItemTabIndex(value: number): void {
     const btn = this.shadowRoot?.querySelector<HTMLButtonElement>('button.item');
     if (btn) btn.tabIndex = value;

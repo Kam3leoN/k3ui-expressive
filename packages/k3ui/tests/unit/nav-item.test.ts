@@ -138,7 +138,7 @@ describe('k3-nav-item dual labels (Android expand/collapse)', () => {
     const cssText = sheet.map((s) => s.cssText ?? '').join('\n');
     /* Morph flight (expand + collapse) tucks to collapsed 32h indicator */
     expect(cssText).toMatch(
-      /data-expanding\]\)\s*\.shell,\s*:host\(\[layout='horizontal'\]\):host-context\(k3-nav-rail\[data-collapsing\]\)\s*\.shell\s*\{[^}]*height:\s*var\(--k3-nav-pill-h\)/,
+      /data-expanding\]\)\s*\.shell,\s*:host\(\[layout='horizontal'\]\[data-rail\]\[data-collapsing\]\)\s*\.shell\s*\{[^}]*height:\s*var\(--k3-nav-pill-h\)/,
     );
     /* Resting expanded rail pill is 56 tall */
     expect(cssText).toContain('height: var(--k3-nav-pill-h-row); /* expanded pill 56 tall */');

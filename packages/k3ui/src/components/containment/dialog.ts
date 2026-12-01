@@ -13,6 +13,7 @@ import {
   LayerPortal,
   haptic,
   attachOutsideDismiss,
+  attachOverlayInvokerCommands,
   type OutsideDismissController,
 } from '../../core/index.js';
 import { overlayStack } from '../../core/overlay-stack.js';
@@ -30,8 +31,8 @@ import {
 
 /**
  * Dialog variant — M3 anatomy.
- * - `basic` — centered modal (280–560dp, 28dp corners)
- * - `fullscreen` — edge-to-edge task surface; **compact only** when `adaptive`
+ * - 'basic' — centered modal (280–560dp, 28dp corners)
+ * - 'fullscreen' — edge-to-edge task surface; **compact only** when 'adaptive'
  *   (default). At ≥600dp the layout swaps to basic (M3 Adaptive design).
  *
  * @see https://m3.material.io/components/dialogs/guidelines
@@ -48,8 +49,8 @@ const COMPACT_MQ = '(max-width: 599.98px)';
  * Fixed **header** · scrollable **body** (edge scrollbar) · fixed **footer**.
  * Optional 1dp dividers appear when the body can scroll past the edges.
  *
- * Open dialogs elevate to `document.body` so they stack above chrome
- * (nav-rail, app bar) — same pattern as `k3-sheet`.
+ * Open dialogs elevate to 'document.body' so they stack above chrome
+ * (nav-rail, app bar) — same pattern as 'k3-sheet'.
  *
  * ```html
  * <k3-dialog variant="basic">
@@ -72,8 +73,8 @@ export class K3Dialog extends K3Element {
   @property({ reflect: true }) variant: DialogVariant = 'basic';
   @property({ type: Boolean, reflect: true }) open = false;
   /**
-   * When `variant="fullscreen"`, swap to basic at ≥600dp (M3 Adaptive).
-   * Set `adaptive="false"` to force edge-to-edge on all breakpoints
+   * When 'variant="fullscreen"', swap to basic at ≥600dp (M3 Adaptive).
+   * Set 'adaptive="false"' to force edge-to-edge on all breakpoints
    * (still elevates to body so the rail is covered — do not offset under it).
    */
   @property({ type: Boolean, reflect: true }) adaptive = true;
@@ -100,10 +101,12 @@ export class K3Dialog extends K3Element {
   private modalActive = false;
   private compactMq: MediaQueryList | null = null;
   private readonly portal = new LayerPortal();
-  /** In-flight enter — shared by show() and `open` attribute. */
+  /** In-flight enter — shared by show() and 'open' attribute. */
   private enterPromise: Promise<void> | null = null;
   /** Scrim / outside pointer — closes basic dialog (panel is the “inside”). */
   private _outsideDismiss: OutsideDismissController | null = null;
+  /** Invoker Commands (--show / --hide / --toggle) disposer. */
+  private _invokerDispose: (() => void) | null = null;
 
   /** Effective fullscreen after adaptive swap. */
   private isFullscreen(): boolean {
@@ -126,7 +129,7 @@ export class K3Dialog extends K3Element {
   }
 
   /**
-   * Paint closed state first, then flip `.open` — required after portal /
+   * Paint closed state first, then flip '.open' — required after portal /
    * first open so fade / Y-slide actually runs (no sudden pop-in).
    * Basic = scaleY + spatial-fast overshoot (menus); fullscreen = translateY + fade.
    */
@@ -218,7 +221,7 @@ export class K3Dialog extends K3Element {
         this.open = false;
         this.deactivateModal(true);
         haptic.light();
-        /* Host is `display:contents` — spring runs on `.panel`, not the host. */
+        /* Host is 'display:contents' — spring runs on '.panel', not the host. */
         if (this.panelEl) await waitForMotion(this.panelEl, 500);
       },
       { source },
@@ -231,7 +234,7 @@ export class K3Dialog extends K3Element {
   /**
    * Focus moves into the panel (first tabbable, else the panel), Tab cycles
    * inside it — slotted controls included — and only the top-most modal
-   * reacts to Escape. Shared by `show()` and the `open` attribute path.
+   * reacts to Escape. Shared by 'show()' and the 'open' attribute path.
    */
   private activateModal(): void {
     if (this.modalActive || !this.panelEl) return;
@@ -272,7 +275,7 @@ export class K3Dialog extends K3Element {
     this._outsideDismiss = null;
   }
 
-  /** Scrim click — same source as outside-dismiss (`backdrop`). */
+  /** Scrim click — same source as outside-dismiss ('backdrop'). */
   private onBackdropPointer = (e: Event): void => {
     e.preventDefault();
     e.stopPropagation();
@@ -322,6 +325,8 @@ export class K3Dialog extends K3Element {
   override connectedCallback(): void {
     super.connectedCallback();
     registerSheetChromeHost(this);
+    this._invokerDispose?.();
+    this._invokerDispose = attachOverlayInvokerCommands(this);
     if (typeof matchMedia === 'function') {
       this.compactMq = matchMedia(COMPACT_MQ);
       this.compact = this.compactMq.matches;
@@ -335,7 +340,7 @@ export class K3Dialog extends K3Element {
 
   override updated(changed: PropertyValues): void {
     super.updated(changed);
-    /* Attribute `open` without show() — enter path only (no 2nd open-start) */
+    /* Attribute 'open' without show() — enter path only (no 2nd open-start) */
     if (changed.has('open')) {
       if (this.open && !this.visible) {
         markSheetChromeOpening(this);
@@ -373,6 +378,8 @@ export class K3Dialog extends K3Element {
     if (!this.portal.isElevating) {
       unregisterSheetChromeHost(this);
       this.portal.clearHome();
+      this._invokerDispose?.();
+      this._invokerDispose = null;
     }
     super.disconnectedCallback();
   }

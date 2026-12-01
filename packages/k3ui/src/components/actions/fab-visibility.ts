@@ -1,6 +1,6 @@
 /**
- * M3 FAB show / hide — scale + fade (same idea as Android `FloatingActionButton`).
- * Used by `k3-fab`, `k3-extended-fab`, fab-menu peers, and sheet/dialog overlay conceal.
+ * M3 FAB show / hide — scale + fade (same idea as Android 'FloatingActionButton').
+ * Used by 'k3-fab', 'k3-extended-fab', fab-menu peers, and sheet/dialog overlay conceal.
  */
 
 import { waitForMotion, prefersReducedMotion } from '../../core/index.js';
@@ -28,7 +28,7 @@ export async function fabShow(host: HTMLElement): Promise<boolean> {
   return true;
 }
 
-/** Run exit animation then set `hidden`. */
+/** Run exit animation then set 'hidden'. */
 export async function fabHide(host: HTMLElement): Promise<boolean> {
   if (host.hasAttribute('hidden')) return true;
   host.setAttribute(ATTR, 'hiding');
@@ -113,7 +113,7 @@ function rectsIntersect(a: DOMRectReadOnly, b: DOMRectReadOnly, pad = 0): boolea
 
 /**
  * Axis-aligned zone of a fab-menu expansion (trigger + pill column).
- * `side` = menu above or below the FAB; pills grow toward the reading start.
+ * 'side' = menu above or below the FAB; pills grow toward the reading start.
  */
 export function fabMenuExpansionZone(
   trigger: DOMRectReadOnly,
@@ -214,7 +214,7 @@ export function concealPeersInZone(
 /** Shell nav chrome — never conceal (not on sheet/dialog trajectory). */
 const SHELL_NAV_SEL = 'k3-nav-rail, k3-nav-bar, k3-top-app-bar';
 
-/** Last on-screen box before hide — used to re-test intersection after `hidden`. */
+/** Last on-screen box before hide — used to re-test intersection after 'hidden'. */
 const lastOverlayPeerRect = new WeakMap<HTMLElement, DOMRectReadOnly>();
 
 export function overlayPeerHitsZone(

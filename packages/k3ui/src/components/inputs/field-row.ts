@@ -6,7 +6,7 @@ import { hostReset } from '../_shared.js';
 
 /**
  * Horizontal form row — side label (+ optional supporting) + control.
- * Use inside `k3-field-group`; omit the control’s own `label`.
+ * Use inside 'k3-field-group'; omit the control’s own 'label'.
  */
 export class K3FieldRow extends K3Element {
   static override styles = [

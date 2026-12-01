@@ -1,3 +1,5 @@
+import enrichCssAndSlots from './scripts/cem-plugins/enrich-css-and-slots.mjs';
+
 /** @type {import('@custom-elements-manifest/analyzer').AnalyzerConfig} */
 export default {
   globs: [
@@ -6,4 +8,5 @@ export default {
   exclude: ['**/*.test.ts', '**/node_modules/**'],
   outdir: '.',
   litelement: true,
+  plugins: [enrichCssAndSlots()],
 };

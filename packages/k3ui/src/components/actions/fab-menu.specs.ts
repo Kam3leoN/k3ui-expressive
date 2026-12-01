@@ -23,13 +23,13 @@ import { springs } from '../../motion/springs.js';
 
 export type FabMenuPlacement = 'bottom-end' | 'bottom-start' | 'top-end' | 'top-start';
 export type FabMenuVariant = 'primary' | 'secondary' | 'tertiary' | 'surface';
-/** Trigger: default 56 · medium 80 · large 96 (`small` 40 deprecated). */
+/** Trigger: default 56 · medium 80 · large 96 ('small' 40 deprecated). */
 export type FabMenuSize = 'default' | 'small' | 'medium' | 'large';
 export type FabMenuPhase = 'closed' | 'opening' | 'open' | 'closing';
 /** Menu column side relative to the FAB (after collision flip). */
 export type FabMenuSide = 'above' | 'below';
 
-/** Trigger footprint (dp) — `small` deprecated in M3e. */
+/** Trigger footprint (dp) — 'small' deprecated in M3e. */
 export const FabMenuFabDp = {
   /** @deprecated M3e */
   small: 40,
@@ -43,7 +43,7 @@ const fastEffects = springs.expressive.effects.fast;
 
 export const FabMenuSpecs = {
   edgeDp: 16,
-  /** M3E `space50` — gap between pills. */
+  /** M3E 'space50' — gap between pills. */
   gapDp: 4,
   /**
    * Gap between menu column and FAB.
@@ -72,7 +72,7 @@ export const FabMenuSpecs = {
   spatialEnterMs: fastSpatial.durationMs,
   spatialEnterEasing: fastSpatial.easing,
   /**
-   * Same FastSpatial as menus (`enterScaleY`) — exit used to be 120ms effects
+   * Same FastSpatial as menus ('enterScaleY') — exit used to be 120ms effects
    * (no bounce), which felt limp vs menu fin de course.
    * Animated exit settles at scaleX(0.8) like menu close; hard-collapse after.
    */
@@ -121,7 +121,7 @@ export function fabMenuEstimateHeightDp(itemCount: number): number {
 
 /**
  * Collision ancestor for flip: explicit clip → demo-frame (logical) → overflow
- * clip → null. Always intersect with the viewport via `fabMenuClipBounds`
+ * clip → null. Always intersect with the viewport via 'fabMenuClipBounds'
  * so off-screen edges still flip (demo-frame alone can extend past the screen).
  */
 export function fabMenuFindClipElement(start: Element | null): HTMLElement | null {
@@ -225,7 +225,7 @@ export function fabMenuSpacePx(
 
 /**
  * Prefer side from placement; flip one pill before the outer item would hit
- * the edge / app bar (`need = menuHeight + edgeSafety`). When neither fits,
+ * the edge / app bar ('need = menuHeight + edgeSafety'). When neither fits,
  * pick the larger side (natural height, no FAB-spilling clamp).
  */
 export function fabMenuResolveSide(
@@ -305,7 +305,7 @@ export function fabMenuClampMaxHeightPx(
   return contentH + FabMenuScrollBleedYDp * 2;
 }
 
-/** Spatial-fast ms for the active `data-k3-motion` scheme (expressive / standard / fluid). */
+/** Spatial-fast ms for the active 'data-k3-motion' scheme (expressive / standard / fluid). */
 export function fabMenuSpatialMs(phase: 'opening' | 'closing' = 'opening'): number {
   const fallback =
     phase === 'opening' ? FabMenuSpecs.spatialEnterMs : FabMenuSpecs.spatialExitMs;

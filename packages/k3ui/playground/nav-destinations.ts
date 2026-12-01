@@ -168,6 +168,7 @@ export const COMPONENT_ITEM_ICONS: Record<string, string> = {
   'color-palettes': 'palette',
   'color-extras': 'flare',
   elevation: 'layers',
+  icons: 'mood',
   grid: 'grid_on',
   'material-symbols': 'mood',
   motion: 'animation',
@@ -194,6 +195,11 @@ export const RESOURCE_PAGES: ResourcePage[] = [
     id: 'material-symbols',
     icon: 'mood',
     labelKey: 'doc.nav.resources.material-symbols',
+  },
+  {
+    id: 'browsers',
+    icon: 'devices',
+    labelKey: 'doc.browsers.title',
   },
 ];
 

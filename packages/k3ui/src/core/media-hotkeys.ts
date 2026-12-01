@@ -1,5 +1,5 @@
 /**
- * Media keyboard shortcuts — built on {@link bindChords} / `K3UI.keyboard`.
+ * Media keyboard shortcuts — built on {@link bindChords} / 'K3UI.keyboard'.
  * Space/K · ←/→ · N/P · M. Skips fields like a native player.
  */
 

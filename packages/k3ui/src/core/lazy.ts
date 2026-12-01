@@ -1,13 +1,13 @@
 /**
  * Lazy-loading primitives — framework-agnostic, no UI.
  *
- * - `whenTriggered(el, trigger)` resolves when `el` should start loading:
- *   `visible` (IntersectionObserver + rootMargin) · `idle` · `interaction` ·
- *   `eager` · `manual` (only an abort — or the caller's own code — ends it).
- * - `pendingCustomElements(root)` lists custom elements of a subtree that are
+ * - 'whenTriggered(el, trigger)' resolves when 'el' should start loading:
+ *   'visible' (IntersectionObserver + rootMargin) · 'idle' · 'interaction' ·
+ *   'eager' · 'manual' (only an abort — or the caller's own code — ends it).
+ * - 'pendingCustomElements(root)' lists custom elements of a subtree that are
  *   not defined yet: what a lazy region needs before it can reveal itself.
  *
- * `registry.registerWhen()` combines both for k3 tags; `<k3-lazy>` adds the
+ * 'registry.registerWhen()' combines both for k3 tags; '<k3-lazy>' adds the
  * skeleton / loading-indicator states on top.
  */
 
@@ -16,22 +16,22 @@ export type LazyTrigger = 'visible' | 'idle' | 'interaction' | 'eager' | 'manual
 export const LAZY_TRIGGERS: readonly LazyTrigger[] = ['visible', 'idle', 'interaction', 'eager', 'manual'];
 
 export interface WhenTriggeredOptions {
-  /** Grows the viewport for `visible` (CSS margin syntax). Default `200px`. */
+  /** Grows the viewport for 'visible' (CSS margin syntax). Default '200px'. */
   rootMargin?: string;
-  /** Stops waiting — the promise rejects with an `AbortError`. */
+  /** Stops waiting — the promise rejects with an 'AbortError'. */
   signal?: AbortSignal;
-  /** Upper bound for `idle`, in ms. Default 2000. */
+  /** Upper bound for 'idle', in ms. Default 2000. */
   idleTimeout?: number;
 }
 
-/** Events that count as intent for the `interaction` trigger. */
+/** Events that count as intent for the 'interaction' trigger. */
 const INTERACTION_EVENTS = ['pointerenter', 'pointerdown', 'focusin', 'keydown', 'touchstart'] as const;
 
 function abortError(): DOMException {
   return new DOMException('Lazy trigger aborted', 'AbortError');
 }
 
-/** Resolve when `el` should load, according to `trigger`. */
+/** Resolve when 'el' should load, according to 'trigger'. */
 export function whenTriggered(
   el: Element,
   trigger: LazyTrigger,
@@ -89,13 +89,13 @@ export function whenTriggered(
       return;
     }
 
-    /* `eager` — or `visible` without IntersectionObserver (old engines, SSR tests) */
+    /* 'eager' — or 'visible' without IntersectionObserver (old engines, SSR tests) */
     queueMicrotask(settle);
   });
 }
 
 /**
- * Tag names (unique, lower-case) of custom elements under `root` that are not
+ * Tag names (unique, lower-case) of custom elements under 'root' that are not
  * defined yet. Light DOM only — shadow roots belong to their own component.
  */
 export function pendingCustomElements(root: ParentNode): string[] {

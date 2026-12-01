@@ -4,8 +4,8 @@ import { css } from 'lit';
  * Keyboard keycaps — quiet chrome for shortcuts (menus, command palette, docs).
  * Aligns with M3 label typescale; not a full hardware keyboard widget.
  *
- * Font is forced to the plain typeface: `k3-list-item` / menus often set
- * Material Symbols on `::slotted([slot=trailing])`, which would otherwise
+ * Font is forced to the plain typeface: 'k3-list-item' / menus often set
+ * Material Symbols on '::slotted([slot=trailing])', which would otherwise
  * paint key labels as icon-font glyphs (wide caps, false underlines).
  */
 export const kbdStyles = css`

@@ -723,13 +723,15 @@ k3-fab-menu.shell-github-menu {
   overflow: visible;
   /* Match nav-rail plate — parent + nested flyouts */
   --k3-menu-elev: var(--k3-sys-elevation-level1);
+  /* Parent + flyouts share the same min (FR labels + supporting EN) */
+  --k3-menu-min-w: 14rem; /* 224 */
   /* top / left set in JS from the clicked rail item */
 }
 .shell-nav-menu[hidden] {
   display: none !important;
 }
 .shell-nav-menu::part(menu) {
-  min-width: 12rem; /* ~192 — secondary dest labels */
+  min-width: var(--k3-menu-min-w, 14rem);
   /*
    * No artificial 28rem list cap — Animations / long flat lists were
    * scrolling while free viewport space remained below. Viewport docking
@@ -1655,14 +1657,14 @@ k3-avatar [slot='badge'].ms {
   max-width: none;
   width: 100%;
   margin-inline: 0;
-}
-/* Container ON — columns = body width inside the same 20dp edge inset */
-.main.k3-container > .k3-layout-grid-overlay {
-  padding-inline: var(--k3-layout-full-gap, 1.25rem);
-}
-/* Container OFF — full pane, same 20dp edge gap as content */
-.main.k3-container-none > .k3-layout-grid-overlay {
-  padding: var(--k3-layout-full-gap, 1.25rem);
+  /*
+   * CRITICAL — inherit .main’s inline padding (incl. modal/XR rail clearance).
+   * Hardcoding only --k3-layout-full-gap left the first overlay column in the
+   * rail gutter while content started at padding-inline-start ≈ 6rem → “column 1
+   * ignored”. Tracks must share the same content box as the page.
+   */
+  padding-inline: inherit;
+  padding-block: 0;
 }
 .k3-layout-grid-overlay[hidden] {
   display: none !important;
@@ -1735,22 +1737,25 @@ k3-avatar [slot='badge'].ms {
   line-height: 1.5;
 }
 
-/* —— Home · hero (Trainable open layout + enlarged morph) —— */
+/* —— Home · hero (layout-grid tracks = overlay · morph in right half) —— */
 .home-hero-banner {
   isolation: isolate;
   box-sizing: border-box;
   position: relative;
   z-index: 0;
   overflow: visible;
-  display: grid;
-  gap: var(--k3-sys-spacing-space400, 1.5rem);
+  /* tracks + gutter from .k3-layout-grid — never 1fr/1fr or invented gaps */
+  align-items: center;
+  row-gap: var(--k3-sys-spacing-space400, 1.5rem);
   margin: 0 0 var(--k3-sys-spacing-space400, 1.5rem);
   padding: var(--k3-sys-spacing-space500, 2rem) 0 var(--k3-sys-spacing-space400, 1.5rem);
   color: var(--k3-sys-color-on-surface);
   background: transparent;
 }
 .home-hero-banner__copy {
-  max-width: 36rem;
+  min-width: 0;
+  max-width: none;
+  width: 100%;
   position: relative;
   /* Above orbits (bg+1) — title / CTAs never under chips */
   z-index: 2;
@@ -2038,6 +2043,8 @@ html[data-k3-reduce-motion] .home-hero-orbit-dot {
 }
 .home-hero-banner__visual {
   position: relative;
+  min-width: 0;
+  width: 100%;
   display: grid;
   place-items: center;
   min-height: clamp(12rem, 28vw, 18rem);
@@ -2125,11 +2132,7 @@ html[data-k3-reduce-motion] .home-hero-orbit-dot {
 }
 @media (width >= 905px) {
   .home-hero-banner {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    grid-template-rows: 1fr;
-    align-items: center;
     align-content: center;
-    gap: 3rem;
     padding-block: 4rem;
     min-height: min(72svh, 44rem);
   }
@@ -2144,13 +2147,17 @@ html[data-k3-reduce-motion] .home-hero-orbit-dot {
     min-height: 18rem;
   }
 }
+/* <905: 8/4 tracks — copy + visual stack full width (span-6 alone is wrong @8) */
 @media (width < 905px) {
   .home-hero-banner {
     text-align: center;
   }
+  .home-hero-banner__copy,
+  .home-hero-banner__visual {
+    grid-column: 1 / -1;
+  }
   .home-hero-banner__copy {
     align-items: center;
-    max-width: none;
   }
   .home-hero-banner__chips,
   .home-hero-banner__actions,
@@ -2199,18 +2206,35 @@ html[data-k3-reduce-motion] .home-hero-morph__still {
   z-index: 1;
 }
 
-/* —— Home · stats banner (connected cards · corner blob · count-up copy) —— */
+/* —— Home · stats banner (layout tracks · 4-up = span cols/4 · count-up) —— */
 .home-stats {
   margin: 0 0 var(--k3-sys-spacing-space400, 1.5rem);
   padding-block: var(--k3-sys-spacing-space300, 1rem) var(--k3-sys-spacing-space200, 0.75rem);
   min-height: 10rem;
 }
+/*
+ * k3-card-set[layout=grid] without [columns] → same tracks as overlay.
+ * Beat the connected 2dp inline gap so gutters match --k3-layout-gutter.
+ * Cards span cols/4 (k3-demo-cols-4) — never a private 4-column grid.
+ */
 .home-stats__set {
   display: block;
   width: 100%;
+  --k3-card-set-connected-gap: var(--k3-layout-gutter, 0.5rem) !important;
 }
-.home-stats k3-card.home-stat-card {
+.home-stats__set k3-card.home-stat-card {
   min-height: 100%;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  /* Shorthand beats ::slotted(k3-card) { grid-column: span 4 } (3-up default) */
+  grid-column: span max(1, calc(var(--k3-layout-columns) / 4));
+}
+@media (max-width: 599px) {
+  .home-stats__set k3-card.home-stat-card {
+    grid-column: 1 / -1;
+  }
 }
 /* Clip the corner blob to the connected card silhouette */
 .home-stats k3-card.home-stat-card::part(container) {
@@ -2791,6 +2815,10 @@ html[data-k3-reduce-motion] .home-ambient__spin {
 .demo-frame--cases.grid-3 > .demo-case,
 .demo-frame--demo.grid-2 > .demo-case,
 .demo-frame--demo.grid-3 > .demo-case,
+/* Stack frames on layout tracks — each case full row */
+.demo-frame--stack.k3-layout-grid > .demo-case {
+  grid-column: 1 / -1;
+}
 .demo-frame--cases.k3-layout-grid > .demo-case,
 .demo-frame--demo.k3-layout-grid > .demo-case {
   min-width: 0;
@@ -2859,6 +2887,19 @@ html[data-k3-reduce-motion] .home-ambient__spin {
   gap: 0;
   width: 100%;
   min-width: 0;
+  max-width: 100%;
+}
+/*
+ * When the frame is on layout tracks, rows must span ALL columns.
+ * Otherwise auto-place = 1 track → cases crush / overlap (split sizes 3+2).
+ */
+.demo-frame--cases.k3-layout-grid > .demo-case-row,
+.demo-frame--demo.k3-layout-grid > .demo-case-row,
+.demo-frame--icon-button.k3-layout-grid > .demo-case-row,
+.demo-frame--fab.k3-layout-grid > .demo-case-row {
+  grid-column: 1 / -1;
+  min-width: 0;
+  width: 100%;
   max-width: 100%;
 }
 .demo-frame--cases > .demo-case-row > .demo-case,
@@ -3909,18 +3950,15 @@ html[data-k3-color-mode='dark'] .demo-frame {
   margin: 0;
   overflow: visible;
 }
+/* Quick-start framework cards — span-4 @12 → half @8 → full @4 */
 @media (max-width: 904.98px) {
-  .qs-card[style*='span 4'],
-  .qs-section[style*='span 4'] {
-    grid-column: span 8 !important;
+  .qs-grid .k3-col-span-4 {
+    grid-column: 1 / -1;
   }
 }
-@media (max-width: 599.98px) {
-  .qs-card[style*='span 4'],
-  .qs-card[style*='span 12'],
-  .qs-section[style*='span 4'],
-  .qs-section[style*='span 12'] {
-    grid-column: span 4 !important;
+@media (min-width: 600px) and (max-width: 904.98px) {
+  .qs-grid .k3-col-span-4 {
+    grid-column-end: span 4; /* 2-up on 8-col */
   }
 }
 
@@ -4271,11 +4309,12 @@ html[data-k3-color-mode='dark'] .demo-frame {
 }
 
 .shape-grid {
+  /* Dense icon matrix — gutter = layout; no inventé pad (align overlay edges) */
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
   gap: var(--k3-layout-gutter, 0.5rem);
-  padding-inline: 1.5rem;
-  padding-bottom: 1rem;
+  padding-inline: 0;
+  padding-bottom: var(--k3-sys-spacing-space200, 0.75rem);
 }
 .shape-cell {
   display: flex;
@@ -4738,7 +4777,9 @@ k3-avatar [slot='badge'].ms {
 .home-about {
   width: 100%;
   margin-block: var(--k3-sys-spacing-space800, 4rem) var(--k3-sys-spacing-space400, 2rem);
-  padding: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 4vw, 4.5rem);
+  /* Block pad only — inline 0 so portrait/copy sit on overlay tracks */
+  padding-block: var(--k3-sys-spacing-space600, 3rem);
+  padding-inline: 0;
   box-sizing: border-box;
   color: var(--k3-sys-color-on-primary-container);
   background: var(--k3-sys-color-primary-container);
@@ -4753,10 +4794,13 @@ k3-avatar [slot='badge'].ms {
 }
 
 .home-about__grid {
-  display: grid;
-  grid-template-columns: minmax(12rem, 0.42fr) minmax(0, 1fr);
-  gap: clamp(2rem, 6vw, 6.5rem);
+  /* tracks + gutter from .k3-layout-grid — portrait span-5 · copy span-7 */
   align-items: center;
+  row-gap: var(--k3-sys-spacing-space400, 1.5rem);
+}
+.home-about__portrait,
+.home-about__copy {
+  min-width: 0;
 }
 
 .home-about__portrait {
@@ -5036,10 +5080,10 @@ k3-avatar [slot='badge'].ms {
   }
 }
 
-@media (width < 700px) {
-  .home-about__grid {
-    grid-template-columns: 1fr;
-    gap: var(--k3-sys-spacing-space400, 2rem);
+@media (width < 905px) {
+  .home-about__portrait,
+  .home-about__copy {
+    grid-column: 1 / -1;
   }
 
   .home-about__frame {
@@ -5470,7 +5514,10 @@ html[data-k3-reduce-motion] .home-lift-cta__spin {
 .comp-overview-set {
   width: 100%;
   min-width: 0;
+  /* Same tracks as overlay — beat connected 2dp gap (never columns=N) */
+  --k3-card-set-connected-gap: var(--k3-layout-gutter, 0.5rem) !important;
 }
+/* Default layout-grid card span-4 → 3-up @12 · 2-up @8 · 1-up @4 */
 
 .comp-overview-card {
   min-width: 0;
@@ -5748,6 +5795,21 @@ html[data-k3-reduce-motion] .home-lift-cta__spin {
   overflow: visible;
   width: 100%;
   box-sizing: border-box;
+}
+
+/* Styles → Icons optical sizes */
+.demo-case-stage--icons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--k3-sys-spacing-space200, 1rem);
+  padding: var(--k3-sys-spacing-space400, 2rem);
+  overflow: visible;
+  width: 100%;
+  box-sizing: border-box;
+  min-block-size: 7.5rem;
+  color: var(--k3-sys-color-on-surface);
 }
 .elevation-card {
   display: flex;
@@ -6751,11 +6813,12 @@ k3-fab .ms-fill-icon {
 .masonry-tile--k { background: #d6f0d6; }
 .masonry-tile--l { background: #f2d7ee; }
 
-/* Code block — language gallery */
+/* Code block — language gallery (full container width — no inventé measure) */
 .codeblock-gallery {
   display: grid;
   gap: var(--k3-sys-spacing-space200);
-  max-inline-size: 48rem;
+  max-inline-size: none;
+  width: 100%;
 }
 .codeblock-gallery k3-select {
   max-inline-size: 20rem;

@@ -106,7 +106,7 @@ export function normalizeButtonGridLabels(labels: string[] | null | undefined): 
   return base;
 }
 
-/** Parse CSV `labels` attribute → 9 strings. */
+/** Parse CSV 'labels' attribute → 9 strings. */
 export function parseButtonGridLabelsAttr(raw: string | null): string[] {
   if (!raw?.trim()) return [...BUTTON_GRID_DEFAULT_LABELS];
   const parts = raw.split(',').map((s) => s.trim()).filter(Boolean);

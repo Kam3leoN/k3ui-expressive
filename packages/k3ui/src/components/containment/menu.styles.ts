@@ -2,15 +2,15 @@ import { css, type CSSResultGroup } from 'lit';
 import { enterScaleY } from '../../motion/enter.js';
 
 /**
- * Styles for `k3-menu` — host tokens, panel, list, gap stack, connected.
+ * Styles for 'k3-menu' — host tokens, panel, list, gap stack, connected.
  *
  * Hard rules baked in (do not regress):
- * - Never `filter` / `transform` on ancestors of submenu flyouts
- *   (`position:fixed` would attach to the wrong containing block).
+ * - Never 'filter' / 'transform' on ancestors of submenu flyouts
+ *   ('position:fixed' would attach to the wrong containing block).
  * - Baseline: no container pad, divider band = 1px, no gap surfaces.
- * - Gap mode: transparent panel; elevation lives on each `k3-menu-group`.
- * - Enter motion via shared `enterScaleY` (M3E menu recipe · matraic/m3e).
- *   Same FastSpatial tokens as FAB menu pills (`scaleX` per item + stagger) —
+ * - Gap mode: transparent panel; elevation lives on each 'k3-menu-group'.
+ * - Enter motion via shared 'enterScaleY' (M3E menu recipe · matraic/m3e).
+ *   Same FastSpatial tokens as FAB menu pills ('scaleX' per item + stagger) —
  *   different recipe; do not merge the two enter helpers.
  */
 export const menuStyles: CSSResultGroup = [
@@ -25,12 +25,20 @@ export const menuStyles: CSSResultGroup = [
     /* Gap-facing surface corner — 12 to match item first/last hover */
     --k3-menu-gap-inner-radius: var(--k3-sys-shape-corner-medium); /* 12 */
     --k3-menu-pad: 0.25rem; /* 4 — applied on .list so scrollbar hugs the edge */
-    --k3-menu-item-gap: 0.125rem; /* 2 between items */
+    /* List column gap (between rows) — NOT icon↔label (see --k3-menu-item-gap) */
+    --k3-menu-list-gap: 0.125rem; /* 2 between items */
     --k3-menu-min-w: 7rem; /* 112 */
     --k3-menu-max-w: 17.5rem; /* 280 */
     --k3-menu-list-max-h: min(28rem, 75vh);
     /* Density 0 (default) — item 48 · inherited by items + flyouts */
     --k3-menu-density-item-h: 3rem;
+    /* Item row tokens — inherited by k3-menu-item (never self-ref on the item) */
+    --k3-menu-item-radius: var(--k3-sys-shape-corner-extra-small); /* 4 */
+    --k3-menu-item-radius-selected: var(--k3-sys-shape-corner-medium); /* 12 */
+    --k3-menu-item-icon: 1.25rem; /* 20 */
+    --k3-menu-item-gap: 0.5rem; /* 8 icon↔label */
+    --k3-menu-item-pad-block: 0;
+    --k3-menu-item-pad-inline: 0.75rem; /* 12 */
     --k3-menu-bg: var(--k3-sys-color-surface-container-low);
     --k3-menu-fg: var(--k3-sys-color-on-surface);
     --k3-menu-item-fg: var(--k3-menu-fg);
@@ -50,7 +58,7 @@ export const menuStyles: CSSResultGroup = [
     --k3-menu-radius: var(--k3-sys-shape-corner-extra-small); /* 4 */
     --k3-menu-surface-radius: var(--k3-sys-shape-corner-extra-small);
     --k3-menu-pad: 0;
-    --k3-menu-item-gap: 0;
+    --k3-menu-list-gap: 0;
     --k3-menu-divider-band: 1px;
     --k3-menu-flyout-pad: 0;
     --k3-menu-flyout-gap: 0;
@@ -59,7 +67,11 @@ export const menuStyles: CSSResultGroup = [
     --k3-menu-item-h: var(--k3-menu-density-item-h, 3rem);
     --k3-menu-item-radius: 0;
     --k3-menu-item-radius-selected: 0;
+    --k3-menu-item-radius-edge-first: 0;
+    --k3-menu-item-radius-edge-last: 0;
+    --k3-menu-item-radius-edge-only: 0;
     --k3-menu-item-icon: 1.5rem; /* 24 */
+    --k3-menu-item-gap: 0.75rem; /* 12 — baseline leading icon↔label */
     --k3-menu-item-pad-block: 0;
     --k3-menu-item-pad-inline: 0.75rem; /* 12 */
   }
@@ -107,9 +119,9 @@ export const menuStyles: CSSResultGroup = [
     --k3-menu-group-radius: var(--k3-menu-gap-inner-radius);
   }
 
-  /* Connected — 0 gap, soft joins (overrides data-menu-edge hover radii) */
+  /* Connected — 0 list gap, soft joins (overrides data-menu-edge hover radii) */
   :host([connected]) {
-    --k3-menu-item-gap: 0;
+    --k3-menu-list-gap: 0;
   }
   :host([connected]:not([data-has-groups]):not([variant='baseline'])) ::slotted(k3-menu-item) {
     --k3-menu-item-radius: 0;
@@ -283,7 +295,7 @@ export const menuStyles: CSSResultGroup = [
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: var(--k3-menu-item-gap);
+    gap: var(--k3-menu-list-gap);
     box-sizing: border-box;
     padding: var(--k3-menu-pad);
     max-height: var(--k3-menu-list-max-h, min(28rem, 75vh));

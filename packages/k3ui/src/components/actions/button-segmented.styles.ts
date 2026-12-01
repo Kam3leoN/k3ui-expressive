@@ -158,11 +158,4 @@ export const buttonSegmentedStyles = css`
       transition-duration: 0.01ms !important;
     }
   }
-
-  :host-context([data-k3-reduce-motion]) .button-segmented__pill,
-  :host-context([data-k3-reduce-motion]) .button-segmented__overlay,
-  :host-context([data-k3-reduce-motion]) .button-segmented__leading-icon,
-  :host-context([data-k3-reduce-motion]) .button-segmented__btn {
-    transition-duration: 0.01ms !important;
-  }
 `;

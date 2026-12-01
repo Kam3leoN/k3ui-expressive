@@ -1,11 +1,14 @@
 import { html, css, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import {
   K3Element,
   attachInternals,
   setFormValue,
   stateLayerStyles,
   selectionThumbStateStyles,
+  forcedColorsInteractiveStyles,
+  isNativeControlDisabled,
   haptic,
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
@@ -14,12 +17,12 @@ export type SwitchVariant = '' | 'status';
 
 /**
  * M3 Switch — track 52×32, handle 16 (off) / 24 (on).
- * Optional `icons` — close on the handle when off, check when on (24dp handle both ways).
- * Optional `variant="status"` — error/red track when off, green when on.
- * 48×48 state layer centered on the thumb (see `selectionThumbStateStyles`).
+ * Optional 'icons' — close on the handle when off, check when on (24dp handle both ways).
+ * Optional 'variant="status"' — error/red track when off, green when on.
+ * 48×48 state layer centered on the thumb (see 'selectionThumbStateStyles').
  * RTL-safe via inset-inline + margin-inline (no translateX).
  *
- * Travel uses FastSpatial spring (same overshoot as menus) + `haptic.selection`
+ * Travel uses FastSpatial spring (same overshoot as menus) + 'haptic.selection'
  * on toggle.
  */
 export class K3Switch extends K3Element {
@@ -28,6 +31,7 @@ export class K3Switch extends K3Element {
     hostReset,
     stateLayerStyles,
     selectionThumbStateStyles,
+    forcedColorsInteractiveStyles,
     css`
       :host {
         display: inline-flex;
@@ -179,9 +183,12 @@ export class K3Switch extends K3Element {
         color: var(--k3-switch-status-on);
       }
 
-      :host([disabled]) {
+      :host([disabled]:not([disabled-interactive])) {
         opacity: 0.38;
         pointer-events: none;
+      }
+      :host([disabled][disabled-interactive]) {
+        opacity: 0.38;
       }
       [part='label'] {
         font-size: var(--k3-sys-typescale-body-large-size);
@@ -199,13 +206,15 @@ export class K3Switch extends K3Element {
   internals = attachInternals(this);
   @property({ type: Boolean, reflect: true }) selected = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
+  @property({ type: Boolean, reflect: true, attribute: 'disabled-interactive' })
+  disabledInteractive = false;
   /** Show close (off) / check (on) glyphs in the handle. */
   @property({ type: Boolean, reflect: true }) icons = false;
-  /** `status` → red track when off, green when on. */
+  /** 'status' → red track when off, green when on. */
   @property({ reflect: true }) variant: SwitchVariant = '';
   @property() name = '';
   @property() value = 'on';
-  /** Accessible name when no visible label is slotted (host `aria-label`). */
+  /** Accessible name when no visible label is slotted (host 'aria-label'). */
   @property({ attribute: 'aria-label' }) accessibleLabel = '';
   @state() private hasLabel = false;
 
@@ -215,6 +224,10 @@ export class K3Switch extends K3Element {
       .assignedNodes({ flatten: true })
       .some((n) => (n.textContent ?? '').trim() !== '');
   };
+
+  private get nativeDisabled(): boolean {
+    return isNativeControlDisabled(this.disabled, this.disabledInteractive);
+  }
 
   private toggle = (): void => {
     if (this.disabled) return;
@@ -226,15 +239,29 @@ export class K3Switch extends K3Element {
   };
 
   override render() {
+    const hostLabel = this.forwardedAria('aria-label');
+    const name =
+      !this.hasLabel && (hostLabel || this.accessibleLabel)
+        ? hostLabel || this.accessibleLabel
+        : undefined;
+    const hostDisabled = this.forwardedAria('aria-disabled');
     return html`<button
         type="button"
         class="track k3-state-layer"
         part="track"
         role="switch"
         aria-checked=${String(this.selected)}
-        aria-labelledby=${this.hasLabel ? 'label' : nothing}
-        aria-label=${!this.hasLabel && this.accessibleLabel ? this.accessibleLabel : nothing}
-        ?disabled=${this.disabled}
+        aria-labelledby=${this.hasLabel ? 'label' : ifDefined(this.forwardedAria('aria-labelledby'))}
+        aria-label=${ifDefined(name)}
+        aria-describedby=${ifDefined(this.forwardedAria('aria-describedby'))}
+        aria-current=${ifDefined(this.forwardedAria('aria-current'))}
+        aria-busy=${ifDefined(this.forwardedAria('aria-busy'))}
+        aria-expanded=${ifDefined(this.forwardedAria('aria-expanded'))}
+        aria-haspopup=${ifDefined(this.forwardedAria('aria-haspopup'))}
+        aria-controls=${ifDefined(this.forwardedAria('aria-controls'))}
+        aria-disabled=${ifDefined(hostDisabled ?? (this.disabled ? 'true' : undefined))}
+        ?disabled=${this.nativeDisabled}
+        tabindex=${this.disabled && this.disabledInteractive ? 0 : nothing}
         @click=${this.toggle}
       >
         <span class="handle" part="handle"

@@ -18,7 +18,7 @@ export { TocSpecs, parseTocItems, tocHrefToId } from './toc.specs.js';
 /**
  * Sticky “On this page” table of contents — Pack-rail chrome, scroll-spy.
  *
- * @fires k3-select — `{ item, index }` when an entry is activated
+ * @fires k3-select — '{ item, index }' when an entry is activated
  */
 export class K3Toc extends K3Element {
   static override styles = [hostReset, edgeScrollbarStyles, tocStyles];
@@ -36,11 +36,11 @@ export class K3Toc extends K3Element {
   @property({ type: Boolean, reflect: true })
   sticky = TocSpecs.defaultSticky;
 
-  /** CSS selector for the scroll root; empty = `window` / document. */
+  /** CSS selector for the scroll root; empty = 'window' / document. */
   @property({ attribute: 'scroll-root' })
   scrollRoot = '';
 
-  /** Eyebrow above the list; empty → i18n `toc.label`. */
+  /** Eyebrow above the list; empty → i18n 'toc.label'. */
   @property()
   label = '';
 

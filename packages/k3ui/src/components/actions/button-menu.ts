@@ -19,7 +19,7 @@ import { markMenuItemEdges } from '../containment/menu-edges.js';
  * Panel tokens (vertical M3e):
  * - container pad 4 all · corner 16 · surface-container-low
  * - item gap 2 · height 48 · icon↔label 8 · hover 4 · selected 12
- * Prefer slotted `k3-menu-item` (not list items).
+ * Prefer slotted 'k3-menu-item' (not list items).
  *
  * @see https://m3.material.io/components/menus/specs
  */

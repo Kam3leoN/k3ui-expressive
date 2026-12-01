@@ -61,7 +61,7 @@ export class K3SplitButton extends K3Element {
 
   /**
    * Snap the 2dp leading↔trailing gap to integer device pixels.
-   * At Windows 125% DPI, raw `2px` → 2.5 physical and flex-gap rounds unevenly
+   * At Windows 125% DPI, raw '2px' → 2.5 physical and flex-gap rounds unevenly
    * (hairline seam looks thicker / thinner). Same helper as segmented lists.
    */
   private applyGapToken = (): void => {
@@ -94,8 +94,8 @@ export class K3SplitButton extends K3Element {
   }
 
   /**
-   * Move `slot="menu"` items into the nested `k3-menu` light DOM so edges,
-   * keyboard, fit, and hover morph work (nested `<slot>` alone is not enough).
+   * Move 'slot="menu"' items into the nested 'k3-menu' light DOM so edges,
+   * keyboard, fit, and hover morph work (nested '<slot>' alone is not enough).
    */
   private adoptMenuItems = (): void => {
     const menu = this.menuEl();
@@ -150,7 +150,7 @@ export class K3SplitButton extends K3Element {
     else await this.openMenu();
   }
 
-  /** Mirror nested menu open → host `[open]` (aria + API). */
+  /** Mirror nested menu open → host '[open]' (aria + API). */
   private syncOpenFromMenu = (): void => {
     const menu = this.menuEl();
     if (!menu) return;

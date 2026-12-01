@@ -1,5 +1,5 @@
 /**
- * M3 / M3E enter helpers (Lit `css`) — matched to component recipes:
+ * M3 / M3E enter helpers (Lit 'css') — matched to component recipes:
  *
  * | Surface | Motion | Spring / easing |
  * |---|---|---|
@@ -10,7 +10,7 @@
  * | Dialog fullscreen | translateY | spatial default (mild overshoot) |
  * | Sheet | scaleY/X from docked edge | spatial-fast (all schemes); fluid adds free-edge curve |
  *
- * Under `data-k3-motion=fluid`, soft springs remap via CSS vars + gooey keyframes.
+ * Under 'data-k3-motion=fluid', soft springs remap via CSS vars + gooey keyframes.
  *
  * @see https://m3.material.io/styles/motion/transitions
  * @see https://m3.material.io/styles/motion/overview/how-it-works
@@ -99,18 +99,18 @@ export const enterScaleYKeyframes = css`
 `;
 
 export interface EnterScaleYOptions {
-  /** CSS transform-origin (default `top center`). */
+  /** CSS transform-origin (default 'top center'). */
   origin?: string;
   /**
-   * Settled open transform. Default `none` so nested `position:fixed`
-   * flyouts stay viewport-anchored. Use `scaleY(1)` for popover hosts
+   * Settled open transform. Default 'none' so nested 'position:fixed'
+   * flyouts stay viewport-anchored. Use 'scaleY(1)' for popover hosts
    * that are the positioned surface themselves.
    */
   openTransform?: 'none' | 'scaleY(1)';
   /**
-   * Exit surface while `data-closing` is set (keep open class/attr until
-   * `waitForMotion` resolves). Default targets the open selector when it is
-   * a simple descendant; flyouts use `[data-placed]` while place clears later.
+   * Exit surface while 'data-closing' is set (keep open class/attr until
+   * 'waitForMotion' resolves). Default targets the open selector when it is
+   * a simple descendant; flyouts use '[data-placed]' while place clears later.
    */
   closingSelector?: string;
 }
@@ -124,11 +124,11 @@ export interface EnterScaleYOptions {
  * ```ts
  * static styles = [
  *   enterScaleY('.panel', '.panel.open'),
- *   css`…`,
+ *   css'…',
  * ];
  * ```
  */
-/** Exit target while host has `data-closing` (menus keep `.open` / `[data-placed]`). */
+/** Exit target while host has 'data-closing' (menus keep '.open' / '[data-placed]'). */
 function defaultClosingSelector(closedSelector: string, openSelector: string): string {
   /* openSelector already scoped with :host([…]) — do not nest another :host */
   if (openSelector.trimStart().startsWith(':host')) {
@@ -196,20 +196,20 @@ export function enterScaleY(
 
 export interface EnterScaleYPopoverOptions extends Pick<EnterScaleYOptions, 'origin'> {
   /**
-   * Exit selector (default `:host([data-closing])`).
-   * Modal pickers animate `.surface` while the host stays full-viewport.
+   * Exit selector (default ':host([data-closing])').
+   * Modal pickers animate '.surface' while the host stays full-viewport.
    */
   closingSelector?: string;
 }
 
 /**
- * Popover / `:host([open])` enter — keeps `scaleY(1)` when open + `@starting-style`
+ * Popover / ':host([open])' enter — keeps 'scaleY(1)' when open + '@starting-style'
  * (date/time docked pickers, M3E popover pattern).
  *
- * Same spring contract as `enterScaleY` / `enterDialogMotion`:
+ * Same spring contract as 'enterScaleY' / 'enterDialogMotion':
  * - Enter: **animation** owns transform (spatial-fast overshoot) — do not also
- *   transition `transform` or the bounce fights and dies.
- * - Exit (`data-closing`): transition transform with spatial-fast spring.
+ *   transition 'transform' or the bounce fights and dies.
+ * - Exit ('data-closing'): transition transform with spatial-fast spring.
  */
 export function enterScaleYPopover(
   openSelector: string,
@@ -330,7 +330,7 @@ export function enterSnackbarScaleY(
 
 /**
  * Dialog basic enter — scaleY from center + expressive spatial-fast overshoot
- * (same spring as `enterScaleY` menus). Axis expand only — not uniform scale /
+ * (same spring as 'enterScaleY' menus). Axis expand only — not uniform scale /
  * z-axis (M3 Android within-bounds).
  *
  * Closed starts at scaleY(0.8); open runs keyframes 0→1 so the cubic can
@@ -340,7 +340,7 @@ export function enterSnackbarScaleY(
  * ```ts
  * static styles = [
  *   enterDialogMotion('.panel.basic', '.panel.basic.open'),
- *   css`…`,
+ *   css'…',
  * ];
  * ```
  */
@@ -360,14 +360,15 @@ export function enterDialogMotion(
     }
     ${unsafeCSS(openSelector)} {
       opacity: 1;
-      transform: translate(-50%, -50%) scaleY(1);
+      /* Fluid remaps via --k3-dialog-enter-name / --k3-dialog-enter-transform */
+      transform: var(
+        --k3-dialog-enter-transform,
+        translate(-50%, -50%) scaleY(1)
+      );
       /* Animation owns enter transform — no transition fight / stutter */
       transition: opacity ${motionEffectsFast};
-      animation: k3-dialog-enter-basic ${motionDialogEnter} backwards;
-    }
-    :host-context([data-k3-motion='fluid']) ${unsafeCSS(openSelector)} {
-      transform: translate(-50%, -50%) scale(1, 1);
-      animation-name: k3-dialog-enter-fluid;
+      animation: var(--k3-dialog-enter-name, k3-dialog-enter-basic) ${motionDialogEnter}
+        backwards;
     }
     @media (prefers-reduced-motion: reduce) {
       ${unsafeCSS(panelSelector)},
@@ -387,8 +388,8 @@ export function enterDialogMotion(
  * Bottom sheet enter — scaleY from bottom + spatial-fast overshoot.
  * Bottom edge stays pinned (unlike translateY→0 + overshoot, which gaps).
  *
- * `base` = e.g. `.sheet.bottom`. Open opacity stays on while `.dragging` /
- * `.settling` (inline translate owns transform during gestures).
+ * 'base' = e.g. '.sheet.bottom'. Open opacity stays on while '.dragging' /
+ * '.settling' (inline translate owns transform during gestures).
  */
 export function enterSheetBottom(baseSelector: string): CSSResult {
   const base = unsafeCSS(baseSelector);
@@ -426,7 +427,7 @@ export function enterSheetBottom(baseSelector: string): CSSResult {
 
 /**
  * Side sheet enter — scaleX from docked edge + spatial-fast overshoot.
- * Set `transform-origin` on start/end (and RTL flips) in component styles.
+ * Set 'transform-origin' on start/end (and RTL flips) in component styles.
  */
 export function enterSheetSide(baseSelector: string): CSSResult {
   const base = unsafeCSS(baseSelector);
@@ -461,7 +462,7 @@ export function enterSheetSide(baseSelector: string): CSSResult {
 }
 
 /**
- * @deprecated Use `enterSheetBottom(base)` (edge-pinned scale).
+ * @deprecated Use 'enterSheetBottom(base)' (edge-pinned scale).
  * Second arg ignored — kept for older imports.
  */
 export function enterSheetSlide(

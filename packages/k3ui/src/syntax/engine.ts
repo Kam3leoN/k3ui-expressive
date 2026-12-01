@@ -2,7 +2,7 @@
 
 export type SyntaxRule = {
   type: string;
-  /** Global regex; matched only when `lastIndex` aligns with the cursor. */
+  /** Global regex; matched only when 'lastIndex' aligns with the cursor. */
   match: RegExp;
 };
 
@@ -21,7 +21,7 @@ function ruleHits(code: string, rules: SyntaxRule[], index: number): boolean {
   return false;
 }
 
-/** Tokenize `code` with `rules` (leftmost, longest match wins). */
+/** Tokenize 'code' with 'rules' (leftmost, longest match wins). */
 export function tokenize(code: string, rules: SyntaxRule[]): SyntaxToken[] {
   if (!code) return [];
   const out: SyntaxToken[] = [];
@@ -55,7 +55,7 @@ export function tokenize(code: string, rules: SyntaxRule[]): SyntaxToken[] {
   return out;
 }
 
-/** Escaped HTML with `<span class="token …">` wrappers. */
+/** Escaped HTML with '<span class="token …">' wrappers. */
 export function renderTokens(tokens: SyntaxToken[]): string {
   let html = '';
   for (const t of tokens) {
