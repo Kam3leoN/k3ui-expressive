@@ -25,6 +25,16 @@ if (hasK3ux) fsAllow.push(resolve(monoRoot, 'packages/k3ux'));
 export default defineConfig({
   root,
   publicDir: false,
+  /* Lit @property field decorators need legacy TS mode — without this, prod
+   * throws "Unsupported decorator location: field" and the CE never registers. */
+  esbuild: {
+    tsconfigRaw: {
+      compilerOptions: {
+        experimentalDecorators: true,
+        useDefineForClassFields: false,
+      },
+    },
+  },
   resolve: {
     /* One Lit graph for app + sibling k3ux (Lit is hoisted to the monorepo root). */
     dedupe: ['lit', 'lit-html', 'lit-element', '@lit/reactive-element'],

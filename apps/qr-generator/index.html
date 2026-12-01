@@ -80,31 +80,38 @@
         </p>
       </header>
       <k3-qr-generator id="qr-gen" filename="k3ui-qr-code"></k3-qr-generator>
-      <p id="boot-hint" class="boot-hint" role="status">
-        This page must be served by Vite — opening the HTML file directly will not load the app.
-        From the repo root run <code>npm run dev:qr</code>, then open
-        <a href="http://localhost:5174/">http://localhost:5174/</a>.
-      </p>
+      <p id="boot-hint" class="boot-hint" role="status" hidden></p>
     </main>
     <script>
       (function () {
         var hint = document.getElementById('boot-hint');
         if (!hint) return;
-        if (location.protocol === 'file:') {
+        function show(msg) {
+          hint.hidden = false;
           hint.dataset.show = 'true';
+          hint.textContent = msg;
+        }
+        if (location.protocol === 'file:') {
+          show(
+            'This page must be served by Vite — opening the HTML file directly will not load the app. From the repo root run npm run dev:qr, then open http://localhost:5174/.',
+          );
           return;
         }
         window.addEventListener('error', function onBootErr(e) {
-          if (e.filename && /main\.ts|qr-generator/.test(e.filename)) {
-            hint.dataset.show = 'true';
+          if (e.filename && /main\.ts|qr-generator|\/assets\//.test(e.filename)) {
+            show('The QR generator failed to load. Refresh the page, or run npm run dev:qr locally.');
             window.removeEventListener('error', onBootErr);
           }
         });
         customElements.whenDefined('k3-qr-generator').then(function () {
+          hint.hidden = true;
           hint.dataset.show = '';
+          hint.textContent = '';
         });
         setTimeout(function () {
-          if (!customElements.get('k3-qr-generator')) hint.dataset.show = 'true';
+          if (!customElements.get('k3-qr-generator')) {
+            show('The QR generator failed to load. Refresh the page, or run npm run dev:qr locally.');
+          }
         }, 4000);
       })();
     </script>
