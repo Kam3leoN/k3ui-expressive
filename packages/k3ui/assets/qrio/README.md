@@ -18,7 +18,7 @@ Canonical id lists live in `catalog.json` → `api_docs` (full API) and `markers
 ## Wired into K3ui
 
 - Renderer: `src/components/media/qr-code.qrio-shapes.ts` + `qr-code.render.ts` (`k3-qr-code`)
-- Full wizard (content · design · download): **`apps/qr-generator`** — not part of the published package (`npm run dev:qr`)
+- Full wizard (content · design · download): monorepo **`apps/qr-generator`** — not part of the published package (`npm run dev:qr`)
 - Omitted marker near-duplicates in UI: `drop_in`, `flower_in`, `dropeyeright` (aliased → `drop` / `flower` / `dropeye`)
 - Legacy attribute aliases still work (`square`→`default`, `dots`→`circle`, …)
 

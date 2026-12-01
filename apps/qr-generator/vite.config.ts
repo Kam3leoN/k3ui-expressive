@@ -1,22 +1,26 @@
 import { defineConfig } from 'vite';
 import { dirname, resolve } from 'node:path';
 import { createRequire } from 'node:module';
-import { HAS_K3UX, K3UX_SRC } from '../../scripts/k3ux-sibling.mjs';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const root = resolve(__dirname);
-const k3src = resolve(__dirname, '../../src');
+const root = resolve(dirname(fileURLToPath(import.meta.url)));
+const monoRoot = resolve(root, '../..');
+const k3uiSrc = resolve(monoRoot, 'packages/k3ui/src');
+const k3uxSrc = resolve(monoRoot, 'packages/k3ux/src');
+const hasK3ux = existsSync(resolve(k3uxSrc, 'index.ts'));
 /* Workspace install: Lit is hoisted to the monorepo root. */
 const litRoot = dirname(createRequire(import.meta.url).resolve('lit'));
 
-const k3uxAliases = HAS_K3UX
+const k3uxAliases = hasK3ux
   ? [
-      { find: '@k3ux', replacement: K3UX_SRC },
-      { find: /^k3ux$/, replacement: resolve(K3UX_SRC, 'index.ts') },
+      { find: '@k3ux', replacement: k3uxSrc },
+      { find: /^k3ux$/, replacement: resolve(k3uxSrc, 'index.ts') },
     ]
   : [];
 
-const fsAllow = [resolve(__dirname, '../..'), resolve(__dirname, '../../../..')];
-if (HAS_K3UX) fsAllow.push(resolve(__dirname, '../../../k3ux'));
+const fsAllow = [monoRoot, resolve(monoRoot, 'packages/k3ui')];
+if (hasK3ux) fsAllow.push(resolve(monoRoot, 'packages/k3ux'));
 
 export default defineConfig({
   root,
@@ -25,9 +29,9 @@ export default defineConfig({
     /* One Lit graph for app + sibling k3ux (Lit is hoisted to the monorepo root). */
     dedupe: ['lit', 'lit-html', 'lit-element', '@lit/reactive-element'],
     alias: [
-      { find: '@k3ui', replacement: k3src },
+      { find: '@k3ui', replacement: k3uiSrc },
       ...k3uxAliases,
-      { find: /^k3ui$/, replacement: resolve(__dirname, '../../src/index.ts') },
+      { find: /^k3ui$/, replacement: resolve(k3uiSrc, 'index.ts') },
       { find: /^lit$/, replacement: litRoot },
       /* Trailing `/` required: resolve() on Windows drops trailing `/` → lit/decorators.js */
       { find: /^lit\//, replacement: `${litRoot}/` },
@@ -43,7 +47,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: resolve(__dirname, 'dist'),
+    outDir: resolve(root, 'dist'),
     emptyOutDir: true,
     sourcemap: true,
     target: 'es2022',

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd ../.. && npm ci && npm install --no-save --no-package-lock @rollup/rollup-linux-x64-gnu@4.68.8 lightningcss-linux-x64-gnu@1.33.0 @esbuild/linux-x64",
+  "buildCommand": "cd ../.. && npm run build:qr",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}

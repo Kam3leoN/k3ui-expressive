@@ -39,6 +39,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    /* Sample apps under packages/k3ui/apps (showcase). QR wizard lives at monorepo apps/qr-generator. */
     include: ['tests/unit/**/*.test.ts', 'apps/*/tests/**/*.test.ts'],
     setupFiles: ['tests/setup.ts'],
     css: true,

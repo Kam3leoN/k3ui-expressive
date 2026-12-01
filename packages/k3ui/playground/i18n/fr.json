@@ -1391,7 +1391,7 @@
   "doc.progress.versions.blurb": "linear (défaut) vs circular. Layouts linear default · top · bottom. Oscillation = barres PCM linear uniquement.",
   "doc.progress.wave.forward": "Avant",
   "doc.progress.wave.reverse": "Inverse",
-  "doc.qr-code.appHint": "Besoin d’un assistant contenu → design → téléchargement ? Il vit hors de la lib en app d’exemple : npm run dev:qr (apps/qr-generator).",
+  "doc.qr-code.appHint": "Besoin d’un assistant contenu → design → téléchargement ? App d’exemple (hors lib) : npm run dev:qr → https://k3ui-apps-qr-generator.vercel.app",
   "doc.qr-code.blurb": "QR code stylé — 19 motifs · 12 markers · 16 centres · dégradé · logo · cadre · export PNG/SVG.",
   "doc.qr-code.intro": "Le QR code transforme n’importe quel texte en code scannable grâce à un encodeur sans dépendance (versions 1 à 40, correction L à H). Personnalisez le motif (19 formes qr.io), les trois yeux (12 markers × 16 centres) et les couleurs, ajoutez un logo ou un cadre d’appel à l’action, puis exportez l’aperçu exact en PNG, SVG, JPEG ou WebP.",
   "doc.qr-code.title": "QR code",

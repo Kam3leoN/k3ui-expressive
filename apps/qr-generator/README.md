@@ -1,6 +1,6 @@
 # k3ui QR generator (sample app)
 
-Full content → design → download wizard built **with** k3ui. Not part of the published `k3ui` package.
+Full content → design → download wizard built **with** k3ui / k3ux. Lives at the monorepo root under `apps/` — not part of the published `k3ui` package.
 
 ## Run
 
@@ -22,13 +22,11 @@ npm run preview:qr
 ## Stack
 
 - Local Lit CE `k3-qr-generator` (this folder)
-- Imports `@k3ui/*` via Vite aliases to `../../src`
+- Imports `@k3ui/*` / `@k3ux/*` via Vite aliases to `packages/k3ui` · `packages/k3ux`
 - Locale strings: `src/i18n/{en,fr}.json` merged with `i18n.extend()`
-- Material Symbols: Google Fonts subset in `index.html` (`icon_names=…`) — wizard + child CE (select, password, segmented check, …)
+- Material Symbols: Google Fonts subset in `index.html`
 
 ## Deploy (Vercel)
-
-Yes — a static deploy of this app works (unlike opening `index.html` as `file://`).
 
 Hosted separately from the playground docs:
 
@@ -37,9 +35,9 @@ Hosted separately from the playground docs:
 | Playground / docs | https://k3ui-expressive.vercel.app |
 | This QR app | https://k3ui-apps-qr-generator.vercel.app |
 
-Vercel project **`k3ui-apps-qr-generator`** (Root Directory = `packages/k3ui/apps/qr-generator`, see `vercel.json` here):
+Vercel project **`k3ui-apps-qr-generator`** (Root Directory = `apps/qr-generator`, see `vercel.json` here):
 
-- Install: `npm ci` at the monorepo root — installs k3ui and k3ux; Vite aliases `@k3ux` to `packages/k3ux`
+- Install: `npm ci` at the monorepo root (+ Linux optional natives)
 - Build: `npm run build:qr` at the monorepo root
 - Output: `dist`
 - `base: './'` so assets resolve on any path
