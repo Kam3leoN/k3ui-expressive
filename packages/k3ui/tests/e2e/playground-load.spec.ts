@@ -31,8 +31,8 @@ test('home: hero + stats ready, every doc page stamped after boot', async ({ pag
   await expect(page.locator('#home-hero-title')).toBeVisible();
   await expect(page.locator('#product-switch')).toHaveCount(0);
   /* Blurred Material orbs (Trainable-style) behind the hero */
-  await expect(page.locator('#home-ambient .home-ambient__orb')).toHaveCount(4);
-  await expect(page.locator('#home-ambient .home-ambient__shape')).toHaveCount(4);
+  await expect(page.locator('#home-ambient')).toBeVisible();
+  await expect(page.locator('#home-ambient .home-ambient__blob')).toHaveCount(4);
   await expect(page.locator('#home-stats k3-card-set[variant="connected"][layout="grid"]')).toHaveCount(1);
   await expect(page.locator('#home-stats k3-card.home-stat-card')).toHaveCount(4);
   await expect(page.locator('#home-stats .home-stat')).toHaveCount(4);

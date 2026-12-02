@@ -2590,8 +2590,9 @@ function showPage(id: string): void {
   /* Demo sparkle only on Sparkle mouse page; shell trail suppressed there. */
   if (resolvedId !== 'sparkle-mouse') pauseDemoSparkle();
   void applyShellSparkle(resolvedId);
+  /* Doc ambient wall stays on every page (Material mesh, light + dark). */
   const ambient = document.getElementById('home-ambient');
-  if (ambient) ambient.hidden = resolvedId !== 'home';
+  if (ambient) ambient.hidden = false;
   buildPrimaryNav();
   /* Rebuild menu contents (closed) — rail click opens via buildNavMenu({ open: true }) */
   buildNavMenu();
@@ -2710,38 +2711,22 @@ async function fillShapes(): Promise<void> {
 }
 
 /**
- * Soft blurred Material orbs behind the home hero (Trainable ambient recipe):
- * float translate + spin rotate + blur(48px). Home allowlist only.
+ * Soft Material mesh wall behind the whole doc shell (Quick Link–style blobs
+ * tinted with --k3-sys-color-* so light / dark / AMOLED seeds stay coherent).
  */
 async function mountHomeAmbient(): Promise<void> {
   const host = document.getElementById('home-ambient');
   if (!host || host.childElementCount) return;
-  const { MATERIAL_SHAPE_SVG } = await import('../src/shapes/index.js');
-  /* Same allowlist family as hero morph / stats (Cookie*Sided · Clover*Leaf…). */
-  const slots = [
-    { name: 'VerySunny', slot: 'a' },
-    { name: 'Clover8Leaf', slot: 'b' },
-    { name: 'Pentagon', slot: 'c' },
-    { name: 'Cookie9Sided', slot: 'd' },
-  ] as const;
+  const slots = ['a', 'b', 'c', 'd'] as const;
   host.replaceChildren(
-    ...slots.map(({ name, slot }) => {
-      const orb = document.createElement('div');
-      orb.className = `home-ambient__orb home-ambient__orb--${slot}`;
-      const spin = document.createElement('div');
-      spin.className = 'home-ambient__spin';
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('class', 'home-ambient__shape');
-      svg.setAttribute('viewBox', '0 0 1 1');
-      svg.setAttribute('aria-hidden', 'true');
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', MATERIAL_SHAPE_SVG[name]);
-      svg.append(path);
-      spin.append(svg);
-      orb.append(spin);
-      return orb;
+    ...slots.map((slot) => {
+      const blob = document.createElement('i');
+      blob.className = `home-ambient__blob home-ambient__blob--${slot}`;
+      blob.setAttribute('aria-hidden', 'true');
+      return blob;
     }),
   );
+  host.hidden = false;
 }
 
 /** Schedule work after first paint (idle when available). */
