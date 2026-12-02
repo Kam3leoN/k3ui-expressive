@@ -9,7 +9,7 @@ import { K3Sheet, type SheetPlacement, type SheetSide } from '../containment/she
  * Thin alias: same surface + open/close motion as a start side sheet.
  */
 export class K3NavDrawer extends K3Sheet {
-  /** Forced to side sheet (M3E). */
+  /** Forced to side sheet . */
   @property({ reflect: true }) override placement: SheetPlacement = 'side';
   /** Slide in from inline-start (RTL-aware). */
   @property({ reflect: true }) override side: SheetSide = 'start';

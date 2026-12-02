@@ -74,7 +74,7 @@ describe('k3-status', () => {
     el.remove();
   });
 
-  it('ships Matraic tokens on inner .chip (immune to document * reset)', () => {
+  it('ships Material 3 Expressive tokens on inner .chip (immune to document * reset)', () => {
     const cssText = String(statusStyles);
     expect(cssText).toContain('--k3-status-height: 1.75rem');
     expect(cssText).toContain('--k3-status-icon-size: 2.25rem');

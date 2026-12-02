@@ -19,7 +19,9 @@ const PAGE_TAGS: Record<string, string[]> = {
   dialog: ['k3-dialog'],
   textarea: ['k3-textarea'],
   'field-group': ['k3-field-group'],
+  'form-field': ['k3-form-field'],
   'pin-field': ['k3-pin-field'],
+
   select: ['k3-select'],
   checkbox: ['k3-checkbox'],
   radio: ['k3-radio'],
@@ -84,19 +86,32 @@ const PAGE_TAGS: Record<string, string[]> = {
   ],
   tree: ['k3-tree', 'k3-tree-item'],
   'split-pane': ['k3-split-pane'],
+  'content-pane': ['k3-content-pane'],
   'adaptive-layout': ['k3-adaptive-layout'],
   'expansion-panel': ['k3-expansion-panel', 'k3-accordion'],
   'navigation-bar': ['k3-nav-bar', 'k3-nav-item'],
   'navigation-rail': ['k3-nav-rail', 'k3-nav-item'],
+  'nav-menu': ['k3-nav-menu', 'k3-nav-menu-item'],
   'index-list': ['k3-index-list'],
   'prev-next': ['k3-doc-nav'],
   pagination: ['k3-pagination'],
   'pagination-alpha': ['k3-pagination-alpha'],
   'scroll-to-top': ['k3-scroll-to-top'],
   toolbar: ['k3-toolbar'],
+  'slide-group': ['k3-slide-group'],
   headline: ['k3-headline'],
+
   truncate: ['k3-truncate'],
   'search-view': ['k3-search-view'],
+
+  'emoji-reaction': ['k3-emoji-reaction'],
+  'swipe-deck': ['k3-swipe-deck'],
+  'photo-stack': ['k3-photo-stack'],
+  'price-flow': ['k3-price-flow'],
+  'power-off-slide': ['k3-power-off-slide'],
+  'music-toggle': ['k3-music-toggle'],
+  'swap-panel': ['k3-swap-panel'],
+  'number-animation': ['k3-number-animation'],
   /* extend as pages leave PENDING_PAGES */
 };
 
@@ -116,7 +131,9 @@ export const PENDING_PAGES: string[] = CATALOG_IDS.filter(
     id !== 'dialog' &&
     id !== 'textarea' &&
     id !== 'field-group' &&
+    id !== 'form-field' &&
     id !== 'pin-field' &&
+
     id !== 'select' &&
     id !== 'checkbox' &&
     id !== 'radio' &&
@@ -174,16 +191,20 @@ export const PENDING_PAGES: string[] = CATALOG_IDS.filter(
     id !== 'stepper' &&
     id !== 'tree' &&
     id !== 'split-pane' &&
+    id !== 'content-pane' &&
     id !== 'expansion-panel' &&
     id !== 'navigation-bar' &&
     id !== 'navigation-rail' &&
+    id !== 'nav-menu' &&
     id !== 'index-list' &&
     id !== 'prev-next' &&
     id !== 'pagination' &&
     id !== 'pagination-alpha' &&
     id !== 'scroll-to-top' &&
     id !== 'toolbar' &&
+    id !== 'slide-group' &&
     id !== 'gestures' &&
+
     id !== 'keyboard' &&
     id !== 'keyboard-media' &&
     id !== 'mouse' &&

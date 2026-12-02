@@ -47,4 +47,4 @@ k3ui-only extras:
 
 ## Versioning & releases
 
-Each package is released independently. Tags look like `k3ui@1.2.7` (see root `README.md`).
+Each package is released independently. Tags look like `k3ui@1.2.8` (see root `README.md`).

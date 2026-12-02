@@ -2,6 +2,7 @@
 import '../src/fonts/fonts-ui.css';
 import './icons.css';
 import '../src/styles/k3ui.scss';
+import './assistant/assistant.css';
 /* Companion UX FOUC placeholders (charts, sticky audio) — optional sibling package. */
 if (import.meta.env.VITE_K3UX_SIBLING === '1') {
   void import('@k3ux/styles/k3ux.scss');

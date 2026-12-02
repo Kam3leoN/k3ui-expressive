@@ -248,7 +248,7 @@ export class K3Sheet extends K3Element {
         cursor: default;
       }
 
-      /* Side sheet — standard: square; modal: round corners facing the page (M3E) */
+      /* Side sheet — standard: square; modal: round corners facing the page  */
       .sheet.side {
         --k3-sheet-pad-inline: 1.5rem; /* 24dp — both edges, always */
         inset-block-start: var(--k3-banner-offset, 0px);

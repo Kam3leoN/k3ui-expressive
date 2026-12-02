@@ -10,7 +10,7 @@ import {
 import type { K3IconButton } from '../../src/components/actions/icon-button.js';
 import { hasAssociatedForm, listenSubmit } from './helpers/form-submit.js';
 
-describe('icon-button specs (M3E)', () => {
+describe('icon-button specs ', () => {
   it('matches m3.material.io icon-buttons/specs tokens', () => {
     expect(IconButtonSpecs.defaultVariant).toBe('filled');
     expect(IconButtonSpecs.defaultSize).toBe('sm');

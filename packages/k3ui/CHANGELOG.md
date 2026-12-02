@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.8] — 2026-12-02
+
+### Added
+
+- Home stats: K3ui count · Material You, K3ux DLC count, 100% free open source, live version badge
+- k3ux companion: emoji-reaction, swipe-deck, photo-stack, price-flow, power-off-slide, music-toggle, swap-panel, number-animation (+ orb-face)
+
+### Changed
+
+- Version bump to 1.2.8
+
 ## [Unreleased]
 
 ### Changed — Navigation rail fluid motion (`k3-nav-rail`)
@@ -83,7 +94,7 @@
 
 ### Changed — Snackbar: M3 Expressive redesign
 
-- `k3-snackbar` now defaults to `mode="expressive"`: an icon button rises from the screen edge, its icon scales in, then it stretches from the center into a full-radius pill (M3E springs as exact CSS `linear()`); it closes back into the circle and leaves through the edge. `mode="standard"` keeps the M3 bar (slides in at full width); `data-k3-motion="standard"` and the stacked long-action layout always use it
+- `k3-snackbar` now defaults to `mode="expressive"`: an icon button rises from the screen edge, its icon scales in, then it stretches from the center into a full-radius pill (Material 3 Expressive springs as exact CSS `linear()`); it closes back into the circle and leaves through the edge. `mode="standard"` keeps the M3 bar (slides in at full width); `data-k3-motion="standard"` and the stacked long-action layout always use it
 - Wide windows (≥ 600 dp) hug the content (measured before the stretch, max 600 dp); compact windows stay full width
 - Built-in icons render as SVG (`SNACKBAR_ICONS`) — pixel centered on iOS / WebKit; other names keep the ligature font
 - Close button glyph is now an SVG; every shape is full radius (stacked long action: extra-large corners)

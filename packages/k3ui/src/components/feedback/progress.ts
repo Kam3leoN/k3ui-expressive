@@ -95,9 +95,9 @@ export class K3Progress extends K3Element {
   @property({ reflect: true }) shape: ProgressShape = 'flat';
   /** Alias — sets 'shape="wavy"' when true. */
   @property({ type: Boolean, reflect: true }) wavy = false;
-  /** Wavelength in dp (0 = M3E default: 40 linear · 15 circular). */
+  /** Wavelength in dp (0 = Material 3 Expressive default: 40 linear · 15 circular). */
   @property({ type: Number, attribute: 'wave-length' }) waveLength = 0;
-  /** Peak amplitude in dp (0 = M3E default: 3 linear · 1.6 circular). */
+  /** Peak amplitude in dp (0 = Material 3 Expressive default: 3 linear · 1.6 circular). */
   @property({ type: Number, attribute: 'wave-height' }) waveHeight = 0;
   /** Wave travel speed in dp/s (0 = still). Default ~33 when wavy. */
   @property({ type: Number, attribute: 'wave-speed' }) waveSpeed = DEFAULT_WAVE_SPEED_DP;

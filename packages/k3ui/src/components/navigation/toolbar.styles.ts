@@ -2,7 +2,7 @@ import { css, type CSSResultGroup } from 'lit';
 import { enterScaleY } from '../../motion/enter.js';
 
 /**
- * M3E Toolbar styles — docked / floating · standard / vibrant · H/V.
+ * Material 3 Expressive Toolbar styles — docked / floating · standard / vibrant · H/V.
  *
  * Tokens live as host CSS vars so layout variants can override gaps/pads.
  * Expand panel ('slot=expand') uses the same scaleY enter as menus.

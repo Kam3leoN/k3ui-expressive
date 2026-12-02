@@ -22,6 +22,7 @@ for (const [tag, ctor] of [
   ['k3-button-group', K3ButtonGroup],
   ['k3-icon-button', K3IconButton],
   ['k3-text-field', K3TextField],
+  ['k3-counter', K3Counter],
   ['k3-checkbox', K3Checkbox],
   ['k3-chip', K3Chip],
   ['k3-switch', K3Switch],

@@ -67,8 +67,11 @@ describe('fab-menu specs', () => {
     const text = String((fabMenuItemStyles as { cssText?: string }).cssText ?? fabMenuItemStyles);
     expect(text).toContain('k3-fab-menu-item-in-spatial-fluid');
     expect(text).toContain('k3-fab-menu-item-out-spatial-fluid');
-    expect(text).toContain("data-k3-motion='fluid'");
+    /* Fluid picks alternate keyframes via CSS var remap (not :host-context) */
+    expect(text).toContain('--k3-fab-menu-item-in-spatial');
+    expect(text).toContain('--k3-fab-menu-item-out-spatial');
     expect(text).toContain('scale(0.001, 1.12)');
+    expect(text).toContain('scale(0.72, 1.06)');
   });
 
   it('maps trailing edge for LTR / RTL', () => {

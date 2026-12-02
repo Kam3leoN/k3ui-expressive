@@ -4,7 +4,7 @@
  *
  *   GET /__k3-lighthouse/ping                    → { ok, mode }
  *   GET /__k3-lighthouse/run?form=mobile&path=/  → LighthouseSummary
- *   GET /__k3-lighthouse/report/<form>.html      → last full HTML report
+ *   GET /__k3-lighthouse/report/<form> .html      → last full HTML report
  *
  * Only answers loopback clients with a localhost Host header (the dev server
  * listens on every interface) and only audits pages of this server.

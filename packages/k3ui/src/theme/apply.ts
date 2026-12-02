@@ -35,7 +35,7 @@ export const AUTO_LIGHT_START_H = 7;
 export const AUTO_LIGHT_END_H = 18;
 
 /**
- * MCU scheme variants (Material Theme Builder / m3e).
+ * MCU scheme variants (Material Theme Builder).
  * Rainbow & Fruit Salad ship in MCU files but are omitted from the 0.2.7 barrel —
  * rebuilt locally from the same recipes.
  * 'cmf' = Color Match Formula (MCU Spec 2026, dual-seed).
@@ -92,7 +92,7 @@ export interface ThemeOptions {
    * Dark only: ignored while the resolved mode is light. Default 'false'.
    */
   amoled?: boolean;
-  /** Stronger focus ring tokens (m3e `strong-focus`). */
+  /** Stronger focus ring tokens (`strong-focus`). */
   strongFocus?: boolean;
   /** Root `density` attribute + compact touch-target tokens when compact. */
   density?: ThemeDensity;

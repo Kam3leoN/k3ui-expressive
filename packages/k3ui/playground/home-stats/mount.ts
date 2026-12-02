@@ -4,6 +4,7 @@
  */
 import { catalog as k3uiCatalog } from '../../src/registry/catalog.js';
 import { registry } from '../../src/registry/register.js';
+import { VERSION } from '../../src/version.js';
 import {
   MATERIAL_SHAPE_SVG,
   type MaterialShapeName,
@@ -37,7 +38,7 @@ function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
-/** Stack lines — keep "No ads" / "No ADS" together. */
+/** Stack lines — keep "No ads" / "No ADS" / "Open Source(s)" together. */
 function stackLines(value: string): string[] {
   const parts = value.trim().split(/\s+/);
   const lines: string[] = [];
@@ -45,6 +46,11 @@ function stackLines(value: string): string[] {
     const cur = parts[i]!;
     const next = parts[i + 1];
     if (/^no$/i.test(cur) && next && /^(ads|ad)$/i.test(next)) {
+      lines.push(`${cur} ${next}`);
+      i++;
+      continue;
+    }
+    if (/^open$/i.test(cur) && next && /^sources?$/i.test(next)) {
       lines.push(`${cur} ${next}`);
       i++;
       continue;
@@ -63,7 +69,10 @@ function stackLineHtml(line: string): string {
   return `<span class="home-stat__line">${escapeHtml(line)}</span>`;
 }
 
-export async function resolveHomeStatCounts(): Promise<{ k3ui: number; k3ux: number }> {
+export async function resolveHomeStatCounts(): Promise<{
+  k3ui: number;
+  k3ux: number;
+}> {
   const k3ui = k3uiCatalog.length;
   try {
     /* Empty module without ../k3ux (k3uxOptional) → no catalog → 0. */
@@ -74,7 +83,10 @@ export async function resolveHomeStatCounts(): Promise<{ k3ui: number; k3ux: num
   }
 }
 
-export function buildHomeStatDefs(counts: { k3ui: number; k3ux: number }): HomeStatDef[] {
+export function buildHomeStatDefs(counts: {
+  k3ui: number;
+  k3ux: number;
+}): HomeStatDef[] {
   return [
     {
       id: 'k3ui',
@@ -93,20 +105,20 @@ export function buildHomeStatDefs(counts: { k3ui: number; k3ux: number }): HomeS
       labelKey: 'playground.home.stats.k3ux',
     },
     {
-      id: 'oss',
+      id: 'free',
       shape: 'Pill',
       tone: 'secondary',
-      value: t('playground.home.stats.openSource'),
-      valueClass: 'home-stat__value--text',
-      labelKey: 'playground.home.stats.openSourceLabel',
-    },
-    {
-      id: 'free',
-      shape: 'SoftBurst',
-      tone: 'container',
       value: t('playground.home.stats.free'),
       valueClass: 'home-stat__value--stack',
       labelKey: 'playground.home.stats.freeLabel',
+    },
+    {
+      id: 'version',
+      shape: 'SoftBurst',
+      tone: 'container',
+      value: VERSION,
+      valueClass: 'home-stat__value--text',
+      labelKey: 'playground.home.stats.version',
     },
   ];
 }
@@ -275,23 +287,17 @@ export async function mountHomeStats(): Promise<void> {
 export function syncHomeStatsI18n(): void {
   const host = document.getElementById('home-stats');
   if (!host?.classList.contains('home-stats--ready')) return;
+  const countAttr = (id: string): number =>
+    Number(
+      host.querySelector(`[data-stat="${id}"] [data-home-stat-count]`)?.getAttribute(
+        'data-home-stat-count',
+      ),
+    ) ||
+    Number(host.querySelector(`[data-stat="${id}"] .home-stat__value`)?.textContent?.trim()) ||
+    0;
   const counts = {
-    k3ui:
-      Number(
-        host.querySelector('[data-stat="k3ui"] [data-home-stat-count]')?.getAttribute(
-          'data-home-stat-count',
-        ),
-      ) ||
-      Number(host.querySelector('[data-stat="k3ui"] .home-stat__value')?.textContent?.trim()) ||
-      k3uiCatalog.length,
-    k3ux:
-      Number(
-        host.querySelector('[data-stat="k3ux"] [data-home-stat-count]')?.getAttribute(
-          'data-home-stat-count',
-        ),
-      ) ||
-      Number(host.querySelector('[data-stat="k3ux"] .home-stat__value')?.textContent?.trim()) ||
-      0,
+    k3ui: countAttr('k3ui') || k3uiCatalog.length,
+    k3ux: countAttr('k3ux'),
   };
   const defs = buildHomeStatDefs(counts);
   const set = host.querySelector('k3-card-set') as (HTMLElement & { label?: string }) | null;

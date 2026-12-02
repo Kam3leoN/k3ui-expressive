@@ -443,7 +443,7 @@ export const navRailStyles: CSSResultGroup = css`
     flex-shrink: 0;
   }
 
-  /* Leading destinations — M3E itemSpacing 4dp */
+  /* Leading destinations — Material 3 Expressive itemSpacing 4dp */
   .destinations {
     display: flex;
     flex-direction: column;

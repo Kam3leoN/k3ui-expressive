@@ -3,7 +3,7 @@ import { init } from '../../src/index.js';
 import type { K3Tree } from '../../src/components/containment/tree.js';
 import type { K3TreeItem } from '../../src/components/containment/tree-item.js';
 
-describe('k3-tree (M3E parity)', () => {
+describe('k3-tree (Material 3 Expressive parity)', () => {
   afterEach(() => {
     document.body.replaceChildren();
   });
@@ -63,7 +63,7 @@ describe('k3-tree (M3E parity)', () => {
     expect(getComputedStyle(branchToggle).display).not.toBe('none');
   });
 
-  it('open / multi / cascade attributes match M3E', async () => {
+  it('open / multi / cascade attributes match Material 3 Expressive', async () => {
     const el = await mount(
       `
       <k3-tree-item label="Fruits">
@@ -141,7 +141,7 @@ describe('k3-tree (M3E parity)', () => {
     expect(getComputedStyle(root.shadowRoot!.querySelector('.group')!).display).not.toBe('none');
   });
 
-  it('selected chrome uses secondary-container token (M3E)', async () => {
+  it('selected chrome uses secondary-container token ', async () => {
     window.K3UI_MANUAL = true;
     await init({ components: ['k3-tree-item'], theme: { mode: 'light' } });
     const { K3TreeItem: Item } = await import('../../src/components/containment/tree-item.js');

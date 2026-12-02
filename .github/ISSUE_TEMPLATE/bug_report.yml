@@ -25,7 +25,7 @@ body:
     attributes:
       label: Version
       description: npm version or git commit SHA
-      placeholder: k3ui 1.2.7
+      placeholder: k3ui 1.2.8
     validations:
       required: true
 

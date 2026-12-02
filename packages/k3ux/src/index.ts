@@ -70,6 +70,16 @@ export {
   type VoiceRingTheme,
 } from './components/animation/voice-ring.js';
 export {
+  K3OrbFace,
+  OrbFaceSpecs,
+  ORB_FACE_POSES,
+  createOrbFaceTurn,
+  type OrbFaceEyeShape,
+  type OrbFaceOutcome,
+  type OrbFacePose,
+  type OrbFaceTurnHandle,
+} from './components/animation/orb-face.js';
+export {
   K3TextBounce,
   TextBounceSpecs,
 } from './components/animation/text-bounce.js';
@@ -113,6 +123,42 @@ export {
   LenticularCardSpecs,
   type LenticularAxis,
 } from './components/animation/cards/lenticular-card.js';
+export {
+  K3PriceFlow,
+  PriceFlowSpecs,
+  formatPriceFlowValue,
+  resolvePriceFlowDigits,
+} from './components/animation/price-flow.js';
+export {
+  K3PhotoStack,
+  PhotoStackSpecs,
+  parsePhotoStackPhotos,
+  type PhotoStackPhoto,
+} from './components/animation/cards/photo-stack.js';
+export {
+  K3SwipeDeck,
+  SwipeDeckSpecs,
+  parseSwipeDeckItems,
+  parseSwipeDeckLabels,
+  resolveRotationFactor,
+  resolveStackOffset,
+  resolveStackSize,
+  resolveSwipeThreshold,
+  type SwipeDeckItem,
+  type SwipeDeckLabels,
+  type SwipeDirection,
+} from './components/animation/cards/swipe-deck.js';
+export {
+  K3NumberAnimation,
+  NumberAnimationSpecs,
+  easeOutCubic,
+  parseNumberAvatars,
+  parseNumberPayload,
+  resolveMaxAvatars,
+  resolveNumberDuration,
+  type NumberAnimationAvatar,
+  type NumberAnimationPayload,
+} from './components/animation/number-animation.js';
 
 export {
   getSoundFx,
@@ -180,6 +226,13 @@ export {
 } from './components/media/qr-code.payload.js';
 export type { K3QrCode } from './components/media/qr-code.js';
 export {
+  K3MusicToggle,
+  MusicToggleSpecs,
+  clampMusicProgress,
+  resolveMusicToggleBars,
+  resolveMusicToggleSize,
+} from './components/media/music-toggle.js';
+export {
   K3Chart,
   ChartSpecs,
   type K3ChartType,
@@ -212,6 +265,17 @@ export {
   type IsoFilterLayout,
 } from './components/containment/iso-filter.js';
 export {
+  K3SwapPanel,
+  SwapPanelSpecs,
+  isSwapIconUrl,
+  parseSwapQuote,
+  parseSwapToken,
+  resolveSwapStatus,
+  type SwapQuote,
+  type SwapStatus,
+  type SwapToken,
+} from './components/containment/swap-panel.js';
+export {
   K3Countdown,
   CountdownSpecs,
   formatCountdownTime,
@@ -238,6 +302,21 @@ export {
   K3Signature,
   SignatureSpecs,
 } from './components/inputs/signature.js';
+export {
+  K3EmojiReaction,
+  EmojiReactionSpecs,
+  EmojiReactionChipDp,
+  parseEmojiReactions,
+  parsePickerEmojis,
+  resolveBurstCount,
+  resolveEmojiReactionSize,
+  type EmojiReactionItem,
+  type EmojiReactionSize,
+} from './components/inputs/emoji-reaction.js';
+export {
+  K3PowerOffSlide,
+  PowerOffSlideSpecs,
+} from './components/inputs/power-off-slide.js';
 export {
   K3WheelPicker,
   WheelPickerSpecs,

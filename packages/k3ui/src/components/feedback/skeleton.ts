@@ -8,13 +8,13 @@ import { skeletonStyles } from './skeleton.styles.js';
 import { inferSkeletonShapeFromRadius } from './skeleton-shape.js';
 
 /**
- * Skeleton animation — M3E parity.
- * @see https://matraic.github.io/m3e/#/components/skeleton.html
+ * Skeleton animation — Material 3 Expressive parity.
+ * @see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/skeleton.html
  */
 export type SkeletonAnimation = 'pulse' | 'wave' | 'none';
 
 /**
- * Skeleton shape — M3E parity.
+ * Skeleton shape — Material 3 Expressive parity.
  * - 'auto' → rounded (or first slotted child’s border-radius when present)
  * - 'circular' · 'rounded' · 'square'
  */
@@ -23,7 +23,7 @@ export type SkeletonShape = 'circular' | 'rounded' | 'square' | 'auto';
 /**
  * Material 3 skeleton — loading placeholder that preserves layout.
  *
- * Mirrors ['m3e-skeleton'](https://github.com/matraic/m3e/tree/main/packages/web/src/skeleton):
+ * Mirrors ['Material 3'](https://github.com/Material 3 Expressive/Material 3 Expressive/tree/main/packages/web/src/skeleton):
  * 'animation' · 'shape' · 'loaded' + default slot for content to mimic.
  *
  * Standalone bone (no slot):
@@ -42,7 +42,7 @@ export type SkeletonShape = 'circular' | 'rounded' | 'square' | 'auto';
 export class K3Skeleton extends K3Element {
   static override styles = [hostReset, skeletonStyles];
 
-  /** pulse · wave (default) · none — M3E */
+  /** pulse · wave (default) · none — Material 3 Expressive */
   @property({ reflect: true }) animation: SkeletonAnimation = 'wave';
   /** circular · rounded · square · auto (default) */
   @property({ reflect: true }) shape: SkeletonShape = 'auto';

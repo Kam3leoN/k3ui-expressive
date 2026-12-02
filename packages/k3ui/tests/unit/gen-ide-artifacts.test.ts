@@ -19,7 +19,7 @@ describe('gen:ide outputs', () => {
   });
 
   it('global-tags.d.ts declares HTMLElementTagNameMap entries', () => {
-    const dts = readFileSync(resolve(pkgRoot, 'src/global-tags.d.ts'), 'utf8');
+    const dts = readFileSync(resolve(pkgRoot, 'ide/global-tags.d.ts'), 'utf8');
     expect(dts).toContain('interface HTMLElementTagNameMap');
     expect(dts).toContain("'k3-button'");
   });

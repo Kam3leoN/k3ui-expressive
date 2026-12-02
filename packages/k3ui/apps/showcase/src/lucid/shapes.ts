@@ -34,7 +34,7 @@ export function shapePath(r: readonly number[], size: number, rot = 0): string {
 }
 
 /**
- * One filled shape in an <svg viewBox="0 0 100 100"><path/></svg>. `morphTo`
+ * One filled shape in an <svg viewBox="0 0 100 100"><path/></svg> . `morphTo`
  * travels on a spring, so the outline overshoots a little and settles, the
  * way Compose's Morph does with the default spatial spring.
  */

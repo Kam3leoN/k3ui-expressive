@@ -1,4 +1,4 @@
-/** Gesture lifecycle phase — mirrors M3E. */
+/** Gesture lifecycle phase — mirrors Material 3 Expressive. */
 export type GesturePhase = 'start' | 'update' | 'end' | 'cancel';
 
 /** Base semantic detail for every recognizer. */

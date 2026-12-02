@@ -7,7 +7,7 @@
  *   npm run build:pack -- select,dialog --name shop --out dist/packs
  *   npm run build:pack -- --list
  *
- * Output: <out>/<name>.js (+ .map) and <name>.json (what the pack holds).
+ * Output: <out>/<name> .js (+ .map) and <name> .json (what the pack holds).
  * Use it in place of dist/k3ui.js — CSS is densified + injected (shared
  * `pack-minify.mjs`, same as the playground builder).
  */

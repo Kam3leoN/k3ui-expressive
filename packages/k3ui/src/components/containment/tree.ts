@@ -11,8 +11,8 @@ if (!customElements.get('k3-tree-item')) {
 }
 
 /**
- * Hierarchical tree — API aligned with M3E 'm3e-tree'
- * (@see https://matraic.github.io/m3e/#/components/tree.html).
+ * Hierarchical tree — API aligned with Material 3 Expressive 'Material 3'
+ * (@see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/tree.html).
  *
  * - 'multi' — multi-select (+ checkboxes on items)
  * - 'cascade' — with 'multi', selection propagates to descendants / ancestors
@@ -59,7 +59,7 @@ export class K3Tree extends K3Element {
   private readonly onFocusIn = () => this.syncFocusVisual();
   private readonly onFocusOut = () => this.syncFocusVisual();
 
-  /** Selected items (M3E 'selected'). */
+  /** Selected items (Material 3 Expressive 'selected'). */
   get selected(): readonly K3TreeItem[] {
     return [...this.selectedSet];
   }
@@ -182,7 +182,7 @@ export class K3Tree extends K3Element {
   private refreshItems(): void {
     this.itemsCache = [...this.querySelectorAll('k3-tree-item')] as K3TreeItem[];
     this.selectedSet = new Set(this.itemsCache.filter((i) => i.selected));
-    /* M3E: show toggle column for every row when any node is expandable */
+    /* Material 3 Expressive: show toggle column for every row when any node is expandable */
     const anyExpandable = this.itemsCache.some((i) => i.hasChildItems);
     this.style.setProperty(
       '--k3-tree-toggle-display',

@@ -28,7 +28,7 @@ export { ToolbarSpecs } from './toolbar.specs.js';
  * Slots are flexible: icon buttons, buttons, text fields, dividers.
  * Pair a FAB via 'slot="fab"' (8dp gap · FAB 56dp · toolbar 64dp).
  *
- * M3E: prefer this over the legacy bottom app bar. Do **not** show a
+ * Material 3 Expressive: prefer this over the legacy bottom app bar. Do **not** show a
  * toolbar together with a navigation bar.
  *
  * ```html

@@ -21,8 +21,8 @@ function parseDetents(raw: string | string[] | null | undefined): number[] {
 }
 
 /**
- * Dual-view layout with a movable drag handle — API aligned with M3E 'm3e-split-pane'
- * (@see https://matraic.github.io/m3e/#/components/split-pane.html).
+ * Dual-view layout with a movable drag handle — API aligned with Material 3 Expressive 'Material 3'
+ * (@see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/split-pane.html).
  *
  * ```html
  * <k3-split-pane value="50">
@@ -156,7 +156,7 @@ export class K3SplitPane extends K3Element {
   private slotVisible(name: 'start' | 'end'): boolean {
     const els = [...this.querySelectorAll(`[slot="${name}"]`)];
     if (!els.length && name === 'start') {
-      /* also accept unslotted? M3E requires named slots */
+      /* also accept unslotted? Material 3 Expressive requires named slots */
     }
     return els.length > 0 && !els.every((el) => el.hasAttribute('hidden'));
   }

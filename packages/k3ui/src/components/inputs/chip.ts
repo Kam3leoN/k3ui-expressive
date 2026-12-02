@@ -38,7 +38,7 @@ const CHIP_STATUS_TONES = new Set<string>([
 ]);
 
 /**
- * M3 / M3E Chip — assist · filter · input · suggestion · status.
+ * Material 3 Expressive Chip — assist · filter · input · suggestion · status.
  *
  * Container is a 'div' (not '<button>') so remove / trailing stay valid nested controls.
  *

@@ -1,7 +1,7 @@
 /**
- * Alert — M3E Callout–inspired supporting container for contextual info.
+ * Alert — Material 3 Expressive Callout–inspired supporting container for contextual info.
  *
- * @see https://matraic.github.io/m3e/#/components/callout.html
+ * @see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/callout.html
  */
 
 export type AlertVariant =

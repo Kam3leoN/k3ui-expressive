@@ -83,7 +83,7 @@ if (!customElements.get('k3-button')) {
  * 'mode' = initial surface; runtime dial↔keyboard is 'uiMode' (not reset by format).
  *
  * @see https://m3.material.io/components/time-pickers
- * @see https://matraic.github.io/m3e/#/components/timepicker.html
+ * @see https://m3.material.io/
  *
  * @fires k3-input — draft changes
  * @fires k3-change — confirmed with OK

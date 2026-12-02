@@ -67,6 +67,11 @@ import {
   iconForComponent,
 } from './nav-destinations.js';
 import { mountMaterialSymbols } from './material-symbols.js';
+import {
+  activateA11yShowcase,
+  restoreA11yShowcase,
+  wireA11yShowcase,
+} from './a11y-showcase.js';
 import { docStore, DocKeys } from './doc-store.js';
 import { ariaTabs, installTabKeyboard, selectTab } from './aria-tabs.js';
 import {
@@ -2081,7 +2086,7 @@ function fillNavMenu(destId?: string | null): {
 }
 
 /**
- * Secondary destinations in an M3E menu (rail / tablet+):
+ * Secondary destinations in an Material 3 Expressive menu (rail / tablet+):
  * - Démarrage → Quick Start · Pack · Showcase · Material Symbols · Sponsors
  * - Components → Overview · then parent categories with child pages as submenu
  * - Utilities → flat list; Keyboard expands to Basics / Media
@@ -2213,6 +2218,9 @@ const K3UX_PAGES = new Set([
   'firework',
   'sparkle-mouse',
   'voice-ring',
+  'orb-face',
+  'price-flow',
+  'number-animation',
   'text-bounce',
   'text-scramble',
   'icons-burst',
@@ -2221,15 +2229,22 @@ const K3UX_PAGES = new Set([
   'card-holo',
   'card-lenticular',
   'card-scratch',
+  'swipe-deck',
+  'photo-stack',
+  'swap-panel',
   'countdown',
   'marquee',
   'sound-fx',
   'audio-player',
+  'music-toggle',
   'qr-code',
   'charts-bar',
   'charts-line',
   'charts-other',
   'rating',
+  'thumbs',
+  'emoji-reaction',
+  'power-off-slide',
   'signature',
   'wheel-picker',
   'masonry',
@@ -2474,6 +2489,20 @@ function wireShellGithubMenu(): void {
   });
 }
 
+/** Doc assistant (local free by default) — floating orb + side sheet. */
+function wireDocAssistant(): void {
+  void import('./assistant/ui.js').then(({ mountAssistantUi }) => {
+    mountAssistantUi({
+      t: (key, fallback) => {
+        const v = t(key);
+        return v === key && fallback ? fallback : v;
+      },
+      ensureK3ux,
+      registerTags: registerPresentK3Tags,
+    });
+  });
+}
+
 /**
  * Warm every component once the visitor shows intent (first pointer, key or
  * scroll), on idle time and never with Save-Data — instead of downloading and
@@ -2553,6 +2582,8 @@ function showPage(id: string): void {
   const resolvedId = articleId === 'home' || !found ? 'home' : articleId;
   /* Live banner demo — destroy when leaving the Banner doc page. */
   if (resolvedId !== 'banner') void destroyPlaygroundLiveBanner();
+  /* A11y showcase — restore document reduce-motion + release local theme target. */
+  if (resolvedId !== 'a11y') restoreA11yShowcase();
   /* Demo snow only on Snow page; shell snow is suppressed there (settings switch ignored). */
   if (resolvedId !== 'snow') pauseDemoSnow();
   void applyShellSnow(resolvedId);
@@ -4019,6 +4050,7 @@ async function boot(): Promise<void> {
     applyPlaygroundI18n();
     document.addEventListener('k3-locale-change', () => applyPlaygroundI18n());
     wireShellGithubMenu();
+    wireDocAssistant();
     /* Shell + home are interactive — now the deferred doc pages (short tasks). */
     await yieldToMain();
     /* Defined before the pages arrive: their dialogs / tooltips / switches upgrade
@@ -4131,6 +4163,11 @@ async function boot(): Promise<void> {
       if (articleId === 'firework') wireFireworkDemo();
       if (articleId === 'sparkle-mouse') wireSparkleMouseDemo();
       if (articleId === 'voice-ring') wireVoiceRingDemo();
+      if (articleId === 'orb-face') wireOrbFaceDemo();
+      if (articleId === 'price-flow') wirePriceFlowDemo();
+      if (articleId === 'swipe-deck') wireSwipeDeckDemo();
+      if (articleId === 'swap-panel') wireSwapPanelDemo();
+      if (articleId === 'emoji-reaction') wireEmojiReactionDemo();
       if (articleId === 'command-palette') wireCommandPaletteDemo();
       if (articleId === 'index-list') wireIndexListDemo();
       if (articleId === 'card-holo') {
@@ -4147,6 +4184,10 @@ async function boot(): Promise<void> {
       }
       if (articleId === 'iso-filter') await wireIsoFilterDemo();
       if (articleId === 'masonry') await wireMasonryDemo();
+      if (articleId === 'a11y') {
+        wireA11yShowcase();
+        activateA11yShowcase();
+      }
     };
 
     const initialPage = currentPageId();
@@ -4478,6 +4519,20 @@ async function boot(): Promise<void> {
     };
     document.getElementById('rail-fab')?.addEventListener('k3-click', goHome);
     document.getElementById('shell-home-fab')?.addEventListener('k3-click', goHome);
+
+    /* Ctrl/Cmd+Shift+A → doc assistant */
+    bindChords(
+      document,
+      {
+        'control+shift+a': () => {
+          document.getElementById('shell-assistant-trigger')?.click();
+        },
+        'meta+shift+a': () => {
+          document.getElementById('shell-assistant-trigger')?.click();
+        },
+      },
+      { ignoreFields: true, preventDefault: true },
+    );
 
     /* Secondary menu leaf items → navigate then close (ignore category parents) */
     document.getElementById('shell-nav-menu')?.addEventListener('k3-select', (e) => {
@@ -5238,6 +5293,8 @@ function wireDemoPages(): void {
   wireColorLab();
   wireButtonPillDemos();
   wireMeetToolbarDemo();
+  wireDrawerLayoutDemo();
+  wireA11yShowcase();
   wireArrowPadGridDemos();
   wireDatePickerDemo();
 
@@ -6735,6 +6792,221 @@ function wireVoiceRingDemo(): void {
   })();
 }
 
+type OrbFaceHost = HTMLElement & {
+  pose?: string;
+  size?: number;
+  gaze?: boolean;
+  playTurn?: (outcome?: string) => void;
+  stopTurn?: () => void;
+  updateComplete?: Promise<unknown>;
+};
+
+/** Price flow playground — +/- buttons adjust demo value. */
+function wirePriceFlowDemo(): void {
+  const page = document.getElementById('page-price-flow');
+  if (!page || page.dataset.priceFlowWired) return;
+  page.dataset.priceFlowWired = '1';
+
+  const host = () =>
+    document.getElementById('demo-price-flow') as (HTMLElement & { value?: number }) | null;
+
+  page.addEventListener('k3-click', ((e: Event) => {
+    const path = e.composedPath() as EventTarget[];
+    const btn = path.find(
+      (n): n is HTMLElement => n instanceof HTMLElement && n.hasAttribute('data-price-delta'),
+    );
+    if (!btn) return;
+    const el = host();
+    if (!el) return;
+    const delta = Number(btn.getAttribute('data-price-delta') || 0);
+    if (!Number.isFinite(delta)) return;
+    const next = Math.max(0, Math.floor(Number(el.value ?? 0) + delta));
+    el.value = next;
+  }) as EventListener);
+}
+
+/** Swipe deck playground — optional reset. */
+function wireSwipeDeckDemo(): void {
+  const page = document.getElementById('page-swipe-deck');
+  if (!page || page.dataset.swipeDeckWired) return;
+  page.dataset.swipeDeckWired = '1';
+
+  const deck = () =>
+    document.getElementById('demo-swipe-deck') as
+      | (HTMLElement & { reset?: () => void })
+      | null;
+
+  page.querySelector('#demo-swipe-deck-reset')?.addEventListener('k3-click', () => {
+    deck()?.reset?.();
+  });
+}
+
+/** Swap panel playground — lightly sync amount / quote / flip. */
+function wireSwapPanelDemo(): void {
+  const page = document.getElementById('page-swap-panel');
+  if (!page || page.dataset.swapPanelWired) return;
+  page.dataset.swapPanelWired = '1';
+
+  type SwapHost = HTMLElement & {
+    amount?: string;
+    from?: unknown;
+    to?: unknown;
+    quote?: unknown;
+    status?: string;
+  };
+
+  const panel = () => document.getElementById('demo-swap-panel') as SwapHost | null;
+
+  const refreshQuote = (amountStr: string, fromSym: string, toSym: string): void => {
+    const el = panel();
+    if (!el) return;
+    const amt = Number(amountStr);
+    const rate = fromSym === 'ETH' ? 3640.8 : 1 / 3640.8;
+    const safe = Number.isFinite(amt) ? Math.max(0, amt) : 0;
+    const output = (safe * rate).toFixed(fromSym === 'ETH' ? 1 : 6);
+    el.quote = {
+      output,
+      rate: `1 ${fromSym} = ${rate.toFixed(fromSym === 'ETH' ? 1 : 6)} ${toSym}`,
+      fee: '0.30%',
+    };
+  };
+
+  const tokenSym = (raw: unknown): string => {
+    if (raw && typeof raw === 'object' && 'symbol' in raw) {
+      return String((raw as { symbol: string }).symbol || '');
+    }
+    if (typeof raw === 'string' && raw.trim()) {
+      try {
+        const parsed = JSON.parse(raw) as { symbol?: string };
+        return String(parsed.symbol || '');
+      } catch {
+        return '';
+      }
+    }
+    return '';
+  };
+
+  page.addEventListener('k3-amount-change', ((e: Event) => {
+    const el = panel();
+    if (!el) return;
+    const amount = String((e as CustomEvent).detail?.amount ?? '');
+    el.amount = amount;
+    refreshQuote(amount, tokenSym(el.from) || 'ETH', tokenSym(el.to) || 'USDC');
+  }) as EventListener);
+
+  page.addEventListener('k3-flip', (() => {
+    const el = panel();
+    if (!el) return;
+    const prevFrom = el.from;
+    const prevTo = el.to;
+    el.from = prevTo;
+    el.to = prevFrom;
+    refreshQuote(String(el.amount ?? ''), tokenSym(el.from) || 'USDC', tokenSym(el.to) || 'ETH');
+  }) as EventListener);
+
+  page.addEventListener('k3-submit', (() => {
+    const el = panel();
+    if (!el) return;
+    el.status = 'submitting';
+    window.setTimeout(() => {
+      if (el.isConnected) el.status = 'ready';
+    }, 900);
+  }) as EventListener);
+}
+
+/** Emoji reaction playground — keep reactions attribute in sync. */
+function wireEmojiReactionDemo(): void {
+  const page = document.getElementById('page-emoji-reaction');
+  if (!page || page.dataset.emojiReactionWired) return;
+  page.dataset.emojiReactionWired = '1';
+
+  const host = () =>
+    document.getElementById('demo-emoji-reaction') as
+      | (HTMLElement & { reactions?: unknown })
+      | null;
+
+  page.addEventListener('k3-react', (() => {
+    const el = host();
+    if (!el) return;
+    const raw = el.reactions;
+    const json = typeof raw === 'string' ? raw : JSON.stringify(raw ?? []);
+    el.setAttribute('reactions', json);
+  }) as EventListener);
+}
+
+/** Orb face playground — pose buttons + scripted turn. */
+function wireOrbFaceDemo(): void {
+  const page = document.getElementById('page-orb-face');
+  if (!page || page.dataset.orbFaceWired) return;
+  page.dataset.orbFaceWired = '1';
+
+  const face = () =>
+    document.getElementById('demo-orb-face') as OrbFaceHost | null;
+
+  const syncLabel = (pose: string): void => {
+    const host = face();
+    if (!host) return;
+    host.setAttribute(
+      'aria-label',
+      t('doc.orb-face.ariaState', { pose }),
+    );
+  };
+
+  const markPose = (pose: string): void => {
+    page.querySelectorAll<HTMLElement>('[data-orb-pose]').forEach((el) => {
+      (el as HTMLElement & { variant?: string }).variant =
+        el.getAttribute('data-orb-pose') === pose ? 'filled' : 'tonal';
+    });
+  };
+
+  page.addEventListener('k3-click', ((e: Event) => {
+    const path = e.composedPath() as EventTarget[];
+    const btn = path.find(
+      (n): n is HTMLElement =>
+        n instanceof HTMLElement &&
+        (n.hasAttribute('data-orb-pose') || n.hasAttribute('data-orb-action')),
+    );
+    if (!btn) return;
+    const host = face();
+    if (!host) return;
+
+    const action = btn.getAttribute('data-orb-action');
+    if (action === 'turn') {
+      host.playTurn?.('done');
+      return;
+    }
+    if (action === 'stop') {
+      host.stopTurn?.();
+      markPose('idle');
+      syncLabel('idle');
+      return;
+    }
+
+    const pose = btn.getAttribute('data-orb-pose');
+    if (pose) {
+      host.stopTurn?.();
+      host.pose = pose;
+      markPose(pose);
+      syncLabel(pose);
+    }
+  }) as EventListener);
+
+  face()?.addEventListener('k3-orb-face-pose', ((e: Event) => {
+    const pose = String((e as CustomEvent).detail?.pose ?? 'idle');
+    markPose(pose);
+    syncLabel(pose);
+  }) as EventListener);
+
+  void (async () => {
+    const host = face();
+    if (!host) return;
+    await customElements.whenDefined('k3-orb-face');
+    await host.updateComplete;
+    syncLabel(host.pose ?? 'idle');
+    markPose(host.pose ?? 'idle');
+  })();
+}
+
 /** Practical contact directory — dense A–Z (K3ui v1 symbols + annuaire usable). */
 const INDEX_LIST_DEMO_CONTACTS = [
   '#Support K3UI',
@@ -7379,6 +7651,26 @@ function wireMeetToolbarDemo(): void {
     toolbar.expanded = open;
     toolbar.toggleAttribute('expanded', open);
   });
+}
+
+function wireDrawerLayoutDemo(): void {
+  const layout = document.getElementById('demo-drawer-layout') as
+    | (HTMLElement & {
+        mode: string;
+        toggleStart: () => void;
+      })
+    | null;
+  const modes = document.getElementById('demo-drawer-mode');
+  const menu = document.getElementById('demo-drawer-menu');
+  if (!layout || !modes || modes.dataset.drawerWired) return;
+  modes.dataset.drawerWired = '1';
+
+  modes.addEventListener('k3-change', (e) => {
+    const values = (e as CustomEvent<{ values?: string[] }>).detail?.values ?? [];
+    const next = values[0];
+    if (next) layout.mode = next;
+  });
+  menu?.addEventListener('k3-click', () => layout.toggleStart());
 }
 
 void boot();

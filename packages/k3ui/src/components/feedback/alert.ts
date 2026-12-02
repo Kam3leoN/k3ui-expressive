@@ -27,7 +27,7 @@ export {
 /**
  * Alert — supporting container for contextual / supplemental information.
  *
- * Inspired by M3E {@link https://matraic.github.io/m3e/#/components/callout.html | Callout}:
+ * Inspired by Material 3 Expressive {@link https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/callout.html | Callout}:
  * leading accent bar, icon + label header, body content, rounded/square shapes,
  * and appearance variants. Extra semantic tones (success · warning · info · note)
  * and optional dismiss for alert use-cases.
@@ -46,7 +46,7 @@ export class K3Alert extends K3Element {
 
   /**
    * Appearance variant.
-   * M3E callout roles + semantic alert tones.
+   * Material 3 Expressive callout roles + semantic alert tones.
    * @default secondary
    */
   @property({ reflect: true }) variant: AlertVariant = AlertSpecs.defaultVariant;

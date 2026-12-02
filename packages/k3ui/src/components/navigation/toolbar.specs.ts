@@ -4,7 +4,7 @@
  * @see https://m3.material.io/components/toolbars/overview
  * @see https://m3.material.io/components/toolbars/specs
  *
- * Bottom app bar is **not recommended** in M3E — use 'variant="docked"'.
+ * Bottom app bar is **not recommended** in use 'variant="docked"'.
  * Do not show a toolbar at the same time as a navigation bar.
  */
 

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-30T19:40:41.741Z",
-  "count": 112,
+  "generatedAt": "2026-12-01T14:27:40.933Z",
+  "count": 118,
   "components": [
     {
       "tag": "k3-accordion",
@@ -29,7 +29,7 @@
     {
       "tag": "k3-alert",
       "className": "K3Alert",
-      "description": "Alert — supporting container for contextual / supplemental information.\r\n\r\nInspired by M3E https://matraic.github.io/m3e/#/components/callout.html | Callout:\r\nleading accent bar, icon + label header, body content, rounded/square shapes,\r\nand appearance variants. Extra semantic tones (success · warning · info · note)\r\nand optional dismiss for alert use-cases.",
+      "description": "Alert — supporting container for contextual / supplemental information.\r\n\r\nInspired by Material 3 Expressive https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/callout.html | Callout:\r\nleading accent bar, icon + label header, body content, rounded/square shapes,\r\nand appearance variants. Extra semantic tones (success · warning · info · note)\r\nand optional dismiss for alert use-cases.",
       "module": "src/components/feedback/alert.js",
       "attributes": [
         "variant",
@@ -265,7 +265,7 @@
     {
       "tag": "k3-button",
       "className": "K3Button",
-      "description": "Material 3 Expressive button.\nMorph: round ↔ square (select) ↔ pressed — always soft corners (never 0°).\nRound radius = height/2 so CSS can interpolate smoothly (no 9999px jump).\n\nForm-associated (m3e FormSubmitter): 'type=\"submit\"|\"reset\"' drives the\nowning '<form>' via ElementInternals — the shadow '<button>' alone cannot.\nWith 'href', renders as a link ('target' · 'rel' · 'download').",
+      "description": "Material 3 Expressive button.\r\nMorph: round ↔ square (select) ↔ pressed — always soft corners (never 0°).\r\nRound radius = height/2 so CSS can interpolate smoothly (no 9999px jump).\r\n\r\nForm-associated (native form submitter): 'type=\"submit\"|\"reset\"' drives the\r\nowning '<form>' via ElementInternals — the shadow '<button>' alone cannot.\r\nWith 'href', renders as a link ('target' · 'rel' · 'download').",
       "module": "src/components/actions/button.js",
       "attributes": [
         "formAssociated",
@@ -352,7 +352,7 @@
     {
       "tag": "k3-button-menu",
       "className": "K3ButtonMenu",
-      "description": "Button menu — trigger + M3 Expressive vertical menu panel.\r\n\r\nPanel tokens (vertical M3e):\r\n- container pad 4 all · corner 16 · surface-container-low\r\n- item gap 2 · height 48 · icon↔label 8 · hover 4 · selected 12\r\nPrefer slotted 'k3-menu-item' (not list items).",
+      "description": "Button menu — trigger + M3 Expressive vertical menu panel.\r\n\r\nPanel tokens (vertical Material 3 Expressive):\r\n- container pad 4 all · corner 16 · surface-container-low\r\n- item gap 2 · height 48 · icon↔label 8 · hover 4 · selected 12\r\nPrefer slotted 'k3-menu-item' (not list items).",
       "module": "src/components/actions/button-menu.js",
       "attributes": [
         "label",
@@ -520,7 +520,7 @@
     {
       "tag": "k3-card-set",
       "className": "K3CardSet",
-      "description": "M3 card set — groups 'k3-card' with optional connected joins, sortable\r\nreorder + dismiss a11y.\r\n\r\n'variant=\"connected\"' — tight gap (2dp) + outer/inner corner radii like\r\nbutton-group connected / M3E card-list (works for stack and bento grids).\r\n\r\n```html\r\n<k3-card-set variant=\"connected\" layout=\"grid\" columns=\"3\" label=\"Features\">\r\n  <k3-card>…</k3-card>\r\n  <k3-card col-span=\"full\">…</k3-card>\r\n</k3-card-set>\r\n```",
+      "description": "M3 card set — groups 'k3-card' with optional connected joins, sortable\r\nreorder + dismiss a11y.\r\n\r\n'variant=\"connected\"' — tight gap (2dp) + outer/inner corner radii like\r\nbutton-group connected / Material 3 Expressive card-list (works for stack and bento grids).\r\n\r\n```html\r\n<k3-card-set variant=\"connected\" layout=\"grid\" columns=\"3\" label=\"Features\">\r\n  <k3-card>…</k3-card>\r\n  <k3-card col-span=\"full\">…</k3-card>\r\n</k3-card-set>\r\n```",
       "module": "src/components/containment/card-set.js",
       "attributes": [
         "variant",
@@ -600,7 +600,7 @@
     {
       "tag": "k3-checkbox",
       "className": "K3Checkbox",
-      "description": "M3 Checkbox — 18dp box · Material Symbols check / remove · M3E check-in.\r\n48×48 state target on the control (see 'selectionTargetStyles').\r\nToggle fires 'haptic.selection' (Android selection / toggle pattern).",
+      "description": "M3 Checkbox — 18dp box · Material Symbols check / remove · Material 3 Expressive check-in.\r\n48×48 state target on the control (see 'selectionTargetStyles').\r\nToggle fires 'haptic.selection' (Android selection / toggle pattern).",
       "module": "src/components/inputs/checkbox.js",
       "attributes": [
         "formAssociated",
@@ -618,7 +618,7 @@
     {
       "tag": "k3-chip",
       "className": "K3Chip",
-      "description": "M3 / M3E Chip — assist · filter · input · suggestion · status.\r\n\r\nContainer is a 'div' (not '<button>') so remove / trailing stay valid nested controls.",
+      "description": "Material 3 Expressive Chip — assist · filter · input · suggestion · status.\r\n\r\nContainer is a 'div' (not '<button>') so remove / trailing stay valid nested controls.",
       "module": "src/components/inputs/chip.js",
       "attributes": [
         "selected",
@@ -725,6 +725,17 @@
         "onSearchInput",
         "onKeyDown",
         "onResultsClick"
+      ]
+    },
+    {
+      "tag": "k3-content-pane",
+      "className": "K3ContentPane",
+      "description": "Scrollable content surface — Material 3 shape + surface-container chrome.\r\n\r\n```html\r\n<k3-content-pane shape=\"extra-large\" scrollable elevated>\r\n  …\r\n</k3-content-pane>\r\n```\r\n\r\nNote: property is `scrollable` (not `scroll`) so it does not collide with\r\n`HTMLElement.scroll()`.",
+      "module": "src/components/containment/content-pane.js",
+      "attributes": [
+        "shape",
+        "scrollable",
+        "elevated"
       ]
     },
     {
@@ -841,7 +852,7 @@
     {
       "tag": "k3-date-field",
       "className": "K3DateField",
-      "description": "Date entry with separate day / month / year fields (keyboard-first).\r\nValue API: ISO `YYYY-MM-DD` when complete.",
+      "description": "Date entry with separate day / month / year fields (keyboard-first).\r\nValue API: ISO `YYYY-MM-DD` when complete.\r\n\r\nSegments auto-advance when filled; Backspace on an empty segment moves focus\r\nto the previous one. Separators are locale-agnostic `/`.",
       "module": "src/components/inputs/date-field.js",
       "attributes": [
         "formAssociated",
@@ -854,7 +865,8 @@
         "variant",
         "day",
         "month",
-        "year"
+        "year",
+        "segEls"
       ]
     },
     {
@@ -994,6 +1006,34 @@
       ]
     },
     {
+      "tag": "k3-drawer-layout",
+      "className": "K3DrawerLayout",
+      "description": "Material 3 app shell — start/end drawers with side · push · over · auto.\r\n\r\n```html\r\n<k3-drawer-layout mode=\"auto\" start-opened>\r\n  <aside slot=\"start\">…</aside>\r\n  <div slot=\"content\">…</div>\r\n  <aside slot=\"end\">…</aside>\r\n</k3-drawer-layout>\r\n```",
+      "module": "src/components/navigation/drawer-layout.js",
+      "attributes": [
+        "mode",
+        "start-opened",
+        "end-opened",
+        "start-mode",
+        "end-mode",
+        "scrim",
+        "windowClass",
+        "resolvedStart",
+        "resolvedEnd",
+        "startEl",
+        "endEl",
+        "contentInnerEl",
+        "startTrap",
+        "endTrap",
+        "lastOverSide",
+        "escapeBound",
+        "mqs",
+        "onMq",
+        "onKey",
+        "onScrimClick"
+      ]
+    },
+    {
       "tag": "k3-expansion-panel",
       "className": "K3ExpansionPanel",
       "description": "Single expand/collapse surface — pair panels in 'k3-accordion' for exclusive mode.",
@@ -1028,7 +1068,7 @@
     {
       "tag": "k3-fab",
       "className": "K3Fab",
-      "description": "FAB — M3 Expressive sizes: default 56 / medium 80 / large 96.\n'small' (40) is deprecated and no longer recommended.\n\nVisibility: show / hide (scale + fade, like Android FAB).",
+      "description": "FAB — M3 Expressive sizes: default 56 / medium 80 / large 96.\r\n'small' (40) is deprecated and no longer recommended.\r\n\r\nVisibility: show / hide (scale + fade, like Android FAB).",
       "module": "src/components/actions/fab.js",
       "attributes": [
         "size",
@@ -1233,6 +1273,19 @@
       ]
     },
     {
+      "tag": "k3-form-field",
+      "className": "K3FormField",
+      "description": "Single-control form wrapper — label above, control slot, supporting / error below.\r\n\r\nPrefer this when the control should not carry its own floating label\r\n(or when you want an external label + helper stack).",
+      "module": "src/components/inputs/form-field.js",
+      "attributes": [
+        "label",
+        "supporting-text",
+        "error",
+        "disabled",
+        "supporting"
+      ]
+    },
+    {
       "tag": "k3-headline",
       "className": "K3Headline",
       "description": "Semantic typographic title — M3 type scale in one element.\r\n\r\n```html\r\n<k3-headline level=\"headline\" size=\"medium\" emphasized>Section</k3-headline>\r\n<k3-headline as=\"h1\" level=\"display\" size=\"small\">Hero</k3-headline>\r\n```",
@@ -1260,7 +1313,7 @@
     {
       "tag": "k3-icon-button",
       "className": "K3IconButton",
-      "description": "Material 3 Expressive icon button.\n\nFour variants (filled default) · five sizes · round/square · narrow/default/wide\n· toggle with optional 'selected-icon' · ≥48dp target on XS/S.",
+      "description": "Material 3 Expressive icon button.\r\n\r\nFour variants (filled default) · five sizes · round/square · narrow/default/wide\r\n· toggle with optional 'selected-icon' · ≥48dp target on XS/S.",
       "module": "src/components/actions/icon-button.js",
       "attributes": [
         "formAssociated",
@@ -1352,7 +1405,7 @@
     {
       "tag": "k3-list",
       "className": "K3List",
-      "description": "M3 / M3 Expressive List — groups 'k3-list-item'.\r\n\r\nVariants: 'standard' · 'segmented' (default, M3E gaps + shape morph).\r\nSelection: 'none' · 'single' (radio) · 'multiple' (checkbox) · 'switch';\r\n'multi' turns 'none' / 'single' into 'multiple'.\r\n'hide-selection-indicator' keeps selected surface without control chrome\r\n(the indicator otherwise replaces non-control trailing content).\r\nLifecycle: 'k3-select-start' (cancelable) → 'k3-select' / 'k3-change' →\r\n'k3-select-end'. 'value' = selected value(s) ('null' · string · string[]).\r\nDividers: 'k3-divider' / 'hr' children — standard only, 'inset' honoured.\r\nLeading alignment: rows without leading content reserve the width of the\r\nleading media used by siblings (icon · avatar · image · video).\r\nDensity: 'density=\"-1…-3\"' or '--k3-list-density-scale' (4 dp per step).\r\nAction rows: 'k3-list-item href' (+ 'target' · 'rel' · 'download').\r\nExpand (Google M3E): 'k3-list-item expandable' — standard = continuous,\r\nsegmented = 2 dp gaps. 'accordion' = exclusive (one row open). Nested\r\n'k3-list' in expand slot = folder. 'embedded' = nested radii.\r\nDnD / dismiss: 'sortable' · 'dismissible' + a11y actions menu.",
+      "description": "M3 / M3 Expressive List — groups 'k3-list-item'.\r\n\r\nVariants: 'standard' · 'segmented' (default, Material 3 Expressive gaps + shape morph).\r\nSelection: 'none' · 'single' (radio) · 'multiple' (checkbox) · 'switch';\r\n'multi' turns 'none' / 'single' into 'multiple'.\r\n'hide-selection-indicator' keeps selected surface without control chrome\r\n(the indicator otherwise replaces non-control trailing content).\r\nLifecycle: 'k3-select-start' (cancelable) → 'k3-select' / 'k3-change' →\r\n'k3-select-end'. 'value' = selected value(s) ('null' · string · string[]).\r\nDividers: 'k3-divider' / 'hr' children — standard only, 'inset' honoured.\r\nLeading alignment: rows without leading content reserve the width of the\r\nleading media used by siblings (icon · avatar · image · video).\r\nDensity: 'density=\"-1…-3\"' or '--k3-list-density-scale' (4 dp per step).\r\nAction rows: 'k3-list-item href' (+ 'target' · 'rel' · 'download').\r\nExpand (Material 3 Expressive): 'k3-list-item expandable' — standard = continuous,\r\nsegmented = 2 dp gaps. 'accordion' = exclusive (one row open). Nested\r\n'k3-list' in expand slot = folder. 'embedded' = nested radii.\r\nDnD / dismiss: 'sortable' · 'dismissible' + a11y actions menu.",
       "module": "src/components/containment/list.js",
       "attributes": [
         "density",
@@ -1481,7 +1534,7 @@
     {
       "tag": "k3-menu",
       "className": "K3Menu",
-      "description": "M3 Menu — vertical Expressive (default) + baseline.\n\n## Separators\n- '<k3-menu-item divider>' → 1dp hairline (band 8 · baseline band 1px)\n- '<k3-menu-item divider=\"gap\">' → elevated surfaces (vertical only; not baseline)\n\n## Keyboard\n- Open: click · ↓ ↑ Enter Space on trigger → focus panel (no item highlight)\n- Navigate: ↓ ↑ Tab Shift+Tab · Home End (wrap within level)\n- Typeahead: letter keys jump to matching labels (prefix, ~500 ms buffer)\n- Submenu: → / Enter opens + focuses first child · ← / Escape steps out\n\n## Modules\n- 'menu.styles.ts' — chrome / tokens\n- 'menu-geometry.ts' — layout rects + submenu flyout place\n- 'menu-fit.ts' — root panel viewport edge flip (LTR/RTL)\n- 'menu-gaps.ts' — 'divider=\"gap\"' → elev groups\n- 'menu-edges.ts' — first/last hover radii\n- 'menu-item.ts' / 'menu-group.ts' — children",
+      "description": "M3 Menu — vertical Expressive (default) + baseline.\r\n\r\n## Separators\r\n- '<k3-menu-item divider>' → 1dp hairline (band 8 · baseline band 1px)\r\n- '<k3-menu-item divider=\"gap\">' → elevated surfaces (vertical only; not baseline)\r\n\r\n## Keyboard\r\n- Open: click · ↓ ↑ Enter Space on trigger → focus panel (no item highlight)\r\n- Navigate: ↓ ↑ Tab Shift+Tab · Home End (wrap within level)\r\n- Typeahead: letter keys jump to matching labels (prefix, ~500 ms buffer)\r\n- Submenu: → / Enter opens + focuses first child · ← / Escape steps out\r\n\r\n## Modules\r\n- 'menu.styles.ts' — chrome / tokens\r\n- 'menu-geometry.ts' — layout rects + submenu flyout place\r\n- 'menu-fit.ts' — root panel viewport edge flip (LTR/RTL)\r\n- 'menu-gaps.ts' — 'divider=\"gap\"' → elev groups\r\n- 'menu-edges.ts' — first/last hover radii\r\n- 'menu-item.ts' / 'menu-group.ts' — children",
       "module": "src/components/containment/menu.js",
       "attributes": [
         "variant",
@@ -1533,7 +1586,7 @@
     {
       "tag": "k3-menu-item",
       "className": "K3MenuItem",
-      "description": "M3 menu item — leading icon, shortcut, supporting text, selected,\ndivider / gap separators, nested submenu flyout.\n\n## Separators\n- 'divider' / 'divider=\"\"' → 1dp hairline\n- 'divider=\"gap\"' → surface split (vertical menus only; baseline → line)\n- boolean 'gap' kept for compat (prefer 'divider=\"gap\"')\n\n## Submenu\nSlot 'submenu' + optional 'has-submenu'. Open mode follows the root\n'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed'\n('menu-geometry'). Never put 'filter'/'transform' on flyout ancestors.",
+      "description": "M3 menu item — leading icon, shortcut, supporting text, selected,\r\ndivider / gap separators, nested submenu flyout.\r\n\r\n## Separators\r\n- 'divider' / 'divider=\"\"' → 1dp hairline\r\n- 'divider=\"gap\"' → surface split (vertical menus only; baseline → line)\r\n- boolean 'gap' kept for compat (prefer 'divider=\"gap\"')\r\n\r\n## Submenu\r\nSlot 'submenu' + optional 'has-submenu'. Open mode follows the root\r\n'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed'\r\n('menu-geometry'). Never put 'filter'/'transform' on flyout ancestors.",
       "module": "src/components/containment/menu-item.js",
       "attributes": [
         "value",
@@ -1581,7 +1634,7 @@
     {
       "tag": "k3-nav-bar",
       "className": "K3NavBar",
-      "description": "Navigation bar — M3 Expressive compact (&lt;600dp).\n\n- **layout** 'vertical' (64dp, icon above label) · 'horizontal' (short pill)\n- **appearance** 'standard' · 'xr' (spatial floating orbiter; alias 'spatial')\n\nXR maps to Android 'SpatialNavigationBar' / 'SpatialShortNavigationBar'\n(bottom-aligned orbiter, 24dp inset, elevated surface-container pill).",
+      "description": "Navigation bar — M3 Expressive compact (&lt;600dp).\r\n\r\n- **layout** 'vertical' (64dp, icon above label) · 'horizontal' (short pill)\r\n- **appearance** 'standard' · 'xr' (spatial floating orbiter; alias 'spatial')\r\n\r\nXR maps to Android 'SpatialNavigationBar' / 'SpatialShortNavigationBar'\r\n(bottom-aligned orbiter, 24dp inset, elevated surface-container pill).",
       "module": "src/components/navigation/nav-bar.js",
       "attributes": [
         "active",
@@ -1634,7 +1687,7 @@
     {
       "tag": "k3-nav-item",
       "className": "K3NavItem",
-      "description": "Nav destination pill — M3 Expressive.\n\n- Vertical: 56×32 indicator on the icon; stack label below\n- Horizontal: 56dp pill wraps icon + row label (bar + rail large)\n- Rail expand/collapse: dual labels always mounted (Android labelGroup +\n  expandedLabelGroup) — 200ms crossfade + 500ms decelerate; no DOM teleport\n\nLayers (scaleX centre→sides):\n- Hover (::before) — on-surface state layer 8%\n- Pressed (::before, above indicator) — on-surface / on-secondary-container 12%\n- Menu-open (::before) — soft secondary-container tint (“semi-selected”);\n  not the active indicator (M3: one active destination = current page)\n- Selected (::after) — secondary-container; scaleX(0.4)→1 + opacity (M3)\n\n'menu-open' keeps the pill while a secondary menu/sheet is open and the\npointer has left the item.",
+      "description": "Nav destination pill — M3 Expressive.\r\n\r\n- Vertical: 56×32 indicator on the icon; stack label below\r\n- Horizontal: 56dp pill wraps icon + row label (bar + rail large)\r\n- Rail expand/collapse: dual labels always mounted (Android labelGroup +\r\n  expandedLabelGroup) — 200ms crossfade + 500ms decelerate; no DOM teleport\r\n\r\nLayers (scaleX centre→sides):\r\n- Hover (::before) — on-surface state layer 8%\r\n- Pressed (::before, above indicator) — on-surface / on-secondary-container 12%\r\n- Menu-open (::before) — soft secondary-container tint (“semi-selected”);\r\n  not the active indicator (M3: one active destination = current page)\r\n- Selected (::after) — secondary-container; scaleX(0.4)→1 + opacity (M3)\r\n\r\n'menu-open' keeps the pill while a secondary menu/sheet is open and the\r\npointer has left the item.",
       "module": "src/components/navigation/nav-item.js",
       "attributes": [
         "active",
@@ -1656,9 +1709,59 @@
       ]
     },
     {
+      "tag": "k3-nav-menu",
+      "className": "K3NavMenu",
+      "description": "Hierarchical sidebar navigation — distinct from overlay `k3-menu`.\r\n\r\nUses tree semantics (`role=navigation` host + `role=tree` list) with\r\n`aria-current=\"page\"` on the selected item.\r\n\r\n```html\r\n<k3-nav-menu label=\"Destinations\">\r\n  <k3-nav-menu-item value=\"home\" selected>Home</k3-nav-menu-item>\r\n  <k3-nav-menu-item value=\"mail\" expandable opened>\r\n    Mail\r\n    <k3-nav-menu-item slot=\"children\" value=\"inbox\">Inbox</k3-nav-menu-item>\r\n  </k3-nav-menu-item>\r\n</k3-nav-menu>\r\n```",
+      "module": "src/components/navigation/nav-menu.js",
+      "attributes": [
+        "label",
+        "itemsCache",
+        "active",
+        "ignoreFocusVisible",
+        "onKeyDown",
+        "onPointerDown",
+        "onFocusIn",
+        "onFocusOut",
+        "items",
+        "selected",
+        "onSlotChange"
+      ]
+    },
+    {
+      "tag": "k3-nav-menu-item",
+      "className": "K3NavMenuItem",
+      "description": "Destination row in a hierarchical `k3-nav-menu` sidebar.\r\n\r\nSlots: default label · `icon` · `children` (nested items).\r\nNested `k3-nav-menu-item` without a slot are auto-assigned `slot=\"children\"`.",
+      "module": "src/components/navigation/nav-menu-item.js",
+      "attributes": [
+        "value",
+        "selected",
+        "disabled",
+        "expandable",
+        "opened",
+        "withIcon",
+        "withChildren",
+        "menu",
+        "pathItems",
+        "kids",
+        "nextId",
+        "labelEl",
+        "visible",
+        "hasChildItems",
+        "parentItem",
+        "childItems",
+        "level",
+        "typeaheadLabel",
+        "onIconSlot",
+        "onLabelSlot",
+        "onChildrenSlot",
+        "onRowClick",
+        "onToggleClick"
+      ]
+    },
+    {
       "tag": "k3-nav-rail",
       "className": "K3NavRail",
-      "description": "Navigation rail — mid/expanded windows (≥600dp).\r\n\r\n- **size** 'compact' (96dp M3E, icon above label) · 'large' (280dp rows, 220–360)\r\n- **expanded** mirrors large — toggle via **collapsible** ('menu' / 'menu_open')\r\n- **layout** 'modal' (default) · 'standard' · 'xr' (spatial floating pill)\r\n- **fab-placement** 'contained' · 'spatialized' (XR only)\r\n- **position** 'start' · 'center' · 'bottom' — leading destinations group\r\n- Slots **leading** (or default) · **trailing** (bottom + divider) · **fab**\r\n\r\nCompact + expanded use elevation level 1 (no end border); XR uses surface\r\ncolor + full pill corners (no 2D shadow — XR elevation is Z-depth / color).\r\nExpand/collapse: dual-label crossfade + spatial width spring (modal on\r\noverlay '.rail', standard/xr on host). Items stay 'layout=horizontal'\r\nduring collapse flight, then settle vertical. Extended FAB via\r\n'data-rail-collapsed' (modal defers pill until overlay release).",
+      "description": "Navigation rail — mid/expanded windows (≥600dp).\r\n\r\n- **size** 'compact' (96dp Material 3 Expressive, icon above label) · 'large' (280dp rows, 220–360)\r\n- **expanded** mirrors large — toggle via **collapsible** ('menu' / 'menu_open')\r\n- **layout** 'modal' (default) · 'standard' · 'xr' (spatial floating pill)\r\n- **fab-placement** 'contained' · 'spatialized' (XR only)\r\n- **position** 'start' · 'center' · 'bottom' — leading destinations group\r\n- Slots **leading** (or default) · **trailing** (bottom + divider) · **fab**\r\n\r\nCompact + expanded use elevation level 1 (no end border); XR uses surface\r\ncolor + full pill corners (no 2D shadow — XR elevation is Z-depth / color).\r\nExpand/collapse: dual-label crossfade + spatial width spring (modal on\r\noverlay '.rail', standard/xr on host). Items stay 'layout=horizontal'\r\nduring collapse flight, then settle vertical. Extended FAB via\r\n'data-rail-collapsed' (modal defers pill until overlay release).",
       "module": "src/components/navigation/nav-rail.js",
       "attributes": [
         "active",
@@ -1818,20 +1921,24 @@
     {
       "tag": "k3-quote",
       "className": "K3Quote",
-      "description": "Testimonial quote card — tilted surface, primary offset, author | citation.\r\n\r\nJob title attribute is 'role' (plan API); the JS property is 'job' so it does\r\nnot clash with the ARIA 'role' IDL. ARIA 'figure' lives on the inner '.wrap'.\r\n\r\n```html\r\n<k3-quote author=\"Rodrigo\" job-title=\"Python educator\" layout=\"author-start\" tilt>\r\n  <k3-avatar slot=\"avatar\" initials=\"R\"></k3-avatar>\r\n  I've been presenting my talks with …\r\n  <a slot=\"action\" href=\"#\">Read more</a>\r\n</k3-quote>\r\n```",
+      "description": "Material You quote — citation card with concave SVG author chip.\r\n\r\nDefault 'chip=\"inset\"' carves the author into a corner (Material You New Tab).\r\n'chip=\"tab\"' protrudes the author outside like a bookmark tab.\r\nPlace with 'corner' (bottom-end default · bottom-start · top-end · top-start).\r\n\r\n```html\r\n<k3-quote author=\"Naruto Uzumaki\" corner=\"bottom-end\" chip=\"inset\">\r\n  Hard work is worthless for those that don't believe in themselves.\r\n</k3-quote>\r\n\r\n<k3-quote author=\"Alex\" corner=\"top-start\" chip=\"tab\">Outside tab.</k3-quote>\r\n```",
       "module": "src/components/containment/quote.js",
       "attributes": [
         "author",
         "role",
         "job-title",
+        "corner",
+        "chip",
         "layout",
         "tilt",
         "tilt-dir",
-        "hasAvatar",
         "hasAuthorSlot",
         "hasRoleSlot",
-        "hasAction",
-        "syncSlots"
+        "authorEl",
+        "nameEl",
+        "resizeObserver",
+        "syncSlots",
+        "fitAuthorWidth"
       ]
     },
     {
@@ -2075,7 +2182,7 @@
     {
       "tag": "k3-skeleton",
       "className": "K3Skeleton",
-      "description": "Material 3 skeleton — loading placeholder that preserves layout.\r\n\r\nMirrors ['m3e-skeleton'](https://github.com/matraic/m3e/tree/main/packages/web/src/skeleton):\r\n'animation' · 'shape' · 'loaded' + default slot for content to mimic.\r\n\r\nStandalone bone (no slot):\r\n```html\r\n<k3-skeleton animation=\"wave\" style=\"width:12rem;height:1rem\"></k3-skeleton>\r\n<k3-skeleton shape=\"circular\" style=\"width:2.5rem;height:2.5rem\"></k3-skeleton>\r\n```\r\n\r\nContent mimic:\r\n```html\r\n<k3-skeleton animation=\"pulse\">\r\n  <k3-card>…</k3-card>\r\n</k3-skeleton>\r\n```",
+      "description": "Material 3 skeleton — loading placeholder that preserves layout.\r\n\r\nMirrors ['Material 3'](https://github.com/Material 3 Expressive/Material 3 Expressive/tree/main/packages/web/src/skeleton):\r\n'animation' · 'shape' · 'loaded' + default slot for content to mimic.\r\n\r\nStandalone bone (no slot):\r\n```html\r\n<k3-skeleton animation=\"wave\" style=\"width:12rem;height:1rem\"></k3-skeleton>\r\n<k3-skeleton shape=\"circular\" style=\"width:2.5rem;height:2.5rem\"></k3-skeleton>\r\n```\r\n\r\nContent mimic:\r\n```html\r\n<k3-skeleton animation=\"pulse\">\r\n  <k3-card>…</k3-card>\r\n</k3-skeleton>\r\n```",
       "module": "src/components/feedback/skeleton.js",
       "attributes": [
         "animation",
@@ -2083,6 +2190,23 @@
         "loaded",
         "block",
         "hasContent",
+        "onSlotChange"
+      ]
+    },
+    {
+      "tag": "k3-slide-group",
+      "className": "K3SlideGroup",
+      "description": "Horizontal overflow pager for sibling controls (toolbar chips / carousel siblings).\r\n\r\nScrollport uses `.track.k3-scroll.k3-scroll--x`. Prev/next icon-buttons appear when\r\ncontent overflows; `slidePrev` / `slideNext` move by ~80% of the track clientWidth.",
+      "module": "src/components/navigation/slide-group.js",
+      "attributes": [
+        "label",
+        "canPrev",
+        "canNext",
+        "overflow",
+        "trackEl",
+        "resizeObs",
+        "onWindowResize",
+        "onScroll",
         "onSlotChange"
       ]
     },
@@ -2146,7 +2270,7 @@
     {
       "tag": "k3-snackbar",
       "className": "K3Snackbar",
-      "description": "M3 / M3E Snackbar — short process updates on a screen edge.\r\n\r\n'mode=\"expressive\"' (default): an icon button rises from the edge, its icon\r\n(or a brand mark) scales in, then it stretches from the center into a full\r\nradius pill. 'mode=\"standard\"': the M3 bar slides in at full width.\r\nStack mode ('snackbarQueue.setStack(3)'): up to 3 visible in vertical\r\nperspective, the rest queued.",
+      "description": "Material 3 Expressive Snackbar — short process updates on a screen edge.\r\n\r\n'mode=\"expressive\"' (default): an icon button rises from the edge, its icon\r\n(or a brand mark) scales in, then it stretches from the center into a full\r\nradius pill. 'mode=\"standard\"': the M3 bar slides in at full width.\r\nStack mode ('snackbarQueue.setStack(3)'): up to 3 visible in vertical\r\nperspective, the rest queued.",
       "module": "src/components/feedback/snackbar.js",
       "attributes": [
         "duration",
@@ -2245,7 +2369,7 @@
     {
       "tag": "k3-split-pane",
       "className": "K3SplitPane",
-      "description": "Dual-view layout with a movable drag handle — API aligned with M3E 'm3e-split-pane'\r\n(@see https://matraic.github.io/m3e/#/components/split-pane.html).\r\n\r\n```html\r\n<k3-split-pane value=\"50\">\r\n  <div slot=\"start\">…</div>\r\n  <div slot=\"end\">…</div>\r\n</k3-split-pane>\r\n```",
+      "description": "Dual-view layout with a movable drag handle — API aligned with Material 3 Expressive 'Material 3'\r\n(@see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/split-pane.html).\r\n\r\n```html\r\n<k3-split-pane value=\"50\">\r\n  <div slot=\"start\">…</div>\r\n  <div slot=\"end\">…</div>\r\n</k3-split-pane>\r\n```",
       "module": "src/components/containment/split-pane.js",
       "attributes": [
         "value",
@@ -2279,7 +2403,7 @@
     {
       "tag": "k3-status",
       "className": "K3Status",
-      "description": "Status chip — tonal pill with optional overhanging icon circle.\n\n```html\n<k3-status status=\"false\" value=\"32.3%\"></k3-status>\n<k3-status status=\"true\" value=\"67.7%\"></k3-status>\n<k3-status status=\"warning\" value=\"12 pending\" position=\"trailing\"></k3-status>\n<k3-status status=\"neutral\" value=\"Draft\" show-icon=\"false\"></k3-status>\n<k3-status status=\"success\" value=\"Off\" disabled></k3-status>\n```\n\nDefault glyphs: check · close · warning · info · remove (Material Symbols).\nOverride with 'icon=\"…\"' or '<span slot=\"icon\" data-k3-icon=\"…\"></span>'.",
+      "description": "Status chip — tonal pill with optional overhanging icon circle.\r\n\r\n```html\r\n<k3-status status=\"false\" value=\"32.3%\"></k3-status>\r\n<k3-status status=\"true\" value=\"67.7%\"></k3-status>\r\n<k3-status status=\"warning\" value=\"12 pending\" position=\"trailing\"></k3-status>\r\n<k3-status status=\"neutral\" value=\"Draft\" show-icon=\"false\"></k3-status>\r\n<k3-status status=\"success\" value=\"Off\" disabled></k3-status>\r\n```\r\n\r\nDefault glyphs: check · close · warning · info · remove (Material Symbols).\r\nOverride with 'icon=\"…\"' or '<span slot=\"icon\" data-k3-icon=\"…\"></span>'.",
       "module": "src/components/feedback/status.js",
       "attributes": [
         "status",
@@ -2302,7 +2426,7 @@
     {
       "tag": "k3-step",
       "className": "K3Step",
-      "description": "Step header in a 'k3-stepper' — API aligned with M3E 'm3e-step'\n(@see https://matraic.github.io/m3e/#/components/stepper.html).\n\nSlots: default label · 'icon' · 'done-icon' · 'edit-icon' · 'error-icon' · 'hint' · 'error'.",
+      "description": "Step header in a 'k3-stepper' — API aligned with Material 3 Expressive 'Material 3'\r\n(@see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/stepper.html).\r\n\r\nSlots: default label · 'icon' · 'done-icon' · 'edit-icon' · 'error-icon' · 'hint' · 'error'.",
       "module": "src/components/navigation/step.js",
       "attributes": [
         "optional",
@@ -2320,14 +2444,14 @@
     {
       "tag": "k3-step-panel",
       "className": "K3StepPanel",
-      "description": "Content panel for a 'k3-step' — API aligned with M3E 'm3e-step-panel'\r\n(@see https://matraic.github.io/m3e/#/components/stepper.html).\r\n\r\nSlots: default content · 'actions'.",
+      "description": "Content panel for a 'k3-step' — API aligned with M3 Expressive 'step-panel'\r\n(@see https://m3.material.io/).\r\n\r\nSlots: default content · 'actions'.",
       "module": "src/components/navigation/step-panel.js",
       "attributes": []
     },
     {
       "tag": "k3-stepper",
       "className": "K3Stepper",
-      "description": "Wizard-like workflow — API aligned with M3E 'm3e-stepper'\n(@see https://matraic.github.io/m3e/#/components/stepper.html).\n\n```html\n<k3-stepper>\n  <k3-step for=\"s1\">Name</k3-step>\n  <k3-step for=\"s2\">Done</k3-step>\n  <k3-step-panel id=\"s1\">\n    …\n    <div slot=\"actions\">\n      <k3-stepper-next>Next</k3-stepper-next>\n    </div>\n  </k3-step-panel>\n  <k3-step-panel id=\"s2\">Done</k3-step-panel>\n</k3-stepper>\n```",
+      "description": "Wizard-like workflow — API aligned with Material 3 Expressive 'Material 3'\r\n(@see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/stepper.html).\r\n\r\n```html\r\n<k3-stepper>\r\n  <k3-step for=\"s1\">Name</k3-step>\r\n  <k3-step for=\"s2\">Done</k3-step>\r\n  <k3-step-panel id=\"s1\">\r\n    …\r\n    <div slot=\"actions\">\r\n      <k3-stepper-next>Next</k3-stepper-next>\r\n    </div>\r\n  </k3-step-panel>\r\n  <k3-step-panel id=\"s2\">Done</k3-step-panel>\r\n</k3-stepper>\r\n```",
       "module": "src/components/navigation/stepper.js",
       "attributes": [
         "header-position",
@@ -2461,7 +2585,7 @@
     {
       "tag": "k3-text-field",
       "className": "K3TextField",
-      "description": "M3 text field — filled · outlined · standard.\n\nOutlined (Material Web): 3-part outline · dual labels · WAAPI 150 ms\nfloat · cutout scaleX from center. Filled: fixed 56dp, same float engine.",
+      "description": "M3 text field — filled · outlined · standard.\r\n\r\nOutlined (Material Web): 3-part outline · dual labels · WAAPI 150 ms\r\nfloat · cutout scaleX from center. Filled: fixed 56dp, same float engine.",
       "module": "src/components/inputs/text-field.js",
       "attributes": [
         "formAssociated",
@@ -2532,11 +2656,12 @@
     {
       "tag": "k3-textarea",
       "className": "K3TextArea",
-      "description": "M3 textarea — multiline 'k3-text-field' (filled · outlined · standard).\r\nSame API; 'multiline' locked on.",
+      "description": "M3 textarea — multiline 'k3-text-field' (filled · outlined · standard).\r\nSame API; 'multiline' locked on.\r\n\r\n`autosize` is an alias of `grow` (CSS `field-sizing: content`). Prefer either\r\nattribute in markup; both stay synchronized.",
       "module": "src/components/inputs/textarea.js",
       "attributes": [
         "multiline",
         "rows",
+        "autosize",
         "formAssociated",
         "internals",
         "nativeDisabled",
@@ -2713,7 +2838,7 @@
     {
       "tag": "k3-toast",
       "className": "K3Toast",
-      "description": "Toast host — stacked notifications (max 3), fan-out on hover/focus,\nswipe dismiss, promise loading→result. Auto-mounted by toast.\n\nInspired by Expressive Toast (MIT) / Base UI toast stacking.",
+      "description": "Toast host — stacked notifications (max 3), fan-out on hover/focus,\r\nswipe dismiss, promise loading→result. Auto-mounted by toast.\r\n\r\nInspired by Expressive Toast (MIT) / Base UI toast stacking.",
       "module": "src/components/feedback/toast.js",
       "attributes": [
         "position",
@@ -2757,7 +2882,7 @@
     {
       "tag": "k3-toolbar",
       "className": "K3Toolbar",
-      "description": "Material 3 Expressive Toolbar — docked or floating action container.\r\n\r\nSlots are flexible: icon buttons, buttons, text fields, dividers.\r\nPair a FAB via 'slot=\"fab\"' (8dp gap · FAB 56dp · toolbar 64dp).\r\n\r\nM3E: prefer this over the legacy bottom app bar. Do **not** show a\r\ntoolbar together with a navigation bar.\r\n\r\n```html\r\n<k3-toolbar variant=\"floating\" color=\"vibrant\">\r\n  <k3-icon-button variant=\"standard\" label=\"Bold\">…</k3-icon-button>\r\n  <k3-fab slot=\"fab\" size=\"default\">…</k3-fab>\r\n</k3-toolbar>\r\n\r\n<k3-toolbar variant=\"floating\" shape=\"rounded\" expanded>\r\n  <div slot=\"expand\">…reactions…</div>\r\n  …actions…\r\n</k3-toolbar>\r\n```",
+      "description": "Material 3 Expressive Toolbar — docked or floating action container.\r\n\r\nSlots are flexible: icon buttons, buttons, text fields, dividers.\r\nPair a FAB via 'slot=\"fab\"' (8dp gap · FAB 56dp · toolbar 64dp).\r\n\r\nMaterial 3 Expressive: prefer this over the legacy bottom app bar. Do **not** show a\r\ntoolbar together with a navigation bar.\r\n\r\n```html\r\n<k3-toolbar variant=\"floating\" color=\"vibrant\">\r\n  <k3-icon-button variant=\"standard\" label=\"Bold\">…</k3-icon-button>\r\n  <k3-fab slot=\"fab\" size=\"default\">…</k3-fab>\r\n</k3-toolbar>\r\n\r\n<k3-toolbar variant=\"floating\" shape=\"rounded\" expanded>\r\n  <div slot=\"expand\">…reactions…</div>\r\n  …actions…\r\n</k3-toolbar>\r\n```",
       "module": "src/components/navigation/toolbar.js",
       "attributes": [
         "variant",
@@ -2809,7 +2934,7 @@
     {
       "tag": "k3-top-app-bar",
       "className": "K3TopAppBar",
-      "description": "Top app bar — small · medium flexible · large flexible (M3 Expressive).\n'sticky' pins to the top of the scrollport.\n'blur' (property 'blurred') — translucent fill + backdrop blur.\n'scrolled' elevates the fill — set manually or via auto scroll tracking.\nSlot 'search' — M3 Expressive integrated search row under the title strip.",
+      "description": "Top app bar — small · medium flexible · large flexible (M3 Expressive).\r\n'sticky' pins to the top of the scrollport.\r\n'blur' (property 'blurred') — translucent fill + backdrop blur.\r\n'scrolled' elevates the fill — set manually or via auto scroll tracking.\r\nSlot 'search' — M3 Expressive integrated search row under the title strip.",
       "module": "src/components/navigation/top-app-bar.js",
       "attributes": [
         "size",
@@ -2830,7 +2955,7 @@
     {
       "tag": "k3-tree",
       "className": "K3Tree",
-      "description": "Hierarchical tree — API aligned with M3E 'm3e-tree'\n(@see https://matraic.github.io/m3e/#/components/tree.html).\n\n- 'multi' — multi-select (+ checkboxes on items)\n- 'cascade' — with 'multi', selection propagates to descendants / ancestors",
+      "description": "Hierarchical tree — API aligned with Material 3 Expressive 'Material 3'\r\n(@see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/tree.html).\r\n\r\n- 'multi' — multi-select (+ checkboxes on items)\r\n- 'cascade' — with 'multi', selection propagates to descendants / ancestors",
       "module": "src/components/containment/tree.js",
       "attributes": [
         "multi",
@@ -2856,7 +2981,7 @@
     {
       "tag": "k3-tree-item",
       "className": "K3TreeItem",
-      "description": "Expandable item in a 'k3-tree' — API aligned with M3E 'm3e-tree-item'\n(@see https://matraic.github.io/m3e/#/components/tree.html).\n\nSlots: 'label' · 'icon' · 'selected-icon' · 'toggle-icon' · 'open-toggle-icon' · default children.",
+      "description": "Expandable item in a 'k3-tree' — API aligned with Material 3 Expressive 'Material 3'\r\n(@see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/tree.html).\r\n\r\nSlots: 'label' · 'icon' · 'selected-icon' · 'toggle-icon' · 'open-toggle-icon' · default children.",
       "module": "src/components/containment/tree-item.js",
       "attributes": [
         "open",

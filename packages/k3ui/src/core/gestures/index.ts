@@ -1,7 +1,7 @@
 /**
- * K3ui gesture recognition — M3E-compatible API surface.
+ * K3ui gesture recognition — Material 3 API surface.
  *
- * @see https://matraic.github.io/m3e/#/components/gestures.html
+ * @see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/gestures.html
  */
 
 export { phase } from './phase.js';

@@ -30,7 +30,7 @@ export interface TimeParts {
 }
 
 /**
- * In-progress selection — hour/minute may be unset (Matraic / M3 empty start).
+ * In-progress selection — hour/minute may be unset (Material 3 Expressive / M3 empty start).
  * OK stays disabled until both are set.
  */
 export interface TimeDraft {

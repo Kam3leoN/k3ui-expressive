@@ -16,7 +16,7 @@ import { markMenuItemEdges } from '../containment/menu-edges.js';
 /**
  * Button menu — trigger + M3 Expressive vertical menu panel.
  *
- * Panel tokens (vertical M3e):
+ * Panel tokens (vertical Material 3 Expressive):
  * - container pad 4 all · corner 16 · surface-container-low
  * - item gap 2 · height 48 · icon↔label 8 · hover 4 · selected 12
  * Prefer slotted 'k3-menu-item' (not list items).
@@ -41,7 +41,7 @@ export class K3ButtonMenu extends K3Element {
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        gap: 0.125rem; /* 2 — M3e vertical item gap */
+        gap: 0.125rem; /* 2 — Material 3 Expressive vertical item gap */
         min-width: 7rem; /* 112 */
         max-width: min(17.5rem, 90vw); /* 280 */
         width: max-content;

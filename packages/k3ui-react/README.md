@@ -1,6 +1,6 @@
 # k3ui-react
 
-Starter **React** bindings for common k3ui tags using [`@lit/react`](https://www.npmjs.com/package/@lit/react) `createComponent`.
+Thin **React** wrappers for common k3ui tags via [`@lit/react`](https://www.npmjs.com/package/@lit/react) `createComponent`.
 
 ## Install
 
@@ -8,7 +8,7 @@ Starter **React** bindings for common k3ui tags using [`@lit/react`](https://www
 npm install k3ui k3ui-react @lit/react react react-dom
 ```
 
-Import k3ui styles once:
+Register components and styles once (full catalog):
 
 ```ts
 import 'k3ui/k3ui.css';
@@ -18,25 +18,64 @@ import { K3UI } from 'k3ui';
 await K3UI.init({ locale: 'en' });
 ```
 
+### Bundle choices (from `k3ui` exports)
+
+| Path | When |
+| --- | --- |
+| `import 'k3ui'` | Full catalog — simplest |
+| `import { K3UI } from 'k3ui/lazy'` + `components: 'auto'` | Base + on-demand chunks |
+| `import 'k3ui/components/k3-button'` | Explicit per-tag lazy entry (tree-shake friendly) |
+
+Example with lazy + auto:
+
+```ts
+import 'k3ui/k3ui.css';
+import { K3UI } from 'k3ui/lazy';
+
+await K3UI.init({
+  locale: 'en',
+  components: 'auto',
+});
+```
+
+Single-tag import (when you already know the closed set):
+
+```ts
+import 'k3ui/k3ui.css';
+import 'k3ui/components/k3-button';
+import 'k3ui/components/k3-dialog';
+```
+
 ## Usage
 
 ```tsx
-import { K3ButtonReact, K3TextFieldReact } from 'k3ui-react';
+import {
+  K3ButtonReact,
+  K3TextFieldReact,
+  K3DrawerLayoutReact,
+  K3NavMenuReact,
+} from 'k3ui-react';
 
-export function Form() {
+export function Shell() {
   return (
-    <>
+    <K3DrawerLayoutReact mode="auto" start-opened>
+      <K3NavMenuReact slot="start" label="Nav">
+        {/* nest k3-nav-menu-item tags or children as needed */}
+      </K3NavMenuReact>
       <K3TextFieldReact label="Name" />
       <K3ButtonReact variant="filled">Save</K3ButtonReact>
-    </>
+    </K3DrawerLayoutReact>
   );
 }
 ```
 
-Exports: `K3ButtonReact`, `K3TextFieldReact`, `K3CheckboxReact`, `K3SelectReact`, `K3DialogReact`, `K3TableReact`, `K3IconButtonReact`, `K3FabReact`.
+## Exports
+
+`K3ButtonReact`, `K3TextFieldReact`, `K3CheckboxReact`, `K3SelectReact`, `K3DialogReact`, `K3TableReact`, `K3IconButtonReact`, `K3FabReact`, `K3DrawerLayoutReact`, `K3NavMenuReact`, `K3ContentPaneReact`, `K3FormFieldReact`, `K3SlideGroupReact`, `K3TextAreaReact` (`k3-textarea`), `K3DateFieldReact`.
 
 ## Notes
 
-- Prefer **refs** or mapped `events` for k3 lifecycle custom events (`k3-open`, `k3-change`, …).
-- You can still use raw `<k3-*>` tags in React 19+; wrappers improve prop typing and event wiring.
-- Build this package with `npm run build -w k3ui-react` after `k3ui` is present in the workspace.
+- Prefer **refs** or mapped `events` for k3 lifecycle custom events (`k3-open`, `k3-change`, `k3-drawer-change`, …).
+- You can still use raw `<k3-*>` tags in React 19+; wrappers improve prop/event wiring.
+- Build: `npm run build -w k3ui-react` after `k3ui` is present in the workspace.
+- Playground **Quick Start** documents the same three install paths (full / lazy / pack).

@@ -1,5 +1,5 @@
 /**
- * First / last / only actionable items → 'data-menu-edge' for M3e hover radii.
+ * First / last / only actionable items → 'data-menu-edge' for Material 3 Expressive hover radii.
  *
  * Runs per surface ('k3-menu' flat list, or each 'k3-menu-group').
  * Skips divider & gap separators.

@@ -3,7 +3,7 @@ import { css } from 'lit';
 /**
  * M3 calendar — month / year / multi-year · paged multi-month (default) · scroll opt-in.
  * @see https://m3.material.io/components/date-pickers/guidelines
- * @see https://matraic.github.io/m3e/components/calendar.html
+ * @see https://m3.material.io/
  */
 export const calendarStyles = css`
   :host {

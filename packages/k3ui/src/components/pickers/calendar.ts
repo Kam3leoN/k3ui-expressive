@@ -49,7 +49,7 @@ const SCROLL_MONTHS_DEFAULT = 24;
  * Multi-month ranges use side-by-side panes ('months' ≥ 2, 'layout' paged).
  *
  * @see https://m3.material.io/components/date-pickers/guidelines
- * @see https://matraic.github.io/m3e/components/calendar.html
+ * @see https://m3.material.io/
  *
  * @fires k3-change — '{ value, date, rangeStart, rangeEnd }'
  * @fires k3-view-change — '{ view }'

@@ -20,7 +20,7 @@ import type { K3Card } from '../../src/components/containment/card.js';
 import { devicePixelSnapCss } from '../../src/core/css-length.js';
 
 describe('card-set connected specs', () => {
-  it('matches M3E card-list join tokens', () => {
+  it('matches Material 3 Expressive card-list join tokens', () => {
     expect(CardSetConnectedGapDp).toBe(2);
     expect(CardSetConnectedOuterDp).toBe(28);
     expect(CardSetConnectedInnerDp).toBe(4);

@@ -14,7 +14,7 @@ import {
 import { hostReset } from '../_shared.js';
 
 /**
- * M3 Checkbox — 18dp box · Material Symbols check / remove · M3E check-in.
+ * M3 Checkbox — 18dp box · Material Symbols check / remove · Material 3 Expressive check-in.
  * 48×48 state target on the control (see 'selectionTargetStyles').
  * Toggle fires 'haptic.selection' (Android selection / toggle pattern).
  *

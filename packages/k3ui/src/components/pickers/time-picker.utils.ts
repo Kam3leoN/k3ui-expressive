@@ -113,7 +113,7 @@ export function applyPeriod(hour24: number | null, period: TimePickerPeriod): nu
   return h;
 }
 
-/** Empty draft — no pre-filled “now” (M3 / Matraic: incomplete until user picks). */
+/** Empty draft — no pre-filled “now” (M3 / Material 3 Expressive: incomplete until user picks). */
 export function emptyDraft(): TimeDraft {
   return { hour: null, minute: null, second: 0 };
 }

@@ -1,4 +1,4 @@
-/** Calendar / date-picker view hierarchy (Matraic / M3). */
+/** Calendar / date-picker view hierarchy (Material 3 Expressive / M3). */
 export type CalendarView = 'month' | 'year' | 'multi-year';
 
 /**

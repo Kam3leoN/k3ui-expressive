@@ -15,7 +15,7 @@ export interface SequenceGestureDetail extends GestureDetail {
 }
 
 /**
- * Ordered chain of recognizers (M3E sequence).
+ * Ordered chain of recognizers (Material 3 Expressive sequence).
  * Only the active step is bound — avoids competing pointer handlers.
  */
 export function sequence(

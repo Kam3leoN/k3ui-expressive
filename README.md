@@ -32,7 +32,7 @@ Each package is released separately. Bump the version in `packages/<name>/packag
 then push a tag named `<name>@<version>`:
 
 ```bash
-git tag k3ui@1.2.7 && git push origin k3ui@1.2.7
+git tag k3ui@1.2.8 && git push origin k3ui@1.2.8
 git tag k3ux@0.2.3 && git push origin k3ux@0.2.3
 ```
 

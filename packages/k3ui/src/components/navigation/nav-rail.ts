@@ -51,7 +51,7 @@ const WIDTH_SETTLE_FALLBACK_MS = 700;
 /**
  * Navigation rail — mid/expanded windows (≥600dp).
  *
- * - **size** 'compact' (96dp M3E, icon above label) · 'large' (280dp rows, 220–360)
+ * - **size** 'compact' (96dp Material 3 Expressive, icon above label) · 'large' (280dp rows, 220–360)
  * - **expanded** mirrors large — toggle via **collapsible** ('menu' / 'menu_open')
  * - **layout** 'modal' (default) · 'standard' · 'xr' (spatial floating pill)
  * - **fab-placement** 'contained' · 'spatialized' (XR only)

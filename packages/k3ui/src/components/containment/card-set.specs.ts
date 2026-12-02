@@ -1,12 +1,12 @@
 /**
  * Material 3 Expressive — connected card set (card list) specifications.
  *
- * Mirrors M3E card-list / button-group connected joins: large outer corners on
+ * Mirrors Material 3 Expressive card-list / button-group connected joins: large outer corners on
  * the free silhouette, small inner corners on adjoining edges, tight gap.
  *
  * @see https://m3.material.io/styles/shape/corner-radius-scale
  * @see https://m3.material.io/components/cards/guidelines
- * @see m3e_card_list / frust_material::card_list defaults (24–28 outer · 4 inner · 2–4 gap)
+ * @see Material 3 / frust_material::card_list defaults (24–28 outer · 4 inner · 2–4 gap)
  */
 
 export type CardSetVariant = 'standard' | 'connected';
@@ -17,7 +17,7 @@ export const CardSetConnectedGapDp = 2;
 
 /**
  * Outward corners of the connected silhouette —
- * Extra large (28dp), matching KydeOS / M3E card-list outer.
+ * Extra large (28dp), matching KydeOS / Material 3 Expressive card-list outer.
  */
 export const CardSetConnectedOuterDp = 28;
 

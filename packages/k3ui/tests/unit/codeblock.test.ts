@@ -76,7 +76,7 @@ describe('k3-codeblock', () => {
   it('switches slotted samples via tabs', async () => {
     host.innerHTML = `<k3-codeblock>
       <pre data-label="HTML"><code class="language-html">&lt;b&gt;</code></pre>
-      <pre data-label="CSS"><code class="language-css">.a{}</code></pre>
+      <pre data-label="CSS"><code class="language-css"> .a{}</code></pre>
     </k3-codeblock>`;
     const el = host.querySelector('k3-codeblock') as K3CodeBlock;
     await el.updateComplete;

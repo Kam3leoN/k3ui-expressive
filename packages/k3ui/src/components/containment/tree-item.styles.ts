@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Tree item chrome — mirrors M3E 'm3e-tree-item' (secondaryContainer selected,
+ * Tree item chrome — mirrors M3 Expressive 'tree-item' (secondaryContainer selected,
  * label-large, density height, level indent, chevron rotate).
  */
 export const treeItemStyles = css`

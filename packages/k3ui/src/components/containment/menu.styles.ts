@@ -9,7 +9,7 @@ import { enterScaleY } from '../../motion/enter.js';
  *   ('position:fixed' would attach to the wrong containing block).
  * - Baseline: no container pad, divider band = 1px, no gap surfaces.
  * - Gap mode: transparent panel; elevation lives on each 'k3-menu-group'.
- * - Enter motion via shared 'enterScaleY' (M3E menu recipe · matraic/m3e).
+ * - Enter motion via shared 'enterScaleY' (Material 3 Expressive menu recipe · Material 3 Expressive/Material 3 Expressive).
  *   Same FastSpatial tokens as FAB menu pills ('scaleX' per item + stagger) —
  *   different recipe; do not merge the two enter helpers.
  */
@@ -19,7 +19,7 @@ export const menuStyles: CSSResultGroup = [
   :host {
     position: relative;
     display: inline-block;
-    /* Vertical M3e — official measurements */
+    /* Vertical official measurements */
     --k3-menu-radius: var(--k3-sys-shape-corner-large); /* 16 parent + submenu */
     --k3-menu-surface-radius: var(--k3-sys-shape-corner-large); /* 16 */
     /* Gap-facing surface corner — 12 to match item first/last hover */

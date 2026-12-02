@@ -61,9 +61,12 @@ describe('home-stats', () => {
       'Pill',
       'SoftBurst',
     ]);
+    expect(defs.map((d) => d.id)).toEqual(['k3ui', 'k3ux', 'free', 'version']);
     expect(defs[0]?.countTo).toBe(94);
     expect(defs[1]?.countTo).toBe(24);
     expect(defs[2]?.countTo).toBeUndefined();
+    expect(defs[3]?.countTo).toBeUndefined();
+    expect(defs[3]?.value).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
   it('pickRandomShape stays in the home allowlist and avoids exclude', () => {
@@ -122,7 +125,7 @@ describe('home-stats', () => {
     expect(css).toContain('grid-column: span max(1, calc(var(--k3-layout-columns) / 4))');
   });
 
-  it('syncHomeStatsI18n refreshes free copy', async () => {
+  it('syncHomeStatsI18n refreshes free + version labels', async () => {
     document.documentElement.setAttribute('data-k3-reduce-motion', '');
     stubMatchMedia(false);
     document.body.innerHTML = `<section id="home-stats"></section>`;
@@ -131,12 +134,11 @@ describe('home-stats', () => {
         t: (key: string) =>
           ({
             'playground.home.stats.title': 'K3ui in numbers',
-            'playground.home.stats.k3ui': 'K3ui components',
-            'playground.home.stats.k3ux': 'K3ux animations',
-            'playground.home.stats.openSource': 'Open source',
-            'playground.home.stats.openSourceLabel': 'MIT license',
-            'playground.home.stats.free': '100% free No ads',
-            'playground.home.stats.freeLabel': 'Forever',
+            'playground.home.stats.k3ui': 'K3ui components · Official Google Material You',
+            'playground.home.stats.k3ux': 'Custom K3ux DLC',
+            'playground.home.stats.free': '100%',
+            'playground.home.stats.freeLabel': 'Free Open Source',
+            'playground.home.stats.version': 'Version',
           })[key] ?? key,
       },
     });
@@ -146,28 +148,23 @@ describe('home-stats', () => {
         t: (key: string) =>
           ({
             'playground.home.stats.title': 'K3ui en chiffres',
-            'playground.home.stats.k3ui': 'Composants K3ui',
-            'playground.home.stats.k3ux': 'Animations K3ux',
-            'playground.home.stats.openSource': 'Open source',
-            'playground.home.stats.openSourceLabel': 'Licence MIT',
-            'playground.home.stats.free': '100% gratuit No ADS',
-            'playground.home.stats.freeLabel': 'Pour toujours',
+            'playground.home.stats.k3ui': 'Composants K3ui · Officiel Google Material You',
+            'playground.home.stats.k3ux': 'DLC Custom K3ux',
+            'playground.home.stats.free': '100%',
+            'playground.home.stats.freeLabel': 'Gratuit Open Sources',
+            'playground.home.stats.version': 'Version',
           })[key] ?? key,
       },
     });
     syncHomeStatsI18n();
     expect(document.querySelector('[data-stat="free"] .home-stat__label')?.textContent).toBe(
-      'Pour toujours',
+      'Gratuit Open Sources',
     );
-    const freeLines = [...document.querySelectorAll('[data-stat="free"] .home-stat__line')].map(
-      (el) => el.textContent?.trim(),
+    expect(document.querySelector('[data-stat="k3ux"] .home-stat__label')?.textContent).toBe(
+      'DLC Custom K3ux',
     );
-    expect(freeLines).toEqual(['100%', 'gratuit', 'No ADS']);
-    expect(
-      document.querySelector('[data-stat="free"] .home-stat__line--num')?.textContent?.trim(),
-    ).toBe('100%');
-    expect(
-      document.querySelector('[data-stat="free"] .home-stat__percent')?.textContent?.trim(),
-    ).toBe('%');
+    expect(document.querySelector('[data-stat="version"] .home-stat__value')?.textContent).toMatch(
+      /^\d+\.\d+\.\d+$/,
+    );
   });
 });

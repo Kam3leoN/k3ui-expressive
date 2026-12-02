@@ -20,7 +20,7 @@ import K3Menu from './menu.js';
 import K3MenuItem from './menu-item.js';
 import { listStyles } from './list.styles.js';
 
-/** M3E segmented inter-item gap (logical dp) — snapped to device pixels. */
+/** Material 3 Expressive segmented inter-item gap (logical dp) — snapped to device pixels. */
 const SEGMENTED_GAP_DP = 2;
 
 if (!customElements.get('k3-menu')) customElements.define('k3-menu', K3Menu);
@@ -35,7 +35,7 @@ const LEADING_RESERVE_ORDER = ['video', 'image', 'avatar', 'icon'] as const;
 /**
  * M3 / M3 Expressive List — groups 'k3-list-item'.
  *
- * Variants: 'standard' · 'segmented' (default, M3E gaps + shape morph).
+ * Variants: 'standard' · 'segmented' (default, Material 3 Expressive gaps + shape morph).
  * Selection: 'none' · 'single' (radio) · 'multiple' (checkbox) · 'switch';
  * 'multi' turns 'none' / 'single' into 'multiple'.
  * 'hide-selection-indicator' keeps selected surface without control chrome
@@ -47,7 +47,7 @@ const LEADING_RESERVE_ORDER = ['video', 'image', 'avatar', 'icon'] as const;
  * leading media used by siblings (icon · avatar · image · video).
  * Density: 'density="-1…-3"' or '--k3-list-density-scale' (4 dp per step).
  * Action rows: 'k3-list-item href' (+ 'target' · 'rel' · 'download').
- * Expand (Google M3E): 'k3-list-item expandable' — standard = continuous,
+ * Expand (Material 3 Expressive): 'k3-list-item expandable' — standard = continuous,
  * segmented = 2 dp gaps. 'accordion' = exclusive (one row open). Nested
  * 'k3-list' in expand slot = folder. 'embedded' = nested radii.
  * DnD / dismiss: 'sortable' · 'dismissible' + a11y actions menu.

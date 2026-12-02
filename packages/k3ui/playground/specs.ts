@@ -545,6 +545,16 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'interactive', value: 'border morph 1→2 dp primary' },
     { token: 'media', value: 'slot image/video, 128–192 dp' },
   ],
+  quote: [
+    { token: 'corner', value: 'bottom-end (default) · bottom-start · top-end · top-start' },
+    { token: 'chip', value: 'inset (default, carved) · tab (protruding)' },
+    { token: 'fillet', value: '20 dp SVG · κ≈0.5523 cubics' },
+    { token: 'author.height', value: '40 dp' },
+    { token: 'author.pad.inline', value: '16 dp' },
+    { token: 'author.width', value: 'hug text · 400 ms' },
+    { token: 'a11y', value: 'role=figure · blockquote body' },
+    { token: 'ref', value: 'Material You New Tab motivational quotes' },
+  ],
   menu: [
     { token: 'variant', value: 'vertical (M3e) · baseline' },
     { token: 'density', value: '0 (default) · −1 · −2 · −3 → item 48/40/36/32' },

@@ -1,8 +1,8 @@
 import { css } from 'lit';
 
 /**
- * Alert chrome — M3E Callout layout: leading accent bar + header + content.
- * @see https://matraic.github.io/m3e/#/components/callout.html
+ * Alert chrome — Material 3 Expressive Callout layout: leading accent bar + header + content.
+ * @see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/callout.html
  */
 export const alertStyles = css`
   :host {

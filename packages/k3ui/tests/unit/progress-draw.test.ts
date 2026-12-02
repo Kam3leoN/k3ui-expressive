@@ -10,7 +10,7 @@ import {
   indicatorAmplitudeFactor,
 } from '../../src/components/feedback/progress-draw.js';
 
-describe('progress-draw M3E tokens', () => {
+describe('progress-draw Material 3 Expressive tokens', () => {
   it('matches Compose Linear/CircularProgressIndicatorTokens', () => {
     expect(GAP_DP).toBe(4);
     expect(STOP_DP).toBe(4);

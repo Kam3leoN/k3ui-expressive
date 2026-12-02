@@ -3,7 +3,7 @@ import { css } from 'lit';
 /**
  * Shared 48×48 selection-control state target (radio · checkbox · switch thumb).
  *
- * Enter: scale-in + fade (M3E spatial-fast).
+ * Enter: scale-in + fade (Material 3 Expressive spatial-fast).
  * Leave: fade only, then snap scale — scale-out leaves a ghost ring.
  *
  * @see https://m3.material.io/components/checkbox

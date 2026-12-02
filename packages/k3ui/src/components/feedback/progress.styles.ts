@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Host chrome for 'k3-progress' — drawing is canvas (M3E flat / wavy).
+ * Host chrome for 'k3-progress' — drawing is canvas (Material 3 Expressive flat / wavy).
  *
  * Slot contract:
  * - 'leading' → label (± icon)
@@ -184,7 +184,7 @@ export const progressStyles = css`
     display: none;
   }
 
-  /* Label + value — always label-large emphasized (M3E) */
+  /* Label + value — always label-large emphasized  */
   .label,
   .label-text,
   .value-text,

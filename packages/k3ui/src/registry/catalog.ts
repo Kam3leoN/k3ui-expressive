@@ -40,8 +40,10 @@ export const catalog: ComponentDef[] = [
   { tag: 'k3-textarea', load: () => import('../components/inputs/textarea.js') },
   { tag: 'k3-field-group', load: () => import('../components/inputs/field-group.js') },
   { tag: 'k3-field-row', load: () => import('../components/inputs/field-row.js') },
+  { tag: 'k3-form-field', load: () => import('../components/inputs/form-field.js') },
   { tag: 'k3-pin-field', load: () => import('../components/inputs/pin-field.js') },
   { tag: 'k3-date-field', load: () => import('../components/inputs/date-field.js') },
+
   { tag: 'k3-checkbox', load: () => import('../components/inputs/checkbox.js') },
   { tag: 'k3-switch', load: () => import('../components/inputs/switch.js') },
   { tag: 'k3-radio', load: () => import('../components/inputs/radio.js') },
@@ -115,6 +117,10 @@ export const catalog: ComponentDef[] = [
     tag: 'k3-adaptive-layout',
     load: () => import('../components/containment/adaptive-layout.js'),
   },
+  {
+    tag: 'k3-content-pane',
+    load: () => import('../components/containment/content-pane.js'),
+  },
   // navigation
   { tag: 'k3-top-app-bar', load: () => import('../components/navigation/top-app-bar.js') },
   { tag: 'k3-footer-bar', load: () => import('../components/navigation/footer-bar.js') },
@@ -123,6 +129,15 @@ export const catalog: ComponentDef[] = [
   { tag: 'k3-nav-bar', load: () => import('../components/navigation/nav-bar.js') },
   { tag: 'k3-nav-rail', load: () => import('../components/navigation/nav-rail.js') },
   { tag: 'k3-nav-drawer', load: () => import('../components/navigation/nav-drawer.js') },
+  { tag: 'k3-nav-menu', load: () => import('../components/navigation/nav-menu.js') },
+  {
+    tag: 'k3-nav-menu-item',
+    load: () => import('../components/navigation/nav-menu-item.js'),
+  },
+  {
+    tag: 'k3-drawer-layout',
+    load: () => import('../components/navigation/drawer-layout.js'),
+  },
   { tag: 'k3-tabs', load: () => import('../components/navigation/tabs.js') },
   { tag: 'k3-stepper', load: () => import('../components/navigation/stepper.js') },
   { tag: 'k3-step', load: () => import('../components/navigation/step.js') },
@@ -140,7 +155,9 @@ export const catalog: ComponentDef[] = [
     load: () => import('../components/navigation/stepper-actions.js'),
   },
   { tag: 'k3-toolbar', load: () => import('../components/navigation/toolbar.js') },
+  { tag: 'k3-slide-group', load: () => import('../components/navigation/slide-group.js') },
   { tag: 'k3-doc-nav', load: () => import('../components/navigation/doc-nav.js') },
+
   { tag: 'k3-breadcrumb', load: () => import('../components/navigation/breadcrumb.js') },
   { tag: 'k3-toc', load: () => import('../components/navigation/toc.js') },
   { tag: 'k3-pagination', load: () => import('../components/navigation/pagination.js') },

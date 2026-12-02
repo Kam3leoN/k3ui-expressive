@@ -22,7 +22,8 @@ describe('fluid motion on overlay / chrome components', () => {
     expect(text).not.toMatch(/linear\(0,\s*0\.0564/);
     expect(text).toContain('k3-snackbar-fluid-in');
     expect(text).toContain('k3-snackbar-fluid-out');
-    expect(text).toContain("data-k3-motion='fluid'");
+    /* Host flag from snackbar.ts (isFluidMotionScheme) — not :host-context(data-k3-motion) */
+    expect(text).toContain('data-fluid-scheme');
     expect(text).toContain('scale(1.1, 0.5)');
     expect(text).toContain('scale(1.14, 0.68)');
     /* Expressive: metaball goo layer instead of the scale jelly */
@@ -34,7 +35,9 @@ describe('fluid motion on overlay / chrome components', () => {
   it('dialog keeps fluid jelly; sheet / menus share scale enter (fluid = edge curve)', () => {
     const dialog = cssText(enterDialogMotion('.panel.basic', '.panel.basic.open'));
     expect(dialog).toContain('k3-dialog-enter-fluid');
-    expect(dialog).toContain("data-k3-motion='fluid'");
+    /* Fluid remaps animation name via CSS var (theme apply / _motion.scss) */
+    expect(dialog).toContain('--k3-dialog-enter-name');
+    expect(dialog).toContain('--k3-dialog-enter-transform');
 
     const menu = cssText(enterScaleY('.panel', '.panel.open'));
     /* Menus: scaleY spring for all schemes — no fluid droplet open/close. */
@@ -112,8 +115,16 @@ describe('fluid motion on overlay / chrome components', () => {
       resolve(__dirname, '../../src/components/navigation/nav-item.ts'),
       'utf8',
     );
-    expect(navItem).toContain('scale(0.5, 1.12)');
-    expect(navItem).toContain("data-k3-motion='fluid'");
+    /* Fluid droplet scales live on :root CSS vars — component consumes the aliases */
+    expect(navItem).toContain('--k3-nav-indicator-selected-transform');
+    expect(navItem).toContain('--k3-nav-indicator-enter-transform');
+    expect(navItem).toContain('--k3-nav-hover-enter-transform');
+    const motionScss = readFileSync(
+      resolve(__dirname, '../../src/tokens/_motion.scss'),
+      'utf8',
+    );
+    expect(motionScss).toContain("data-k3-motion='fluid'");
+    expect(motionScss).toContain('--k3-nav-indicator-enter-transform: scale(0.5, 1.12)');
   });
 
   it('button keeps FluidPressController and scheme-aware label morph', () => {
@@ -122,8 +133,12 @@ describe('fluid motion on overlay / chrome components', () => {
       'utf8',
     );
     expect(btn).toContain('FluidPressController');
-    expect(btn).toContain('--k3-sys-motion-easing-spatial-fast');
-    expect(btn).not.toContain('easing-expressive-spatial');
+    const btnStyles = readFileSync(
+      resolve(__dirname, '../../src/components/actions/button.styles.ts'),
+      'utf8',
+    );
+    expect(btnStyles).toContain('--k3-sys-motion-easing-spatial-fast');
+    expect(btnStyles).not.toContain('easing-expressive-spatial');
   });
 
   it('menu / flyout hide keep surface until exit via data-closing', () => {

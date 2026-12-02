@@ -64,7 +64,7 @@ export class K3Fab extends K3Element {
         --k3-fab-radius: 1rem;
         --k3-fab-radius-pressed: 0.75rem;
       }
-      /* @deprecated M3e — prefer default / medium / large */
+      /* @deprecated prefer default / medium / large */
       :host([size='small']) {
         --k3-fab-size: 2.5rem;
         --k3-fab-icon: 1.25rem;
@@ -200,7 +200,8 @@ export class K3Fab extends K3Element {
         margin: 0;
         padding: 0;
         line-height: 0;
-        overflow: hidden;
+        /* Visible — hidden clipped slotted SVGs (GitHub mark) at the icon box edge. */
+        overflow: visible;
       }
 
       /* Slotted Material Symbol / svg — forced optical center */
@@ -244,7 +245,7 @@ export class K3Fab extends K3Element {
     `,
   ];
 
-  /** M3e: 'default' 56 · 'medium' 80 · 'large' 96 ('small' 40 deprecated). */
+  /** Material 3 Expressive: 'default' 56 · 'medium' 80 · 'large' 96 ('small' 40 deprecated). */
   @property({ reflect: true }) size: 'default' | 'small' | 'medium' | 'large' = 'default';
   @property({ reflect: true }) variant: 'primary' | 'surface' | 'secondary' | 'tertiary' =
     'primary';

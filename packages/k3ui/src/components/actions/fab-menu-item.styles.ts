@@ -16,7 +16,7 @@ const maxW = FabMenuSpecs.itemMaxWidthDp / 16;
  * — matches Compose expandHorizontally + fadeIn.
  *
  * @see https://m3.material.io/components/fab-menu/specs
- * @see https://matraic.github.io/m3e/#/components/fab-menu.html
+ * @see https://m3.material.io/
  */
 export const fabMenuItemStyles = css`
   :host {

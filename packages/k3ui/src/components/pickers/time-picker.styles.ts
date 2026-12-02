@@ -2,7 +2,7 @@ import { css, type CSSResultGroup } from 'lit';
 import { enterScaleYPopover } from '../../motion/enter.js';
 
 /**
- * M3 / M3E time picker — docked popover or modal.
+ * Material 3 Expressive time picker — docked popover or modal.
  * Horizontal orientation applies to dial layout only; keyboard is always vertical.
  * Field boxes: 96×80 everywhere (dial · keyboard · 12h · 24h · V/H).
  *
@@ -10,7 +10,7 @@ import { enterScaleYPopover } from '../../motion/enter.js';
  * Dial face: scale 0.8→1 when switching keyboard→dial (Noph ClockDial enter).
  *
  * @see https://m3.material.io/components/time-pickers/specs
- * @see https://matraic.github.io/m3e/components/timepicker.html
+ * @see https://Material 3 Expressive.github.io/Material 3 Expressive/components/timepicker.html
  * @see https://noph.dev/components/time-picker
  */
 export const timePickerStyles: CSSResultGroup = [

@@ -1,11 +1,11 @@
 /**
- * M3 / M3E enter helpers (Lit 'css') — matched to component recipes:
+ * Material 3 Expressive enter helpers (Lit 'css') — matched to component recipes:
  *
  * | Surface | Motion | Spring / easing |
  * |---|---|---|
  * | Menu / flyout / date·time picker | scaleY expand | spatial-fast (all schemes; no fluid droplet) |
  * | FAB menu items (separate) | scaleX + stagger | same FastSpatial tokens — not this helper |
- * | Snackbar | scaleY from bottom | standard (no bounce) — M3E |
+ * | Snackbar | scaleY from bottom | standard (no bounce) — Material 3 Expressive |
  * | Dialog basic | scaleY from center | spatial-fast; fluid = swell/squash keyframes |
  * | Dialog fullscreen | translateY | spatial default (mild overshoot) |
  * | Sheet | scaleY/X from docked edge | spatial-fast (all schemes); fluid adds free-edge curve |
@@ -204,7 +204,7 @@ export interface EnterScaleYPopoverOptions extends Pick<EnterScaleYOptions, 'ori
 
 /**
  * Popover / ':host([open])' enter — keeps 'scaleY(1)' when open + '@starting-style'
- * (date/time docked pickers, M3E popover pattern).
+ * (date/time docked pickers, Material 3 Expressive popover pattern).
  *
  * Same spring contract as 'enterScaleY' / 'enterDialogMotion':
  * - Enter: **animation** owns transform (spatial-fast overshoot) — do not also
@@ -294,8 +294,8 @@ export function scrimFade(closedSelector: string, openSelector: string): CSSResu
 export type SlideAxis = 'Y' | 'X';
 
 /**
- * Snackbar enter — scaleY from bottom, standard easing (M3E, no bounce).
- * @see https://github.com/matraic/m3e/blob/main/packages/web/src/snackbar/SnackbarElement.ts
+ * Snackbar enter — scaleY from bottom, standard easing (Material 3 Expressive, no bounce).
+ * @see https://github.com/Material 3 Expressive/Material 3 Expressive/blob/main/packages/web/src/snackbar/SnackbarElement.ts
  */
 export function enterSnackbarScaleY(
   closedSelector: string,

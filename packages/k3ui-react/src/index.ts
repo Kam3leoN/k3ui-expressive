@@ -1,7 +1,7 @@
 import { createComponent } from '@lit/react';
 import React from 'react';
 
-/** Requires `import 'k3ui'` before first render so tags are defined. */
+/** Requires `import 'k3ui'` (or lazy / per-component) before first render so tags are defined. */
 function elementClass(tag: string): CustomElementConstructor {
   const ctor = customElements.get(tag);
   if (!ctor) {
@@ -29,7 +29,9 @@ function lazyLitComponent(
       react: React,
       events,
     });
-    const Comp = cached as React.ComponentType<Record<string, unknown> & { ref?: React.Ref<HTMLElement> }>;
+    const Comp = cached as React.ComponentType<
+      Record<string, unknown> & { ref?: React.Ref<HTMLElement> }
+    >;
     return React.createElement(Comp, { ...props, ref });
   });
   Forwarded.displayName = tag;
@@ -51,3 +53,13 @@ export const K3DialogReact = lazyLitComponent('k3-dialog', {
 export const K3TableReact = lazyLitComponent('k3-table');
 export const K3IconButtonReact = lazyLitComponent('k3-icon-button');
 export const K3FabReact = lazyLitComponent('k3-fab');
+
+export const K3DrawerLayoutReact = lazyLitComponent('k3-drawer-layout', {
+  onK3DrawerChange: 'k3-drawer-change',
+});
+export const K3NavMenuReact = lazyLitComponent('k3-nav-menu', { onK3Select: 'k3-select' });
+export const K3ContentPaneReact = lazyLitComponent('k3-content-pane');
+export const K3FormFieldReact = lazyLitComponent('k3-form-field');
+export const K3SlideGroupReact = lazyLitComponent('k3-slide-group');
+export const K3TextAreaReact = lazyLitComponent('k3-textarea', { onK3Change: 'k3-change' });
+export const K3DateFieldReact = lazyLitComponent('k3-date-field', { onK3Change: 'k3-change' });

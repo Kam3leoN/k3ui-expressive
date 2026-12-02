@@ -232,7 +232,7 @@ export class K3ListItem extends K3Element {
   }
 
   /**
-   * M3E folder expand = nested 'k3-list' in expand slot (separate segments).
+   * Material 3 Expressive folder expand = nested 'k3-list' in expand slot (separate segments).
    * Otherwise unified body — revealed content shares the trigger surface.
    * Attr drives CSS (:host(:has()) is unreliable across shadow boundaries).
    */

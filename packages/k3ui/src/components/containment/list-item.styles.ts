@@ -314,7 +314,7 @@ export const listItemStyles = css`
   }
 
   /*
-   * Segmented (M3E) — default: fill + radius on .item; host transparent.
+   * Segmented  — default: fill + radius on .item; host transparent.
    * Expandable plain body: fill on HOST (revealed content lives in the same
    * surface as the trigger — M3 expansion / list guidelines).
    * Expandable + nested k3-list: folder pattern — header segment + 2dp gap +

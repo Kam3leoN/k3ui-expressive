@@ -9,6 +9,7 @@ custom-elements.json
 *.log
 .DS_Store
 coverage/
+packages/k3ui/playground/public/coverage-summary.json
 playwright-report/
 test-results/
 .env

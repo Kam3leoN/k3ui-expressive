@@ -563,28 +563,25 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
   quote: {
     properties: [
       ['author', 'string', "''", 'Name (or slot author)'],
-      ['job', 'string', "''", 'Subtitle via attr role (or slot role)'],
-      ['layout', "'author-start'|'author-end'", 'author-start', 'Avatar left or right'],
-      ['tilt', 'boolean', 'true', 'Resting tilt; hover deepens it'],
-      ['tilt-dir', "'auto'|'ccw'|'cw'", 'auto', 'Sense (±3°); auto = random once'],
+      ['job-title', 'string', "''", 'Subtitle (or slot role); legacy attr role'],
+      ['corner', "'bottom-end'|'bottom-start'|'top-end'|'top-start'", 'bottom-end', 'Author chip corner'],
+      ['chip', "'inset'|'tab'", 'inset', 'Carved fillets vs protruding tab'],
     ],
     slots: [
-      ['avatar', 'k3-avatar or image'],
-      ['author', 'Overrides author prop'],
-      ['role', 'Overrides job prop'],
       ['(default)', 'Citation body'],
-      ['action', 'CTA — prefer k3-button text'],
+      ['author', 'Overrides author prop'],
+      ['role', 'Overrides job-title / role prop'],
     ],
     'css-parts': [
-      ['root', 'Outer wrapper'],
-      ['motion', 'Hover tilt layer'],
-      ['offset', 'Colored back layer'],
+      ['root', 'Outer wrapper (role=figure)'],
       ['card', 'Surface card'],
-      ['mark', 'Top-right quote mark'],
-      ['author', 'Author column'],
-      ['quote', 'Citation column'],
       ['body', 'blockquote'],
-      ['action', 'CTA slot host'],
+      ['author-anchor', 'Chip positioning host'],
+      ['author', 'Author chip'],
+      ['name', 'Author name'],
+      ['role', 'Job title'],
+      ['fillet-a', 'SVG fillet A (inset)'],
+      ['fillet-b', 'SVG fillet B (inset)'],
     ],
   },
   'qr-code': {
@@ -978,6 +975,150 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
     events: [
       ['k3-voice-ring-start', '—', 'Loop started'],
       ['k3-voice-ring-stop', '—', 'Loop stopped'],
+    ],
+  },
+  'orb-face': {
+    properties: [
+      ['size', 'number', '168', 'Diameter in px (clamped 40…220)'],
+      [
+        'pose',
+        "'idle'|'listening'|'thinking'|'speaking'|'paused'|'review'|'done'|'blocked'",
+        'idle',
+        'Eye shape + body gesture + cue',
+      ],
+      ['gaze', 'boolean', 'true', 'Eyes follow the pointer (fine pointer)'],
+    ],
+    methods: [
+      ['playTurn', '(outcome?) => void', 'Scripted listen → think → speak → outcome'],
+      ['stopTurn', '() => void', 'Cancel scripted turn → idle'],
+    ],
+    events: [
+      ['k3-orb-face-pose', '{ pose }', 'Pose changed'],
+    ],
+    'css-parts': [
+      ['face', 'Root face host'],
+      ['orb', 'Coloured sphere'],
+      ['body', 'Clipped orb body'],
+      ['eyes', 'SVG eyes'],
+      ['cue', 'Status / waveform bubble'],
+    ],
+  },
+  'emoji-reaction': {
+    properties: [
+      ['reactions', 'string | EmojiReactionItem[]', '[]', 'JSON chips: id · emoji · label · count · reacted'],
+      ['size', "'sm'|'md'|'lg'", 'md', 'Chip optical size'],
+      ['allow-multiple', 'boolean', 'false', 'Allow several reacted chips at once'],
+      ['burst', 'boolean', 'true', 'Spawn particles on react'],
+      ['burst-count', 'number', '10', 'Particle count per burst'],
+      ['show-picker', 'boolean', 'false', 'Show add-reaction control'],
+      ['picker-emojis', 'string | string[]', '🎉🔥…', 'JSON emoji list for the picker'],
+      ['default-picker-open', 'boolean', 'false', 'Open picker on connect'],
+    ],
+    events: [
+      ['k3-react', '{ id, reacted }', 'Chip toggled or added from picker'],
+    ],
+  },
+  'swipe-deck': {
+    properties: [
+      ['items', 'string | SwipeDeckItem[]', '[]', 'JSON cards: id · title · image · body'],
+      ['labels', 'string | Partial<SwipeDeckLabels>', "''", 'JSON stamp labels { left, right }'],
+      ['threshold', 'number', '110', 'Swipe distance (px) to commit'],
+      ['stack-size', 'number', '3', 'Visible stacked cards'],
+      ['stack-offset', 'number', '14', 'Stack offset (px)'],
+      ['rotation-factor', 'number', '18', 'Drag rotation intensity'],
+      ['disabled', 'boolean', 'false', 'Blocks drag and keyboard'],
+    ],
+    methods: [
+      ['reset', '() => void', 'Restore queue from items'],
+    ],
+    events: [
+      ['k3-swipe', "{ id, direction: 'left'|'right' }", 'Front card dismissed'],
+      ['k3-empty', '—', 'Active queue is empty'],
+    ],
+  },
+  'photo-stack': {
+    properties: [
+      ['photos', 'string | PhotoStackPhoto[]', '[]', 'JSON photos: id · src · alt · name? · role?'],
+    ],
+    events: [
+      ['k3-cycle', '{ order: string[] }', 'Front card moved to the back'],
+    ],
+  },
+  'price-flow': {
+    properties: [
+      ['value', 'number', '0', 'Non-negative integer to display'],
+      ['digits', 'number', '2', 'Digit places (1–8)'],
+    ],
+  },
+  'power-off-slide': {
+    properties: [
+      ['label', 'string', 'Slide to power off', 'Shimmer track label'],
+      ['duration', 'number', '2000', 'Shutting-down / reset delay (ms)'],
+      ['shutting-down', 'string', 'Shutting down…', 'Copy while powered off'],
+      ['disabled', 'boolean', 'false', 'Blocks drag'],
+    ],
+    events: [
+      ['k3-power-off', '—', 'Thumb crossed the threshold'],
+    ],
+  },
+  'music-toggle': {
+    properties: [
+      ['playing', 'boolean', 'false', 'Play / pause state'],
+      ['default-playing', 'boolean', 'false', 'Start playing on connect'],
+      ['src', 'string', "''", 'Optional audio URL'],
+      ['cover', 'string', "''", 'Cover image URL'],
+      ['title', 'string', "''", 'Track title'],
+      ['artist', 'string', "''", 'Artist name'],
+      ['bars', 'number', '24', 'Waveform bar count'],
+      ['progress', 'number', '0', 'Progress 0…1'],
+      ['size', 'number', '96', 'Disc diameter (px)'],
+    ],
+    methods: [
+      ['toggle', '() => void', 'Flip play / pause'],
+      ['setPlaying', '(next) => void', 'Set playing state'],
+      ['seek', '(progress) => void', 'Seek 0…1'],
+    ],
+    events: [
+      ['k3-playing-change', '{ playing }', 'Play state changed'],
+      ['k3-seek', '{ progress }', 'Progress seeked (0…1)'],
+    ],
+  },
+  'swap-panel': {
+    properties: [
+      ['from', 'string | SwapToken | null', 'null', 'Pay token JSON'],
+      ['to', 'string | SwapToken | null', 'null', 'Receive token JSON'],
+      ['amount', 'string', "''", 'Pay amount'],
+      ['quote', 'string | SwapQuote | null', 'null', 'Quote JSON: output · rate · fee?'],
+      ['status', "'idle'|'quoting'|'ready'|'submitting'|'error'", 'idle', 'Form status'],
+      ['slippage', 'number', '—', 'Optional slippage %'],
+      ['error', 'string', "''", 'Error message when status=error'],
+      ['pay-label', 'string', 'You pay', 'Pay field label'],
+      ['receive-label', 'string', 'You receive', 'Receive field label'],
+      ['submit-label', 'string', 'Swap', 'Submit button label'],
+    ],
+    events: [
+      ['k3-amount-change', '{ amount }', 'Amount edited'],
+      ['k3-flip', '—', 'Flip control activated'],
+      ['k3-select-token', "{ side: 'from'|'to' }", 'Token selector pressed'],
+      ['k3-submit', '—', 'Submit pressed'],
+    ],
+  },
+  'number-animation': {
+    properties: [
+      ['value', 'number', '0', 'Target count-up value'],
+      ['avatars', 'string | NumberAnimationAvatar[]', '[]', 'JSON avatars: src · alt · href?'],
+      ['show-avatars', 'boolean', 'true', 'Show overlapping avatar strip'],
+      ['max-avatars', 'number', '5', 'Max avatars shown'],
+      ['show-icon', 'boolean', 'true', 'Show star icon'],
+      ['label', 'string', "''", 'Optional suffix (e.g. votes)'],
+      ['src', 'string', "''", 'Optional fetch endpoint { value, avatars }'],
+      ['duration', 'number', '2000', 'Count-up duration (ms)'],
+    ],
+    methods: [
+      ['getDisplayValue', '() => number', 'Current animated value'],
+    ],
+    events: [
+      ['k3-load', '{ value, avatars }', 'src fetch completed'],
     ],
   },
   snow: {

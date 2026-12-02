@@ -147,7 +147,7 @@ export const buttonStyles = css`
     overflow: visible;
     user-select: none;
     -webkit-user-select: none;
-    /* Shape morph — M3E FastSpatial (scheme-aware aliases) */
+    /* Shape morph — Material 3 Expressive FastSpatial (scheme-aware aliases) */
     transition:
       border-radius var(--k3-sys-motion-duration-spatial-fast, 350ms)
         var(--k3-sys-motion-easing-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.9)),

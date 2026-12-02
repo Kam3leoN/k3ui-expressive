@@ -1,51 +1,45 @@
 import { html, nothing } from 'lit';
-import { property, state } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
 import { K3Element, hasNamedSlot } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import {
   QuoteSpecs,
+  defaultCornerForChip,
+  isQuoteChip,
+  isQuoteCorner,
   isQuoteLayout,
   isQuoteTiltDir,
-  resolveQuoteTiltDir,
+  type QuoteChip,
+  type QuoteCorner,
   type QuoteLayout,
   type QuoteTiltDir,
 } from './quote.specs.js';
 import { quoteStyles } from './quote.styles.js';
 
-export type { QuoteLayout, QuoteTiltDir } from './quote.specs.js';
+export type { QuoteChip, QuoteCorner, QuoteLayout, QuoteTiltDir } from './quote.specs.js';
 export {
   QuoteSpecs,
+  defaultCornerForChip,
+  isQuoteChip,
+  isQuoteCorner,
   isQuoteLayout,
   isQuoteTiltDir,
   resolveQuoteTiltDir,
 } from './quote.specs.js';
 
 /**
- * Default-true boolean — Lit's Boolean converter treats a missing attribute as
- * false; absent / empty / "true" / "1" → true; "false" / "0" → false.
- */
-const tiltConverter = {
-  fromAttribute: (value: string | null): boolean => {
-    if (value === null) return true;
-    if (value === 'false' || value === '0') return false;
-    return true;
-  },
-  toAttribute: (value: boolean): string | null => (value ? '' : 'false'),
-};
-
-/**
- * Testimonial quote card — tilted surface, primary offset, author | citation.
+ * Material You quote — citation card with concave SVG author chip.
  *
- * Job title attribute is 'role' (plan API); the JS property is 'job' so it does
- * not clash with the ARIA 'role' IDL. ARIA 'figure' lives on the inner '.wrap'.
+ * Default 'chip="inset"' carves the author at bottom-end (bas-droite).
+ * 'chip="tab"' protrudes at top-start (haut-gauche) unless corner is set.
+ * Set `--k3-quote-notch-fill` to the surface behind the card so fillets match.
  *
  * ```html
- * <k3-quote author="Rodrigo" job-title="Python educator" layout="author-start" tilt>
- *   <k3-avatar slot="avatar" initials="R"></k3-avatar>
- *   I've been presenting my talks with …
- *   <a slot="action" href="#">Read more</a>
- * </k3-quote>
+ * <k3-quote author="Naruto Uzumaki">Inset · bottom-end.</k3-quote>
+ * <k3-quote author="Alex" chip="tab">Tab · top-start.</k3-quote>
  * ```
+ *
+ * @see https://github.com/Kam3leoN/K3ui_OLD_v1
  */
 export class K3Quote extends K3Element {
   static override styles = [hostReset, quoteStyles];
@@ -56,100 +50,187 @@ export class K3Quote extends K3Element {
 
   /**
    * Job title / subtitle (or use 'slot="role"').
-   * Legacy attribute 'role' — prefer 'job-title': a 'role' attribute on the
-   * host is read by assistive tech as an (invalid) ARIA role.
+   * Legacy attribute 'role' — prefer 'job-title'.
    */
   @property({ attribute: 'role' })
   job = '';
 
-  /** Job title / subtitle — attribute 'job-title' (wins over the legacy 'role'). */
+  /** Job title / subtitle — attribute 'job-title'. */
   @property({ attribute: 'job-title' })
   jobTitle = '';
 
   /**
-   * Column order: 'author-start' (avatar left) or 'author-end' (avatar right).
+   * Author chip corner. Defaults: inset → bottom-end · tab → top-start.
+   */
+  @property({ reflect: true })
+  corner: QuoteCorner = QuoteSpecs.defaultCorner;
+
+  /** 'inset' (carved, default) or 'tab' (protruding). */
+  @property({ reflect: true })
+  chip: QuoteChip = QuoteSpecs.defaultChip;
+
+  /** True once the consumer sets corner (attr or API) — skips chip defaults. */
+  private cornerExplicit = false;
+  /** Guard so reflecting the chip default does not mark corner explicit. */
+  private syncingDefaultCorner = false;
+
+  /**
+   * @deprecated No longer affects layout — use corner.
+   * Kept so existing markup does not throw.
    */
   @property({ reflect: true })
   layout: QuoteLayout = QuoteSpecs.defaultLayout;
 
-  /**
-   * Slight card tilt with colored offset layer behind.
-   * Default on — set 'tilt="false"' to disable.
-   * Motion (deeper tilt) runs on hover only.
-   */
-  @property({
-    reflect: true,
-    converter: tiltConverter,
-  })
-  tilt: boolean = QuoteSpecs.defaultTilt;
+  /** @deprecated Tilt removed from the Material You surface. */
+  @property({ type: Boolean, reflect: true })
+  tilt = false;
 
-  /**
-   * Tilt sense: 'auto' (random once, same ±3° size), 'ccw' (−), or 'cw' (+).
-   * Auto resolves to 'ccw'/'cw' on connect and reflects for stable CSS.
-   */
+  /** @deprecated */
   @property({ reflect: true, attribute: 'tilt-dir' })
   tiltDir: QuoteTiltDir = QuoteSpecs.defaultTiltDir;
 
-  @state() private hasAvatar = false;
   @state() private hasAuthorSlot = false;
   @state() private hasRoleSlot = false;
-  @state() private hasAction = false;
 
-  /** @param author - Display name */
+  @query('.author') private authorEl?: HTMLElement;
+  @query('.author__name') private nameEl?: HTMLElement;
+
+  private resizeObserver?: ResizeObserver;
+
   setAuthor(author: string): void {
     this.author = author;
   }
 
-  /** @param job - Subtitle / job title */
   setRole(job: string): void {
     this.job = job;
     if (this.jobTitle) this.jobTitle = job;
   }
 
-  /** @param layout - author-start | author-end */
+  setCorner(corner: QuoteCorner): void {
+    if (!isQuoteCorner(corner)) return;
+    this.cornerExplicit = true;
+    this.corner = corner;
+  }
+
+  setChip(chip: QuoteChip): void {
+    if (!isQuoteChip(chip)) return;
+    this.chip = chip;
+    if (!this.cornerExplicit) this.applyDefaultCorner();
+  }
+
+  /** @deprecated */
   setLayout(layout: QuoteLayout): void {
     if (isQuoteLayout(layout)) this.layout = layout;
   }
 
-  /** @param tilt - Enable / disable tilt + offset */
-  setTilt(tilt: boolean): void {
-    this.tilt = tilt;
+  /** @deprecated */
+  setTilt(_tilt: boolean): void {
+    this.tilt = false;
   }
 
-  /** @param dir - auto | ccw | cw */
+  /** @deprecated */
   setTiltDir(dir: QuoteTiltDir): void {
     if (isQuoteTiltDir(dir)) this.tiltDir = dir;
   }
 
+  override attributeChangedCallback(
+    name: string,
+    old: string | null,
+    value: string | null,
+  ): void {
+    if (name === 'corner' && !this.syncingDefaultCorner) {
+      this.cornerExplicit = value !== null;
+    }
+    super.attributeChangedCallback(name, old, value);
+  }
+
   override connectedCallback(): void {
     super.connectedCallback();
-    this.resolveTiltDir();
+    this.cornerExplicit = this.hasAttribute('corner');
+    if (!this.hasAttribute('chip')) this.chip = QuoteSpecs.defaultChip;
+    if (!this.cornerExplicit) this.applyDefaultCorner();
     this.addEventListener('slotchange', this.syncSlots, true);
     this.syncSlots();
   }
 
-  /** Resolve 'auto' → concrete ccw|cw once (same ±3° size, random sense). */
-  private resolveTiltDir(): void {
-    if (!this.tilt) return;
-    if (this.tiltDir === 'ccw' || this.tiltDir === 'cw') return;
-    this.tiltDir = resolveQuoteTiltDir('auto');
+  private applyDefaultCorner(): void {
+    const next = defaultCornerForChip(this.chip);
+    if (this.corner === next && this.getAttribute('corner') === next) return;
+    /* Lit reflects after update — keep the guard until then */
+    this.syncingDefaultCorner = true;
+    this.corner = next;
+    void this.updateComplete.then(() => {
+      this.syncingDefaultCorner = false;
+    });
   }
 
   override disconnectedCallback(): void {
     this.removeEventListener('slotchange', this.syncSlots, true);
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = undefined;
     super.disconnectedCallback();
   }
 
+  override firstUpdated(): void {
+    this.fitAuthorWidth();
+    if (typeof ResizeObserver !== 'undefined' && this.nameEl) {
+      this.resizeObserver = new ResizeObserver(() => this.fitAuthorWidth());
+      this.resizeObserver.observe(this.nameEl);
+    }
+  }
+
+  override updated(changed: Map<string, unknown>): void {
+    if (changed.has('chip') && !this.cornerExplicit) {
+      this.applyDefaultCorner();
+    }
+    if (
+      changed.has('author') ||
+      changed.has('job') ||
+      changed.has('jobTitle') ||
+      changed.has('hasAuthorSlot') ||
+      changed.has('hasRoleSlot')
+    ) {
+      this.fitAuthorWidth();
+    }
+  }
+
   private syncSlots = (): void => {
-    const hasAvatar = hasNamedSlot(this, 'avatar');
     const hasAuthorSlot = hasNamedSlot(this, 'author');
     const hasRoleSlot = hasNamedSlot(this, 'role');
-    const hasAction = hasNamedSlot(this, 'action');
-    if (hasAvatar !== this.hasAvatar) this.hasAvatar = hasAvatar;
     if (hasAuthorSlot !== this.hasAuthorSlot) this.hasAuthorSlot = hasAuthorSlot;
     if (hasRoleSlot !== this.hasRoleSlot) this.hasRoleSlot = hasRoleSlot;
-    if (hasAction !== this.hasAction) this.hasAction = hasAction;
   };
+
+  /** Hug author text — MYNT: scrollWidth + 2×16 padding; drives card mask. */
+  private fitAuthorWidth = (): void => {
+    requestAnimationFrame(() => {
+      const name = this.nameEl;
+      const chip = this.authorEl;
+      if (!name || !chip) return;
+      if (name.hidden || (!name.textContent?.trim() && !this.hasAuthorSlot)) {
+        this.style.removeProperty('--k3-quote-author-w');
+        return;
+      }
+      const pad = 16;
+      const w = Math.max(40, Math.ceil(name.scrollWidth) + pad * 2);
+      this.style.setProperty('--k3-quote-author-w', `${w}px`);
+    });
+  };
+
+  private filletSvg() {
+    return html`
+      <div class="fillet-inner">
+        <svg
+          viewBox=${QuoteSpecs.filletViewBox}
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d=${QuoteSpecs.filletPath} />
+        </svg>
+      </div>
+    `;
+  }
 
   override render() {
     const authorFallback = this.author.trim();
@@ -159,45 +240,27 @@ export class K3Quote extends K3Element {
 
     return html`
       <div class="wrap" part="root" role=${QuoteSpecs.accessibility.role}>
-        <div class="motion" part="motion">
-          <div class="offset" part="offset" aria-hidden="true"></div>
-          <div class="card" part="card">
-            <svg
-              class="mark"
-              part="mark"
-              viewBox="0 0 46 38"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                fill="currentColor"
-                d="M22.2344 27.9844C22.2344 30.6094 21.25 32.9062 19.2812 34.875C17.4062 36.75 15.0625 37.6875 12.25 37.6875C9.625 37.6875 7.32812 36.75 5.35938 34.875C3.39062 32.9062 2.21875 30.7031 1.84375 28.2656C1.09375 23.3906 1.89062 18.6094 4.23438 13.9219C6.67188 9.14062 10.1406 5.39063 14.6406 2.67188C16.5156 1.45313 18.1094 1.45313 19.4219 2.67188C20.7344 3.89062 20.5469 5.15625 18.8594 6.46875C17.3594 7.6875 15.9531 9.23437 14.6406 11.1094C13.3281 12.8906 12.4375 15 11.9688 17.4375C11.7812 18.2812 12.2969 18.7031 13.5156 18.7031C15.6719 18.7031 17.6406 19.6406 19.4219 21.5156C21.2969 23.2969 22.2344 25.4531 22.2344 27.9844ZM45.7188 27.9844C45.7188 30.6094 44.7344 32.9062 42.7656 34.875C40.8906 36.75 38.5469 37.6875 35.7344 37.6875C33.1094 37.6875 30.8125 36.75 28.8438 34.875C26.875 32.9062 25.7031 30.7031 25.3281 28.2656C24.5781 23.3906 25.375 18.6094 27.7188 13.9219C30.1562 9.14062 33.625 5.39063 38.125 2.67188C40 1.45313 41.5938 1.45313 42.9062 2.67188C44.2188 3.89062 44.0312 5.15625 42.3438 6.46875C40.8438 7.6875 39.4375 9.23437 38.125 11.1094C36.8125 12.8906 35.9219 15 35.4531 17.4375C35.2656 18.2812 35.7344 18.7031 36.8594 18.7031C39.1094 18.7031 41.125 19.6406 42.9062 21.5156C44.7812 23.2969 45.7188 25.4531 45.7188 27.9844Z"
-              />
-            </svg>
-            <div class="author" part="author">
-              <div class="author__avatar" part="avatar" ?hidden=${!this.hasAvatar}>
-                <slot name="avatar" @slotchange=${this.syncSlots}></slot>
-              </div>
-              <div class="author__meta">
-                <div class="author__name" part="name" ?hidden=${!showName}>
-                  <slot name="author" @slotchange=${this.syncSlots}
-                    >${authorFallback || nothing}</slot
-                  >
-                </div>
-                <div class="author__role" part="role" ?hidden=${!showJob}>
-                  <slot name="role" @slotchange=${this.syncSlots}
-                    >${jobFallback || nothing}</slot
-                  >
-                </div>
-              </div>
+        <div class="card" part="card">
+          <blockquote class="body" part="body">
+            <slot @slotchange=${this.syncSlots}></slot>
+          </blockquote>
+          <div class="author-anchor" part="author-anchor">
+            <div class="fillet fillet--a" part="fillet-a" aria-hidden="true">
+              ${this.filletSvg()}
             </div>
-            <div class="divider" part="divider" aria-hidden="true"></div>
-            <div class="quote" part="quote">
-              <blockquote class="quote__body" part="body">
-                <slot></slot>
-              </blockquote>
-              <div class="quote__action" part="action" ?hidden=${!this.hasAction}>
-                <slot name="action" @slotchange=${this.syncSlots}></slot>
+            <div class="fillet fillet--b" part="fillet-b" aria-hidden="true">
+              ${this.filletSvg()}
+            </div>
+            <div class="author" part="author">
+              <div class="author__name" part="name" ?hidden=${!showName}>
+                <slot name="author" @slotchange=${this.syncSlots}
+                  >${authorFallback || nothing}</slot
+                >
+              </div>
+              <div class="author__role" part="role" ?hidden=${!showJob}>
+                <slot name="role" @slotchange=${this.syncSlots}
+                  >${jobFallback || nothing}</slot
+                >
               </div>
             </div>
           </div>

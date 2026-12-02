@@ -1027,14 +1027,13 @@ tags.addEventListener('k3-change', () => console.log(tags.value));`,
 </k3-bubble>`,
   },
   quote: {
-    components: ['k3-quote', 'k3-avatar', 'k3-button'],
-    html: `<k3-quote author="Alex" job-title="Product designer" layout="author-start" tilt>
-  <k3-avatar slot="avatar" initials="AL"></k3-avatar>
-  K3ui tokens make themed testimonial cards effortless.
-  <k3-button slot="action" variant="text" size="sm">
-    Read more
-    <span slot="trailing-icon" class="ms" data-k3-icon="arrow_forward" aria-hidden="true"></span>
-  </k3-button>
+    components: ['k3-quote'],
+    html: `<k3-quote author="Naruto Uzumaki">
+  Hard work is worthless for those that don't believe in themselves.
+</k3-quote>
+
+<k3-quote author="Alex" chip="tab">
+  Outside tab — card-colored overhang (inset inverted).
 </k3-quote>`,
   },
   codeblock: {
@@ -1287,6 +1286,106 @@ vr.direction = -0.4;
 // Or drive without a mic:
 vr.setLevel(() => analyserRms); // 0…1 each frame
 vr.state = 'speaking';`,
+  },
+  'orb-face': {
+    components: ['k3-orb-face', 'k3-button'],
+    html: `<k3-orb-face
+  id="agent"
+  size="168"
+  pose="idle"
+  aria-label="Assistant is idle"
+></k3-orb-face>
+<k3-button variant="filled" onclick="document.getElementById('agent').playTurn('done')">
+  Play turn
+</k3-button>
+<k3-button variant="tonal" onclick="document.getElementById('agent').pose='listening'">
+  Listening
+</k3-button>`,
+    jsExtra: `const face = document.getElementById('agent');
+face.addEventListener('k3-orb-face-pose', (e) => {
+  face.setAttribute('aria-label', \`Assistant is \${e.detail.pose}\`);
+});
+// Drive from your chat / tool loop:
+face.pose = 'thinking';
+face.pose = 'speaking';
+face.pose = 'done';`,
+  },
+  'emoji-reaction': {
+    components: ['k3-emoji-reaction'],
+    html: `<k3-emoji-reaction
+  show-picker
+  reactions='[{"id":"fire","emoji":"🔥","label":"Fire","count":3},{"id":"heart","emoji":"❤️","label":"Heart","count":12}]'
+></k3-emoji-reaction>`,
+    jsExtra: `const row = document.querySelector('k3-emoji-reaction');
+row.addEventListener('k3-react', (e) => {
+  console.log(e.detail); // { id, reacted }
+});`,
+  },
+  'swipe-deck': {
+    components: ['k3-swipe-deck', 'k3-button'],
+    html: `<k3-swipe-deck
+  id="deck"
+  items='[{"id":"1","title":"Aurora","body":"Swipe to continue."},{"id":"2","title":"Harbor","body":"Stack offset."}]'
+></k3-swipe-deck>
+<k3-button variant="tonal" onclick="document.getElementById('deck').reset()">Reset</k3-button>`,
+    jsExtra: `const deck = document.getElementById('deck');
+deck.addEventListener('k3-swipe', (e) => console.log(e.detail));
+deck.addEventListener('k3-empty', () => console.log('empty'));`,
+  },
+  'photo-stack': {
+    components: ['k3-photo-stack'],
+    html: `<k3-photo-stack
+  photos='[{"id":"1","src":"https://picsum.photos/id/1015/400/500","alt":"Lake"},{"id":"2","src":"https://picsum.photos/id/1016/400/500","alt":"Road"}]'
+></k3-photo-stack>`,
+    jsExtra: `document.querySelector('k3-photo-stack').addEventListener('k3-cycle', (e) => {
+  console.log(e.detail.order);
+});`,
+  },
+  'price-flow': {
+    components: ['k3-price-flow', 'k3-button'],
+    html: `<k3-price-flow id="price" value="42" digits="2"></k3-price-flow>
+<k3-button variant="filled" onclick="document.getElementById('price').value += 1">+1</k3-button>`,
+  },
+  'power-off-slide': {
+    components: ['k3-power-off-slide'],
+    html: `<k3-power-off-slide label="Slide to power off"></k3-power-off-slide>`,
+    jsExtra: `document.querySelector('k3-power-off-slide').addEventListener('k3-power-off', () => {
+  console.log('powered off');
+});`,
+  },
+  'music-toggle': {
+    components: ['k3-music-toggle'],
+    html: `<k3-music-toggle
+  title="Night Drive"
+  artist="K3"
+  progress="0.35"
+></k3-music-toggle>`,
+    jsExtra: `const mt = document.querySelector('k3-music-toggle');
+mt.addEventListener('k3-playing-change', (e) => console.log(e.detail.playing));
+mt.addEventListener('k3-seek', (e) => console.log(e.detail.progress));`,
+  },
+  'swap-panel': {
+    components: ['k3-swap-panel'],
+    html: `<k3-swap-panel
+  from='{"name":"Ethereum","symbol":"ETH","balance":1.2}'
+  to='{"name":"USD Coin","symbol":"USDC"}'
+  amount="0.5"
+  status="ready"
+  quote='{"output":"1820.4","rate":"1 ETH = 3640.8 USDC"}'
+></k3-swap-panel>`,
+    jsExtra: `const panel = document.querySelector('k3-swap-panel');
+panel.addEventListener('k3-amount-change', (e) => { panel.amount = e.detail.amount; });
+panel.addEventListener('k3-flip', () => { /* swap from/to in app state */ });
+panel.addEventListener('k3-submit', () => { panel.status = 'submitting'; });`,
+  },
+  'number-animation': {
+    components: ['k3-number-animation'],
+    html: `<k3-number-animation
+  value="1284"
+  label="votes"
+  show-avatars
+  avatars='[{"src":"https://picsum.photos/id/64/80/80","alt":"Alex"},{"src":"https://picsum.photos/id/65/80/80","alt":"Sam"}]'
+></k3-number-animation>`,
   },
   snow: {
     components: ['k3-snow', 'k3-button'],

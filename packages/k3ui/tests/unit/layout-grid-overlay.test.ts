@@ -26,4 +26,17 @@ describe('layout grid overlay', () => {
       /#nav-rail\[layout='modal'\]\) \.shell-scroll > \.main\s*\{[^}]*padding-inline-start:\s*max\(/s,
     );
   });
+
+  it('shell descendants keep a combinator space (scrollport flex + height)', () => {
+    const css = fs.readFileSync(path.join(root, 'playground/playground.css'), 'utf8');
+    /* Collapsed `.app[data-nav='rail'].shell-content` never matches the child. */
+    expect(css).toContain(".app[data-nav='rail'] .shell-content");
+    expect(css).not.toContain(".app[data-nav='rail'].shell-content");
+    expect(css).toContain(
+      ".app[data-nav='rail']:has(#nav-rail[layout='modal']) .shell-content",
+    );
+    expect(css).not.toContain(
+      ".app[data-nav='rail']:has(#nav-rail[layout='modal']).shell-content",
+    );
+  });
 });

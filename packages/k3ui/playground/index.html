@@ -336,7 +336,7 @@
                       data-k3-icon="check"
                       aria-hidden="true"
                     ></span>
-                    <span>v1.2.7</span>
+                    <span>v1.2.8</span>
                   </k3-chip>
                 </div>
                 <h1
@@ -7429,6 +7429,77 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
           </div>
         </article>
 
+        <!-- EMOJI REACTION -->
+        <article class="comp-page" data-page="emoji-reaction" id="page-emoji-reaction" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.inputs">Inputs</p>
+            <h1 data-i18n="doc.emoji-reaction.title">Emoji reaction</h1>
+            <p data-i18n="doc.emoji-reaction.blurb">
+              Reaction chips with counts, optional picker, and burst particles.
+            </p>
+            <p class="doc-intro" data-i18n="doc.emoji-reaction.intro">
+              k3-emoji-reaction shows a row of emoji chips people can toggle. Counts update on react, an optional picker adds new emojis, and burst particles celebrate a press. Keep labels short and meaningful for assistive tech.
+            </p>
+          </header>
+          <div class="demo-block">
+            <h2 data-i18n="doc.emoji-reaction.section.demo">Demo</h2>
+            <p data-i18n="doc.emoji-reaction.section.demo.blurb">
+              Toggle a reaction or open the picker to add one.
+            </p>
+            <div
+              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1 items-end"
+              data-demo-enhance="off"
+              style="overflow: visible"
+            >
+              <div class="demo-case k3-col-full">
+                <div class="demo-case-stage" style="overflow: visible">
+                  <k3-emoji-reaction
+                    id="demo-emoji-reaction"
+                    show-picker
+                    reactions='[{"id":"fire","emoji":"🔥","label":"Fire","count":3},{"id":"heart","emoji":"❤️","label":"Heart","count":12},{"id":"thumb","emoji":"👍","label":"Like","count":5}]'
+                  ></k3-emoji-reaction>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">1</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- POWER OFF SLIDE -->
+        <article class="comp-page" data-page="power-off-slide" id="page-power-off-slide" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.inputs">Inputs</p>
+            <h1 data-i18n="doc.power-off-slide.title">Power off slide</h1>
+            <p data-i18n="doc.power-off-slide.blurb">
+              Slide-to-confirm power-off control with shimmer label.
+            </p>
+            <p class="doc-intro" data-i18n="doc.power-off-slide.intro">
+              k3-power-off-slide asks for an intentional gesture before powering off. Drag the thumb past the threshold to fire k3-power-off; the control then shows a shutting-down message and resets after duration.
+            </p>
+          </header>
+          <div class="demo-block">
+            <h2 data-i18n="doc.power-off-slide.section.demo">Demo</h2>
+            <p data-i18n="doc.power-off-slide.section.demo.blurb">
+              Slide the thumb all the way to confirm.
+            </p>
+            <div
+              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1 items-end"
+              data-demo-enhance="off"
+              style="overflow: visible"
+            >
+              <div class="demo-case k3-col-full">
+                <div class="demo-case-stage" style="display: flex; justify-content: center; overflow: visible">
+                  <k3-power-off-slide
+                    id="demo-power-off-slide"
+                    label="Slide to power off"
+                  ></k3-power-off-slide>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">1</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
         <!-- DATE PICKER -->
         <article class="comp-page" data-page="date-picker" id="page-date-picker" hidden>
           <header class="section-head">
@@ -13471,88 +13542,184 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
             <h1 data-i18n="doc.quote.title">Quote</h1>
             <p data-i18n="doc.quote.blurb">
-              Testimonial card — tilted surface · primary offset · author | citation split.
+              Material You citation — concave author chip · corner placement · inset or tab.
             </p>
             <p class="doc-intro" data-i18n="doc.quote.intro">
-              Quotes present a short citation beside the author (avatar, name, role) on a tilted
-              surface with a colored offset layer. Flip columns with layout author-end; motion
-              deepens the tilt on hover only. Add an optional action link for “Read more”.
+              Quotes show a short citation on a tonal card with a carved or protruding author
+              chip. Place the chip with corner (bottom-end default); choose chip inset (SVG
+              fillets) or tab (bookmark-style overhang).
             </p>
           </header>
           <div class="surface surface-flush stack gap-lg" data-doc-examples>
             <header class="section-head sub">
               <h2 data-i18n="doc.section.examples">Examples</h2>
             </header>
-<header class="section-head sub">
-              <h3 data-i18n="doc.quote.option.layout">layout / tilt</h3>
-              <p data-i18n="doc.quote.option.layout.desc">
-                author-start · author-end columns; optional tilt.
+
+            <header class="section-head sub">
+              <h3 data-i18n="doc.quote.option.chip.inset">chip · inset</h3>
+              <p data-i18n="doc.quote.option.chip.inset.desc">
+                Carved author chip with SVG fillets — four corners.
               </p>
             </header>
-<div class="demo-block">
-            <div class="demo-frame demo-frame--cases grid-2" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage" style="width: 100%; padding: 0.75rem">
-                  <k3-quote author="Alex" job-title="Product designer" layout="author-start" tilt>
-                    <k3-avatar slot="avatar" initials="AL" size="lg"></k3-avatar>
-                    <span data-i18n="doc.quote.demo.body1"
-                      >Dynamic theme tokens keep this testimonial card on-brand without hard-coded
-                      accents.</span
-                    >
-                    <k3-button slot="action" variant="text" size="sm">
-                      <span data-i18n="doc.quote.demo.action">Read more</span>
-                      <span
-                        slot="trailing-icon"
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="arrow_forward"
-                        aria-hidden="true"
-                      ></span>
-                    </k3-button>
-                  </k3-quote>
+            <div class="demo-block">
+              <div
+                class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2"
+                data-demo-enhance="off"
+              >
+                <div class="demo-case">
+                  <div class="demo-case-stage" style="padding: 1.5rem; overflow: visible; width: 100%; min-width: 0; box-sizing: border-box">
+                    <k3-quote author="Naruto Uzumaki" corner="bottom-end" chip="inset">
+                      <span data-i18n="doc.quote.demo.body1"
+                        >Hard work is worthless for those that don't believe in themselves.</span
+                      >
+                    </k3-quote>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
                 </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage" style="width: 100%; padding: 0.75rem">
-                  <k3-quote author="Sam" job-title="Frontend engineer" layout="author-end" tilt>
-                    <k3-avatar slot="avatar" initials="SM" size="lg"></k3-avatar>
-                    <span data-i18n="doc.quote.demo.body2"
-                      >Invert the columns with layout author-end — citation first, avatar on the
-                      right.</span
-                    >
-                    <k3-button slot="action" variant="text" size="sm">
-                      <span data-i18n="doc.quote.demo.action">Read more</span>
-                      <span
-                        slot="trailing-icon"
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="arrow_forward"
-                        aria-hidden="true"
-                      ></span>
-                    </k3-button>
-                  </k3-quote>
+                <div class="demo-case">
+                  <div class="demo-case-stage" style="padding: 1.5rem; overflow: visible; width: 100%; min-width: 0; box-sizing: border-box">
+                    <k3-quote author="Alex" corner="bottom-start" chip="inset">
+                      <span data-i18n="doc.quote.demo.body2"
+                        >Dynamic theme tokens keep this citation card on-brand without hard-coded
+                        accents.</span
+                      >
+                    </k3-quote>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
                 </div>
-                <span class="demo-case-num" aria-hidden="true">2</span>
+                <div class="demo-case">
+                  <div class="demo-case-stage" style="padding: 1.5rem; overflow: visible; width: 100%; min-width: 0; box-sizing: border-box">
+                    <k3-quote author="Sam" corner="top-end" chip="inset">
+                      <span data-i18n="doc.quote.demo.body3"
+                        >Place the author chip on any logical corner — top-end keeps the name above
+                        the quote.</span
+                      >
+                    </k3-quote>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">3</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage" style="padding: 1.5rem; overflow: visible; width: 100%; min-width: 0; box-sizing: border-box">
+                    <k3-quote author="Jordan" corner="top-start" chip="inset">
+                      <span data-i18n="doc.quote.demo.body4"
+                        >Inset mode carves the chip into the card so the page surface shows through
+                        the fillets.</span
+                      >
+                    </k3-quote>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">4</span>
+                </div>
               </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num">1</span
+                  ><span class="variant-label" data-i18n="doc.quote.guide.corner.bottom-end"
+                    >bottom-end</span
+                  >
+                </li>
+                <li>
+                  <span class="pill-num">2</span
+                  ><span class="variant-label" data-i18n="doc.quote.guide.corner.bottom-start"
+                    >bottom-start</span
+                  >
+                </li>
+                <li>
+                  <span class="pill-num">3</span
+                  ><span class="variant-label" data-i18n="doc.quote.guide.corner.top-end"
+                    >top-end</span
+                  >
+                </li>
+                <li>
+                  <span class="pill-num">4</span
+                  ><span class="variant-label" data-i18n="doc.quote.guide.corner.top-start"
+                    >top-start</span
+                  >
+                </li>
+              </ol>
             </div>
-            <ol class="variant-guide">
-              <li>
-                <span class="pill-num">1</span
-                ><span class="variant-label" data-i18n="doc.quote.guide.start"
-                  >Author start · CTA</span
-                >
-              </li>
-              <li>
-                <span class="pill-num">2</span
-                ><span class="variant-label" data-i18n="doc.quote.guide.end"
-                  >Author end · CTA</span
-                >
-              </li>
-            </ol>
-          </div>
+
+            <header class="section-head sub">
+              <h3 data-i18n="doc.quote.option.chip.tab">chip · tab</h3>
+              <p data-i18n="doc.quote.option.chip.tab.desc">
+                Inset inverted: continuous card silhouette, stage in the scoops, text on the solid tab — four corners.
+              </p>
+            </header>
+            <div class="demo-block">
+              <div
+                class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2"
+                data-demo-enhance="off"
+              >
+                <div class="demo-case">
+                  <div class="demo-case-stage" style="padding: 1.5rem; overflow: visible; width: 100%; min-width: 0; box-sizing: border-box">
+                    <k3-quote author="Jordan" chip="tab">
+                      <span data-i18n="doc.quote.demo.body5"
+                        >Tab mode lets the author overhang the card like a bookmark — give the stage
+                        room for the margin.</span
+                      >
+                    </k3-quote>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage" style="padding: 1.5rem; overflow: visible; width: 100%; min-width: 0; box-sizing: border-box">
+                    <k3-quote author="Sam" corner="top-end" chip="tab">
+                      <span data-i18n="doc.quote.demo.body3"
+                        >Place the author chip on any logical corner — top-end keeps the name above
+                        the quote.</span
+                      >
+                    </k3-quote>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage" style="padding: 1.5rem; overflow: visible; width: 100%; min-width: 0; box-sizing: border-box">
+                    <k3-quote author="Alex" corner="bottom-start" chip="tab">
+                      <span data-i18n="doc.quote.demo.body2"
+                        >Dynamic theme tokens keep this citation card on-brand without hard-coded
+                        accents.</span
+                      >
+                    </k3-quote>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">3</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage" style="padding: 1.5rem; overflow: visible; width: 100%; min-width: 0; box-sizing: border-box">
+                    <k3-quote author="Naruto Uzumaki" corner="bottom-end" chip="tab">
+                      <span data-i18n="doc.quote.demo.body1"
+                        >Hard work is worthless for those that don't believe in themselves.</span
+                      >
+                    </k3-quote>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">4</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num">1</span
+                  ><span class="variant-label" data-i18n="doc.quote.guide.corner.top-start"
+                    >top-start</span
+                  >
+                </li>
+                <li>
+                  <span class="pill-num">2</span
+                  ><span class="variant-label" data-i18n="doc.quote.guide.corner.top-end"
+                    >top-end</span
+                  >
+                </li>
+                <li>
+                  <span class="pill-num">3</span
+                  ><span class="variant-label" data-i18n="doc.quote.guide.corner.bottom-start"
+                    >bottom-start</span
+                  >
+                </li>
+                <li>
+                  <span class="pill-num">4</span
+                  ><span class="variant-label" data-i18n="doc.quote.guide.corner.bottom-end"
+                    >bottom-end</span
+                  >
+                </li>
+              </ol>
+            </div>
           </div>
 
           <div class="surface stack gap-md">
@@ -13560,10 +13727,10 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               <h2 data-i18n="doc.section.states">States</h2>
             </header>
             <p data-i18n="doc.quote.states.blurb">
-              Tilt deepens on hover when tilt is set; no disabled state on the host.
+              Presentational card — no disabled or hover tilt; corner and chip are the primary options.
             </p>
           </div>
-</article>
+        </article>
 
         <!-- CONTAINMENT: CODE BLOCK -->
         <article class="comp-page" data-page="codeblock" id="page-codeblock" hidden>
@@ -15217,6 +15384,144 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
           </k3-dialog>
         </article>
 
+        <!-- ANIMATION: ORB FACE (Material agent mascot) -->
+        <article class="comp-page" data-page="orb-face" id="page-orb-face" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.animation">Animation</p>
+            <h1 data-i18n="doc.orb-face.title">Orb face</h1>
+            <p data-i18n="doc.orb-face.blurb">
+              Agent mascot with eight poses, pointer gaze and a speech waveform — Material colours for light and dark.
+            </p>
+            <p class="doc-intro" data-i18n="doc.orb-face.intro">
+              k3-orb-face is a decorative companion for AI UIs: primary/tertiary/secondary paint the orb, on-primary paints the eyes, and pose drives blinks, saccades and cue bubbles. Pair it with your chat / tool loop — no mic required for the speaking wave.
+            </p>
+          </header>
+          <section class="doc-section">
+            <h2 data-i18n="doc.orb-face.section.demo">Live face</h2>
+            <p data-i18n="doc.orb-face.section.demo.blurb">
+              Pick a pose or play a short scripted turn. Move the pointer over the face to see the gaze.
+            </p>
+          </section>
+          <div
+            class="surface stack items-center"
+            style="gap: var(--k3-sys-spacing-space400); padding-block: var(--k3-sys-spacing-space400)"
+          >
+            <k3-orb-face
+              id="demo-orb-face"
+              size="168"
+              pose="idle"
+              aria-label="Assistant is idle"
+            ></k3-orb-face>
+            <div
+              class="surface row wrap justify-center"
+              style="gap: var(--k3-sys-spacing-space200)"
+            >
+              <k3-button variant="filled" data-orb-pose="idle" data-i18n="doc.orb-face.pose.idle">Idle</k3-button>
+              <k3-button variant="tonal" data-orb-pose="listening" data-i18n="doc.orb-face.pose.listening">Listening</k3-button>
+              <k3-button variant="tonal" data-orb-pose="thinking" data-i18n="doc.orb-face.pose.thinking">Thinking</k3-button>
+              <k3-button variant="tonal" data-orb-pose="speaking" data-i18n="doc.orb-face.pose.speaking">Speaking</k3-button>
+              <k3-button variant="tonal" data-orb-pose="paused" data-i18n="doc.orb-face.pose.paused">Paused</k3-button>
+              <k3-button variant="tonal" data-orb-pose="review" data-i18n="doc.orb-face.pose.review">Review</k3-button>
+              <k3-button variant="tonal" data-orb-pose="done" data-i18n="doc.orb-face.pose.done">Done</k3-button>
+              <k3-button variant="tonal" data-orb-pose="blocked" data-i18n="doc.orb-face.pose.blocked">Blocked</k3-button>
+            </div>
+            <div
+              class="surface row wrap justify-center"
+              style="gap: var(--k3-sys-spacing-space200)"
+            >
+              <k3-button variant="filled" data-orb-action="turn" data-i18n="doc.orb-face.action.turn">Play turn</k3-button>
+              <k3-button variant="outlined" data-orb-action="stop" data-i18n="doc.orb-face.action.stop">Stop</k3-button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ANIMATION: PRICE FLOW -->
+        <article class="comp-page" data-page="price-flow" id="page-price-flow" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.animation">Animation</p>
+            <h1 data-i18n="doc.price-flow.title">Price flow</h1>
+            <p data-i18n="doc.price-flow.blurb">
+              Digit slide odometer — each place animates when the value changes.
+            </p>
+            <p class="doc-intro" data-i18n="doc.price-flow.intro">
+              k3-price-flow shows a non-negative integer with independent digit slides. No currency unit is rendered — pair it with your own label. Adjust digits for the number of places (1–8).
+            </p>
+          </header>
+          <div class="demo-block">
+            <h2 data-i18n="doc.price-flow.section.demo">Demo</h2>
+            <p data-i18n="doc.price-flow.section.demo.blurb">
+              Change the value and watch each digit slide.
+            </p>
+            <div
+              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2 items-end"
+              data-demo-enhance="off"
+              style="overflow: visible"
+            >
+              <div class="demo-case">
+                <div class="demo-case-stage" style="overflow: visible">
+                  <k3-price-flow value="12" digits="2"></k3-price-flow>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">1</span>
+              </div>
+              <div class="demo-case">
+                <div class="demo-case-stage" style="overflow: visible">
+                  <k3-price-flow value="99" digits="2"></k3-price-flow>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">2</span>
+              </div>
+            </div>
+            <div
+              class="surface stack items-center"
+              style="gap: var(--k3-sys-spacing-space300); padding-block: var(--k3-sys-spacing-space300); overflow: visible"
+            >
+              <k3-price-flow id="demo-price-flow" value="42" digits="2"></k3-price-flow>
+              <div class="surface row wrap justify-center" style="gap: var(--k3-sys-spacing-space200)">
+                <k3-button variant="tonal" data-price-delta="-1">−1</k3-button>
+                <k3-button variant="filled" data-price-delta="1">+1</k3-button>
+                <k3-button variant="tonal" data-price-delta="10">+10</k3-button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ANIMATION: NUMBER ANIMATION -->
+        <article class="comp-page" data-page="number-animation" id="page-number-animation" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.animation">Animation</p>
+            <h1 data-i18n="doc.number-animation.title">Number animation</h1>
+            <p data-i18n="doc.number-animation.blurb">
+              Count-up figure with optional overlapping avatars and star icon.
+            </p>
+            <p class="doc-intro" data-i18n="doc.number-animation.intro">
+              k3-number-animation eases a number from zero to value, optionally with a stacked avatar strip and a star glyph. Use it for votes, stars, or any live tally; set label for a short suffix and duration for the count-up length.
+            </p>
+          </header>
+          <div class="demo-block">
+            <h2 data-i18n="doc.number-animation.section.demo">Demo</h2>
+            <p data-i18n="doc.number-animation.section.demo.blurb">
+              Watch the count ease in with three sample avatars.
+            </p>
+            <div
+              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1 items-end"
+              data-demo-enhance="off"
+              style="overflow: visible"
+            >
+              <div class="demo-case k3-col-full">
+                <div class="demo-case-stage" style="display: flex; justify-content: center; overflow: visible">
+                  <k3-number-animation
+                    id="demo-number-animation"
+                    value="1284"
+                    label="votes"
+                    show-avatars
+                    avatars='[{"src":"https://picsum.photos/id/64/80/80","alt":"Alex"},{"src":"https://picsum.photos/id/65/80/80","alt":"Sam"},{"src":"https://picsum.photos/id/91/80/80","alt":"Jordan"}]'
+                  ></k3-number-animation>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">1</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
         <!-- ANIMATION: VOICE RING (color spectrum — independent engine) -->
         <article class="comp-page" data-page="voice-ring" id="page-voice-ring" hidden>
           <header class="section-head">
@@ -15933,6 +16238,115 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
           </div>
         </article>
 
+        <!-- CONTAINMENT: SWIPE DECK -->
+        <article class="comp-page" data-page="swipe-deck" id="page-swipe-deck" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
+            <h1 data-i18n="doc.swipe-deck.title">Swipe deck</h1>
+            <p data-i18n="doc.swipe-deck.blurb">
+              Stacked swipe deck — drag or keyboard to dismiss the front card.
+            </p>
+            <p class="doc-intro" data-i18n="doc.swipe-deck.intro">
+              k3-swipe-deck stacks dismissible cards. Swipe left or right (or use arrows) to emit k3-swipe; when the queue is empty, k3-empty fires. Call reset() to restore the deck from items.
+            </p>
+          </header>
+          <div class="demo-block">
+            <h2 data-i18n="doc.swipe-deck.section.demo">Demo</h2>
+            <p data-i18n="doc.swipe-deck.section.demo.blurb">
+              Swipe cards away, then reset the deck.
+            </p>
+            <div
+              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1 items-end"
+              data-demo-enhance="off"
+              style="overflow: visible"
+            >
+              <div class="demo-case k3-col-full">
+                <div class="demo-case-stage" style="display: flex; flex-direction: column; align-items: center; gap: var(--k3-sys-spacing-space300); overflow: visible">
+                  <k3-swipe-deck
+                    id="demo-swipe-deck"
+                    items='[{"id":"1","title":"Aurora","body":"Swipe right to keep exploring."},{"id":"2","title":"Harbor","body":"Cards stack with a soft offset."},{"id":"3","title":"Summit","body":"Empty deck fires k3-empty."}]'
+                  ></k3-swipe-deck>
+                  <k3-button id="demo-swipe-deck-reset" variant="tonal">Reset</k3-button>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">1</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CONTAINMENT: PHOTO STACK -->
+        <article class="comp-page" data-page="photo-stack" id="page-photo-stack" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
+            <h1 data-i18n="doc.photo-stack.title">Photo stack</h1>
+            <p data-i18n="doc.photo-stack.blurb">
+              Draggable photo stack — send the front card to the back.
+            </p>
+            <p class="doc-intro" data-i18n="doc.photo-stack.intro">
+              k3-photo-stack layers photos with a slight offset. Drag or activate the front card to cycle it to the back; k3-cycle reports the new order. Keep alt text on every photo.
+            </p>
+          </header>
+          <div class="demo-block">
+            <h2 data-i18n="doc.photo-stack.section.demo">Demo</h2>
+            <p data-i18n="doc.photo-stack.section.demo.blurb">
+              Drag or click the front photo to cycle the stack.
+            </p>
+            <div
+              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1 items-end"
+              data-demo-enhance="off"
+              style="overflow: visible"
+            >
+              <div class="demo-case k3-col-full">
+                <div class="demo-case-stage" style="display: flex; justify-content: center; overflow: visible">
+                  <k3-photo-stack
+                    id="demo-photo-stack"
+                    photos='[{"id":"1","src":"https://picsum.photos/id/1015/400/500","alt":"Mountain lake"},{"id":"2","src":"https://picsum.photos/id/1016/400/500","alt":"Valley road"},{"id":"3","src":"https://picsum.photos/id/1018/400/500","alt":"Forest path"}]'
+                  ></k3-photo-stack>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">1</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CONTAINMENT: SWAP PANEL -->
+        <article class="comp-page" data-page="swap-panel" id="page-swap-panel" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
+            <h1 data-i18n="doc.swap-panel.title">Swap panel</h1>
+            <p data-i18n="doc.swap-panel.blurb">
+              Controlled token swap — amount, quote meta, flip, and submit.
+            </p>
+            <p class="doc-intro" data-i18n="doc.swap-panel.intro">
+              k3-swap-panel is a controlled swap form: from/to tokens, amount, quote, and status. Listen for amount, flip, select-token, and submit events; keep quote and balances in your app state.
+            </p>
+          </header>
+          <div class="demo-block">
+            <h2 data-i18n="doc.swap-panel.section.demo">Demo</h2>
+            <p data-i18n="doc.swap-panel.section.demo.blurb">
+              Edit the amount, flip tokens, or submit the sample quote.
+            </p>
+            <div
+              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1 items-end"
+              data-demo-enhance="off"
+              style="overflow: visible"
+            >
+              <div class="demo-case k3-col-full">
+                <div class="demo-case-stage" style="display: flex; justify-content: center; overflow: visible">
+                  <k3-swap-panel
+                    id="demo-swap-panel"
+                    from='{"name":"Ethereum","symbol":"ETH","balance":1.2,"icon":"Ξ"}'
+                    to='{"name":"USD Coin","symbol":"USDC","balance":2400,"icon":"$"}'
+                    amount="0.5"
+                    status="ready"
+                    quote='{"output":"1820.4","rate":"1 ETH = 3640.8 USDC","fee":"0.30%"}'
+                  ></k3-swap-panel>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">1</span>
+              </div>
+            </div>
+          </div>
+        </article>
 
         <!-- CHARTS: BAR -->
         <article class="comp-page" data-page="charts-bar" id="page-charts-bar" hidden>
@@ -16334,6 +16748,44 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
                 ><span class="variant-label" data-i18n="audioPlayer.variant.full">Full</span>
               </li>
             </ol>
+          </div>
+        </article>
+
+        <!-- FEEDBACK: MUSIC TOGGLE -->
+        <article class="comp-page" data-page="music-toggle" id="page-music-toggle" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.feedback">Feedback</p>
+            <h1 data-i18n="doc.music-toggle.title">Music toggle</h1>
+            <p data-i18n="doc.music-toggle.blurb">
+              Compact disc control — cover, progress ring, play/pause, and waveform bars.
+            </p>
+            <p class="doc-intro" data-i18n="doc.music-toggle.intro">
+              k3-music-toggle is a small music affordance: rotating cover, progress ring, play/pause, and animated bars. Pass title, artist, and optional cover or src; drive playing and progress from your player, or let the element own a lightweight audio element.
+            </p>
+          </header>
+          <div class="demo-block">
+            <h2 data-i18n="doc.music-toggle.section.demo">Demo</h2>
+            <p data-i18n="doc.music-toggle.section.demo.blurb">
+              Tap play to spin the disc and animate the waveform (no track required).
+            </p>
+            <div
+              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1 items-end"
+              data-demo-enhance="off"
+              style="overflow: visible"
+            >
+              <div class="demo-case k3-col-full">
+                <div class="demo-case-stage" style="display: flex; justify-content: center; overflow: visible">
+                  <k3-music-toggle
+                    id="demo-music-toggle"
+                    title="Night Drive"
+                    artist="K3"
+                    cover="https://picsum.photos/id/1082/200/200"
+                    progress="0.35"
+                  ></k3-music-toggle>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">1</span>
+              </div>
+            </div>
           </div>
         </article>
 

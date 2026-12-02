@@ -40,7 +40,7 @@ const component = (group: string, chunk: string, requires: string[] = [], shared
 });
 
 const manifest: Manifest = {
-  version: '1.2.7',
+  version: '1.2.8',
   base: { file: 'k3ui.js', pack: 'pack.js', gzip: 90_000, files: ['chunks/base.js'] },
   components: {
     'k3-button': component('actions', 'button', ['k3-ripple'], ['chunks/kit.js']),
@@ -154,7 +154,7 @@ describe('pack builder — bundling', () => {
   it('writes the same header as the CLI', () => {
     const info = {
       name: 'k3ui.pack',
-      version: '1.2.7',
+      version: '1.2.8',
       components: ['k3-select', 'k3-menu'],
       builder: 'https://k3ui-expressive.vercel.app/',
     };

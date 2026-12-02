@@ -3,6 +3,8 @@
  * `product` marks which npm package owns the CE (`k3ux` → badge / pack section).
  * The playground doc is a **unified** catalog (no UI/UX product switch).
  */
+import { USAGE_BY_PAGE } from './usage-snippets.js';
+
 export type DocProduct = 'k3ui' | 'k3ux';
 
 export interface DocComponent {
@@ -51,38 +53,303 @@ export function setDocProduct(product: DocProduct): void {
  * Legacy hash → canonical slug (title-aligned: Family-Type kebab).
  * Old bookmarks keep working via {@link resolvePageId}.
  */
+/**
+ * Page-id aliases (short names + CE tags without/with `k3-` prefix).
+ * Prefer adding here when a custom element name ≠ catalog page id.
+ */
 export const PAGE_ID_ALIASES: Record<string, string> = {
+  /* Buttons family */
   button: 'buttons',
+  'k3-button': 'buttons',
   'icon-button': 'buttons-icon',
+  'k3-icon-button': 'buttons-icon',
   'button-arrow': 'buttons-group',
   'buttons-arrow': 'buttons-group',
   'button-card': 'buttons',
   'buttons-card': 'buttons',
   'button-grid': 'buttons-grid',
+  'k3-button-grid': 'buttons-grid',
   'button-group': 'buttons-group',
+  'k3-button-group': 'buttons-group',
   'button-menu': 'buttons-menu',
+  'k3-button-menu': 'buttons-menu',
   'button-pad': 'buttons-pad',
+  'k3-button-pad': 'buttons-pad',
   'button-pill': 'buttons-pill',
+  'k3-button-pill': 'buttons-pill',
   'button-smart': 'buttons-smart',
+  'k3-button-smart': 'buttons-smart',
   'split-button': 'buttons-split',
+  'k3-split-button': 'buttons-split',
   'button-segmented': 'buttons-segmented',
+  'k3-button-segmented': 'buttons-segmented',
+  /* Navigation / chrome */
   index: 'index-list',
+  'k3-index-list': 'index-list',
   'extended-fab': 'fab-extended',
+  'k3-extended-fab': 'fab-extended',
   'doc-nav': 'prev-next',
+  'k3-doc-nav': 'prev-next',
   'nav-bar': 'navigation-bar',
+  'k3-nav-bar': 'navigation-bar',
+  'k3-nav-item': 'navigation-bar',
   'nav-rail': 'navigation-rail',
+  'k3-nav-rail': 'navigation-rail',
+  'nav-drawer': 'drawer-layout',
+  'k3-nav-drawer': 'drawer-layout',
+  'top-app-bar': 'app-bar',
+  'k3-top-app-bar': 'app-bar',
+  'appbar': 'app-bar',
+  /* Search / loading / chips */
+  search: 'search-view',
+  'k3-search': 'search-view',
+  'k3-search-view': 'search-view',
+  'loading-indicator': 'loading',
+  'k3-loading-indicator': 'loading',
+  'k3-loading': 'loading',
+  'chip-set': 'chip',
+  'k3-chip-set': 'chip',
+  'card-set': 'card',
+  'k3-card-set': 'card',
+  /* Nested / child tags → parent page */
+  'menu-item': 'menu',
+  'k3-menu-item': 'menu',
+  'menu-group': 'menu',
+  'k3-menu-group': 'menu',
+  'list-item': 'list',
+  'k3-list-item': 'list',
+  'carousel-item': 'carousel',
+  'k3-carousel-item': 'carousel',
+  'coverflow-item': 'coverflow',
+  'k3-coverflow-item': 'coverflow',
+  'nav-menu-item': 'nav-menu',
+  'k3-nav-menu-item': 'nav-menu',
+  'fab-menu-item': 'fab-menu',
+  'k3-fab-menu-item': 'fab-menu',
+  step: 'stepper',
+  'k3-step': 'stepper',
+  'step-panel': 'stepper',
+  'k3-step-panel': 'stepper',
+  'stepper-next': 'stepper',
+  'k3-stepper-next': 'stepper',
+  'stepper-previous': 'stepper',
+  'k3-stepper-previous': 'stepper',
+  calendar: 'date-picker',
+  'k3-calendar': 'date-picker',
+  'date-picker-toggle': 'date-picker',
+  'k3-date-picker-toggle': 'date-picker',
+  'time-picker-toggle': 'time-picker',
+  'k3-time-picker-toggle': 'time-picker',
+  'time-picker-dial': 'time-picker',
+  'k3-time-picker-dial': 'time-picker',
+  /* Styles / misc */
   colors: 'color-roles',
   'colors-roles': 'color-roles',
   'colors-palettes': 'color-palettes',
   'colors-m2': 'color-extras',
   'm2-colors': 'color-extras',
-  /* k3ux — heart-burst renamed icons-burst (icon prop is choosable) */
+  accessibility: 'a11y',
+  lazy: 'lazy',
+  'k3-lazy': 'lazy',
+  home: 'home',
+  accueil: 'home',
+  hub: 'home',
+  /* Doc hub pages (not in DOC_COMPONENTS) */
+  start: 'quick-start',
+  'quick-start': 'quick-start',
+  'getting-started': 'quick-start',
+  demarrage: 'quick-start',
+  'démarrage': 'quick-start',
+  pack: 'pack',
+  'pack-builder': 'pack',
+  builder: 'pack',
+  showcase: 'showcase',
+  demo: 'showcase',
+  demos: 'showcase',
+  exemple: 'showcase',
+  exemples: 'showcase',
+  example: 'showcase',
+  examples: 'showcase',
+  motifs: 'showcase',
+  sponsors: 'sponsors',
+  sponsor: 'sponsors',
+  partenaires: 'sponsors',
+  partenaire: 'sponsors',
+  overview: 'overview',
+  apercu: 'overview',
+  'aperçu': 'overview',
+  browsers: 'browsers',
+  navigateurs: 'browsers',
+  accordion: 'expansion-panel',
+  'k3-accordion': 'expansion-panel',
+  'expansion-panel': 'expansion-panel',
+  'k3-expansion-panel': 'expansion-panel',
+  'avatar-group': 'avatar',
+  'k3-avatar-group': 'avatar',
+  'tree-item': 'tree',
+  'k3-tree-item': 'tree',
+  'stepper-reset': 'stepper',
+  'k3-stepper-reset': 'stepper',
+  'bottom-sheet': 'sheet',
+  'k3-bottom-sheet': 'sheet',
+  'side-sheet': 'sheet',
+  'k3-side-sheet': 'sheet',
+  /* k3ux */
   'heart-burst': 'icons-burst',
+  'k3-heart-burst': 'icons-burst',
+  'fab-dial': 'fab-dial',
+  'k3-fab-dial': 'fab-dial',
+  'voice-ring': 'voice-ring',
+  'k3-voice-ring': 'voice-ring',
+  'orb-face': 'orb-face',
+  'k3-orb-face': 'orb-face',
+  'emoji-reaction': 'emoji-reaction',
+  'k3-emoji-reaction': 'emoji-reaction',
+  'swipe-deck': 'swipe-deck',
+  'k3-swipe-deck': 'swipe-deck',
+  'photo-stack': 'photo-stack',
+  'k3-photo-stack': 'photo-stack',
+  'price-flow': 'price-flow',
+  'k3-price-flow': 'price-flow',
+  'power-off-slide': 'power-off-slide',
+  'k3-power-off-slide': 'power-off-slide',
+  'music-toggle': 'music-toggle',
+  'k3-music-toggle': 'music-toggle',
+  'swap-panel': 'swap-panel',
+  'k3-swap-panel': 'swap-panel',
+  'number-animation': 'number-animation',
+  'k3-number-animation': 'number-animation',
 };
 
 /** Canonical page id (applies aliases). */
 export function resolvePageId(id: string): string {
-  return PAGE_ID_ALIASES[id] ?? id;
+  const key = String(id || '').trim().toLowerCase();
+  return PAGE_ID_ALIASES[key] ?? PAGE_ID_ALIASES[key.replace(/^k3-/, '')] ?? id;
+}
+
+/** Hub / meta doc pages that exist as `data-page` but not in DOC_COMPONENTS. */
+export const DOC_HUB_PAGES = [
+  'home',
+  'quick-start',
+  'pack',
+  'showcase',
+  'sponsors',
+  'overview',
+  'browsers',
+] as const;
+
+export type DocHubPage = (typeof DOC_HUB_PAGES)[number];
+
+export function isDocHubPage(id: string): id is DocHubPage {
+  return (DOC_HUB_PAGES as readonly string[]).includes(id);
+}
+
+function pageIdExists(id: string): boolean {
+  return isDocHubPage(id) || DOC_COMPONENTS.some((x) => x.id === id);
+}
+
+/** Lazy tag → page index from Usage snippets (`k3-button` → `buttons`). */
+let usageTagIndex: Map<string, string> | null = null;
+
+function getUsageTagIndex(): Map<string, string> {
+  if (usageTagIndex) return usageTagIndex;
+  const map = new Map<string, string>();
+  /* Prefer primary component (index 0) when the same tag appears on several pages. */
+  const ranked = Object.entries(USAGE_BY_PAGE).flatMap(([pageId, snip]) =>
+    (snip.components || []).map((tag, i) => ({
+      pageId,
+      tag: String(tag || '').trim().toLowerCase(),
+      rank: i,
+    })),
+  );
+  ranked.sort((a, b) => a.rank - b.rank);
+  for (const { pageId, tag, rank } of ranked) {
+    if (!tag || !pageIdExists(pageId)) continue;
+    const bare = tag.replace(/^k3-/, '');
+    const prev = map.get(tag);
+    if (prev && rank > 0) continue;
+    if (!map.has(tag) || rank === 0) {
+      map.set(tag, pageId);
+      if (bare) map.set(bare, pageId);
+    }
+  }
+  usageTagIndex = map;
+  return map;
+}
+
+/**
+ * Resolve a user/tag-ish id to a real catalog page.
+ * `k3-card` → `card`, `k3-button` → `buttons`, `k3-nav-bar` → `navigation-bar`.
+ * Returns null if nothing matches — callers should search the catalog instead.
+ */
+export function resolveAssistantPageId(raw: string): string | null {
+  let input = String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^<+|>+$/g, '')
+    .replace(/\s+/g, '-');
+  if (!input) return null;
+  /* Allow bare tag with angle brackets already stripped; drop trailing punctuation. */
+  input = input.replace(/[?!.,;:]+$/g, '');
+
+  const stripped = input.replace(/^k3ux-/, '').replace(/^k3-/, '');
+
+  const candidates = [
+    input,
+    stripped,
+    `${stripped}s`,
+    stripped.endsWith('s') ? stripped.slice(0, -1) : '',
+    stripped.replace(/-indicator$/, ''),
+    stripped.replace(/-view$/, ''),
+    stripped.replace(/^top-/, ''),
+    stripped.replace(/-item$/, ''),
+    stripped.replace(/-group$/, ''),
+    stripped.replace(/-set$/, ''),
+    stripped.replace(/-toggle$/, ''),
+    stripped.replace(/-dial$/, ''),
+    stripped.replace(/-panel$/, ''),
+  ].filter(Boolean);
+
+  /* Aliases / heuristics first — Usage snippets may list secondary tags (banner ships k3-top-app-bar). */
+  for (const c of candidates) {
+    const id = resolvePageId(c);
+    if (pageIdExists(id)) return id;
+  }
+
+  const usage = getUsageTagIndex();
+  const fromUsage = usage.get(input) || usage.get(stripped);
+  if (fromUsage && pageIdExists(fromUsage)) return fromUsage;
+
+  /* Fuzzy: page id equals / starts with / contains the stripped tag. */
+  const pool = DOC_COMPONENTS;
+  const exact = pool.find((c) => c.id === stripped);
+  if (exact) return exact.id;
+
+  const starts = pool.filter(
+    (c) => c.id.startsWith(`${stripped}-`) || c.id.startsWith(stripped),
+  );
+  if (starts.length === 1) return starts[0]!.id;
+  /* Prefer shortest id among prefix matches (card before card-holo). */
+  if (starts.length > 1) {
+    starts.sort((a, b) => a.id.length - b.id.length || a.id.localeCompare(b.id));
+    if (starts[0]!.id === stripped || starts[0]!.id.startsWith(`${stripped}-`)) {
+      return starts[0]!.id;
+    }
+  }
+
+  const contains = pool.filter(
+    (c) =>
+      c.id.includes(stripped) ||
+      stripped.includes(c.id) ||
+      c.title.toLowerCase().replace(/\s+/g, '-') === stripped,
+  );
+  if (contains.length === 1) return contains[0]!.id;
+  if (contains.length > 1) {
+    contains.sort((a, b) => a.id.length - b.id.length || a.id.localeCompare(b.id));
+    return contains[0]!.id;
+  }
+
+  return null;
 }
 
 export const DOC_COMPONENTS: DocComponent[] = [
@@ -230,9 +497,17 @@ export const DOC_COMPONENTS: DocComponent[] = [
     blurbKey: 'doc.field-group.blurb',
   },
   {
+    id: 'form-field',
+    category: 'Inputs',
+    title: 'Form field',
+    titleKey: 'doc.form-field.title',
+    blurbKey: 'doc.form-field.blurb',
+  },
+  {
     id: 'pin-field',
     category: 'Inputs',
     title: 'PIN field',
+
     titleKey: 'doc.pin-field.title',
     blurbKey: 'doc.pin-field.blurb',
   },
@@ -321,6 +596,22 @@ export const DOC_COMPONENTS: DocComponent[] = [
     title: 'Thumbs',
     titleKey: 'doc.thumbs.title',
     blurbKey: 'doc.thumbs.blurb',
+    product: 'k3ux',
+  },
+  {
+    id: 'emoji-reaction',
+    category: 'Inputs',
+    title: 'Emoji reaction',
+    titleKey: 'doc.emoji-reaction.title',
+    blurbKey: 'doc.emoji-reaction.blurb',
+    product: 'k3ux',
+  },
+  {
+    id: 'power-off-slide',
+    category: 'Inputs',
+    title: 'Power off slide',
+    titleKey: 'doc.power-off-slide.title',
+    blurbKey: 'doc.power-off-slide.blurb',
     product: 'k3ux',
   },
   {
@@ -524,6 +815,30 @@ export const DOC_COMPONENTS: DocComponent[] = [
     product: 'k3ux',
   },
   {
+    id: 'orb-face',
+    category: 'Animation',
+    title: 'Orb face',
+    titleKey: 'doc.orb-face.title',
+    blurbKey: 'doc.orb-face.blurb',
+    product: 'k3ux',
+  },
+  {
+    id: 'price-flow',
+    category: 'Animation',
+    title: 'Price flow',
+    titleKey: 'doc.price-flow.title',
+    blurbKey: 'doc.price-flow.blurb',
+    product: 'k3ux',
+  },
+  {
+    id: 'number-animation',
+    category: 'Animation',
+    title: 'Number animation',
+    titleKey: 'doc.number-animation.title',
+    blurbKey: 'doc.number-animation.blurb',
+    product: 'k3ux',
+  },
+  {
     id: 'text-bounce',
     category: 'Animation',
     title: 'Text bounce',
@@ -588,11 +903,43 @@ export const DOC_COMPONENTS: DocComponent[] = [
     product: 'k3ux',
   },
   {
+    id: 'swipe-deck',
+    category: 'Containment',
+    title: 'Swipe deck',
+    titleKey: 'doc.swipe-deck.title',
+    blurbKey: 'doc.swipe-deck.blurb',
+    product: 'k3ux',
+  },
+  {
+    id: 'photo-stack',
+    category: 'Containment',
+    title: 'Photo stack',
+    titleKey: 'doc.photo-stack.title',
+    blurbKey: 'doc.photo-stack.blurb',
+    product: 'k3ux',
+  },
+  {
+    id: 'swap-panel',
+    category: 'Containment',
+    title: 'Swap panel',
+    titleKey: 'doc.swap-panel.title',
+    blurbKey: 'doc.swap-panel.blurb',
+    product: 'k3ux',
+  },
+  {
     id: 'audio-player',
     category: 'Feedback',
     title: 'Audio player',
     titleKey: 'doc.audio-player.title',
     blurbKey: 'doc.audio-player.blurb',
+    product: 'k3ux',
+  },
+  {
+    id: 'music-toggle',
+    category: 'Feedback',
+    title: 'Music toggle',
+    titleKey: 'doc.music-toggle.title',
+    blurbKey: 'doc.music-toggle.blurb',
     product: 'k3ux',
   },
   {
@@ -707,6 +1054,13 @@ export const DOC_COMPONENTS: DocComponent[] = [
     blurbKey: 'doc.split-pane.blurb',
   },
   {
+    id: 'content-pane',
+    category: 'Containment',
+    title: 'Content pane',
+    titleKey: 'doc.content-pane.title',
+    blurbKey: 'doc.content-pane.blurb',
+  },
+  {
     id: 'adaptive-layout',
     category: 'Containment',
     title: 'Adaptive layout',
@@ -815,6 +1169,13 @@ export const DOC_COMPONENTS: DocComponent[] = [
     blurbKey: 'doc.nav-rail.blurb',
   },
   {
+    id: 'nav-menu',
+    category: 'Navigation',
+    title: 'Nav menu',
+    titleKey: 'doc.nav-menu.title',
+    blurbKey: 'doc.nav-menu.blurb',
+  },
+  {
     id: 'index-list',
     category: 'Navigation',
     title: 'Index list',
@@ -856,7 +1217,22 @@ export const DOC_COMPONENTS: DocComponent[] = [
     titleKey: 'doc.toolbar.title',
     blurbKey: 'doc.toolbar.blurb',
   },
+  {
+    id: 'slide-group',
+    category: 'Navigation',
+    title: 'Slide group',
+    titleKey: 'doc.slide-group.title',
+    blurbKey: 'doc.slide-group.blurb',
+  },
+  {
+    id: 'drawer-layout',
+    category: 'Navigation',
+    title: 'Drawer layout',
+    titleKey: 'doc.drawer-layout.title',
+    blurbKey: 'doc.drawer-layout.blurb',
+  },
   // Utilities
+
   {
     id: 'gestures',
     category: 'Utilities',
@@ -900,6 +1276,13 @@ export const DOC_COMPONENTS: DocComponent[] = [
     blurbKey: 'doc.scrollbar.blurb',
   },
   // Styles — k3ui pack only
+  {
+    id: 'a11y',
+    category: 'Styles',
+    title: 'Accessibility',
+    titleKey: 'doc.a11y.title',
+    blurbKey: 'doc.a11y.blurb',
+  },
   {
     id: 'color-roles',
     category: 'Styles',

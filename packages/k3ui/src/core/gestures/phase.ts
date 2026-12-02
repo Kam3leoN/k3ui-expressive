@@ -1,7 +1,7 @@
 import type { GestureDetail, GestureListener, GesturePhaseHandlers } from './types.js';
 
 /**
- * Dispatch gesture detail to phase-specific handlers (M3E-compatible).
+ * Dispatch gesture detail to phase-specific handlers (Material 3).
  *
  * ```ts
  * detectGesture(el, tap(phase({ onEnd: (d) => ... })));

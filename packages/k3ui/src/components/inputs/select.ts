@@ -329,7 +329,7 @@ export class K3Select extends K3Element {
     return this.internals.reportValidity();
   }
 
-  /** '<form>.reset()' — back to the 'value' attribute. */
+  /** '<form> .reset()' — back to the 'value' attribute. */
   formResetCallback(): void {
     this.value = this.getAttribute('value') ?? '';
   }

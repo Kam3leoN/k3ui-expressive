@@ -1,5 +1,11 @@
 # Changelog — k3ux
 
+## 0.3.0
+
+- New components: `k3-emoji-reaction`, `k3-swipe-deck`, `k3-photo-stack`, `k3-price-flow`,
+  `k3-power-off-slide`, `k3-music-toggle`, `k3-swap-panel`, `k3-number-animation`, `k3-orb-face`
+- Playground docs + unit tests for the new set
+
 ## Unreleased
 
 - Moved into the k3-expressive monorepo (`packages/k3ux`), next to k3ui. Still published on

@@ -30,6 +30,19 @@ jobs:
       # Build before the tests: some k3ui unit tests read dist/lazy.
       - run: npm run build
       - run: npm test
+      # Component coverage (src/components) — soft aim ≥90%; artifact only (no hard fail).
+      - name: k3ui component coverage
+        continue-on-error: true
+        run: npm run test:coverage -w k3ui
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k3ui-coverage
+          path: |
+            packages/k3ui/coverage
+            packages/k3ui/playground/public/coverage-summary.json
+          retention-days: 14
+          if-no-files-found: warn
       - run: npm run build:playground
       - run: npm run build:qr
       # Each package must still pack on its own (what npm publish ships).

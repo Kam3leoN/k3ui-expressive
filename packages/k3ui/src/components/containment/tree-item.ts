@@ -14,15 +14,15 @@ type TreeHost = HTMLElement & {
 };
 
 /**
- * Expandable item in a 'k3-tree' — API aligned with M3E 'm3e-tree-item'
- * (@see https://matraic.github.io/m3e/#/components/tree.html).
+ * Expandable item in a 'k3-tree' — API aligned with Material 3 Expressive 'Material 3'
+ * (@see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/tree.html).
  *
  * Slots: 'label' · 'icon' · 'selected-icon' · 'toggle-icon' · 'open-toggle-icon' · default children.
  */
 export class K3TreeItem extends K3Element {
   static override styles = [hostReset, stateLayerStyles, treeItemStyles];
 
-  /** Expanded (M3E 'open'). */
+  /** Expanded (Material 3 Expressive 'open'). */
   @property({ type: Boolean, reflect: true }) open = false;
   /**
    * @deprecated use 'open' — still accepted for older demos.
@@ -40,7 +40,7 @@ export class K3TreeItem extends K3Element {
   @property({ type: Boolean, reflect: true }) indeterminate = false;
   /** Optional convenience — rendered into the label slot when empty. */
   @property() label = '';
-  /** Optional app value (not in M3E — kept for selection payloads). */
+  /** Optional app value (not in kept for selection payloads). */
   @property() value = '';
 
   @state() private withItems = false;

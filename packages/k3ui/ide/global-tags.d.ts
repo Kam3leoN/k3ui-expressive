@@ -34,6 +34,7 @@ declare global {
     'k3-chip-set': import('../src/components/inputs/chip-set.js').default;
     'k3-codeblock': import('../src/components/containment/codeblock.js').default;
     'k3-command-palette': import('../src/components/containment/command-palette.js').default;
+    'k3-content-pane': import('../src/components/containment/content-pane.js').default;
     'k3-counter': import('../src/components/inputs/counter.js').default;
     'k3-coverflow': import('../src/components/containment/coverflow.js').default;
     'k3-coverflow-item': import('../src/components/containment/coverflow-item.js').default;
@@ -43,6 +44,7 @@ declare global {
     'k3-dialog': import('../src/components/containment/dialog.js').default;
     'k3-divider': import('../src/components/containment/divider.js').default;
     'k3-doc-nav': import('../src/components/navigation/doc-nav.js').default;
+    'k3-drawer-layout': import('../src/components/navigation/drawer-layout.js').default;
     'k3-expansion-panel': import('../src/components/containment/expansion-panel.js').default;
     'k3-extended-fab': import('../src/components/actions/extended-fab.js').default;
     'k3-fab': import('../src/components/actions/fab.js').default;
@@ -55,6 +57,7 @@ declare global {
     'k3-field-group': import('../src/components/inputs/field-group.js').default;
     'k3-field-row': import('../src/components/inputs/field-row.js').default;
     'k3-footer-bar': import('../src/components/navigation/footer-bar.js').default;
+    'k3-form-field': import('../src/components/inputs/form-field.js').default;
     'k3-headline': import('../src/components/feedback/headline.js').default;
     'k3-icon': import('../src/components/actions/icon.js').default;
     'k3-icon-button': import('../src/components/actions/icon-button.js').default;
@@ -71,6 +74,8 @@ declare global {
     'k3-nav-bar': import('../src/components/navigation/nav-bar.js').default;
     'k3-nav-drawer': import('../src/components/navigation/nav-drawer.js').default;
     'k3-nav-item': import('../src/components/navigation/nav-item.js').default;
+    'k3-nav-menu': import('../src/components/navigation/nav-menu.js').default;
+    'k3-nav-menu-item': import('../src/components/navigation/nav-menu-item.js').default;
     'k3-nav-rail': import('../src/components/navigation/nav-rail.js').default;
     'k3-pagination': import('../src/components/navigation/pagination.js').default;
     'k3-pagination-alpha': import('../src/components/navigation/pagination-alpha.js').default;
@@ -87,6 +92,7 @@ declare global {
     'k3-sheet': import('../src/components/containment/sheet.js').default;
     'k3-side-sheet': import('../src/components/containment/side-sheet.js').default;
     'k3-skeleton': import('../src/components/feedback/skeleton.js').default;
+    'k3-slide-group': import('../src/components/navigation/slide-group.js').default;
     'k3-slider': import('../src/components/inputs/slider.js').default;
     'k3-snackbar': import('../src/components/feedback/snackbar.js').default;
     'k3-split-button': import('../src/components/actions/split-button.js').default;

@@ -227,7 +227,7 @@
 
   /*
    * Scheme-aware aliases — prefer these in components.
-   * Default = Expressive (M3E recommended). theme.apply sets data-k3-motion.
+   * Default = Expressive (Material 3 Expressive recommended). theme.apply sets data-k3-motion.
    * @see https://m3.material.io/blog/m3-expressive-motion-theming
    */
   --k3-sys-motion-easing-spatial-fast: var(--k3-sys-motion-easing-expressive-spatial-fast);

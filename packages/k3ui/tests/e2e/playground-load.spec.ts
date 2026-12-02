@@ -40,9 +40,13 @@ test('home: hero + stats ready, every doc page stamped after boot', async ({ pag
   await expect(page.locator('#home-stats .home-stat__spin')).toHaveCount(4);
   await expect(page.locator('#home-stats .home-stat__blob .home-stat__value')).toHaveCount(0);
   await expect(page.locator('#home-stats [data-stat="k3ui"] .home-stat__value')).not.toHaveText('');
-  await expect(page.locator('#home-stats [data-stat="oss"] .home-stat__value')).toContainText(/open source/i);
+  await expect(page.locator('#home-stats [data-stat="free"] .home-stat__value')).toContainText(/100/);
+  await expect(page.locator('#home-stats [data-stat="version"] .home-stat__value')).toContainText(/\d+\.\d+\.\d+/);
   await expect(page.locator('.home-hero-banner__chips k3-chip')).toHaveCount(3);
   await expect(page.locator('.home-hero-morph__shape')).toHaveCount(3);
+  await expect(page.locator('#home-coverage')).toBeVisible();
+  await expect(page.locator('#home-coverage .home-coverage__percent-num')).toHaveText('100');
+  await expect(page.locator('#home-coverage-title')).toBeVisible();
   await expect(page.locator('#home-thoughtful')).toBeVisible();
   await expect(page.locator('#home-thoughtful .home-thoughtful-card')).toHaveCount(3);
   await expect(page.locator('#home-thoughtful-settings')).toBeVisible();

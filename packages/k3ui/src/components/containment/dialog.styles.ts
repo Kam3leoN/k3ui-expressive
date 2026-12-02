@@ -4,7 +4,7 @@ import { enterDialogMotion } from '../../motion/enter.js';
 /**
  * Styles for 'k3-dialog'.
  *
- * Enter motion (M3E within-bounds · expressive overshoot):
+ * Enter motion (Material 3 Expressive within-bounds · expressive overshoot):
  * - Basic: 'enterDialogMotion' — scaleY from center + spatial-fast spring
  *   (same bounce as menus). Not uniform scale / z-axis.
  * - Fullscreen: translateY + fade · spatial default (mild overshoot).

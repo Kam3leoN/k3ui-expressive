@@ -24,7 +24,7 @@ const FAST_OUT_SLOW_IN = unsafeCSS('cubic-bezier(0.4, 0, 0.2, 1)');
 const EMPHASIZED_ACCELERATE = unsafeCSS('cubic-bezier(0.3, 0, 0.8, 0.15)');
 
 /**
- * M3 / M3E Snackbar styles — 'standard' (M3 bar) and 'expressive' (icon
+ * Material 3 Expressive Snackbar styles — 'standard' (M3 bar) and 'expressive' (icon
  * button that stretches from the center). Every shape is full radius except
  * the stacked long-action layout (two rows → extra-large corners).
  *

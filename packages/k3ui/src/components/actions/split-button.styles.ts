@@ -21,7 +21,7 @@ const xl = SplitButtonSizeDp.xl;
  */
 export const splitButtonStyles = css`
   :host {
-    /* Small (default) — M3E Size · Small */
+    /* Small (default) — Material 3 Expressive Size · Small */
     --k3-sb-h: ${rem(sm.height)};
     /*
      * 2dp seam — fallback only. Runtime sets --k3-sb-gap via

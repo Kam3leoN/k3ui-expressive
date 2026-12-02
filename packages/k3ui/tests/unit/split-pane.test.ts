@@ -20,7 +20,7 @@ async function mountSplitPane(
   return el;
 }
 
-describe('k3-split-pane (M3E API)', () => {
+describe('k3-split-pane (Material 3 Expressive API)', () => {
   it('renders separator with aria values and slots both panes', async () => {
     const el = await mountSplitPane({ value: 40 });
     const handle = el.shadowRoot!.querySelector('[role="separator"]') as HTMLElement;

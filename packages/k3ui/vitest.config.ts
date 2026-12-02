@@ -43,6 +43,14 @@ export default defineConfig({
     include: ['tests/unit/**/*.test.ts', 'apps/*/tests/**/*.test.ts'],
     setupFiles: ['tests/setup.ts'],
     css: true,
+    coverage: {
+      provider: 'v8',
+      include: ['src/components/**'],
+      exclude: ['**/*.d.ts', '**/*.styles.ts', '**/index.ts'],
+      reporter: ['text', 'lcov', 'json-summary'],
+      reportsDirectory: './coverage',
+      /* Soft aim ≥90% lines — no thresholds so CI stays green; publish artifact. */
+    },
     server: {
       deps: {
         /* MCU 0.4.0 ships extension-less relative ESM imports Node cannot resolve —

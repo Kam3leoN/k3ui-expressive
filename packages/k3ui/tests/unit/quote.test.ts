@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { init } from '../../src/index.js';
 import '../../src/components/containment/quote.js';
+import { QuoteSpecs } from '../../src/components/containment/quote.specs.js';
 import type { K3Quote } from '../../src/components/containment/quote.js';
 
 describe('k3-quote', () => {
@@ -17,37 +18,77 @@ describe('k3-quote', () => {
     host.remove();
   });
 
-  it('defaults tilt on and reflects the attribute', async () => {
+  it('defaults corner bottom-end and chip inset', async () => {
     host.innerHTML = `<k3-quote author="Alex">Hello</k3-quote>`;
     const el = host.querySelector('k3-quote') as K3Quote;
     await el.updateComplete;
-    expect(el.tilt).toBe(true);
-    expect(el.hasAttribute('tilt')).toBe(true);
+    expect(el.corner).toBe('bottom-end');
+    expect(el.chip).toBe('inset');
+    expect(el.getAttribute('corner')).toBe('bottom-end');
+    expect(el.getAttribute('chip')).toBe('inset');
     expect(el.shadowRoot!.querySelector('.wrap')?.getAttribute('role')).toBe('figure');
   });
 
-  it('disables tilt with tilt="false"', async () => {
-    host.innerHTML = `<k3-quote tilt="false" author="Sam">Flat</k3-quote>`;
+  it('defaults tab chip to top-start corner', async () => {
+    host.innerHTML = `<k3-quote author="Alex" chip="tab">Hello</k3-quote>`;
     const el = host.querySelector('k3-quote') as K3Quote;
     await el.updateComplete;
-    expect(el.tilt).toBe(false);
-    expect(el.getAttribute('tilt')).toBe('false');
+    expect(el.chip).toBe('tab');
+    expect(el.corner).toBe('top-start');
+    expect(el.getAttribute('corner')).toBe('top-start');
   });
 
-  it('renders author and role (job) from attributes', async () => {
-    host.innerHTML = `<k3-quote author="Rodrigo" role="Python educator">Cite me</k3-quote>`;
+  it('keeps an explicit corner when switching chip', async () => {
+    host.innerHTML = `<k3-quote author="Sam" corner="bottom-end" chip="tab">Flat</k3-quote>`;
     const el = host.querySelector('k3-quote') as K3Quote;
     await el.updateComplete;
-    expect(el.job).toBe('Python educator');
+    expect(el.corner).toBe('bottom-end');
+    expect(el.chip).toBe('tab');
+    el.setChip('inset');
+    await el.updateComplete;
+    expect(el.corner).toBe('bottom-end');
+    expect(el.chip).toBe('inset');
+  });
+
+  it('supports all four corners and tab chip', async () => {
+    host.innerHTML = `<k3-quote author="Sam" corner="top-start" chip="tab">Flat</k3-quote>`;
+    const el = host.querySelector('k3-quote') as K3Quote;
+    await el.updateComplete;
+    expect(el.corner).toBe('top-start');
+    expect(el.chip).toBe('tab');
+    el.setCorner('bottom-start');
+    el.setChip('inset');
+    await el.updateComplete;
+    expect(el.corner).toBe('bottom-start');
+    expect(el.chip).toBe('inset');
+  });
+
+  it('tab paints author + radial-gradient ears with card color', async () => {
+    const { quoteStyles } = await import(
+      '../../src/components/containment/quote.styles.js'
+    );
+    const css = String(quoteStyles);
+    expect(css).toContain("chip='tab'])");
+    expect(css).toContain('--k3-quote-chip-bg: var(--k3-quote-card)');
+    expect(css).toContain('--k3-quote-on-chip: var(--k3-quote-on-card)');
+    expect(css).toContain('--k3-quote-fillet: var(--k3-quote-card)');
+    expect(css).toContain('radial-gradient(');
+    expect(css).toContain('circle at 0 100%');
+  });
+
+  it('renders author and role from attributes', async () => {
+    host.innerHTML = `<k3-quote author="Naruto Uzumaki" job-title="Hokage">Believe</k3-quote>`;
+    const el = host.querySelector('k3-quote') as K3Quote;
+    await el.updateComplete;
     const name = el.shadowRoot!.querySelector('.author__name');
     const jobEl = el.shadowRoot!.querySelector('.author__role');
-    expect(name?.textContent?.trim()).toBe('Rodrigo');
-    expect(jobEl?.textContent?.trim()).toBe('Python educator');
-    expect(el.textContent).toContain('Cite me');
+    expect(name?.textContent?.trim()).toBe('Naruto Uzumaki');
+    expect(jobEl?.textContent?.trim()).toBe('Hokage');
+    expect(el.textContent).toContain('Believe');
   });
 
   it('prefers author and role slots over properties', async () => {
-    host.innerHTML = `<k3-quote author="Prop" role="PropRole">
+    host.innerHTML = `<k3-quote author="Prop" job-title="PropRole">
       <span slot="author">Slot Author</span>
       <span slot="role">Slot Role</span>
       Body
@@ -73,67 +114,90 @@ describe('k3-quote', () => {
     ).toBe(true);
   });
 
-  it('shows action slot and avatar slot hosts', async () => {
-    host.innerHTML = `<k3-quote author="A">
-      <span slot="avatar">🙂</span>
-      Quote text
-      <k3-button slot="action" variant="text" size="sm">Read more</k3-button>
-    </k3-quote>`;
+  it('ships OLD_v1 / qt-rounder SVG path on both fillets', async () => {
+    host.innerHTML = `<k3-quote author="A" chip="inset">Hi</k3-quote>`;
     const el = host.querySelector('k3-quote') as K3Quote;
     await el.updateComplete;
-    await el.updateComplete;
-    const avatarHost = el.shadowRoot!.querySelector('.author__avatar') as HTMLElement;
-    const actionHost = el.shadowRoot!.querySelector('.quote__action') as HTMLElement;
-    expect(avatarHost.hidden).toBe(false);
-    expect(actionHost.hidden).toBe(false);
-    expect(el.querySelector('k3-button[slot="action"]')?.textContent).toContain('Read more');
+    const svgs = el.shadowRoot!.querySelectorAll('.fillet svg');
+    const fillets = el.shadowRoot!.querySelectorAll('.fillet svg path');
+    expect(fillets.length).toBe(2);
+    for (const svg of svgs) {
+      expect(svg.getAttribute('viewBox')).toBe(QuoteSpecs.filletViewBox);
+    }
+    for (const path of fillets) {
+      expect(path.getAttribute('d')).toBe(QuoteSpecs.filletPath);
+    }
+    expect(el.shadowRoot!.querySelectorAll('.fillet-inner').length).toBe(2);
   });
 
-  it('setTilt updates reflection', async () => {
-    host.innerHTML = `<k3-quote>Hi</k3-quote>`;
+  it('keeps author inside the card with OLD_v1 SVG rounders', async () => {
+    host.innerHTML = `<k3-quote author="Naruto Uzumaki" chip="inset">Hi</k3-quote>`;
     const el = host.querySelector('k3-quote') as K3Quote;
     await el.updateComplete;
-    el.setTilt(false);
-    await el.updateComplete;
-    expect(el.tilt).toBe(false);
-    expect(el.getAttribute('tilt')).toBe('false');
+    const root = el.shadowRoot!;
+    const card = root.querySelector('.card') as HTMLElement;
+    const author = root.querySelector('.author') as HTMLElement;
+    expect(card.contains(author)).toBe(true);
+    const { quoteStyles } = await import(
+      '../../src/components/containment/quote.styles.js'
+    );
+    const css = String(quoteStyles);
+    expect(css).toContain('overflow: hidden');
+    expect(css).toContain('rotate(90deg)');
+    expect(css).toContain('scale(-1)');
+    expect(css).toContain('scale(-1) rotate(90deg)');
+    expect(QuoteSpecs.rounderRotations['bottom-end']).toBe(90);
+    expect(QuoteSpecs.rounderRotations['bottom-start']).toBe(180);
+    expect(QuoteSpecs.rounderRotations['top-end']).toBe(0);
+    expect(QuoteSpecs.rounderRotations['top-start']).toBe(270);
   });
 
-  it('exposes motion layer and SVG mark with currentColor fill', async () => {
-    host.innerHTML = `<k3-quote author="A">Hi</k3-quote>`;
+  it('bleeds start-corner notch 1px under card clip (kills outer AA hairlines)', async () => {
+    const { quoteStyles } = await import(
+      '../../src/components/containment/quote.styles.js'
+    );
+    const css = String(quoteStyles);
+    expect(css).toContain("corner='bottom-start']) .author-anchor");
+    expect(css).toContain('inset-block-end: -1px');
+    expect(css).toContain('inset-inline-start: -1px');
+    expect(css).toContain('scale(-1)');
+    expect(css).toContain('backface-visibility: hidden');
+    expect(css).toContain('+ 1px)');
+    expect(css).toContain('box-shadow:');
+  });
+
+  it('tab clears the card corner radius then seats dual ears on the flat edge', async () => {
+    const { quoteStyles } = await import(
+      '../../src/components/containment/quote.styles.js'
+    );
+    const css = String(quoteStyles);
+    expect(css).toContain("chip='tab'][corner='bottom-end']) .author-anchor");
+    expect(css).toContain(
+      'var(--k3-quote-r) + var(--k3-quote-fillet-size)',
+    );
+    expect(css).toContain("chip='tab'][corner='bottom-end']) .fillet--b");
+    expect(css).toContain('circle at 100% 100%');
+    /* Card corner stays rounded — no square tab corner */
+    expect(css).not.toContain(
+      "chip='tab'][corner='bottom-end']) .card {\n    border-end-end-radius: 0",
+    );
+  });
+
+  it('publishes --k3-quote-author-w after paint', async () => {
+    host.innerHTML = `<k3-quote author="Naruto Uzumaki">Hi</k3-quote>`;
     const el = host.querySelector('k3-quote') as K3Quote;
     await el.updateComplete;
-    expect(el.shadowRoot!.querySelector('.motion')).toBeTruthy();
-    const mark = el.shadowRoot!.querySelector('.card > svg.mark') as SVGElement | null;
-    expect(mark).toBeTruthy();
-    expect(mark?.getAttribute('viewBox')).toBe('0 0 46 38');
-    const path = mark?.querySelector('path');
-    expect(path?.getAttribute('fill')).toBe('currentColor');
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const w = parseFloat(el.style.getPropertyValue('--k3-quote-author-w') || '0');
+    expect(w).toBeGreaterThanOrEqual(40);
   });
 
-  it('defaults layout author-start and supports author-end', async () => {
-    host.innerHTML = `<k3-quote author="A">Hi</k3-quote>`;
-    const el = host.querySelector('k3-quote') as K3Quote;
-    await el.updateComplete;
-    expect(el.layout).toBe('author-start');
-    el.setLayout('author-end');
-    await el.updateComplete;
-    expect(el.layout).toBe('author-end');
-    expect(el.getAttribute('layout')).toBe('author-end');
-  });
-
-  it('resolves tilt-dir auto to ccw or cw without changing magnitude', async () => {
+  it('ignores deprecated tilt (always off for MY surface)', async () => {
     host.innerHTML = `<k3-quote author="A" tilt>Hi</k3-quote>`;
     const el = host.querySelector('k3-quote') as K3Quote;
     await el.updateComplete;
-    expect(['ccw', 'cw']).toContain(el.tiltDir);
-    expect(el.getAttribute('tilt-dir')).toMatch(/^(ccw|cw)$/);
-  });
-
-  it('honors explicit tilt-dir', async () => {
-    host.innerHTML = `<k3-quote author="A" tilt tilt-dir="cw">Hi</k3-quote>`;
-    const el = host.querySelector('k3-quote') as K3Quote;
+    el.setTilt(true);
     await el.updateComplete;
-    expect(el.tiltDir).toBe('cw');
+    expect(el.tilt).toBe(false);
   });
 });

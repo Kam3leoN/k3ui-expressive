@@ -33,6 +33,7 @@ declare namespace JSX {
     'k3-chip-set': any;
     'k3-codeblock': any;
     'k3-command-palette': any;
+    'k3-content-pane': any;
     'k3-counter': any;
     'k3-coverflow': any;
     'k3-coverflow-item': any;
@@ -42,6 +43,7 @@ declare namespace JSX {
     'k3-dialog': any;
     'k3-divider': any;
     'k3-doc-nav': any;
+    'k3-drawer-layout': any;
     'k3-expansion-panel': any;
     'k3-extended-fab': any;
     'k3-fab': any;
@@ -54,6 +56,7 @@ declare namespace JSX {
     'k3-field-group': any;
     'k3-field-row': any;
     'k3-footer-bar': any;
+    'k3-form-field': any;
     'k3-headline': any;
     'k3-icon': any;
     'k3-icon-button': any;
@@ -70,6 +73,8 @@ declare namespace JSX {
     'k3-nav-bar': any;
     'k3-nav-drawer': any;
     'k3-nav-item': any;
+    'k3-nav-menu': any;
+    'k3-nav-menu-item': any;
     'k3-nav-rail': any;
     'k3-pagination': any;
     'k3-pagination-alpha': any;
@@ -86,6 +91,7 @@ declare namespace JSX {
     'k3-sheet': any;
     'k3-side-sheet': any;
     'k3-skeleton': any;
+    'k3-slide-group': any;
     'k3-slider': any;
     'k3-snackbar': any;
     'k3-split-button': any;

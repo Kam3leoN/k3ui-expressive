@@ -1,5 +1,5 @@
 /**
- * M3 / M3E system color roles — groups for docs + Theme Builder parity.
+ * Material 3 Expressive system color roles — groups for docs + Theme Builder parity.
  * Values match {@link themeApi} CSS vars '--k3-sys-color-*'.
  */
 

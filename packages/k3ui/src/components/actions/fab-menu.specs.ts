@@ -29,9 +29,9 @@ export type FabMenuPhase = 'closed' | 'opening' | 'open' | 'closing';
 /** Menu column side relative to the FAB (after collision flip). */
 export type FabMenuSide = 'above' | 'below';
 
-/** Trigger footprint (dp) — 'small' deprecated in M3e. */
+/** Trigger footprint (dp) — 'small' deprecated in Material 3 Expressive. */
 export const FabMenuFabDp = {
-  /** @deprecated M3e */
+  /** @deprecated Material 3 Expressive */
   small: 40,
   default: 56,
   medium: 80,
@@ -43,7 +43,7 @@ const fastEffects = springs.expressive.effects.fast;
 
 export const FabMenuSpecs = {
   edgeDp: 16,
-  /** M3E 'space50' — gap between pills. */
+  /** Material 3 Expressive 'space50' — gap between pills. */
   gapDp: 4,
   /**
    * Gap between menu column and FAB.

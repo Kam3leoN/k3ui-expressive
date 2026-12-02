@@ -9,7 +9,7 @@ import {
 import type { K3SplitButton } from '../../src/components/actions/split-button.js';
 import { devicePixelSnapCss } from '../../src/core/css-length.js';
 
-describe('split-button specs (M3E)', () => {
+describe('split-button specs ', () => {
   it('matches m3.material.io split-button/specs tokens', () => {
     expect(SplitButtonGapDp).toBe(2);
     expect(SplitButtonSpecs.defaultSize).toBe('sm');

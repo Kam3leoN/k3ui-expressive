@@ -62,7 +62,7 @@ export const BUTTONS_ICON_API: ComponentApiTables = {
       'variant',
       "'filled'|'tonal'|'outlined'|'standard'",
       'filled',
-      'Color style (M3E default = filled)',
+      'Color style (Material 3 Expressive default = filled)',
     ],
     [
       'size',

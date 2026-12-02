@@ -2,7 +2,7 @@ import { css } from 'lit';
 
 /**
  * Status chip — tonal pill + overhanging icon circle.
- * Port of 'status-chip.component.scss' (Matraic).
+ * Port of 'status-chip.component.scss' (Material 3 Expressive).
  *
  * Visual styles live on an inner '.chip' (not ':host') so document resets like
  * '* { margin:0; padding:0 }' cannot zero the pill padding / margins.

@@ -28,7 +28,7 @@ export type SplitButtonSizeTokens = {
 };
 
 /**
- * M3E size table — trail pad = (H − trailIcon) / 2 for a centered icon in H×H.
+ * Material 3 Expressive size table — trail pad = (H − trailIcon) / 2 for a centered icon in H×H.
  */
 export const SplitButtonSizeDp: Record<SplitButtonSize, SplitButtonSizeTokens> = {
   xs: {

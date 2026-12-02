@@ -4,8 +4,8 @@ import { K3Element } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 
 /**
- * Content panel for a 'k3-step' — API aligned with M3E 'm3e-step-panel'
- * (@see https://matraic.github.io/m3e/#/components/stepper.html).
+ * Content panel for a 'k3-step' — API aligned with M3 Expressive 'step-panel'
+ * (@see https://m3.material.io/).
  *
  * Slots: default content · 'actions'.
  */

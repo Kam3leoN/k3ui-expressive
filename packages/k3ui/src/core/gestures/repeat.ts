@@ -18,7 +18,7 @@ export interface RepeatGestureDetail extends GestureDetail {
 }
 
 /**
- * Repeat a nested recognizer N times within maxInterval (M3E triple-tap pattern).
+ * Repeat a nested recognizer N times within maxInterval (Material 3 Expressive triple-tap pattern).
  *
  * ```ts
  * detectGesture(el, repeat(phase({ onEnd }), { count: 3, maxInterval: 350 }, tap()));

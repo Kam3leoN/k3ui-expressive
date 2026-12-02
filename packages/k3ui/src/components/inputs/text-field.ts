@@ -237,7 +237,7 @@ export class K3TextField extends K3Element {
     this.syncValidity();
   }
 
-  /** '<form>.reset()' — back to the 'value' attribute. */
+  /** '<form> .reset()' — back to the 'value' attribute. */
   formResetCallback(): void {
     this.value = this.getAttribute('value') ?? '';
   }
@@ -591,7 +591,7 @@ export class K3TextField extends K3Element {
     this.emit('k3-change', { value: this.value });
   };
 
-  /** Enter → associated form 'requestSubmit()' (m3e / native input parity). */
+  /** Enter → associated form 'requestSubmit()' (native input parity). */
   private onKeyDown = (e: KeyboardEvent): void => {
     requestAssociatedFormSubmitOnEnter({
       event: e,

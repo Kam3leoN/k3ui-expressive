@@ -35,7 +35,7 @@ export type ButtonShape = 'round' | 'square';
  * Morph: round ↔ square (select) ↔ pressed — always soft corners (never 0°).
  * Round radius = height/2 so CSS can interpolate smoothly (no 9999px jump).
  *
- * Form-associated (m3e FormSubmitter): 'type="submit"|"reset"' drives the
+ * Form-associated (native form submitter): 'type="submit"|"reset"' drives the
  * owning '<form>' via ElementInternals — the shadow '<button>' alone cannot.
  * With 'href', renders as a link ('target' · 'rel' · 'download').
  *

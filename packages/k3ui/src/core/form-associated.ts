@@ -22,7 +22,7 @@ export function setFormValue(
 }
 
 /**
- * Submit / reset the associated form (m3e FormSubmitter).
+ * Submit / reset the associated form (native form submitter).
  *
  * 'form.requestSubmit(submitter)' rejects form-associated custom elements —
  * patch 'submitEvent.submitter' instead (WICG/webcomponents#814).

@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * M3 / M3E chips — assist · filter · input · suggestion (+ status tones).
+ * Material 3 Expressive chips — assist · filter · input · suggestion (+ status tones).
  *
  * @see https://m3.material.io/components/chips/specs
  */

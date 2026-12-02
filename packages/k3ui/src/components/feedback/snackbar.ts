@@ -31,7 +31,7 @@ import { SnackbarGoo, GOO_TIMING } from './snackbar-goo.js';
 export type SnackbarPosition = 'auto' | 'center' | 'start' | 'end';
 /** Screen edge the snackbar enters from and leaves through. */
 export type SnackbarEdge = 'bottom' | 'top';
-/** 'expressive' (M3E icon button that stretches) · 'standard' (M3 bar). */
+/** 'expressive' (Material 3 Expressive icon button that stretches) · 'standard' (M3 bar). */
 export type SnackbarMode = 'expressive' | 'standard';
 /** Color role of the container. 'inverse' = M3 spec. */
 export type SnackbarVariant = 'inverse' | 'emphasized' | 'tonal' | 'error';
@@ -124,7 +124,7 @@ const sleep = (ms: number): Promise<void> =>
   });
 
 /**
- * M3 / M3E Snackbar — short process updates on a screen edge.
+ * Material 3 Expressive Snackbar — short process updates on a screen edge.
  *
  * 'mode="expressive"' (default): an icon button rises from the edge, its icon
  * (or a brand mark) scales in, then it stretches from the center into a full

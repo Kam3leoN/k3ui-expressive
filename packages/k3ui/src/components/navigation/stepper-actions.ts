@@ -6,7 +6,7 @@ type StepperAction = 'next' | 'previous' | 'reset';
 
 /**
  * Nest inside a clickable host ('k3-button' / '<button>') to drive the nearest
- * 'k3-stepper' — mirrors M3E 'm3e-stepper-next|previous|reset'.
+ * 'k3-stepper' — mirrors M3 Expressive 'stepper-next|previous|reset'.
  */
 abstract class K3StepperActionBase extends K3Element {
   static override styles = css`

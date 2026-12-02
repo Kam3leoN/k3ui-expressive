@@ -3,7 +3,7 @@ import { css } from 'lit';
 /**
  * M3 Expressive list container — standard · segmented.
  *
- * Segmented tokens (M3E):
+ * Segmented tokens :
  * - gap 2dp · container (outer) large 16 · item 4 · hover 12 · focus 16 ·
  *   selected 16 · item spacing 12 · media shape 8
  * Nested under expandable: embedded — free inner corners; terminal child

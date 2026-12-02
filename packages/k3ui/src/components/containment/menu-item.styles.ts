@@ -4,9 +4,9 @@ import { enterScaleY } from '../../motion/enter.js';
 /**
  * Styles for 'k3-menu-item' — row, divider, gap marker, submenu flyout.
  *
- * Vertical (M3e): item 48 · pad 12 · icon↔label 8 · hover 4 · selected 12.
+ * Vertical : item 48 · pad 12 · icon↔label 8 · hover 4 · selected 12.
  * Baseline: full-bleed radius 0 (CSS vars on k3-menu[variant=baseline], inherited).
- * Flyout enter via shared 'enterScaleY' (M3E scaleY + spatial spring).
+ * Flyout enter via shared 'enterScaleY' (Material 3 Expressive scaleY + spatial spring).
  */
 export const menuItemStyles: CSSResultGroup = [
   enterScaleY('.flyout', ':host([submenu-open]) .flyout[data-placed]', {
@@ -27,7 +27,7 @@ export const menuItemStyles: CSSResultGroup = [
   }
 
   /*
-   * Hover edge morph (M3e vertical) — middle stays 4dp.
+   * Hover edge morph (Material 3 Expressive vertical) — middle stays 4dp.
    * First / last (incl. against divider="gap") → 12 on the outer end.
    * Baseline menu sets --k3-menu-item-radius-edge-* to 0 (full-bleed).
    */
@@ -282,7 +282,7 @@ export const menuItemStyles: CSSResultGroup = [
   }
 
   /*
-   * Submenu flyout — position:fixed; slightly overlaps parent (M3e).
+   * Submenu flyout — position:fixed; slightly overlaps parent .
    * Enter motion via shared enterScaleY (.flyout / [data-placed]).
    */
   .flyout {

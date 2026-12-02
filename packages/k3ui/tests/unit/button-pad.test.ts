@@ -11,7 +11,7 @@ import {
 } from '../../src/core/css-length.js';
 
 describe('button-pad specs', () => {
-  it('matches M3E Small geometry + 4 diagonal cells', () => {
+  it('matches Material 3 Expressive Small geometry + 4 diagonal cells', () => {
     expect(ButtonPadSizeDp.cell).toBe(48);
     expect(ButtonPadSizeDp.gap).toBe(2);
     expect(ButtonPadSizeDp.grid).toBe(98);

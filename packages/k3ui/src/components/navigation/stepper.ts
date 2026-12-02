@@ -19,8 +19,8 @@ const HEADER_POSITIONS: readonly StepHeaderPosition[] = ['above', 'below'];
 const LABEL_POSITIONS: readonly StepLabelPosition[] = ['below', 'end'];
 
 /**
- * Wizard-like workflow — API aligned with M3E 'm3e-stepper'
- * (@see https://matraic.github.io/m3e/#/components/stepper.html).
+ * Wizard-like workflow — API aligned with Material 3 Expressive 'Material 3'
+ * (@see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/stepper.html).
  *
  * ```html
  * <k3-stepper>
@@ -279,7 +279,7 @@ export class K3Stepper extends K3Element {
     }
     if (next < 0) return;
 
-    /* Wrap like M3E SelectionManager */
+    /* Wrap like Material 3 Expressive SelectionManager */
     next = ((next % count) + count) % count;
     /* Skip disabled */
     for (let n = 0; n < count; n++) {

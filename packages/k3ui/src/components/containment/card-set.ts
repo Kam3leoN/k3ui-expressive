@@ -45,7 +45,7 @@ export {
  * reorder + dismiss a11y.
  *
  * 'variant="connected"' — tight gap (2dp) + outer/inner corner radii like
- * button-group connected / M3E card-list (works for stack and bento grids).
+ * button-group connected / Material 3 Expressive card-list (works for stack and bento grids).
  *
  * ```html
  * <k3-card-set variant="connected" layout="grid" columns="3" label="Features">

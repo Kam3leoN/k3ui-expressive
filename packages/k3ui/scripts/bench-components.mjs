@@ -44,7 +44,7 @@ const COMPONENT_FILE_ALIASES = {
 };
 
 /**
- * Walk src/components for `<name>.ts` when the declared path is absent.
+ * Walk src/components for `<name> .ts` when the declared path is absent.
  * @param {string} fileBase e.g. `text-field`
  * @returns {string | undefined} path relative to repo root
  */

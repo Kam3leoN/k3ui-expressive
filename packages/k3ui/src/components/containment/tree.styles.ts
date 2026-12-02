@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import { edgeScrollbarStyles } from '../../core/index.js';
 
-/** Host tree — plain scrollport (M3E 'm3e-tree' parity). */
+/** Host tree — plain scrollport (M3 Expressive 'tree' parity). */
 export const treeStyles = [
   edgeScrollbarStyles,
   css`

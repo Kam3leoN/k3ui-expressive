@@ -12,7 +12,7 @@ import {
 } from '../../src/core/css-length.js';
 
 describe('button-grid specs', () => {
-  it('matches M3E 3×3 geometry', () => {
+  it('matches Material 3 Expressive 3×3 geometry', () => {
     expect(ButtonGridCellDp).toBe(48);
     expect(ButtonGridGapDp).toBe(2);
     expect(ButtonGridSizeDp).toBe(148);

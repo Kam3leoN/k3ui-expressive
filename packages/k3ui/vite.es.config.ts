@@ -3,7 +3,7 @@
  *   - preserveModules (one file per source module)
  *   - Lit external (peer dependency)
  *   - Entry per catalog component + base API
- * Enables bundlers to tree-shake down to ~button-sized graphs (m3e-style).
+ * Enables bundlers to tree-shake down to ~button-sized graphs (M3 Expressive-style).
  */
 import { defineConfig } from 'vite';
 import { mkdirSync, writeFileSync } from 'node:fs';

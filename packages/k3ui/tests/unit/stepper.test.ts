@@ -26,7 +26,7 @@ async function mountStepper(html: string, attrs: Partial<K3Stepper> = {}): Promi
   return el;
 }
 
-describe('k3-stepper (M3E API)', () => {
+describe('k3-stepper (Material 3 Expressive API)', () => {
   it('wires steps to panels via for, advances with moveNext, fires change + k3-change', async () => {
     const el = await mountStepper(
       `

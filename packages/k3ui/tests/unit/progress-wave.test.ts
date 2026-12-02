@@ -14,7 +14,7 @@ import {
 } from '../../src/components/feedback/progress-draw.js';
 
 describe('progress-wave helpers', () => {
-  it('resolves M3E defaults per variant', () => {
+  it('resolves Material 3 Expressive defaults per variant', () => {
     expect(resolveWaveLength(0, 'linear')).toBe(LINEAR_WAVE_LEN);
     expect(resolveWaveLength(0, 'circular')).toBe(CIRCULAR_WAVE_LEN);
     expect(resolveWaveHeight(0, 'linear')).toBe(LINEAR_WAVE_AMP);

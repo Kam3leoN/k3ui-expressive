@@ -186,7 +186,7 @@ export function drawFlatArc(
 
 /**
  * Circular wavy arc — amplitude in CSS px, wavelength along the arc in CSS px
- * (M3E ActiveWaveWavelength 15dp), not degrees.
+ * (Material 3 Expressive ActiveWaveWavelength 15dp), not degrees.
  */
 export function drawWavyArc(
   ctx: CanvasRenderingContext2D,

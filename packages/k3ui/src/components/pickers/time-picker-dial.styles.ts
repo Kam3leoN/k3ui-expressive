@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Clock dial — Matraic/M3 geometry:
+ * Clock dial — Material 3 Expressive/M3 geometry:
  * numeral 40, inset 4 → outer radius 104; inner = outer − 40.
  */
 export const timePickerDialStyles = css`
@@ -10,7 +10,7 @@ export const timePickerDialStyles = css`
     width: 100%;
     height: 100%;
     --_dial-size: 16rem; /* 256 */
-    --_numeral-size: 2.5rem; /* 40 — Matraic (thumb + hit) */
+    --_numeral-size: 2.5rem; /* 40 — Material 3 Expressive (thumb + hit) */
     --_dial-inset: 0.25rem; /* 4 */
     --_handle-track: 2px;
     --_center-size: 0.5rem; /* 8 */
@@ -62,7 +62,7 @@ export const timePickerDialStyles = css`
     top: calc(var(--_dial-inset) + var(--_numeral-size));
     height: calc(50% - var(--_dial-inset) - var(--_numeral-size));
   }
-  /* Inner ring — one numeral inward (Matraic) */
+  /* Inner ring — one numeral inward (Material 3 Expressive) */
   .handle.inner {
     top: calc(var(--_numeral-size) + var(--_dial-inset) + var(--_numeral-size));
     height: calc(50% - var(--_numeral-size) - var(--_dial-inset) - var(--_numeral-size));

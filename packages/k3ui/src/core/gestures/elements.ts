@@ -1,5 +1,5 @@
 /**
- * Declarative gesture elements — '<k3-*-gesture for="id">' (M3E-compatible).
+ * Declarative gesture elements — '<k3-*-gesture for="id">' (Material 3).
  * Emit 'k3-gesture' CustomEvent with detail = gesture detail.
  */
 
