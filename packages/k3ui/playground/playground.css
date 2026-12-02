@@ -1791,42 +1791,55 @@ k3-avatar [slot='badge'].ms {
 }
 
 /* —— Home · solar orbits (behind title · Bulma-inspired) —— */
+/*
+ * Anchor in the hero grid — empty; real stage lives in `.home-orbits-layer`
+ * (outside shell-scroll) so overflow-x:hidden cannot clip ring width.
+ */
 .home-hero-orbits {
  position: absolute;
  inset: 0;
  grid-column: 1 / -1;
  grid-row: 1 / -1;
- /* Just above page bg, under every foreground surface */
  z-index: 0;
  pointer-events: none;
- /* Spill onto the page surface around the card (never clip to the banner box) */
  overflow: visible;
 }
+/* Fixed layer beside ambient — under .main (z-index 1), above mesh */
+.home-orbits-layer {
+ position: fixed;
+ top: 0;
+ left: 0;
+ width: 100vw;
+ height: 100vh;
+ z-index: 0;
+ overflow: visible;
+ pointer-events: none;
+ transform: none !important;
+}
+.home-orbits-layer[hidden] {
+ display: none !important;
+}
 /*
- * Orbit stage — 4 rings, even 240px diameter steps, Bulma-style centering
- * `calc(0.5 * (100% - d))` (no JS size, no shrink-on-scroll).
- * Fade 100%→0% from ~75% height → stage bottom; --d unchanged.
+ * Orbit stage — 4 rings, even 240px diameter steps (--d unchanged).
+ * left/top synced to hero center in home-orbits/mount.ts (viewport coords).
+ * Fade 100%→0% from 60% height → stage bottom (toward stats).
  */
+.home-orbits-layer .home-hero-orbits__stage,
 .home-hero-orbits__stage {
  --d: 1440px;
  position: absolute;
  z-index: 0;
  width: var(--d);
  height: var(--d);
- left: calc(0.5 * (100% - var(--d)));
- top: calc(0.5 * (100% - var(--d)));
- /*
-  * Soft vertical mask on the stage only (--d unchanged).
-  * Stay fully opaque through ~75% so side arcs stay visible beside the card
-  * / stats; fade 100%→0% from there to the stage bottom (below stats).
-  */
+ left: 0;
+ top: 0;
  -webkit-mask-image: linear-gradient(
   to bottom,
   #000 0%,
-  #000 75%,
+  #000 60%,
   transparent 100%
  );
- mask-image: linear-gradient(to bottom, #000 0%, #000 75%, transparent 100%);
+ mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%);
  -webkit-mask-size: 100% 100%;
  mask-size: 100% 100%;
  -webkit-mask-repeat: no-repeat;

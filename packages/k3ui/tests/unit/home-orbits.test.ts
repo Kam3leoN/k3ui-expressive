@@ -3,12 +3,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 describe('home hero orbits', () => {
-  it('ships #home-hero-orbits host behind the hero title', () => {
+  it('ships hero anchor + fixed orbits layer outside shell-scroll', () => {
     const html = fs.readFileSync(
       path.resolve(__dirname, '../../playground/index.html'),
       'utf8',
     );
     expect(html).toMatch(/id=["']home-hero-orbits["']/);
+    expect(html).toMatch(/id=["']home-orbits-layer["']/);
+    /* Layer is a direct sibling of ambient under .app — not inside .shell-scroll */
+    expect(html).toMatch(
+      /id=["']home-ambient["'][\s\S]*?id=["']home-orbits-layer["'][\s\S]*?class=["'][^"']*shell-scroll/,
+    );
     expect(html.indexOf('home-hero-orbits')).toBeLessThan(html.indexOf('home-hero-banner__copy'));
   });
 
@@ -39,7 +44,7 @@ describe('home hero orbits', () => {
       'utf8',
     );
     expect(css).toMatch(/\.home-hero-orbits__stage\s*\{[^}]*--d:\s*1440px/s);
-    expect(css).toMatch(/left:\s*calc\(0\.5 \* \(100% - var\(--d\)\)\)/);
+    expect(css).toMatch(/\.home-orbits-layer\s*\{[^}]*position:\s*fixed/s);
     expect(css).toMatch(/\.home-hero-orbit-ring--a\s*\{[^}]*--d:\s*720px/s);
     expect(css).toMatch(/\.home-hero-orbit-ring--b\s*\{[^}]*--d:\s*960px/s);
     expect(css).toMatch(/\.home-hero-orbit-ring--c\s*\{[^}]*--d:\s*1200px/s);
@@ -64,11 +69,13 @@ describe('home hero orbits', () => {
       'utf8',
     );
     expect(css).toMatch(/\.home-hero-orbits\s*\{[^}]*z-index:\s*0/s);
-    /* Spill on surface; fade on stage mid→stats (size unchanged) */
-    expect(css).toMatch(/\.home-hero-orbits\s*\{[^}]*overflow:\s*visible/s);
+    /* Fixed layer escapes scroll clip; fade from 60% (size unchanged) */
+    expect(css).toMatch(/\.home-orbits-layer\s*\{[^}]*overflow:\s*visible/s);
     expect(css).toMatch(
-      /\.home-hero-orbits__stage\s*\{[^}]*mask-image:\s*linear-gradient\(\s*to bottom,\s*#000 0%,\s*#000 75%,\s*transparent 100%/s,
+      /\.home-hero-orbits__stage\s*\{[^}]*mask-image:\s*linear-gradient\(\s*to bottom,\s*#000 0%,\s*#000 60%,\s*transparent 100%/s,
     );
+    expect(mount).toMatch(/syncStageToBanner/);
+    expect(mount).toMatch(/home-orbits-layer/);
     expect(css).toMatch(/\.home-hero-banner__card\s*\{[^}]*z-index:\s*2/s);
     expect(css).toMatch(/#page-home > \.home-stats/);
     expect(css).not.toMatch(/k3-chip\.home-hero-orbit-chip\s*\{[^}]*box-shadow/s);

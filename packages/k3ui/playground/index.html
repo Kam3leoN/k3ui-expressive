@@ -119,6 +119,8 @@
     <div class="app" data-nav="rail">
       <!-- Viewport-fixed Material mesh — outside shell-scroll so rail/page transitions never move it -->
       <div id="home-ambient" class="home-ambient" aria-hidden="true"></div>
+      <!-- Solar orbits — outside shell-scroll so overflow-x:hidden cannot clip the 1440 rings -->
+      <div id="home-orbits-layer" class="home-orbits-layer" hidden aria-hidden="true"></div>
       <script>
         /* Pre-paint shell mode — mirrors applyAdaptiveShell() (app.ts).
            Loader is the first paint (html[data-k3-booting]); content boots underneath. */

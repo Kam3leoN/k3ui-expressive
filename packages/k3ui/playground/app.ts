@@ -2593,6 +2593,10 @@ function showPage(id: string): void {
   /* Doc ambient wall stays on every page (Material mesh, light + dark). */
   const ambient = document.getElementById('home-ambient');
   if (ambient) ambient.hidden = false;
+  /* Solar orbits layer is home-only (fixed, outside shell-scroll). */
+  void import('./home-orbits/mount.js').then((m) =>
+    m.setHomeOrbitsLayerVisible(resolvedId === 'home'),
+  );
   buildPrimaryNav();
   /* Rebuild menu contents (closed) — rail click opens via buildNavMenu({ open: true }) */
   buildNavMenu();
