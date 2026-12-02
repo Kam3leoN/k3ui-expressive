@@ -1805,7 +1805,7 @@ k3-avatar [slot='badge'].ms {
 /*
  * Orbit stage — 4 rings, even 240px diameter steps, Bulma-style centering
  * `calc(0.5 * (100% - d))` (no JS size, no shrink-on-scroll).
- * Fade 100%→0% from solar mid → ~banner bottom (= stats top); --d unchanged.
+ * Fade 100%→0% from ~75% height → stage bottom; --d unchanged.
  */
 .home-hero-orbits__stage {
  --d: 1440px;
@@ -1816,16 +1816,17 @@ k3-avatar [slot='badge'].ms {
  left: calc(0.5 * (100% - var(--d)));
  top: calc(0.5 * (100% - var(--d)));
  /*
-  * Banner is centered on the stage; its bottom sits ~⅔ down the 1440 square.
-  * Soft vertical mask: full opacity through mid, gone by stats top.
+  * Soft vertical mask on the stage only (--d unchanged).
+  * Stay fully opaque through ~75% so side arcs stay visible beside the card
+  * / stats; fade 100%→0% from there to the stage bottom (below stats).
   */
  -webkit-mask-image: linear-gradient(
   to bottom,
   #000 0%,
-  #000 50%,
-  transparent 68%
+  #000 75%,
+  transparent 100%
  );
- mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 68%);
+ mask-image: linear-gradient(to bottom, #000 0%, #000 75%, transparent 100%);
  -webkit-mask-size: 100% 100%;
  mask-size: 100% 100%;
  -webkit-mask-repeat: no-repeat;
