@@ -134,10 +134,10 @@ describe('home-stats', () => {
         t: (key: string) =>
           ({
             'playground.home.stats.title': 'K3ui in numbers',
-            'playground.home.stats.k3ui': 'K3ui components · Official Google Material You',
-            'playground.home.stats.k3ux': 'Custom K3ux DLC',
+            'playground.home.stats.k3ui': 'K3ui components\nOfficial MD3 expressive',
+            'playground.home.stats.k3ux': 'K3ux components\nCustom DLC',
             'playground.home.stats.free': '100%',
-            'playground.home.stats.freeLabel': 'Free Open Source',
+            'playground.home.stats.freeLabel': 'Free & Open Source',
             'playground.home.stats.version': 'Version',
           })[key] ?? key,
       },
@@ -148,21 +148,26 @@ describe('home-stats', () => {
         t: (key: string) =>
           ({
             'playground.home.stats.title': 'K3ui en chiffres',
-            'playground.home.stats.k3ui': 'Composants K3ui · Officiel Google Material You',
-            'playground.home.stats.k3ux': 'DLC Custom K3ux',
+            'playground.home.stats.k3ui': 'Composants K3ui\nOfficiel MD3 expressive',
+            'playground.home.stats.k3ux': 'Composants K3ux\nCustom DLC',
             'playground.home.stats.free': '100%',
-            'playground.home.stats.freeLabel': 'Gratuit Open Sources',
+            'playground.home.stats.freeLabel': 'Gratuit & Open Sources',
             'playground.home.stats.version': 'Version',
           })[key] ?? key,
       },
     });
     syncHomeStatsI18n();
     expect(document.querySelector('[data-stat="free"] .home-stat__label')?.textContent).toBe(
-      'Gratuit Open Sources',
+      'Gratuit & Open Sources',
     );
     expect(document.querySelector('[data-stat="k3ux"] .home-stat__label')?.textContent).toBe(
-      'DLC Custom K3ux',
+      'Composants K3ux\nCustom DLC',
     );
+    expect(
+      document.querySelector('[data-stat="version"] .home-stat__value')?.classList.contains(
+        'home-stat__value--text',
+      ),
+    ).toBe(false);
     expect(document.querySelector('[data-stat="version"] .home-stat__value')?.textContent).toMatch(
       /^\d+\.\d+\.\d+$/,
     );

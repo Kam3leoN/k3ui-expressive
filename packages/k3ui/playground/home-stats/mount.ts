@@ -117,7 +117,6 @@ export function buildHomeStatDefs(counts: {
       shape: 'SoftBurst',
       tone: 'container',
       value: VERSION,
-      valueClass: 'home-stat__value--text',
       labelKey: 'playground.home.stats.version',
     },
   ];
