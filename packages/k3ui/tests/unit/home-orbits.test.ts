@@ -69,12 +69,14 @@ describe('home hero orbits', () => {
       'utf8',
     );
     expect(css).toMatch(/\.home-hero-orbits\s*\{[^}]*z-index:\s*0/s);
-    /* Fixed layer escapes scroll clip; fade from 60% (size unchanged) */
-    expect(css).toMatch(/\.home-orbits-layer\s*\{[^}]*overflow:\s*visible/s);
+    /* 100vw×100vh layer; fade from mid; CSS-centered stage (no JS sync) */
+    expect(css).toMatch(/\.home-orbits-layer\s*\{[^}]*width:\s*100vw/s);
+    expect(css).toMatch(/\.home-orbits-layer\s*\{[^}]*height:\s*100vh/s);
     expect(css).toMatch(
-      /\.home-hero-orbits__stage\s*\{[^}]*mask-image:\s*linear-gradient\(\s*to bottom,\s*#000 0%,\s*#000 60%,\s*transparent 100%/s,
+      /\.home-orbits-layer\s*\{[^}]*mask-image:\s*linear-gradient\(\s*to bottom,\s*#000 0%,\s*#000 50%,\s*transparent 100%/s,
     );
-    expect(mount).toMatch(/syncStageToBanner/);
+    expect(css).toMatch(/left:\s*calc\(50% - \(var\(--d\) \/ 2\)\)/);
+    expect(mount).not.toMatch(/syncStageToBanner/);
     expect(mount).toMatch(/home-orbits-layer/);
     expect(css).toMatch(/\.home-hero-banner__card\s*\{[^}]*z-index:\s*2/s);
     expect(css).toMatch(/#page-home > \.home-stats/);

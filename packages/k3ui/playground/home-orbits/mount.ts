@@ -1,8 +1,7 @@
 /**
  * Home hero solar orbits — 4 evenly spaced rings (720 · 960 · 1200 · 1440) +
- * 30 chips + quote bubbles. Stage lives in a viewport-fixed layer outside
- * `.shell-scroll` so `overflow-x: hidden` cannot clip ring width; left/top
- * track the hero banner center.
+ * 30 chips + quote bubbles. Stage lives in a fixed 100vw×100vh layer outside
+ * `.shell-scroll` (no overflow-x clip). Center + mid→bottom fade are pure CSS.
  */
 import { DOC_COMPONENTS } from '../catalog.js';
 import { COMPONENT_MENU_GROUPS } from '../nav-destinations.js';
@@ -44,8 +43,6 @@ const RINGS: Record<
   c: { radius: 600, speed: 4.5 },
   d: { radius: 720, speed: 3 },
 };
-
-const STAGE_HALF = 720; /* 1440 / 2 — keep in sync with --d */
 
 /** 30 chips — denser on outer rings (more circumference). */
 const CHIP_SLOTS: readonly RingId[] = [
@@ -182,49 +179,17 @@ function placeDot(el: HTMLElement, ring: RingId, angleDeg: number): void {
 }
 
 let raf = 0;
-let stopListeners: (() => void) | null = null;
-let liveStage: HTMLElement | null = null;
 let liveDots: LiveDot[] = [];
 
 function stopOrbitLoop(): void {
   if (raf) cancelAnimationFrame(raf);
   raf = 0;
-  stopListeners?.();
-  stopListeners = null;
 }
 
-/** Pin stage center to the hero banner center (viewport coords). */
-function syncStageToBanner(stage: HTMLElement): void {
-  const banner = document.querySelector<HTMLElement>('.home-hero-banner');
-  const home = document.getElementById('page-home');
-  if (!banner || !home || home.hidden) {
-    stage.style.visibility = 'hidden';
-    return;
-  }
-  const r = banner.getBoundingClientRect();
-  if (r.width < 8 || r.height < 8) {
-    stage.style.visibility = 'hidden';
-    return;
-  }
-  stage.style.visibility = 'visible';
-  stage.style.left = `${r.left + r.width / 2 - STAGE_HALF}px`;
-  stage.style.top = `${r.top + r.height / 2 - STAGE_HALF}px`;
-}
-
-function startOrbitLoop(stage: HTMLElement, dots: LiveDot[]): void {
+function startOrbitLoop(dots: LiveDot[]): void {
   stopOrbitLoop();
 
   for (const d of dots) placeDot(d.el, d.ring, d.angle);
-  syncStageToBanner(stage);
-
-  const scroll = document.querySelector('.shell-scroll');
-  const onScrollOrResize = () => syncStageToBanner(stage);
-  scroll?.addEventListener('scroll', onScrollOrResize, { passive: true });
-  window.addEventListener('resize', onScrollOrResize, { passive: true });
-  stopListeners = () => {
-    scroll?.removeEventListener('scroll', onScrollOrResize);
-    window.removeEventListener('resize', onScrollOrResize);
-  };
 
   if (!prefersReducedMotion()) {
     let last = performance.now();
@@ -250,7 +215,7 @@ export function setHomeOrbitsLayerVisible(visible: boolean): void {
     stopOrbitLoop();
     return;
   }
-  if (liveStage && liveDots.length) startOrbitLoop(liveStage, liveDots);
+  if (liveDots.length) startOrbitLoop(liveDots);
 }
 
 /** Mount 4 solid tonal rings + chips + quote bubbles into `#home-orbits-layer`. */
@@ -262,7 +227,7 @@ export async function mountHomeOrbits(): Promise<void> {
   stopOrbitLoop();
   await registry.registerAll(['k3-chip', 'k3-avatar']);
 
-  /* Anchor stays empty — measuring uses `.home-hero-banner` */
+  /* Anchor stays empty — stage is CSS-centered in the 100vw×100vh layer */
   anchor?.replaceChildren();
 
   const items = buildOrbitItems();
@@ -292,9 +257,8 @@ export async function mountHomeOrbits(): Promise<void> {
   if (visual) visual.style.transform = '';
 
   layer.replaceChildren(stage);
-  liveStage = stage;
   liveDots = dots;
   const home = document.getElementById('page-home');
   layer.hidden = !!(home?.hidden);
-  if (!layer.hidden) requestAnimationFrame(() => startOrbitLoop(stage, dots));
+  if (!layer.hidden) startOrbitLoop(dots);
 }
