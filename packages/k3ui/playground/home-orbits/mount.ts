@@ -1,7 +1,8 @@
 /**
  * Home hero solar orbits — 4 evenly spaced rings (720 · 960 · 1200 · 1440) +
- * 30 chips + quote bubbles. Stage lives in a fixed 100vw×100vh layer outside
- * `.shell-scroll` (no overflow-x clip). Center + mid→bottom fade are pure CSS.
+ * 30 chips + quote bubbles. Stage lives in a 100vw×100vh layer outside
+ * `.shell-scroll` (no overflow-x clip). Center + mid→bottom fade are CSS;
+ * the layer tracks content scroll via translateY(-scrollTop).
  */
 import { DOC_COMPONENTS } from '../catalog.js';
 import { COMPONENT_MENU_GROUPS } from '../nav-destinations.js';
@@ -179,17 +180,41 @@ function placeDot(el: HTMLElement, ring: RingId, angleDeg: number): void {
 }
 
 let raf = 0;
+let stopScroll: (() => void) | null = null;
 let liveDots: LiveDot[] = [];
 
 function stopOrbitLoop(): void {
   if (raf) cancelAnimationFrame(raf);
   raf = 0;
+  stopScroll?.();
+  stopScroll = null;
 }
 
-function startOrbitLoop(dots: LiveDot[]): void {
+/** Keep the 100vh solar glued to content scroll (escapes overflow-x clip). */
+function syncLayerToScroll(layer: HTMLElement): void {
+  const scroll = document.querySelector('.shell-scroll');
+  const y = scroll instanceof HTMLElement ? scroll.scrollTop : window.scrollY;
+  layer.style.transform = `translate3d(0, ${-y}px, 0)`;
+}
+
+function bindScrollSync(layer: HTMLElement): void {
+  const scroll = document.querySelector('.shell-scroll');
+  const onScroll = () => syncLayerToScroll(layer);
+  syncLayerToScroll(layer);
+  scroll?.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  stopScroll = () => {
+    scroll?.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onScroll);
+    layer.style.removeProperty('transform');
+  };
+}
+
+function startOrbitLoop(layer: HTMLElement, dots: LiveDot[]): void {
   stopOrbitLoop();
 
   for (const d of dots) placeDot(d.el, d.ring, d.angle);
+  bindScrollSync(layer);
 
   if (!prefersReducedMotion()) {
     let last = performance.now();
@@ -215,7 +240,7 @@ export function setHomeOrbitsLayerVisible(visible: boolean): void {
     stopOrbitLoop();
     return;
   }
-  if (liveDots.length) startOrbitLoop(liveDots);
+  if (liveDots.length) startOrbitLoop(layer, liveDots);
 }
 
 /** Mount 4 solid tonal rings + chips + quote bubbles into `#home-orbits-layer`. */
@@ -260,5 +285,5 @@ export async function mountHomeOrbits(): Promise<void> {
   liveDots = dots;
   const home = document.getElementById('page-home');
   layer.hidden = !!(home?.hidden);
-  if (!layer.hidden) startOrbitLoop(dots);
+  if (!layer.hidden) startOrbitLoop(layer, dots);
 }

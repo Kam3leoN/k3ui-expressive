@@ -1805,8 +1805,9 @@ k3-avatar [slot='badge'].ms {
  overflow: visible;
 }
 /*
- * Fixed 100vw × 100vh solar — outside shell-scroll (no overflow-x clip).
+ * 100vw × 100vh solar — outside shell-scroll (no overflow-x clip).
  * Under .main (z-index 1), above mesh. Fade 100%→0% from mid → bottom.
+ * Scroll-linked via translateY(-scrollTop) in home-orbits/mount.ts.
  */
 .home-orbits-layer {
  position: fixed;
@@ -1819,7 +1820,7 @@ k3-avatar [slot='badge'].ms {
  z-index: 0;
  overflow: hidden;
  pointer-events: none;
- transform: none !important;
+ will-change: transform;
  -webkit-mask-image: linear-gradient(
   to bottom,
   #000 0%,

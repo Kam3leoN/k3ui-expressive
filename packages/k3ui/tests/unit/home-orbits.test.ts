@@ -69,14 +69,15 @@ describe('home hero orbits', () => {
       'utf8',
     );
     expect(css).toMatch(/\.home-hero-orbits\s*\{[^}]*z-index:\s*0/s);
-    /* 100vw×100vh layer; fade from mid; CSS-centered stage (no JS sync) */
+    /* 100vw×100vh layer; fade from mid; scrolls with content via translateY */
     expect(css).toMatch(/\.home-orbits-layer\s*\{[^}]*width:\s*100vw/s);
     expect(css).toMatch(/\.home-orbits-layer\s*\{[^}]*height:\s*100vh/s);
     expect(css).toMatch(
       /\.home-orbits-layer\s*\{[^}]*mask-image:\s*linear-gradient\(\s*to bottom,\s*#000 0%,\s*#000 50%,\s*transparent 100%/s,
     );
     expect(css).toMatch(/left:\s*calc\(50% - \(var\(--d\) \/ 2\)\)/);
-    expect(mount).not.toMatch(/syncStageToBanner/);
+    expect(mount).toMatch(/syncLayerToScroll/);
+    expect(mount).toMatch(/translate3d\(0,\s*\$\{-y\}px,\s*0\)/);
     expect(mount).toMatch(/home-orbits-layer/);
     expect(css).toMatch(/\.home-hero-banner__card\s*\{[^}]*z-index:\s*2/s);
     expect(css).toMatch(/#page-home > \.home-stats/);
