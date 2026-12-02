@@ -64,11 +64,11 @@ describe('home hero orbits', () => {
       'utf8',
     );
     expect(css).toMatch(/\.home-hero-orbits\s*\{[^}]*z-index:\s*0/s);
-    /* Fade solar from mid (100%) to hero bottom / stats top (0%) — size unchanged */
+    /* Spill on surface; fade on stage mid→stats (size unchanged) */
+    expect(css).toMatch(/\.home-hero-orbits\s*\{[^}]*overflow:\s*visible/s);
     expect(css).toMatch(
-      /\.home-hero-orbits\s*\{[^}]*mask-image:\s*linear-gradient\(\s*to bottom,\s*#000 0%,\s*#000 50%,\s*transparent 100%/s,
+      /\.home-hero-orbits__stage\s*\{[^}]*mask-image:\s*linear-gradient\(\s*to bottom,\s*#000 0%,\s*#000 50%,\s*transparent 68%/s,
     );
-    expect(css).toMatch(/\.home-hero-orbits\s*\{[^}]*overflow:\s*hidden/s);
     expect(css).toMatch(/\.home-hero-banner__card\s*\{[^}]*z-index:\s*2/s);
     expect(css).toMatch(/#page-home > \.home-stats/);
     expect(css).not.toMatch(/k3-chip\.home-hero-orbit-chip\s*\{[^}]*box-shadow/s);

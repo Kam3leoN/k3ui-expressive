@@ -1799,27 +1799,13 @@ k3-avatar [slot='badge'].ms {
  /* Just above page bg, under every foreground surface */
  z-index: 0;
  pointer-events: none;
- /* Clip past the hero bottom (= top of home-stats) without resizing rings */
- overflow: hidden;
- /*
-  * Soft fade from solar mid (100%) → hero bottom / stats top (0%).
-  * Full width; stage diameter (--d) unchanged.
-  */
- -webkit-mask-image: linear-gradient(
-  to bottom,
-  #000 0%,
-  #000 50%,
-  transparent 100%
- );
- mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
- -webkit-mask-size: 100% 100%;
- mask-size: 100% 100%;
- -webkit-mask-repeat: no-repeat;
- mask-repeat: no-repeat;
+ /* Spill onto the page surface around the card (never clip to the banner box) */
+ overflow: visible;
 }
 /*
  * Orbit stage — 4 rings, even 240px diameter steps, Bulma-style centering
  * `calc(0.5 * (100% - d))` (no JS size, no shrink-on-scroll).
+ * Fade 100%→0% from solar mid → ~banner bottom (= stats top); --d unchanged.
  */
 .home-hero-orbits__stage {
  --d: 1440px;
@@ -1829,6 +1815,21 @@ k3-avatar [slot='badge'].ms {
  height: var(--d);
  left: calc(0.5 * (100% - var(--d)));
  top: calc(0.5 * (100% - var(--d)));
+ /*
+  * Banner is centered on the stage; its bottom sits ~⅔ down the 1440 square.
+  * Soft vertical mask: full opacity through mid, gone by stats top.
+  */
+ -webkit-mask-image: linear-gradient(
+  to bottom,
+  #000 0%,
+  #000 50%,
+  transparent 68%
+ );
+ mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 68%);
+ -webkit-mask-size: 100% 100%;
+ mask-size: 100% 100%;
+ -webkit-mask-repeat: no-repeat;
+ mask-repeat: no-repeat;
 }
 .home-hero-orbit-ring {
  /* Same centering formula as Bulma `.bd-circle` */
