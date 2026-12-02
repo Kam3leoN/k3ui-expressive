@@ -2663,13 +2663,22 @@ html[data-k3-reduce-motion].home-stat__spin {
 }
 .home-ambient {
  --home-ambient-blob-opacity: 0.55;
+ /* True viewport lock — never inset by --doc-rail or scrollport transforms */
  position: fixed;
- inset: 0;
- height: 100dvh;
+ top: 0;
+ left: 0;
+ right: auto;
+ bottom: auto;
+ inset: auto;
+ width: 100vw;
+ height: 100vh;
+ max-width: 100vw;
+ max-height: 100vh;
  z-index: 0;
  overflow: hidden;
  pointer-events: none;
  isolation: isolate;
+ transform: none !important;
  background: var(--k3-sys-color-surface-container-lowest, #fff);
 }
 html[data-k3-color-mode='dark'].home-ambient {
@@ -2683,6 +2692,7 @@ html[data-k3-color-mode='dark'][data-k3-amoled].home-ambient {
  content: '';
  position: absolute;
  inset: 0;
+ /* Static wash — only blobs drift, so page/rail transitions never shift the wall */
  background:
  radial-gradient(
  120% 120% at 78% 8%,
@@ -2699,7 +2709,6 @@ html[data-k3-color-mode='dark'][data-k3-amoled].home-ambient {
  var(--k3-sys-color-surface-container) 0%,
  var(--k3-sys-color-surface-dim) 100%
  );
- animation: home-ambient-drift 36s ease-in-out infinite alternate;
 }
 .home-ambient__blob {
  position: absolute;
@@ -2744,24 +2753,6 @@ html[data-k3-color-mode='dark'][data-k3-amoled].home-ambient {
  animation-duration: 40s;
  animation-delay: -3s;
 }
-/*
- * Modal/standard — ambient clears the docked rail column (--doc-rail).
- * XR — full-bleed under the orbiter (selector on #nav-rail, no nested :has).
- */
-html:has(.app[data-nav='rail']).home-ambient {
- left: auto;
- right: auto;
- inset-inline-start: var(--doc-rail);
- inset-inline-end: 0;
-}
-html:has(#nav-rail[layout='xr']).home-ambient {
- inset: 0;
- inset-inline-start: 0;
- inset-inline-end: 0;
- left: 0;
- right: 0;
- width: 100%;
-}
 .home-ambient[hidden] {
  display: none !important;
 }
@@ -2776,24 +2767,11 @@ html:has(#nav-rail[layout='xr']).home-ambient {
  translate: 3vw 4vh;
  }
 }
-@keyframes home-ambient-drift {
- 0% {
- translate: 0;
- }
- 50% {
- translate: -3% -2%;
- }
- 100% {
- translate: 2% 3%;
- }
-}
 @media (prefers-reduced-motion: reduce) {
-.home-ambient::before,
 .home-ambient__blob {
  animation: none;
  }
 }
-html[data-k3-reduce-motion].home-ambient::before,
 html[data-k3-reduce-motion].home-ambient__blob {
  animation: none;
 }

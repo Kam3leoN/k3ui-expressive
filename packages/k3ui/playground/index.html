@@ -117,6 +117,8 @@
     ></k3-theme>
 
     <div class="app" data-nav="rail">
+      <!-- Viewport-fixed Material mesh — outside shell-scroll so rail/page transitions never move it -->
+      <div id="home-ambient" class="home-ambient" aria-hidden="true"></div>
       <script>
         /* Pre-paint shell mode — mirrors applyAdaptiveShell() (app.ts).
            Loader is the first paint (html[data-k3-booting]); content boots underneath. */
@@ -288,8 +290,6 @@
           </k3-loading-indicator>
           <span class="doc-page-loading-label" data-i18n="playground.page.loading">Loading…</span>
         </div>
-        <!-- Full-doc Material mesh wall (shell, not .k3-container) — all pages -->
-        <div id="home-ambient" class="home-ambient" aria-hidden="true"></div>
         <main class="main k3-container" id="doc-main">
         <div id="grid-overlay" class="k3-layout-grid-overlay" hidden aria-hidden="true"></div>
 
