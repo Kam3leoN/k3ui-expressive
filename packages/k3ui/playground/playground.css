@@ -1799,7 +1799,23 @@ k3-avatar [slot='badge'].ms {
  /* Just above page bg, under every foreground surface */
  z-index: 0;
  pointer-events: none;
- overflow: visible;
+ /* Clip past the hero bottom (= top of home-stats) without resizing rings */
+ overflow: hidden;
+ /*
+  * Soft fade from solar mid (100%) → hero bottom / stats top (0%).
+  * Full width; stage diameter (--d) unchanged.
+  */
+ -webkit-mask-image: linear-gradient(
+  to bottom,
+  #000 0%,
+  #000 50%,
+  transparent 100%
+ );
+ mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%);
+ -webkit-mask-size: 100% 100%;
+ mask-size: 100% 100%;
+ -webkit-mask-repeat: no-repeat;
+ mask-repeat: no-repeat;
 }
 /*
  * Orbit stage — 4 rings, even 240px diameter steps, Bulma-style centering
