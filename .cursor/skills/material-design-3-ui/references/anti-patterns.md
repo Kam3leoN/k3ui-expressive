@@ -52,6 +52,8 @@ Reject or revise designs with these patterns unless a strong product requirement
 - Motion exists only for spectacle.
 - Typography competes with content instead of clarifying hierarchy.
 
+**Exception (do not “fix away”):** sparse home/marketing CTAs such as k3ui `.home-about__profile` / `.home-about__support` may use shape rotate + arrow-shoot hover morphs when gated for fine pointer and reduced-motion. See `references/motion.md` — Allowed: marketing / home CTA hover morphs.
+
 ## Audit response
 
 When identifying an anti-pattern: 1. name the underlying problem, 2. explain the user or system consequence, 3. recommend the semantic M3 alternative, 4. distinguish required correction from optional refinement.

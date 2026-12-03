@@ -49,3 +49,15 @@ Prefer:
 ## Semantic tokens
 
 Prefer `--k3-sys-color-*`, `--k3-sys-spacing-space*`, elevation / shape / type tokens — same discipline as the Material Design 3 UI skill color/spacing references.
+
+## Home about CTAs — keep Expressive hover motion
+
+On `#page-home` / `.home-about`, the GitHub profile + Support pills **must** keep:
+
+| Moment | Behavior |
+| --- | --- |
+| Shape | Cookie / flower clip rotates ~+80°; avatar / favorite glyph counter-rotates |
+| Arrow | `.home-about__go .ms` (`north_east`) plays `home-about-arrow-shoot` |
+| Radius | Pill → ~square morph on the button and go chip |
+
+Do **not** remove these as “decorative” when applying M3 restraint. They are allow-listed in `references/motion.md` (§ Allowed: marketing / home CTA hover morphs). Fix broken CSS with descendant combinators (`.home-about__profile:hover .home-about__profile-av`), never compound `:hover.child`.

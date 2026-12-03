@@ -7,7 +7,7 @@ description: >-
   k3ui-playground.md for overlay grid / playground MUST rules.
 metadata:
   updated: 2026-05-01
-  version: 1.1.1
+  version: 1.1.2
   upstream: https://github.com/Kam3leoN/material-design-3-ui-skill
 ---
 
@@ -145,6 +145,8 @@ Accessibility is a release requirement. Do not defer it to visual polish.
 Read `references/motion.md` only when motion is part of the task.
 
 Motion must explain state, hierarchy, spatial relationship, or response. Do not animate for spectacle.
+
+**k3ui home CTAs:** do not remove `.home-about` shape-rotate / arrow-shoot hover morphs — they are allow-listed in `references/motion.md` and `k3ui-playground.md`.
 
 ### 9. Apply M3 Expressive if appropriate
 

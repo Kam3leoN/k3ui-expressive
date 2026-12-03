@@ -5160,7 +5160,7 @@ k3-avatar [slot='badge'].ms {
  transform 0.5s var(--k3-sys-motion-easing-expressive-spatial, cubic-bezier(0.34, 1.56, 0.64, 1));
 }
 
-.home-about__go.ms {
+.home-about__go .ms {
  font-size: 1.25rem;
 }
 
@@ -5195,7 +5195,7 @@ k3-avatar [slot='badge'].ms {
  transition: transform 0.6s var(--k3-sys-motion-easing-expressive-spatial, cubic-bezier(0.34, 1.56, 0.64, 1));
 }
 
-.home-about__support-badge.ms {
+.home-about__support-badge .ms {
  font-size: 1.125rem;
  transition: transform 0.6s var(--k3-sys-motion-easing-expressive-spatial, cubic-bezier(0.34, 1.56, 0.64, 1));
 }
@@ -5225,44 +5225,45 @@ k3-avatar [slot='badge'].ms {
 }
 
 @media (hover: hover) and (pointer: fine) {
-.home-about__profile:hover.home-about__profile-av,
-.home-about__profile:focus-visible.home-about__profile-av {
+ /* Descendants — never compound `:hover.child` (that matched nothing) */
+.home-about__profile:hover .home-about__profile-av,
+.home-about__profile:focus-visible .home-about__profile-av {
  transform: rotate(80deg) scale(1.1);
  }
 
-.home-about__profile:hover.home-about__profile-av img,
-.home-about__profile:focus-visible.home-about__profile-av img {
+.home-about__profile:hover .home-about__profile-av img,
+.home-about__profile:focus-visible .home-about__profile-av img {
  transform: rotate(-80deg) scale(1.14);
  }
 
-.home-about__support:hover.home-about__support-badge,
-.home-about__support:focus-visible.home-about__support-badge {
+.home-about__support:hover .home-about__support-badge,
+.home-about__support:focus-visible .home-about__support-badge {
  transform: rotate(80deg);
  }
 
-.home-about__support:hover.home-about__support-badge.ms,
-.home-about__support:focus-visible.home-about__support-badge.ms {
+.home-about__support:hover .home-about__support-badge .ms,
+.home-about__support:focus-visible .home-about__support-badge .ms {
  transform: rotate(-80deg) scale(1.12);
  }
 
-.home-about__profile:hover.home-about__go,
-.home-about__profile:focus-visible.home-about__go {
+.home-about__profile:hover .home-about__go,
+.home-about__profile:focus-visible .home-about__go {
  border-radius: 1rem;
  background: color-mix(in srgb, var(--k3-sys-color-on-primary) 28%, transparent);
  transform: scale(1.08);
  }
 
-.home-about__support:hover.home-about__go,
-.home-about__support:focus-visible.home-about__go {
+.home-about__support:hover .home-about__go,
+.home-about__support:focus-visible .home-about__go {
  border-radius: 1rem;
  background: color-mix(in srgb, var(--k3-sys-color-on-tertiary-container) 18%, transparent);
  transform: scale(1.08);
  }
 
-.home-about__profile:hover.home-about__go.ms,
-.home-about__profile:focus-visible.home-about__go.ms,
-.home-about__support:hover.home-about__go.ms,
-.home-about__support:focus-visible.home-about__go.ms {
+.home-about__profile:hover .home-about__go .ms,
+.home-about__profile:focus-visible .home-about__go .ms,
+.home-about__support:hover .home-about__go .ms,
+.home-about__support:focus-visible .home-about__go .ms {
  animation: home-about-arrow-shoot 0.6s var(--k3-sys-motion-easing-effects, cubic-bezier(0.2, 0, 0, 1));
  }
 }
@@ -5302,21 +5303,21 @@ k3-avatar [slot='badge'].ms {
 .home-about__profile-av img,
 .home-about__go,
 .home-about__support-badge,
-.home-about__support-badge.ms {
+.home-about__support-badge .ms {
  transition: none;
  }
 
-.home-about__profile:hover.home-about__profile-av,
-.home-about__profile:hover.home-about__profile-av img,
-.home-about__support:hover.home-about__support-badge,
-.home-about__support:hover.home-about__support-badge.ms,
-.home-about__profile:hover.home-about__go,
-.home-about__support:hover.home-about__go {
+.home-about__profile:hover .home-about__profile-av,
+.home-about__profile:hover .home-about__profile-av img,
+.home-about__support:hover .home-about__support-badge,
+.home-about__support:hover .home-about__support-badge .ms,
+.home-about__profile:hover .home-about__go,
+.home-about__support:hover .home-about__go {
  transform: none;
  }
 
-.home-about__profile:hover.home-about__go.ms,
-.home-about__support:hover.home-about__go.ms {
+.home-about__profile:hover .home-about__go .ms,
+.home-about__support:hover .home-about__go .ms {
  animation: none;
  }
 }
@@ -5331,8 +5332,22 @@ html[data-k3-reduce-motion].home-about__profile-av,
 html[data-k3-reduce-motion].home-about__profile-av img,
 html[data-k3-reduce-motion].home-about__go,
 html[data-k3-reduce-motion].home-about__support-badge,
-html[data-k3-reduce-motion].home-about__support-badge.ms {
+html[data-k3-reduce-motion].home-about__support-badge .ms {
  transition: none;
+}
+
+html[data-k3-reduce-motion] .home-about__profile:hover .home-about__profile-av,
+html[data-k3-reduce-motion] .home-about__profile:hover .home-about__profile-av img,
+html[data-k3-reduce-motion] .home-about__support:hover .home-about__support-badge,
+html[data-k3-reduce-motion] .home-about__support:hover .home-about__support-badge .ms,
+html[data-k3-reduce-motion] .home-about__profile:hover .home-about__go,
+html[data-k3-reduce-motion] .home-about__support:hover .home-about__go {
+ transform: none;
+}
+
+html[data-k3-reduce-motion] .home-about__profile:hover .home-about__go .ms,
+html[data-k3-reduce-motion] .home-about__support:hover .home-about__go .ms {
+ animation: none;
 }
 
 /* ─── Home footer CTA (Trainable-style lift card) ─── */

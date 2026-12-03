@@ -65,4 +65,24 @@ describe('home-about', () => {
     expect(document.querySelectorAll('svg.home-about__defs')).toHaveLength(1);
     expect(document.querySelectorAll('.home-about__photo')).toHaveLength(1);
   });
+
+  it('keeps shape-rotate + arrow-shoot hover via descendant selectors', () => {
+    const css = fs.readFileSync(
+      path.resolve(__dirname, '../../playground/playground.css'),
+      'utf8',
+    );
+    expect(css).toMatch(/@keyframes\s+home-about-arrow-shoot/);
+    /* Compound `:hover.child` matched nothing — must be descendant */
+    expect(css).toMatch(
+      /\.home-about__profile:hover\s+\.home-about__profile-av/,
+    );
+    expect(css).toMatch(
+      /\.home-about__support:hover\s+\.home-about__support-badge/,
+    );
+    expect(css).toMatch(
+      /\.home-about__profile:hover\s+\.home-about__go\s+\.ms/,
+    );
+    expect(css).not.toMatch(/\.home-about__profile:hover\.home-about__profile-av/);
+    expect(css).not.toMatch(/\.home-about__profile:hover\.home-about__go\.ms/);
+  });
 });
