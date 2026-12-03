@@ -1,6 +1,6 @@
 {
   "name": "k3ui",
-  "version": "1.2.8",
+  "version": "1.2.9",
   "description": "K3ui — Material 3 Expressive web components (Lit + TypeScript + SCSS + Tailwind)",
   "author": "Kam3leoN",
   "license": "MIT",
@@ -149,6 +149,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@custom-elements-manifest/analyzer": "^0.11.0",
     "@eslint/js": "^9.21.0",
+    "@fontsource-variable/google-sans-flex": "^5.3.2",
     "@fontsource/google-sans": "^5.3.2",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@open-wc/testing": "^4.0.0",

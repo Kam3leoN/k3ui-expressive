@@ -136,6 +136,23 @@ describe('k3-toast host', () => {
     expect(toastManager.toasts).toHaveLength(0);
   });
 
+  it('emits open/close lifecycle for sound FX', async () => {
+    await customElements.whenDefined('k3-toast');
+    const el = host as HTMLElement & { updateComplete: Promise<unknown> };
+    const opens: Event[] = [];
+    const closes: Event[] = [];
+    el.addEventListener('k3-open-start', (e) => opens.push(e));
+    el.addEventListener('k3-close-start', (e) => closes.push(e));
+    toast.info('SFX');
+    await el.updateComplete;
+    expect(opens.length).toBeGreaterThanOrEqual(1);
+    const close = el.shadowRoot?.querySelector('.close') as HTMLButtonElement;
+    close.click();
+    await el.updateComplete;
+    expect(closes.length).toBeGreaterThanOrEqual(1);
+    await new Promise((r) => setTimeout(r, 520));
+  });
+
   it('reindexes peers immediately on leave so stack can settle smoothly', async () => {
     await customElements.whenDefined('k3-toast');
     const el = host as HTMLElement & { updateComplete: Promise<unknown> };

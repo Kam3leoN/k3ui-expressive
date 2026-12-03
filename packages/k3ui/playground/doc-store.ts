@@ -68,6 +68,8 @@ export const DocKeys = {
   /** Pure black dark theme (OLED). */
   themeAmoled: 'theme.amoled',
   themeSeedIdx: 'theme.seedIdx',
+  /** Last “From an image” extraction — { seeds, thumbnail }. */
+  themeFromImage: 'theme.fromImage',
   uiDir: 'ui.dir',
   uiLocale: 'ui.locale',
   uiContainer: 'ui.container',

@@ -95,7 +95,7 @@ describe('custom pack builder', () => {
   it('packHeader records the selection and the rebuild link', () => {
     const { banner, intro } = packHeader({
       name: 'shop',
-      version: '1.2.8',
+      version: '1.2.9',
       components: ['k3-select', 'k3-menu'],
       builder: PACK_BUILDER_URL,
     });

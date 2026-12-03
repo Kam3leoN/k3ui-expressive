@@ -1,33 +1,77 @@
 /**
- * Home hero morph art — 3 rotating/morphing Material shapes + centre mark (K).
- * Path morph: Material Morph via RAF (home allowlist only).
- * Spin: CSS transform on a DIV wrapper (not the SVG — avoids compositor freeze).
+ * Home hero morph art — Material shape cluster (Sujay / M3 Expressive style).
+ * Four positioned silhouettes morph along fixed sequences and spin slowly.
+ * Path morph: Material Morph via RAF. Spin: CSS on a DIV wrapper.
  */
 import {
   MATERIAL_SHAPE_SVG,
   animateMaterialShapeMorph,
   type MaterialShapeName,
 } from '../../src/shapes/index.js';
-import { pickRandomHomeShape } from '../home-shapes.js';
 
-const LAYERS = ['back', 'mid', 'front'] as const;
-type Layer = (typeof LAYERS)[number];
-
-/** Distinct starting shapes so the stack reads as three different forms. */
-export const HERO_LAYER_START: Record<Layer, MaterialShapeName> = {
-  back: 'VerySunny',
-  mid: 'Cookie9Sided',
-  front: 'Pill',
+export type HeroShapeLayer = {
+  id: string;
+  /** Morph cycle (loops). */
+  sequence: readonly MaterialShapeName[];
+  /** Theme role → CSS color via class. */
+  tone: 'primary-container' | 'tertiary-container' | 'secondary-container' | 'primary';
+  left: string;
+  top: string;
+  size: string;
+  /** CSS spin duration. */
+  spin: string;
+  reverse?: boolean;
+  /** Morph step length (ms). */
+  morphMs: number;
 };
 
-/** Morph duration per step — staggered so layers drift out of sync. */
-const LAYER_MORPH_MS: Record<Layer, number> = {
-  back: 4200,
-  mid: 3300,
-  front: 2700,
-};
+/** Layout + sequences aligned with sujaysn.dev hero-cluster. */
+export const HERO_SHAPE_LAYERS: readonly HeroShapeLayer[] = [
+  {
+    id: 'a',
+    sequence: ['Cookie9Sided', 'Flower', 'Sunny'],
+    tone: 'primary-container',
+    left: '28%',
+    top: '8%',
+    size: '64%',
+    spin: '120s',
+    morphMs: 21000,
+  },
+  {
+    id: 'b',
+    sequence: ['Sunny', 'Clover4Leaf', 'Cookie6Sided'],
+    tone: 'tertiary-container',
+    left: '2%',
+    top: '50%',
+    size: '42%',
+    spin: '90s',
+    reverse: true,
+    morphMs: 17000,
+  },
+  {
+    id: 'c',
+    sequence: ['Flower', 'SoftBurst', 'Cookie12Sided'],
+    tone: 'secondary-container',
+    left: '62%',
+    top: '64%',
+    size: '30%',
+    spin: '70s',
+    morphMs: 15000,
+  },
+  {
+    id: 'd',
+    sequence: ['Circle', 'Bun', 'Cookie4Sided'],
+    tone: 'primary',
+    left: '12%',
+    top: '16%',
+    size: '14%',
+    spin: '60s',
+    reverse: true,
+    morphMs: 13000,
+  },
+] as const;
 
-const HOLD_MS = 280;
+const HOLD_MS = 400;
 
 function escapeAttr(value: string): string {
   return value
@@ -51,19 +95,19 @@ function morphSvgMarkup(name: MaterialShapeName): string {
 </svg>`;
 }
 
-function centreMark(): HTMLDivElement {
-  const wrap = document.createElement('div');
-  wrap.className = 'home-hero-morph__mark';
-  wrap.innerHTML = `<span class="home-hero-morph__k" aria-hidden="true">K</span>`;
-  return wrap;
-}
-
-function layerSpin(layer: Layer, start: MaterialShapeName): HTMLDivElement {
-  const spin = document.createElement('div');
-  spin.className = `home-hero-morph__shape home-hero-morph__shape--${layer}`;
-  spin.dataset.shape = start;
-  spin.innerHTML = morphSvgMarkup(start);
-  return spin;
+function layerEl(layer: HeroShapeLayer): HTMLDivElement {
+  const start = layer.sequence[0]!;
+  const el = document.createElement('div');
+  el.className = `home-hero-morph__shape home-hero-morph__shape--${layer.tone}`;
+  el.dataset.shape = start;
+  el.dataset.layer = layer.id;
+  el.style.setProperty('--home-hero-morph-left', layer.left);
+  el.style.setProperty('--home-hero-morph-top', layer.top);
+  el.style.setProperty('--home-hero-morph-size', layer.size);
+  el.style.setProperty('--home-hero-morph-turn', layer.spin);
+  if (layer.reverse) el.style.setProperty('--home-hero-morph-direction', 'reverse');
+  el.innerHTML = morphSvgMarkup(start);
+  return el;
 }
 
 let stopMorph: (() => void) | null = null;
@@ -71,7 +115,6 @@ let stopMorph: (() => void) | null = null;
 function wireMorph(host: HTMLElement): () => void {
   if (prefersReducedMotion()) return () => undefined;
 
-  const shapes = [...host.querySelectorAll<HTMLElement>('.home-hero-morph__shape')];
   const controllers: AbortController[] = [];
   const timers: number[] = [];
   let cancelled = false;
@@ -82,33 +125,34 @@ function wireMorph(host: HTMLElement): () => void {
       timers.push(id);
     });
 
-  const runLayer = async (el: HTMLElement, layer: Layer, staggerMs: number): Promise<void> => {
+  const runLayer = async (el: HTMLElement, layer: HeroShapeLayer, staggerMs: number): Promise<void> => {
     await wait(staggerMs);
-    let current =
-      (el.dataset.shape as MaterialShapeName | undefined) ?? HERO_LAYER_START[layer];
+    const seq = layer.sequence;
+    let idx = 0;
     while (!cancelled && !prefersReducedMotion()) {
       const path = el.querySelector<SVGPathElement>('.home-hero-morph__animated');
       if (!path) return;
-      const to = pickRandomHomeShape(current);
+      const from = seq[idx]!;
+      const to = seq[(idx + 1) % seq.length]!;
       const go = new AbortController();
       controllers.push(go);
       await animateMaterialShapeMorph({
-        from: current,
+        from,
         to,
-        duration: LAYER_MORPH_MS[layer],
+        duration: layer.morphMs,
         signal: go.signal,
         onFrame: (d) => path.setAttribute('d', d),
       });
       if (cancelled || go.signal.aborted) return;
-      current = to;
+      idx = (idx + 1) % seq.length;
       el.dataset.shape = to;
       await wait(HOLD_MS);
     }
   };
 
-  shapes.forEach((el, i) => {
-    const layer = (LAYERS[i] ?? 'front') as Layer;
-    void runLayer(el, layer, 120 + i * 220);
+  HERO_SHAPE_LAYERS.forEach((layer, i) => {
+    const el = host.querySelector<HTMLElement>(`[data-layer="${layer.id}"]`);
+    if (el) void runLayer(el, layer, 80 + i * 180);
   });
 
   return () => {
@@ -118,13 +162,12 @@ function wireMorph(host: HTMLElement): () => void {
   };
 }
 
-/** Mount morphing 3-shape stack into `#home-hero-morph` (idempotent). */
+/** Mount morphing shape cluster into `#home-hero-morph` (idempotent). */
 export function mountHomeHeroMorph(): void {
   const host = document.getElementById('home-hero-morph');
-  if (!host || host.childElementCount) return;
+  if (!host) return;
 
   stopMorph?.();
-  const layers = LAYERS.map((layer) => layerSpin(layer, HERO_LAYER_START[layer]));
-  host.replaceChildren(...layers, centreMark());
+  host.replaceChildren(...HERO_SHAPE_LAYERS.map(layerEl));
   stopMorph = wireMorph(host);
 }

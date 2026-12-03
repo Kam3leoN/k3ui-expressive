@@ -106,11 +106,15 @@ export class K3Chip extends K3Element {
     return this.removable || this.variant === 'input';
   }
 
+  /**
+   * Filter check is always mounted (collapsed when unselected) so width + scale
+   * can animate like M3 / sujaysn choice chips — only when no custom leading.
+   */
   private get showFilterCheck(): boolean {
     if (this.isStatus || !this.isFilter) return false;
     if (this.dragHandle) return false;
     if (hasNamedSlot(this, 'avatar') || hasNamedSlot(this, 'icon')) return false;
-    return this.selected;
+    return true;
   }
 
   private get isDisabled(): boolean {
@@ -218,9 +222,18 @@ export class K3Chip extends K3Element {
           ></span>`
         : nothing}
       ${showLeading
-        ? html`<span class="icon leading" part="leading-icon">
+        ? html`<span
+            class="icon leading${check ? ' check-slot' : ''}"
+            part="leading-icon"
+          >
             ${check
-            ? html`<span class="ms check notranslate" aria-hidden="true">check</span>`
+            ? html`<span
+                class="ms check notranslate"
+                translate="no"
+                lang="zxx"
+                data-k3-icon="check"
+                aria-hidden="true"
+              ></span>`
             : html`<slot name="icon" @slotchange=${this.syncSlots}></slot>`}
           </span>`
         : html`<slot name="icon" hidden @slotchange=${this.syncSlots}></slot>`}

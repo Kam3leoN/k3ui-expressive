@@ -14,11 +14,9 @@ import {
   haptic,
   attachOutsideDismiss,
   attachOverlayInvokerCommands,
-  allowsExpressiveMotion,
   type OutsideDismissController,
 } from '../../core/index.js';
 import { overlayStack } from '../../core/overlay-stack.js';
-import { canWebAnimate, spatialFastTiming } from '../../motion/morph.js';
 import { hostReset } from '../_shared.js';
 import { i18n } from '../../i18n/index.js';
 import { dialogStyles } from './dialog.styles.js';
@@ -114,9 +112,6 @@ export class K3Dialog extends K3Element {
   @state() private hasIcon = false;
   @state() private hasHeaderActions = false;
   @state() private hasFooterActions = false;
-  /** True while FLIP morph from an origin control is active. */
-  @state() private morphing = false;
-
   @query('.panel') private panelEl!: HTMLElement;
   @query('.body') private bodyEl!: HTMLElement;
 
@@ -132,9 +127,6 @@ export class K3Dialog extends K3Element {
   private _outsideDismiss: OutsideDismissController | null = null;
   /** Invoker Commands (--show / --hide / --toggle) disposer. */
   private _invokerDispose: (() => void) | null = null;
-  /** Optional origin for open morph (gear / FAB / etc.). */
-  private morphOriginEl: HTMLElement | null = null;
-  private morphFromRect: DOMRect | null = null;
 
   /** Effective fullscreen after adaptive swap. */
   private isFullscreen(): boolean {
@@ -163,8 +155,7 @@ export class K3Dialog extends K3Element {
   /**
    * Paint closed state first, then flip '.open' — required after portal /
    * first open so fade / Y-slide actually runs (no sudden pop-in).
-   * Basic = scaleY + spatial-fast overshoot (menus); fullscreen = translateY + fade.
-   * With an origin rect → FLIP morph from that control into the panel.
+   * Basic = scaleY + spatial-fast overshoot (expressive); fullscreen = translateY + fade.
    */
   private playEnter(): Promise<void> {
     if (this.visible) return Promise.resolve();
@@ -172,71 +163,30 @@ export class K3Dialog extends K3Element {
     this.enterPromise = (async () => {
       this.elevateLayer();
       this.visible = false;
-      this.morphing = false;
       await this.updateComplete;
       void this.panelEl?.offsetWidth; /* commit closed transform */
       await afterPaint();
-      const from = this.morphFromRect;
-      this.morphFromRect = null;
-      const useMorph =
-        !!from &&
-        !this.isFullscreen() &&
-        allowsExpressiveMotion() &&
-        !!this.panelEl &&
-        canWebAnimate(this.panelEl);
-      if (useMorph) this.morphing = true;
       this.visible = true;
       await this.updateComplete;
-      if (useMorph && from) await this.playMorphFromOrigin(from);
-      this.morphing = false;
     })().finally(() => {
       this.enterPromise = null;
-      this.morphing = false;
     });
     return this.enterPromise;
   }
 
-  /** FLIP: expand panel from origin control bounds into the settled dialog. */
-  private async playMorphFromOrigin(from: DOMRect): Promise<void> {
+  /** Drop leftover WAAPI fills so closed CSS (opacity:0) can win. */
+  private clearPanelMotion(): void {
     const panel = this.panelEl;
     if (!panel) return;
-    await afterPaint();
-    const to = panel.getBoundingClientRect();
-    if (to.width < 8 || to.height < 8) return;
-
-    const scaleX = Math.max(0.06, from.width / to.width);
-    const scaleY = Math.max(0.06, from.height / to.height);
-    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
-    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
-    const { duration, easing } = spatialFastTiming(panel);
-
-    panel.style.animation = 'none';
     try {
-      await panel
-        .animate(
-          [
-            {
-              opacity: 0.55,
-              transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`,
-              borderRadius: '50%',
-            },
-            {
-              opacity: 1,
-              transform: 'translate(-50%, -50%) scale(1, 1)',
-              borderRadius: '1.75rem',
-            },
-          ],
-          { duration: Math.max(duration, 280), easing, fill: 'both' },
-        )
-        .finished;
+      panel.getAnimations?.().forEach((a) => a.cancel());
     } catch {
-      /* cancelled */
-    } finally {
-      panel.style.removeProperty('animation');
-      panel.style.removeProperty('transform');
-      panel.style.removeProperty('opacity');
-      panel.style.removeProperty('border-radius');
+      /* ignore */
     }
+    panel.style.removeProperty('animation');
+    panel.style.removeProperty('transform');
+    panel.style.removeProperty('opacity');
+    panel.style.removeProperty('border-radius');
   }
 
   /** Dialogs always act as modal overlays for floating chrome. */
@@ -282,17 +232,14 @@ export class K3Dialog extends K3Element {
   }
 
   /**
-   * Open the dialog. Pass an origin control to FLIP-morph the panel from that
-   * element's bounds (e.g. settings gear → hub). Ignored when reduced-motion
-   * or when the resolved layout is fullscreen.
+   * Open the dialog. Optional 'origin' is accepted for API compatibility but
+   * ignored — enter uses the standard expressive scaleY / fullscreen slide.
    */
-  async show(origin?: HTMLElement | null): Promise<boolean> {
+  async show(_origin?: HTMLElement | null): Promise<boolean> {
     /* Scrim already up — do not open another dialog beside it (nested from inside OK). */
     if (overlayStack.wouldOpenBeside(this, document.activeElement as HTMLElement | null)) {
       return false;
     }
-    this.morphOriginEl = origin ?? null;
-    this.morphFromRect = origin?.getBoundingClientRect?.() ?? null;
     const ok = await runOpenClose(
       this,
       'open',
@@ -324,6 +271,7 @@ export class K3Dialog extends K3Element {
       this,
       'close',
       async () => {
+        this.clearPanelMotion();
         this.visible = false;
         this.open = false;
         this.deactivateModal(true);
@@ -392,11 +340,13 @@ export class K3Dialog extends K3Element {
   private syncSlots = (): void => {
     this.hasIcon = hasNamedSlot(this, 'icon');
     this.hasHeaderActions = hasNamedSlot(this, 'header-actions');
+    const fullscreen = this.isFullscreen();
     const chrome = deriveDialogFooterChrome({
-      fullscreen: this.isFullscreen(),
+      fullscreen,
       closeAction: this.closeAction,
       hasHeaderActions: this.hasHeaderActions,
       hasActionsSlot: hasNamedSlot(this, 'actions'),
+      hubHeaderChrome: this.size === 'hub' && !fullscreen,
     });
     this.hasFooterActions = chrome.hasFooterActions;
   };
@@ -500,12 +450,14 @@ export class K3Dialog extends K3Element {
 
   override render() {
     const fullscreen = this.isFullscreen();
+    const hubHeaderChrome = this.size === 'hub' && !fullscreen;
     const role = fullscreen ? 'dialog' : 'alertdialog';
     const { headerInFooter, showDefaultClose } = deriveDialogFooterChrome({
       fullscreen,
       closeAction: this.closeAction,
       hasHeaderActions: this.hasHeaderActions,
       hasActionsSlot: hasNamedSlot(this, 'actions'),
+      hubHeaderChrome,
     });
 
     return html`
@@ -516,16 +468,15 @@ export class K3Dialog extends K3Element {
       ></div>
       <div
         class=${classMap({
-      panel: true,
-      open: this.visible,
-      basic: !fullscreen,
-      fullscreen,
-      morphing: this.morphing,
-      'size-standard': !fullscreen && this.size === 'standard',
-      'size-large': !fullscreen && this.size === 'large',
-      'size-hub': !fullscreen && this.size === 'hub',
-      'has-icon': this.hasIcon && !fullscreen,
-    })}
+          panel: true,
+          open: this.visible,
+          basic: !fullscreen,
+          fullscreen,
+          'size-standard': !fullscreen && this.size === 'standard',
+          'size-large': !fullscreen && this.size === 'large',
+          'size-hub': !fullscreen && this.size === 'hub',
+          'has-icon': this.hasIcon && !fullscreen,
+        })}
         part="container"
         role=${role}
         aria-modal="true"
@@ -556,7 +507,7 @@ export class K3Dialog extends K3Element {
               </div>
             </div>
           </div>
-          ${fullscreen ? this.renderHeaderActions() : nothing}
+          ${fullscreen || hubHeaderChrome ? this.renderHeaderActions() : nothing}
         </header>
 
         <div

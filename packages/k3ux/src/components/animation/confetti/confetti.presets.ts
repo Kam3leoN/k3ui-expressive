@@ -11,15 +11,20 @@ import {
   type ConfettiFireShape,
   type ConfettiPathShape,
 } from './confetti-engine.js';
+import {
+  MATERIAL_CONFETTI_SCHOOL_PRIDE,
+  MATERIAL_CONFETTI_SNOW,
+  MATERIAL_CONFETTI_STAR_COLORS,
+} from './confetti.colors.js';
 import { ConfettiSpecs, type ConfettiPresetId } from './confetti.specs.js';
 
 /** Options for the top-down confetti rain effect. */
 export type ConfettiRainOptions = {
   /** Total particles to launch (default 250). */
   count?: number;
-  /** Base gravity multiplier (default 0.9). */
+  /** Base gravity multiplier (default 1.15). */
   gravity?: number;
-  /** Effect length in seconds — launch window is 60 % of this (default 3). */
+  /** Effect length in seconds — launch window is 60 % of this (default 9). */
   duration?: number;
   /** Palette; defaults to the rain preset colours. */
   colors?: readonly string[];
@@ -126,7 +131,7 @@ export function fireStars(target?: ConfettiPresetTarget): void {
     gravity: 0,
     decay: 0.94,
     startVelocity: 30,
-    colors: ['#FFE400', '#FFBD00', '#E89400', '#FFCA6C', '#FDFFB8'],
+    colors: [...MATERIAL_CONFETTI_STAR_COLORS],
   };
   const shoot = () => {
     void instance.fire({
@@ -170,7 +175,7 @@ export function fireSnow(target?: ConfettiPresetTarget): void {
       startVelocity: 0,
       ticks,
       origin: { x: Math.random(), y: Math.random() * skew - 0.2 },
-      colors: ['#ffffff'],
+      colors: [...MATERIAL_CONFETTI_SNOW],
       shapes,
       gravity: randomInRange(0.4, 0.6),
       scalar: randomInRange(0.4, 1.2),
@@ -183,7 +188,7 @@ export function fireSnow(target?: ConfettiPresetTarget): void {
 /** Dual side cannons (school pride). */
 export function fireSchoolPride(
   target?: ConfettiPresetTarget,
-  colors: string[] = ['#bb0000', '#ffffff'],
+  colors: string[] = [...MATERIAL_CONFETTI_SCHOOL_PRIDE],
 ): void {
   const instance = resolveCannon(target);
   if (!instance) return;
@@ -248,10 +253,10 @@ export function fireEmoji(target?: ConfettiPresetTarget): void {
 
 /**
  * Confetti rain — particles spawn above the viewport and fall for `duration` seconds.
- * Launch window = 60 % of duration (rAF-paced, batched via `fireSpread`).
+ * Same particle count is spread across the launch window (60 % of duration).
  *
  * @example
- * rain({ count: 250, gravity: 0.9, duration: 3 });
+ * rain({ count: 250, gravity: 1.15, duration: 9 });
  */
 export function fireRain(
   target?: ConfettiPresetTarget,
@@ -264,6 +269,7 @@ export function fireRain(
   const count = Math.max(0, Math.floor(options.count ?? defaults.count));
   const gravity = options.gravity ?? defaults.gravity;
   const duration = Math.max(0.1, options.duration ?? defaults.duration);
+  const ticks = defaults.ticks;
   const palette = options.colors?.length ? options.colors : defaults.colors;
   if (count === 0) return;
 
@@ -283,11 +289,11 @@ export function fireRain(
         origin: { x: Math.random(), y: -0.05 - Math.random() * 0.2 },
         angle: 270,
         spread: 70,
-        startVelocity: 8 + Math.random() * 14,
-        gravity: gravity * (0.85 + Math.random() * 0.3),
+        startVelocity: 11 + Math.random() * 16,
+        gravity: gravity * (0.9 + Math.random() * 0.25),
         drift: (Math.random() - 0.5) * 1.2,
-        decay: 0.93,
-        ticks: 600,
+        decay: 0.94,
+        ticks,
         scalar: 0.9 + Math.random() * 0.6,
         colors: [palette[Math.floor(Math.random() * palette.length)]!],
       });

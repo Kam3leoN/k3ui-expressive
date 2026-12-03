@@ -84,6 +84,84 @@ function isSafeFormat(format: string): boolean {
 
 type ListenerBundle = Map<string, EventListener>;
 
+/** Tags that play click on `k3-click`. */
+const CLICK_TAGS = new Set(['k3-button', 'k3-icon-button', 'k3-fab-menu-item']);
+/** Tags that play click on chip activate / remove. */
+const CHIP_TAGS = new Set(['k3-chip']);
+/** Nav shells that play click on destination change. */
+const NAV_TAGS = new Set(['k3-nav-rail', 'k3-nav-bar']);
+/** Menu hosts / items that play click on select (same tone as nav-rail). */
+const MENU_TAGS = new Set(['k3-menu-item', 'k3-nav-menu']);
+/**
+ * Overlays that play enter/leave on open/close lifecycle.
+ * Tooltips are excluded — hover open stacks with click/nav tones (double beep).
+ */
+const OVERLAY_TAGS = new Set(['k3-dialog', 'k3-snackbar', 'k3-toast']);
+
+/**
+ * Procedural UI tones matched to https://sujaysn.dev (Web Audio sine beeps).
+ * `click` ← navigate · `enter` ← open · `leave` ← close.
+ */
+interface ToneNote {
+  frequency: number;
+  start: number;
+  duration: number;
+}
+
+interface TonePreset {
+  notes: ToneNote[];
+  /** Multiplier on master gain (sujay uses 0.6 for navigate). */
+  gain?: number;
+}
+
+/** Master gain before per-tone multiplier — same as sujaysn.dev. */
+const TONE_MASTER_GAIN = 0.06;
+
+const TONE_PRESETS: Record<string, TonePreset> = {
+  /* sujay `navigate` */
+  click: {
+    gain: 0.6,
+    notes: [
+      { frequency: 783.99, start: 0, duration: 0.06 },
+      { frequency: 1046.5, start: 0.045, duration: 0.09 },
+    ],
+  },
+  navigate: {
+    gain: 0.6,
+    notes: [
+      { frequency: 783.99, start: 0, duration: 0.06 },
+      { frequency: 1046.5, start: 0.045, duration: 0.09 },
+    ],
+  },
+  /* sujay `open` */
+  enter: {
+    notes: [{ frequency: 523.25, start: 0, duration: 0.12 }],
+  },
+  open: {
+    notes: [{ frequency: 523.25, start: 0, duration: 0.12 }],
+  },
+  /* sujay `close` */
+  leave: {
+    notes: [{ frequency: 392, start: 0, duration: 0.12 }],
+  },
+  close: {
+    notes: [{ frequency: 392, start: 0, duration: 0.12 }],
+  },
+  theme: {
+    notes: [
+      { frequency: 659.25, start: 0, duration: 0.09 },
+      { frequency: 987.77, start: 0.06, duration: 0.14 },
+    ],
+  },
+  success: {
+    notes: [
+      { frequency: 523.25, start: 0, duration: 0.1 },
+      { frequency: 659.25, start: 0.08, duration: 0.1 },
+      { frequency: 783.99, start: 0.16, duration: 0.18 },
+    ],
+  },
+};
+
 /**
  * Document-scoped interaction sound manager.
  */
@@ -95,6 +173,9 @@ export class SoundFxController {
   private root: ParentNode | null = null;
   private observer: MutationObserver | null = null;
   private unlocked = false;
+  private uiBound = false;
+  private uiCleanups: Array<() => void> = [];
+  private audioCtx: AudioContext | null = null;
 
   constructor(options: Partial<SoundFxOptions> = {}) {
     const mutedPref = options.persistMute === false ? null : readMutedPreference();
@@ -137,11 +218,13 @@ export class SoundFxController {
 
   /**
    * Start observing `root` (default document) for sound attributes.
+   * Also binds composed k3-* events (buttons, chips, nav, overlays).
    * First user gesture unlocks autoplay for hover/enter.
    */
   attach(root: ParentNode = document): void {
     this.root = root;
     this.scan(root);
+    this.bindUiComponents(root);
     if (typeof MutationObserver !== 'undefined') {
       this.observer?.disconnect();
       this.observer = new MutationObserver((records) => {
@@ -175,8 +258,80 @@ export class SoundFxController {
   detach(): void {
     this.observer?.disconnect();
     this.observer = null;
+    for (const stop of this.uiCleanups) stop();
+    this.uiCleanups = [];
+    this.uiBound = false;
     this.stopAll();
     this.root = null;
+  }
+
+  /**
+   * Document-level tones for k3ui controls without `data-k3-sound-*`.
+   * Skips hosts that already declare an explicit sound attribute.
+   */
+  bindUiComponents(root: ParentNode = document): void {
+    if (this.uiBound || typeof document === 'undefined') return;
+    this.uiBound = true;
+    const doc = root instanceof Document ? root : document;
+
+    const tagOf = (e: Event): string =>
+      e.target instanceof Element ? e.target.localName : '';
+
+    const targetEl = (e: Event): Element | null =>
+      e.target instanceof Element ? e.target : null;
+
+    const hasExplicit = (e: Event, attr: string): boolean =>
+      !!targetEl(e)?.hasAttribute(attr);
+
+    /** Opt-out: `data-k3-sound="off"` on the host (or an ancestor). */
+    const soundOff = (e: Event): boolean =>
+      !!targetEl(e)?.closest('[data-k3-sound="off"]');
+
+    const listen = (type: string, handler: EventListener): void => {
+      doc.addEventListener(type, handler, true);
+      this.uiCleanups.push(() => doc.removeEventListener(type, handler, true));
+    };
+
+    listen('k3-click', (e) => {
+      if (!CLICK_TAGS.has(tagOf(e))) return;
+      if (soundOff(e) || hasExplicit(e, ATTR.click)) return;
+      this.play('click', 'click');
+    });
+
+    const onChipTone = (e: Event) => {
+      if (!CHIP_TAGS.has(tagOf(e))) return;
+      if (soundOff(e) || hasExplicit(e, ATTR.click)) return;
+      this.play('click', 'click');
+    };
+    listen('k3-change', onChipTone);
+    listen('k3-remove', onChipTone);
+    listen('k3-trailing-click', onChipTone);
+
+    listen('k3-change-start', (e) => {
+      if (!NAV_TAGS.has(tagOf(e))) return;
+      if (soundOff(e) || hasExplicit(e, ATTR.click)) return;
+      this.play('click', 'click');
+    });
+
+    /* Leaf items only (`k3-select`) — parents that open a submenu stay silent (incl. hover). */
+    listen('k3-select', (e) => {
+      if (!MENU_TAGS.has(tagOf(e))) return;
+      if (soundOff(e) || hasExplicit(e, ATTR.click)) return;
+      this.play('click', 'click');
+    });
+
+    listen('k3-open-start', (e) => {
+      if (!OVERLAY_TAGS.has(tagOf(e))) return;
+      if (soundOff(e) || hasExplicit(e, ATTR.enter)) return;
+      this.unlocked = true;
+      this.play('enter', 'enter');
+    });
+
+    listen('k3-close-start', (e) => {
+      if (!OVERLAY_TAGS.has(tagOf(e))) return;
+      if (soundOff(e) || hasExplicit(e, ATTR.leave)) return;
+      this.play('leave', 'leave');
+    });
   }
 
   scan(root: ParentNode = this.root ?? document): void {
@@ -234,7 +389,7 @@ export class SoundFxController {
     }
   }
 
-  /** Play a named sound (stem without extension). */
+  /** Play a named sound — procedural UI tones first, else file under `soundsPath`. */
   play(soundName: string, type: SoundFxEvent | 'custom' = 'custom'): void {
     if (!this.options.enabled) return;
     if (
@@ -245,6 +400,11 @@ export class SoundFxController {
       return;
     }
     if (!isSafeSoundName(soundName)) return;
+
+    if (TONE_PRESETS[soundName]) {
+      this.playTone(soundName);
+      return;
+    }
 
     const audio = document.createElement('audio');
     audio.preload = 'auto';
@@ -289,6 +449,46 @@ export class SoundFxController {
       a.remove();
     });
     this.active = [];
+  }
+
+  /** Sujay-style sine beeps via Web Audio (no file fetch). */
+  private playTone(name: string): void {
+    const preset = TONE_PRESETS[name];
+    if (!preset) return;
+    try {
+      const AC =
+        typeof window !== 'undefined'
+          ? window.AudioContext ||
+            (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+          : undefined;
+      if (!AC) return;
+      this.audioCtx ??= new AC();
+      const ctx = this.audioCtx;
+      if (ctx.state === 'suspended') void ctx.resume();
+      this.unlocked = true;
+
+      const t0 = ctx.currentTime;
+      const master = ctx.createGain();
+      const toneGain = (preset.gain ?? 1) * TONE_MASTER_GAIN * (this.options.volume / 0.5);
+      master.gain.value = toneGain;
+      master.connect(ctx.destination);
+
+      for (const note of preset.notes) {
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = note.frequency;
+        const env = ctx.createGain();
+        const start = t0 + note.start;
+        env.gain.setValueAtTime(0, start);
+        env.gain.linearRampToValueAtTime(1, start + 0.01);
+        env.gain.exponentialRampToValueAtTime(0.001, start + note.duration);
+        osc.connect(env).connect(master);
+        osc.start(start);
+        osc.stop(start + note.duration + 0.02);
+      }
+    } catch {
+      /* jsdom / autoplay */
+    }
   }
 
   private buildPath(soundName: string, format: string): string {

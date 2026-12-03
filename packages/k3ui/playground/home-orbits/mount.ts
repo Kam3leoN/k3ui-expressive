@@ -243,6 +243,22 @@ export function setHomeOrbitsLayerVisible(visible: boolean): void {
   if (liveDots.length) startOrbitLoop(layer, liveDots);
 }
 
+/**
+ * Pause / resume solar spin when Animations is toggled
+ * (`data-k3-reduce-motion` / prefers-reduced-motion). Scroll sync stays on.
+ */
+export function syncHomeOrbitsMotion(): void {
+  const layer = document.getElementById('home-orbits-layer');
+  if (!layer || layer.hidden || !liveDots.length) {
+    if (prefersReducedMotion() && raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    return;
+  }
+  startOrbitLoop(layer, liveDots);
+}
+
 /** Mount 4 solid tonal rings + chips + quote bubbles into `#home-orbits-layer`. */
 export async function mountHomeOrbits(): Promise<void> {
   const layer = document.getElementById('home-orbits-layer');

@@ -4,8 +4,11 @@ import type { K3Confetti } from '../../src/components/animation/confetti.js';
 import {
   ConfettiCannon,
   ConfettiPresets,
+  ConfettiSpecs,
   shapeFromPath,
 } from '../../src/components/animation/confetti.js';
+import { MATERIAL_CONFETTI_COLORS } from '../../src/components/animation/confetti/confetti.colors.js';
+import { m2PaletteHex } from 'k3ui';
 
 describe('k3-confetti', () => {
   let el: K3Confetti;
@@ -48,6 +51,16 @@ describe('k3-confetti', () => {
       disableForReducedMotion: false,
     });
     expect(onStart).toHaveBeenCalled();
+  });
+
+  it('default palette uses Material Design ref colours only', () => {
+    expect(ConfettiSpecs.colors).toEqual(MATERIAL_CONFETTI_COLORS);
+    expect(ConfettiSpecs.rain.colors).toEqual(MATERIAL_CONFETTI_COLORS);
+    for (const c of MATERIAL_CONFETTI_COLORS) {
+      expect(c).toMatch(/^#[0-9A-Fa-f]{6}$/);
+    }
+    expect(MATERIAL_CONFETTI_COLORS).toContain(m2PaletteHex('indigo', '500'));
+    expect(MATERIAL_CONFETTI_COLORS).toContain(m2PaletteHex('deep-orange', '500'));
   });
 
   it('ConfettiCannon + presets are exported', () => {

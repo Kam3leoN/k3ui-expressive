@@ -83,6 +83,28 @@ import {
   defaultThemeSeed,
   isThemeAwayFromDefaults,
 } from './theme-defaults.js';
+import {
+  FONT_AXIS_META,
+  applyFontAxes,
+  isFontAxesAwayFromDefaults,
+  loadStoredFontAxes,
+  normalizeFontAxes,
+  persistFontAxes,
+  resetFontAxes,
+  type FontAxes,
+  type FontAxisId,
+} from './font-axes.js';
+import {
+  ICON_AXIS_META,
+  applyIconAxes,
+  isIconAxesAwayFromDefaults,
+  loadStoredIconAxes,
+  normalizeIconAxes,
+  persistIconAxes,
+  resetIconAxes,
+  type IconAxes,
+  type IconAxisId,
+} from './icon-axes.js';
 import { mountSponsors } from './sponsors.js';
 import {
   mountComponentsOverview,
@@ -119,16 +141,32 @@ import { canHoverOpen } from '../src/components/containment/menu.types.js';
 
 const k3uxSibling = import.meta.env.VITE_K3UX_SIBLING === '1';
 
-type SoundFxCtl = { isMuted: () => boolean; setMuted: (m: boolean) => void };
+type SoundFxCtl = {
+  isMuted: () => boolean;
+  setMuted: (m: boolean) => void;
+  attach?: (root?: ParentNode) => void;
+  setSoundsPath?: (path: string) => void;
+  play?: (name: string, type?: 'click' | 'hover' | 'enter' | 'leave' | 'custom') => void;
+};
 const noopSoundFx: SoundFxCtl = { isMuted: () => true, setMuted: () => {} };
 let soundFxCtl: SoundFxCtl = noopSoundFx;
+
+/** Same navigate click as nav-rail / scheme chips. */
+function playUiClick(): void {
+  soundFxCtl.play?.('click', 'click');
+}
 
 async function primeSoundFx(): Promise<void> {
   if (!k3uxSibling) return;
   await ensureK3ux();
   try {
-    const mod = (await import('k3ux')) as { getSoundFx?: () => SoundFxCtl };
-    if (mod.getSoundFx) soundFxCtl = mod.getSoundFx();
+    const mod = (await import('k3ux')) as {
+      getSoundFx?: (opts?: { soundsPath?: string }) => SoundFxCtl;
+    };
+    if (!mod.getSoundFx) return;
+    soundFxCtl = mod.getSoundFx({ soundsPath: '/sounds/' });
+    soundFxCtl.setSoundsPath?.('/sounds/');
+    soundFxCtl.attach?.(document);
   } catch {
     /* ensureK3ux already warned once */
   }
@@ -282,6 +320,11 @@ let contrastLevel: ContrastLevel = parseContrast(
 );
 /** Pure black (OLED) dark theme — only visible while the resolved mode is dark. */
 let amoledOn = docStore.get<boolean>(DocKeys.themeAmoled, DEFAULT_THEME.amoled) === true;
+
+/** Google Sans Flex axes (playground Personalize → Type). */
+let fontAxesState: FontAxes = loadStoredFontAxes();
+/** Material Symbols axes (playground Personalize → Icons). */
+let iconAxesState: IconAxes = loadStoredIconAxes();
 
 function resolvedIsDark(): boolean {
   if (themeMode === 'dark') return true;
@@ -554,6 +597,9 @@ function applyPlaygroundI18n(): void {
   syncThemeControls();
   syncMotionControls();
   syncDirControl();
+  syncSettingsTabsI18n();
+  syncFontAxisControls();
+  syncIconAxisControls();
   syncSettingsSheet();
   buildPrimaryNav();
   buildNavMenu();
@@ -561,6 +607,7 @@ function applyPlaygroundI18n(): void {
   void import('./home-stats/mount.js').then((m) => m.syncHomeStatsI18n());
   void import('./home-lift-cta/mount.js').then((m) => m.syncHomeLiftCtaI18n());
   void import('./home-about/mount.js').then((m) => m.syncHomeAboutI18n());
+  void import('./home-wordmark/mount.js').then((m) => m.syncHomeWordmarkI18n(t));
   const page = articlePageId(currentPageId());
   syncDocNav(page);
   if (page === 'color-roles') renderColorRoles();
@@ -644,15 +691,33 @@ function settingsDialog(): SettingsDialog | null {
   return document.getElementById('settings-dialog') as SettingsDialog | null;
 }
 
-/** Selected = filled (primary) · idle = tonal — readable toggle in the sheet. */
+/**
+ * Sync selected state for settings toggles.
+ * Buttons: filled / tonal. Filter chips: keep `variant="filter"` + checkmark.
+ */
 function syncSettingsToggle(
   el: HTMLElement,
   on: boolean,
 ): void {
   el.toggleAttribute('selected', on);
-  const btn = el as HTMLElement & { selected?: boolean; variant?: string };
-  btn.selected = on;
-  if ('variant' in btn) btn.variant = on ? 'filled' : 'tonal';
+  const ctrl = el as HTMLElement & { selected?: boolean; variant?: string };
+  ctrl.selected = on;
+  if (el.localName === 'k3-chip') return;
+  if ('variant' in ctrl) ctrl.variant = on ? 'filled' : 'tonal';
+}
+
+/** Resolve the chip / button that drove a settings `k3-change`. */
+function settingsChangeTarget(
+  e: Event,
+  attr: string,
+): HTMLElement | null {
+  const detail = (e as CustomEvent<{ chip?: HTMLElement; selected?: HTMLElement }>)
+    .detail;
+  const fromDetail = detail?.chip ?? detail?.selected;
+  if (fromDetail instanceof HTMLElement) return fromDetail;
+  const t = e.target;
+  if (t instanceof HTMLElement && t.hasAttribute(attr)) return t;
+  return null;
 }
 
 /** Mirror all prefs into the settings sheet controls. */
@@ -672,8 +737,9 @@ function syncSettingsSheet(): void {
     syncSettingsToggle(el, el.getAttribute('data-settings-theme') === themeMode);
   });
 
-  const spec = document.getElementById('settings-spec') as (HTMLElement & { value?: string }) | null;
-  if (spec && spec.value !== colorSpec) spec.value = colorSpec;
+  document.querySelectorAll<HTMLElement>('[data-settings-spec]').forEach((el) => {
+    syncSettingsToggle(el, el.getAttribute('data-settings-spec') === colorSpec);
+  });
 
   document.querySelectorAll<HTMLElement>('[data-settings-variant]').forEach((el) => {
     syncSettingsToggle(el, el.getAttribute('data-settings-variant') === colorVariant);
@@ -748,21 +814,67 @@ function syncSettingsSheet(): void {
     el.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
 
-  const resetHost = document.getElementById('settings-theme-reset');
-  if (resetHost) {
-    resetHost.hidden = !isThemeAwayFromDefaults({
-      seed: seedNorm,
+  syncSettingsResetButtons();
+}
+
+function hexEq(a: string, b: string): boolean {
+  return (normalizeHex(a) ?? a).toUpperCase() === (normalizeHex(b) ?? b).toUpperCase();
+}
+
+function isColorSettingsDirty(): boolean {
+  const seed = seeds[seedIdx] ?? seeds[0]!;
+  if (
+    isThemeAwayFromDefaults({
+      seed,
       mode: themeMode,
       variant: colorVariant,
       contrast: contrastLevel,
       spec: colorSpec,
       amoled: amoledOn,
-    });
+    })
+  ) {
+    return true;
   }
+  if (seedIdx !== DEFAULT_THEME.seedIdx) return true;
+  if (THEME_SEEDS.some((s, i) => !hexEq(seeds[i] ?? '', s))) return true;
+  const defSecondary = THEME_SEEDS[2] || '#8B1A4A';
+  return !hexEq(secondarySeed, defSecondary);
 }
 
-/** Restore native K3ui theme (Indigo · tonalspot · light · 2025). */
-function resetThemeToDefaults(): void {
+function isMotionSettingsDirty(): boolean {
+  const dir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+  return (
+    motionScheme !== 'expressive' ||
+    animationsOn !== true ||
+    shellSnowOn !== false ||
+    shellSparkleOn !== false ||
+    dir !== 'ltr' ||
+    containerOn !== true ||
+    gridOn !== false
+  );
+}
+
+function isSoundSettingsDirty(): boolean {
+  return !isAudioEnabled() || !isMusicEnabled();
+}
+
+function setSettingsResetDisabled(id: string, disabled: boolean): void {
+  const btn = document.getElementById(id) as (HTMLElement & { disabled?: boolean }) | null;
+  if (!btn) return;
+  btn.disabled = disabled;
+}
+
+/** Enable reset only when that tab’s state differs from playground defaults. */
+function syncSettingsResetButtons(): void {
+  setSettingsResetDisabled('btn-settings-color-reset', !isColorSettingsDirty());
+  setSettingsResetDisabled('btn-settings-font-reset', !isFontAxesAwayFromDefaults(fontAxesState));
+  setSettingsResetDisabled('btn-settings-icons-reset', !isIconAxesAwayFromDefaults(iconAxesState));
+  setSettingsResetDisabled('btn-settings-motion-reset', !isMotionSettingsDirty());
+  setSettingsResetDisabled('btn-settings-sound-reset', !isSoundSettingsDirty());
+}
+
+/** Restore colorimetry only (Indigo · tonalspot · light · 2025) — not font / motion / sound. */
+function resetColorDefaults(): void {
   seeds.splice(0, seeds.length, ...THEME_SEEDS);
   seedIdx = DEFAULT_THEME.seedIdx;
   themeMode = DEFAULT_THEME.mode;
@@ -771,11 +883,40 @@ function resetThemeToDefaults(): void {
   amoledOn = DEFAULT_THEME.amoled;
   colorSpec = DEFAULT_THEME.spec;
   secondarySeed = THEME_SEEDS[2] || '#8B1A4A';
+  clearSettingsFromImage();
   applyThemePersist();
   syncColorSeedInputs(defaultThemeSeed());
   syncColorVariantButtons();
   syncColorModeButtons();
   syncSecondarySeedUi();
+}
+
+/** Restore motion, direction, layout switches to playground defaults. */
+function resetMotionDefaults(): void {
+  setMotionScheme('expressive');
+  animationsOn = true;
+  applyAnimationsPreference();
+  shellSnowOn = false;
+  shellSparkleOn = false;
+  void applyShellSnow();
+  void applyShellSparkle().then(() => syncSparkleShellSwitches());
+  setDocumentDir('ltr');
+  containerOn = true;
+  docStore.set(DocKeys.uiContainer, containerOn);
+  gridOn = false;
+  docStore.set(DocKeys.uiGrid, gridOn);
+  const overlay = document.getElementById('grid-overlay');
+  if (overlay) overlay.hidden = true;
+  applyContainerLayout();
+  rebuildGridOverlay();
+  syncSettingsSheet();
+}
+
+/** Restore Audio / Music to on. */
+function resetSoundDefaults(): void {
+  setAudioEnabled(true);
+  setMusicEnabled(true);
+  syncSettingsSheet();
 }
 
 /** Show only MCU-valid variants for the current Spec. */
@@ -826,43 +967,63 @@ function applySecondarySeedHex(hex: string): void {
   applyThemePersist();
 }
 
+/**
+ * MD2 hue ladder at tone 500 — one row of chromatics (fits without x-scroll).
+ * Drop neutrals, light-blue/cyan/light-green, yellow, deep-purple.
+ */
+const SETTINGS_SEED_PRESET_NAMES = M2_PALETTE_NAMES.filter(
+  (name) =>
+    name !== 'brown' &&
+    name !== 'grey' &&
+    name !== 'blue-grey' &&
+    name !== 'light-blue' &&
+    name !== 'cyan' &&
+    name !== 'light-green' &&
+    name !== 'yellow' &&
+    name !== 'deep-purple',
+);
+
 /** MD2 hue ladder — each family at tone 500 (Material Design 2014 order). */
 function mountSettingsMd2SeedPresets(): void {
   const host = document.getElementById('settings-seed-presets');
   if (!host || host.dataset.md2Mounted === '1') return;
   host.dataset.md2Mounted = '1';
-  host.innerHTML = M2_PALETTE_NAMES.map((name) => {
+  host.innerHTML = SETTINGS_SEED_PRESET_NAMES.map((name) => {
     const hex = M2_PALETTES[name]['500'];
     if (!hex) return '';
     const label = name
       .split('-')
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(' ');
-    return `<k3-tooltip position="top" content="${label}"><button type="button" class="settings-seed-preset k3-focus-ring" data-settings-seed="${hex}" style="--preset:${hex}" aria-label="${label}" aria-pressed="false"></button></k3-tooltip>`;
+    return `<k3-tooltip data-k3-sound="off" position="top" content="${label}"><button type="button" class="settings-seed-preset k3-focus-ring" data-settings-seed="${hex}" style="--preset:${hex}" aria-label="${label}" aria-pressed="false"></button></k3-tooltip>`;
   }).join('');
 }
 
-async function openSettingsDialog(origin?: HTMLElement | null): Promise<void> {
+async function openSettingsDialog(_origin?: HTMLElement | null): Promise<void> {
   await registry.registerAll([
     'k3-dialog',
     'k3-card',
     'k3-button',
     'k3-button-group',
+    'k3-icon-button',
     'k3-tooltip',
     'k3-switch',
     'k3-select',
     'k3-chip',
+    'k3-chip-set',
     'k3-fab',
+    'k3-text-field',
+    'k3-tabs',
+    'k3-slider',
   ]);
   mountSettingsMd2SeedPresets();
   syncSettingsSheet();
+  syncSettingsTabsI18n();
+  syncFontAxisControls();
+  syncIconAxisControls();
   applyPlaygroundI18n();
   const dlg = settingsDialog();
-  const from =
-    origin ??
-    (document.getElementById('btn-settings') as HTMLElement | null) ??
-    (document.getElementById('btn-settings-icon') as HTMLElement | null);
-  if (dlg && typeof dlg.show === 'function') await dlg.show(from);
+  if (dlg && typeof dlg.show === 'function') await dlg.show();
 }
 
 function applyAnimationsPreference(): void {
@@ -873,6 +1034,8 @@ function applyAnimationsPreference(): void {
   syncMotionControls();
   void applyShellSnow();
   void applyShellSparkle();
+  /* Solar orbits spin via RAF — must stop/restart on toggle (CSS alone is not enough). */
+  void import('./home-orbits/mount.js').then((m) => m.syncHomeOrbitsMotion());
 }
 
 type ShellSnowHost = HTMLElement & {
@@ -4002,6 +4165,7 @@ async function boot(): Promise<void> {
     void import('./home-stats/mount.js').then((m) => m.mountHomeStats());
     void import('./home-lift-cta/mount.js').then((m) => m.mountHomeLiftCta());
     void import('./home-about/mount.js').then((m) => m.mountHomeAbout());
+    void import('./home-wordmark/mount.js').then((m) => m.mountHomeWordmark(t));
     void import('./shell-chrome.js').then((m) => m.mountShellChrome());
 
     applyAdaptiveShell();
@@ -4691,27 +4855,15 @@ function wireShellChrome(): void {
     flashToggle('playground.ctrl.amoled', selected);
   });
 
-  document.getElementById('btn-settings-theme-reset')?.addEventListener('k3-click', () => {
-    if (
-      !isThemeAwayFromDefaults({
-        seed: normalizeHex(seeds[seedIdx] ?? '') ?? seeds[seedIdx] ?? '',
-        mode: themeMode,
-        variant: colorVariant,
-        contrast: contrastLevel,
-        spec: colorSpec,
-        amoled: amoledOn,
-      })
-    ) {
-      return;
-    }
-    resetThemeToDefaults();
-    void showFlash(t('playground.settings.flash.resetTheme'));
+  document.getElementById('btn-settings-save')?.addEventListener('k3-click', () => {
+    const dlg = settingsDialog();
+    if (dlg && typeof dlg.hide === 'function') void dlg.hide('user');
   });
 
-  /* Color spec — applied on the fly (theme API is synchronous; no re-init) */
-  document.getElementById('settings-spec')?.addEventListener('k3-change', (e) => {
-    if (e.target !== e.currentTarget) return;
-    const v = (e as CustomEvent<{ value?: string }>).detail?.value;
+  /* Color spec — filter chips (same pattern as variant / contrast). */
+  document.getElementById('settings-spec-group')?.addEventListener('k3-change', (e) => {
+    const chip = settingsChangeTarget(e, 'data-settings-spec');
+    const v = chip?.getAttribute('data-settings-spec') ?? chip?.getAttribute('value');
     if (v !== '2021' && v !== '2025' && v !== '2026') return;
     if (v === colorSpec) return;
     colorSpec = v;
@@ -4724,10 +4876,12 @@ function wireShellChrome(): void {
     );
   });
 
-  /* Color variant (settings sheet) — was missing: UI toggled but theme stayed on expressive */
+  /* Color variant (settings sheet) — filter chips (sujay-style select + check). */
   document.getElementById('settings-variant-group')?.addEventListener('k3-change', (e) => {
-    const btn = (e as CustomEvent<{ selected?: HTMLElement }>).detail?.selected;
-    const next = parseColorVariant(btn?.getAttribute('data-settings-variant'));
+    const chip = settingsChangeTarget(e, 'data-settings-variant');
+    const next = parseColorVariant(
+      chip?.getAttribute('data-settings-variant') ?? chip?.getAttribute('value'),
+    );
     if (!isVariantValidForSpec(next, colorSpec)) return;
     if (next === colorVariant) return;
     colorVariant = next;
@@ -4744,8 +4898,10 @@ function wireShellChrome(): void {
   });
 
   document.getElementById('settings-contrast-group')?.addEventListener('k3-change', (e) => {
-    const btn = (e as CustomEvent<{ selected?: HTMLElement }>).detail?.selected;
-    contrastLevel = parseContrast(btn?.getAttribute('data-settings-contrast'));
+    const chip = settingsChangeTarget(e, 'data-settings-contrast');
+    contrastLevel = parseContrast(
+      chip?.getAttribute('data-settings-contrast') ?? chip?.getAttribute('value'),
+    );
     applyThemePersist();
     void showFlash(
       t('playground.settings.flash.contrast', {
@@ -4756,8 +4912,8 @@ function wireShellChrome(): void {
 
   const onMotionSchemePick = (attr: 'data-settings-motion' | 'data-motion-scheme') =>
     (e: Event) => {
-      const btn = (e as CustomEvent<{ selected?: HTMLElement }>).detail?.selected;
-      const scheme = btn?.getAttribute(attr);
+      const chip = settingsChangeTarget(e, attr);
+      const scheme = chip?.getAttribute(attr) ?? chip?.getAttribute('value');
       if (scheme === 'expressive' || scheme === 'standard' || scheme === 'fluid') {
         setMotionScheme(scheme);
         refreshMotionSpringChart();
@@ -4776,10 +4932,10 @@ function wireShellChrome(): void {
     ?.addEventListener('k3-change', onMotionSchemePick('data-motion-scheme'));
 
   document.getElementById('settings-dir-group')?.addEventListener('k3-change', (e) => {
-    const btn = (e as CustomEvent<{ selected?: HTMLElement }>).detail?.selected;
-    const next = btn?.getAttribute('data-settings-dir');
+    const chip = settingsChangeTarget(e, 'data-settings-dir');
+    const next = chip?.getAttribute('data-settings-dir') ?? chip?.getAttribute('value');
     if (next === 'ltr' || next === 'rtl') {
-    setDocumentDir(next);
+      setDocumentDir(next);
       void showFlash(
         t('playground.settings.flash.dir', { value: t(`playground.ctrl.dir.${next}`) }),
       );
@@ -4857,6 +5013,14 @@ function wireShellChrome(): void {
   });
 
   mountSettingsMd2SeedPresets();
+  wireSettingsFromImage();
+  wireSettingsTabs();
+  wireSettingsFontAxes();
+  wireSettingsIconAxes();
+  applyFontAxes(fontAxesState);
+  applyIconAxes(iconAxesState);
+  syncFontAxisControls();
+  syncIconAxisControls();
 
   /** MD2 500 presets — apply + persist. */
   document.getElementById('settings-seed-presets')?.addEventListener(
@@ -4870,8 +5034,19 @@ function wireShellChrome(): void {
       e.stopPropagation();
       const hex = btn.getAttribute('data-settings-seed');
       if (!hex) return;
+      playUiClick();
+      /* Manual chromatic pick — remove any From-an-image selection. */
+      clearSettingsFromImage();
       applySeedHex(hex);
       syncSettingsSheet();
+      /* Replay select ring 3→6→3 (same as image samples). */
+      document
+        .querySelectorAll<HTMLElement>('.settings-seed-preset.is-active')
+        .forEach((el) => {
+          el.classList.remove('is-active');
+          void el.offsetWidth;
+          el.classList.add('is-active');
+        });
       const tip = btn.closest('k3-tooltip') as HTMLElement & { content?: string } | null;
       const label =
         (typeof tip?.content === 'string' && tip.content.trim()) ||
@@ -5171,7 +5346,423 @@ function applySeedHex(hex: string): void {
   docStore.set(DocKeys.themeSeed, next);
   docStore.set(DocKeys.themeSeedIdx, seedIdx);
   syncColorSeedInputs(next);
-    applyThemePersist();
+  applyThemePersist();
+}
+
+/** Drop From-an-image UI + persistence (presets / HEX must not leave a stale image). */
+let clearSettingsFromImageUi: (() => void) | null = null;
+
+function clearSettingsFromImage(): void {
+  clearSettingsFromImageUi?.();
+}
+
+type SavedFromImage = {
+  seeds: string[];
+  thumbnail: string;
+  /** Built-in sample id when themed from a preset, else null. */
+  sampleId?: string | null;
+};
+
+function escapeAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;');
+}
+
+const SETTINGS_TAB_IDS = ['color', 'type', 'icons', 'motion', 'sound'] as const;
+
+function syncSettingsTabsI18n(): void {
+  const tabs = document.getElementById('settings-tabs') as
+    | (HTMLElement & { labels?: string; icons?: string })
+    | null;
+  if (!tabs) return;
+  tabs.labels = [
+    t('playground.ctrl.settings.tab.color'),
+    t('playground.ctrl.settings.tab.type'),
+    t('playground.ctrl.settings.tab.icons'),
+    t('playground.ctrl.settings.tab.motion'),
+    t('playground.ctrl.settings.tab.sound'),
+  ].join(',');
+  tabs.icons = 'palette,title,apps,animation,volume_up';
+}
+
+function showSettingsTab(index: number): void {
+  const i = Math.max(0, Math.min(SETTINGS_TAB_IDS.length - 1, index));
+  SETTINGS_TAB_IDS.forEach((id, idx) => {
+    const panel = document.getElementById(`settings-tab-${id}`);
+    if (!panel) return;
+    panel.hidden = idx !== i;
+  });
+}
+
+function wireSettingsTabs(): void {
+  const tabs = document.getElementById('settings-tabs') as
+    | (HTMLElement & { index?: number })
+    | null;
+  if (!tabs || tabs.dataset.wired === '1') return;
+  tabs.dataset.wired = '1';
+  syncSettingsTabsI18n();
+  showSettingsTab(tabs.index ?? 0);
+  tabs.addEventListener('k3-change', ((e: CustomEvent<{ index?: number }>) => {
+    const index = e.detail?.index;
+    if (typeof index !== 'number') return;
+    showSettingsTab(index);
+  }) as EventListener);
+
+  document.getElementById('btn-settings-color-reset')?.addEventListener('k3-click', () => {
+    resetColorDefaults();
+    syncSettingsSheet();
+    void showFlash(t('playground.ctrl.settings.color.reset'));
+  });
+  document.getElementById('btn-settings-motion-reset')?.addEventListener('k3-click', () => {
+    resetMotionDefaults();
+    void showFlash(t('playground.ctrl.settings.motion.reset'));
+  });
+  document.getElementById('btn-settings-sound-reset')?.addEventListener('k3-click', () => {
+    resetSoundDefaults();
+    void showFlash(t('playground.ctrl.settings.sound.reset'));
+  });
+  document.getElementById('btn-settings-icons-reset')?.addEventListener('k3-click', () => {
+    iconAxesState = resetIconAxes();
+    syncIconAxisControls();
+    syncSettingsSheet();
+    void showFlash(t('playground.ctrl.settings.icons.reset'));
+  });
+}
+
+function formatFontAxisValue(id: FontAxisId, value: number): string {
+  if (id === 'slnt') return Number(value.toFixed(1)).toString();
+  return String(Math.round(value));
+}
+
+function syncFontAxisControls(): void {
+  for (const meta of FONT_AXIS_META) {
+    const value = fontAxesState[meta.id];
+    const slider = document.getElementById(`settings-font-${meta.id}`) as
+      | (HTMLElement & { value?: number })
+      | null;
+    if (slider && document.activeElement !== slider) {
+      slider.value = value;
+    }
+    document
+      .querySelectorAll<HTMLElement>(`[data-font-axis-value="${meta.id}"]`)
+      .forEach((el) => {
+        el.textContent = formatFontAxisValue(meta.id, value);
+      });
+  }
+}
+
+function setFontAxis(id: FontAxisId, raw: number): void {
+  const next = normalizeFontAxes({ ...fontAxesState, [id]: raw });
+  if (next[id] === fontAxesState[id]) {
+    syncFontAxisControls();
+    return;
+  }
+  fontAxesState = next;
+  persistFontAxes(fontAxesState);
+  applyFontAxes(fontAxesState);
+  syncFontAxisControls();
+  syncSettingsSheet();
+}
+
+function wireSettingsFontAxes(): void {
+  const host = document.getElementById('settings-font-axes');
+  if (!host || host.dataset.wired === '1') return;
+  host.dataset.wired = '1';
+
+  const onSlider = (e: Event): void => {
+    const el = e.currentTarget as HTMLElement & { value?: number };
+    const id = el.getAttribute('data-font-axis') as FontAxisId | null;
+    if (!id || !FONT_AXIS_META.some((m) => m.id === id)) return;
+    const value = typeof el.value === 'number' ? el.value : Number(el.value);
+    if (!Number.isFinite(value)) return;
+    setFontAxis(id, value);
+  };
+
+  host.querySelectorAll<HTMLElement>('[data-font-axis]').forEach((slider) => {
+    slider.addEventListener('k3-input', onSlider);
+    slider.addEventListener('k3-change', onSlider);
+  });
+
+  document.getElementById('btn-settings-font-reset')?.addEventListener('k3-click', () => {
+    fontAxesState = resetFontAxes();
+    syncFontAxisControls();
+    syncSettingsSheet();
+    void showFlash(t('playground.ctrl.settings.font.reset'));
+  });
+}
+
+function syncIconAxisControls(): void {
+  for (const meta of ICON_AXIS_META) {
+    const value = iconAxesState[meta.id];
+    document
+      .querySelectorAll<HTMLElement>(`[data-icon-axis-value="${meta.id}"]`)
+      .forEach((el) => {
+        el.textContent = String(value);
+      });
+    if (meta.id === 'FILL') {
+      const sw = document.getElementById('settings-icon-FILL') as
+        | (HTMLElement & { selected?: boolean })
+        | null;
+      if (sw) sw.selected = value === 1;
+      continue;
+    }
+    const slider = document.getElementById(`settings-icon-${meta.id}`) as
+      | (HTMLElement & { value?: number })
+      | null;
+    if (slider && document.activeElement !== slider) slider.value = value;
+  }
+}
+
+function setIconAxis(id: IconAxisId, raw: number): void {
+  const next = normalizeIconAxes({ ...iconAxesState, [id]: raw });
+  if (next[id] === iconAxesState[id]) {
+    syncIconAxisControls();
+    return;
+  }
+  iconAxesState = next;
+  persistIconAxes(iconAxesState);
+  applyIconAxes(iconAxesState);
+  syncIconAxisControls();
+}
+
+function wireSettingsIconAxes(): void {
+  const host = document.getElementById('settings-icon-axes');
+  if (!host || host.dataset.wired === '1') return;
+  host.dataset.wired = '1';
+
+  const onSlider = (e: Event): void => {
+    const el = e.currentTarget as HTMLElement & { value?: number };
+    const id = el.getAttribute('data-icon-axis') as IconAxisId | null;
+    if (!id || id === 'FILL' || !ICON_AXIS_META.some((m) => m.id === id)) return;
+    const value = typeof el.value === 'number' ? el.value : Number(el.value);
+    if (!Number.isFinite(value)) return;
+    setIconAxis(id, value);
+  };
+
+  host.querySelectorAll<HTMLElement>('k3-slider[data-icon-axis]').forEach((slider) => {
+    slider.addEventListener('k3-input', onSlider);
+    slider.addEventListener('k3-change', onSlider);
+  });
+
+  document.getElementById('settings-icon-FILL')?.addEventListener('k3-change', (e) => {
+    const selected = (e as CustomEvent<{ selected?: boolean }>).detail?.selected;
+    if (typeof selected !== 'boolean') return;
+    setIconAxis('FILL', selected ? 1 : 0);
+  });
+}
+
+/** Personalize — custom HEX + extract Material seeds from a local image. */
+function wireSettingsFromImage(): void {
+  const btn = document.getElementById('settings-seed-from-image');
+  const input = document.getElementById(
+    'settings-seed-image-input',
+  ) as HTMLInputElement | null;
+  const status = document.getElementById('settings-seed-from-image-status');
+  const palette = document.getElementById('settings-seed-from-image-palette');
+  const samples = document.getElementById('settings-seed-from-image-samples');
+  const hexInput = document.getElementById(
+    'settings-seed-hex',
+  ) as HTMLInputElement | null;
+  if (!btn || !input || btn.dataset.wired === '1') return;
+  btn.dataset.wired = '1';
+
+  const setStatus = (msg: string, show: boolean): void => {
+    if (!status) return;
+    status.hidden = !show;
+    status.textContent = msg;
+  };
+
+  const setActiveSample = (sampleId: string | null): void => {
+    samples
+      ?.querySelectorAll<HTMLElement>('.settings-seed-from-image__sample')
+      .forEach((el) => {
+        const on = !!sampleId && el.getAttribute('data-settings-sample') === sampleId;
+        el.setAttribute('aria-pressed', on ? 'true' : 'false');
+        /* Restart 3→6→3 ring (same keyframes as FAB Tab focus). */
+        el.classList.remove('is-active');
+        if (!on) return;
+        void el.offsetWidth;
+        el.classList.add('is-active');
+      });
+  };
+
+  const clearFromImage = (): void => {
+    docStore.remove(DocKeys.themeFromImage);
+    setActiveSample(null);
+    renderPalette([], '');
+    setStatus('', false);
+  };
+  clearSettingsFromImageUi = clearFromImage;
+
+  const renderPalette = (
+    hexes: string[],
+    active: string,
+    thumbnail?: string | null,
+  ): void => {
+    if (!palette) return;
+    const has = hexes.length > 0;
+    palette.hidden = !has;
+    if (!has) {
+      palette.replaceChildren();
+      return;
+    }
+    palette.setAttribute(
+      'aria-label',
+      t('playground.ctrl.settings.fromImage.palette'),
+    );
+    const clearLabel = escapeAttr(t('playground.ctrl.settings.fromImage.clear'));
+    const thumbHtml = thumbnail
+      ? `<div class="settings-seed-from-image__source"><img class="settings-seed-from-image__thumb" src="${escapeAttr(thumbnail)}" alt="${escapeAttr(t('playground.ctrl.settings.fromImage.thumb'))}" width="64" height="64" /><button type="button" class="settings-seed-from-image__clear k3-focus-ring" data-settings-from-image-clear aria-label="${clearLabel}"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="close" aria-hidden="true"></span></button></div>`
+      : '';
+    const swatches = hexes
+      .map((hex) => {
+        const on = hex.toUpperCase() === active.toUpperCase();
+        return `<button type="button" class="settings-seed-from-image__swatch k3-focus-ring${on ? ' is-active' : ''}" data-settings-seed="${hex}" style="--preset:${hex}" aria-label="${hex}" aria-pressed="${on ? 'true' : 'false'}"></button>`;
+      })
+      .join('');
+    palette.innerHTML = `${thumbHtml}${swatches}`;
+  };
+
+  const applyExtracted = (
+    extracted: string[],
+    thumbnail: string,
+    sampleId: string | null,
+  ): void => {
+    const primary = extracted[0]!;
+    applySeedHex(primary);
+    if (extracted[1] && colorVariant === 'cmf') {
+      applySecondarySeedHex(extracted[1]);
+    }
+    const payload: SavedFromImage = { seeds: extracted, thumbnail, sampleId };
+    docStore.set(DocKeys.themeFromImage, payload);
+    setActiveSample(sampleId);
+    syncSettingsSheet();
+    renderPalette(extracted, primary, thumbnail);
+    setStatus(t('playground.ctrl.settings.fromImage.done'), true);
+    void showFlash(t('playground.settings.flash.color', { value: primary }));
+  };
+
+  const extractFromBlob = async (
+    blob: Blob,
+    sampleId: string | null,
+    thumbUrl?: string,
+  ): Promise<void> => {
+    setStatus(t('playground.ctrl.settings.fromImage.reading'), true);
+    try {
+      const { themeSeedsFromImage } = await import('./theme-from-image.js');
+      const { seeds: extracted, thumbnail } = await themeSeedsFromImage(blob);
+      applyExtracted(extracted, thumbUrl ?? thumbnail, sampleId);
+    } catch {
+      setStatus(t('playground.ctrl.settings.fromImage.error'), true);
+    }
+  };
+
+  /* Restore last extraction (thumbnail left of the 4 seeds). */
+  const saved = docStore.get<SavedFromImage | null>(DocKeys.themeFromImage, null);
+  if (saved?.seeds?.length) {
+    const active = normalizeHex(seeds[seedIdx] ?? '') ?? saved.seeds[0]!;
+    renderPalette(saved.seeds, active, saved.thumbnail);
+    setActiveSample(saved.sampleId ?? null);
+    if (saved.thumbnail || saved.seeds.length) {
+      setStatus(t('playground.ctrl.settings.fromImage.done'), true);
+    }
+  }
+
+  btn.addEventListener('k3-click', () => input.click());
+  input.addEventListener('change', () => {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    void extractFromBlob(file, null);
+  });
+
+  samples?.addEventListener('click', (e) => {
+    const sample = (e.target as HTMLElement | null)?.closest?.(
+      '.settings-seed-from-image__sample[data-settings-sample-src]',
+    );
+    if (!sample) return;
+    const src = sample.getAttribute('data-settings-sample-src');
+    const sampleId = sample.getAttribute('data-settings-sample');
+    if (!src || !sampleId) return;
+    playUiClick();
+    void fetch(src)
+      .then((res) => {
+        if (!res.ok) throw new Error('sample fetch failed');
+        return res.blob();
+      })
+      .then((blob) => extractFromBlob(blob, sampleId, src))
+      .catch(() => {
+        setStatus(t('playground.ctrl.settings.fromImage.error'), true);
+      });
+  });
+
+  palette?.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest?.('[data-settings-from-image-clear]')) {
+      clearFromImage();
+      return;
+    }
+    const swatch = target?.closest?.(
+      '.settings-seed-from-image__swatch[data-settings-seed]',
+    );
+    if (!swatch) return;
+    const hex = swatch.getAttribute('data-settings-seed');
+    if (!hex) return;
+    playUiClick();
+    applySeedHex(hex);
+    syncSettingsSheet();
+    palette
+      .querySelectorAll<HTMLElement>('.settings-seed-from-image__swatch')
+      .forEach((el) => {
+        const on =
+          el.getAttribute('data-settings-seed')?.toUpperCase() === hex.toUpperCase();
+        el.setAttribute('aria-pressed', on ? 'true' : 'false');
+        el.classList.remove('is-active');
+        if (!on) return;
+        void el.offsetWidth;
+        el.classList.add('is-active');
+      });
+    void showFlash(t('playground.settings.flash.color', { value: hex }));
+  });
+
+  /* Dedicated settings HEX field (also covered by .color-hex-input in wireColorLab). */
+  if (hexInput && hexInput.dataset.settingsHexWired !== '1') {
+    hexInput.dataset.settingsHexWired = '1';
+    const commit = () => {
+      const next = normalizeHex(hexInput.value);
+      if (!next) {
+        hexInput.classList.add('is-invalid');
+        return;
+      }
+      hexInput.classList.remove('is-invalid');
+      clearSettingsFromImage();
+      applySeedHex(next);
+      syncSettingsSheet();
+    };
+    hexInput.addEventListener('change', commit);
+    hexInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commit();
+      }
+    });
+  }
+
+  const swatchInput = document.getElementById(
+    'settings-seed-swatch',
+  ) as HTMLInputElement | null;
+  if (swatchInput && swatchInput.dataset.settingsSwatchWired !== '1') {
+    swatchInput.dataset.settingsSwatchWired = '1';
+    swatchInput.addEventListener('input', () => {
+      const next = normalizeHex(swatchInput.value);
+      if (!next) return;
+      clearSettingsFromImage();
+      applySeedHex(next);
+      syncSettingsSheet();
+    });
+  }
 }
 
 function wireColorLab(): void {
@@ -5183,7 +5774,10 @@ function wireColorLab(): void {
   document.querySelectorAll<HTMLInputElement>('.color-seed-input').forEach((input) => {
     if (input.dataset.wired === '1') return;
     input.dataset.wired = '1';
-    input.addEventListener('input', () => applySeedHex(input.value));
+    input.addEventListener('input', () => {
+      clearSettingsFromImage();
+      applySeedHex(input.value);
+    });
   });
 
   document.querySelectorAll<HTMLInputElement>('.color-hex-input').forEach((input) => {
@@ -5196,6 +5790,7 @@ function wireColorLab(): void {
         return;
       }
       input.classList.remove('is-invalid');
+      clearSettingsFromImage();
       applySeedHex(next);
     };
     input.addEventListener('change', commit);

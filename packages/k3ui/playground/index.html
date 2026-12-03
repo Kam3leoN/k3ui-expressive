@@ -251,9 +251,10 @@
                 Português
               </k3-menu-item>
             </k3-split-button>
-            <k3-tooltip id="tip-settings" position="bottom" content="Settings">
+            <k3-tooltip id="tip-settings" data-k3-sound="off" position="bottom" content="Settings">
               <k3-icon-button
                 id="btn-settings"
+                data-k3-sound="off"
                 size="sm"
                 variant="standard"
                 label="Settings"
@@ -303,6 +304,23 @@
           >
             <!-- Solar orbits (Bulma-inspired) — behind frosted card · home-orbits/mount.ts -->
             <div class="home-hero-orbits" id="home-hero-orbits" aria-hidden="true"></div>
+            <!-- Stacked wordmark above the glass card (Flex axes · ROND forced off) -->
+            <h1
+              id="home-hero-title"
+              class="home-hero-wordmark k3-col-full"
+              aria-label="Material K3ui — Expressive"
+            >
+              <span
+                class="home-hero-wordmark__brand"
+                data-i18n="playground.hero.title.k3ui"
+                >Material K3ui</span
+              >
+              <span
+                class="home-hero-wordmark__accent"
+                data-i18n="playground.hero.title.accent"
+                >Expressive</span
+              >
+            </h1>
             <!-- One glass card · 12-col inner grid: copy 6 + morph 6 -->
             <div class="home-hero-banner__card k3-col-full k3-layout-grid">
               <div class="home-hero-banner__copy k3-col-span-6">
@@ -338,21 +356,9 @@
                       data-k3-icon="check"
                       aria-hidden="true"
                     ></span>
-                    <span>v1.2.8</span>
+                    <span>v1.2.9</span>
                   </k3-chip>
                 </div>
-                <h1
-                  id="home-hero-title"
-                  class="hero-title"
-                  aria-label="Material K3ui — expressive"
-                >
-                  <span
-                    class="hero-title__line"
-                    data-i18n="playground.hero.title.k3ui"
-                    >Material K3ui</span
-                  >
-                  <span class="hero-title__accent" aria-hidden="true">expressive</span>
-                </h1>
                 <p class="hero-lead" data-i18n="playground.lead">
                   Build thoughtful, beautiful interfaces with Material 3 Expressive Web Components —
                   including optional K3ux UX animations. Use them anywhere the web goes.
@@ -20068,39 +20074,352 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
       id="settings-dialog"
       class="settings-dialog"
       size="hub"
-      close-action
       aria-labelledby="settings-dialog-title"
     >
       <span slot="headline" id="settings-dialog-title" data-i18n="playground.ctrl.settings"
         >Settings</span
       >
+      <k3-button
+        id="btn-settings-save"
+        slot="actions"
+        variant="filled"
+        data-i18n="playground.ctrl.settings.save"
+        >Save</k3-button
+      >
 
       <div class="settings-hub">
         <div class="settings-hub__pane settings-hub__pane--controls k3-scroll">
           <div class="settings-body">
-        <section
-          id="settings-theme-reset"
-          class="settings-section settings-section--reset"
+        <k3-tabs
+          id="settings-tabs"
+          class="settings-tabs"
+          variant="primary"
+          labels="Color,Type,Icons,Motion,Sound"
+          icons="palette,title,apps,animation,volume_up"
+          aria-label="Settings sections"
+          data-i18n-aria-label="playground.ctrl.settings.tabs"
+        ></k3-tabs>
+
+        <div
+          class="settings-tab-panel"
+          data-settings-tab="type"
+          id="settings-tab-type"
+          role="tabpanel"
           hidden
         >
-          <k3-button
-            id="btn-settings-theme-reset"
-            class="settings-theme-reset-btn"
-            variant="tonal"
-            size="sm"
-          >
-            <span
-              slot="icon"
-              class="ms notranslate"
-              translate="no"
-              lang="zxx"
-              data-k3-icon="restart_alt"
-              aria-hidden="true"
-            ></span>
-            <span data-i18n="playground.ctrl.settings.resetTheme">Reset to K3ui defaults</span>
-          </k3-button>
-        </section>
+          <section class="settings-section" aria-labelledby="settings-font-title">
+            <h3
+              id="settings-font-title"
+              class="settings-section-title"
+              data-i18n="playground.ctrl.settings.font"
+            >
+              Type
+            </h3>
+            <p class="settings-hint" data-i18n="playground.ctrl.settings.font.blurb">
+              Google Sans Flex is the variable face of Material 3 Expressive. Every axis below is
+              live here and in the preview, and reaches the whole playground once you apply. Weight
+              and width shift every style together, so headings stay heavier than body text when
+              weight is left at the default.
+            </p>
+            <k3-card variant="filled" class="settings-card">
+              <div class="settings-card-body">
+                <div class="settings-font-preview" aria-hidden="true">
+                  <p class="settings-font-preview__display">Adaptive Artisan.</p>
+                  <p class="settings-font-preview__pangram">
+                    The quick brown fox jumps over the lazy dog. 0123456789
+                  </p>
+                </div>
+                <div class="settings-font-axes" id="settings-font-axes" role="group" aria-label="Font axes">
+                  <label class="settings-font-axis">
+                    <span class="settings-font-axis__head">
+                      <span data-i18n="playground.ctrl.settings.font.wght">Weight</span>
+                      <span class="settings-font-axis__tag notranslate" translate="no">wght</span>
+                      <span class="settings-font-axis__value" data-font-axis-value="wght">400</span>
+                    </span>
+                    <k3-slider
+                      id="settings-font-wght"
+                      data-font-axis="wght"
+                      min="1"
+                      max="1000"
+                      step="1"
+                      value="400"
+                      value-indicator
+                      aria-label="Weight"
+                      data-i18n-aria-label="playground.ctrl.settings.font.wght"
+                    ></k3-slider>
+                  </label>
+                  <label class="settings-font-axis">
+                    <span class="settings-font-axis__head">
+                      <span data-i18n="playground.ctrl.settings.font.wdth">Width</span>
+                      <span class="settings-font-axis__tag notranslate" translate="no">wdth</span>
+                      <span class="settings-font-axis__value" data-font-axis-value="wdth">100</span>
+                    </span>
+                    <k3-slider
+                      id="settings-font-wdth"
+                      data-font-axis="wdth"
+                      min="25"
+                      max="151"
+                      step="1"
+                      value="100"
+                      value-indicator
+                      aria-label="Width"
+                      data-i18n-aria-label="playground.ctrl.settings.font.wdth"
+                    ></k3-slider>
+                  </label>
+                  <label class="settings-font-axis">
+                    <span class="settings-font-axis__head">
+                      <span data-i18n="playground.ctrl.settings.font.opsz">Optical size</span>
+                      <span class="settings-font-axis__tag notranslate" translate="no">opsz</span>
+                      <span class="settings-font-axis__value" data-font-axis-value="opsz">18</span>
+                    </span>
+                    <k3-slider
+                      id="settings-font-opsz"
+                      data-font-axis="opsz"
+                      min="1"
+                      max="144"
+                      step="1"
+                      value="18"
+                      value-indicator
+                      aria-label="Optical size"
+                      data-i18n-aria-label="playground.ctrl.settings.font.opsz"
+                    ></k3-slider>
+                  </label>
+                  <label class="settings-font-axis">
+                    <span class="settings-font-axis__head">
+                      <span data-i18n="playground.ctrl.settings.font.slnt">Slant</span>
+                      <span class="settings-font-axis__tag notranslate" translate="no">slnt</span>
+                      <span class="settings-font-axis__value" data-font-axis-value="slnt">0</span>
+                    </span>
+                    <k3-slider
+                      id="settings-font-slnt"
+                      data-font-axis="slnt"
+                      min="-10"
+                      max="0"
+                      step="0.1"
+                      value="0"
+                      value-indicator
+                      aria-label="Slant"
+                      data-i18n-aria-label="playground.ctrl.settings.font.slnt"
+                    ></k3-slider>
+                  </label>
+                  <label class="settings-font-axis">
+                    <span class="settings-font-axis__head">
+                      <span data-i18n="playground.ctrl.settings.font.GRAD">Grade</span>
+                      <span class="settings-font-axis__tag notranslate" translate="no">GRAD</span>
+                      <span class="settings-font-axis__value" data-font-axis-value="GRAD">0</span>
+                    </span>
+                    <k3-slider
+                      id="settings-font-GRAD"
+                      data-font-axis="GRAD"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value="0"
+                      value-indicator
+                      aria-label="Grade"
+                      data-i18n-aria-label="playground.ctrl.settings.font.GRAD"
+                    ></k3-slider>
+                  </label>
+                  <label class="settings-font-axis">
+                    <span class="settings-font-axis__head">
+                      <span data-i18n="playground.ctrl.settings.font.ROND">Roundness</span>
+                      <span class="settings-font-axis__tag notranslate" translate="no">ROND</span>
+                      <span class="settings-font-axis__value" data-font-axis-value="ROND">0</span>
+                    </span>
+                    <k3-slider
+                      id="settings-font-ROND"
+                      data-font-axis="ROND"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value="0"
+                      value-indicator
+                      aria-label="Roundness"
+                      data-i18n-aria-label="playground.ctrl.settings.font.ROND"
+                    ></k3-slider>
+                  </label>
+                </div>
+              </div>
+            </k3-card>
+            <k3-button
+              id="btn-settings-font-reset"
+              class="settings-reset-btn"
+              variant="filled"
+              size="sm"
+              data-i18n="playground.ctrl.settings.font.reset"
+              >Reset axes</k3-button
+            >
+          </section>
+        </div>
 
+        <div
+          class="settings-tab-panel"
+          data-settings-tab="icons"
+          id="settings-tab-icons"
+          role="tabpanel"
+          hidden
+        >
+          <section class="settings-section" aria-labelledby="settings-icons-title">
+            <h3
+              id="settings-icons-title"
+              class="settings-section-title"
+              data-i18n="playground.ctrl.settings.icons"
+            >
+              Icons
+            </h3>
+            <p class="settings-hint" data-i18n="playground.ctrl.settings.icons.blurb">
+              Material Symbols is a variable icon font, so fill, weight, grade, and optical size all
+              change without swapping a single image. Icons that show a state keep their own fill.
+            </p>
+            <k3-card variant="filled" class="settings-card">
+              <div class="settings-card-body">
+                <div
+                  class="settings-icons-preview"
+                  id="settings-icons-preview"
+                  aria-hidden="true"
+                >
+                  <span
+                    class="ms notranslate settings-icons-preview__glyph"
+                    translate="no"
+                    lang="zxx"
+                    data-k3-icon="home"
+                  ></span>
+                  <span
+                    class="ms notranslate settings-icons-preview__glyph"
+                    translate="no"
+                    lang="zxx"
+                    data-k3-icon="palette"
+                  ></span>
+                  <span
+                    class="ms notranslate settings-icons-preview__glyph"
+                    translate="no"
+                    lang="zxx"
+                    data-k3-icon="favorite"
+                  ></span>
+                  <span
+                    class="ms notranslate settings-icons-preview__glyph"
+                    translate="no"
+                    lang="zxx"
+                    data-k3-icon="mail"
+                  ></span>
+                  <span
+                    class="ms notranslate settings-icons-preview__glyph"
+                    translate="no"
+                    lang="zxx"
+                    data-k3-icon="code"
+                  ></span>
+                  <span
+                    class="ms notranslate settings-icons-preview__glyph"
+                    translate="no"
+                    lang="zxx"
+                    data-k3-icon="apps"
+                  ></span>
+                  <span
+                    class="ms notranslate settings-icons-preview__glyph"
+                    translate="no"
+                    lang="zxx"
+                    data-k3-icon="tune"
+                  ></span>
+                  <span
+                    class="ms notranslate settings-icons-preview__glyph"
+                    translate="no"
+                    lang="zxx"
+                    data-k3-icon="animation"
+                  ></span>
+                </div>
+                <div
+                  class="settings-font-axes"
+                  id="settings-icon-axes"
+                  role="group"
+                  aria-label="Icon axes"
+                >
+                  <div class="settings-font-axis settings-font-axis--switch">
+                    <span class="settings-font-axis__head">
+                      <span data-i18n="playground.ctrl.settings.icons.FILL">Fill</span>
+                      <span class="settings-font-axis__tag notranslate" translate="no">FILL</span>
+                      <span class="settings-font-axis__value" data-icon-axis-value="FILL">0</span>
+                    </span>
+                    <k3-switch
+                      id="settings-icon-FILL"
+                      data-icon-axis="FILL"
+                      aria-label="Fill"
+                      data-i18n-aria-label="playground.ctrl.settings.icons.FILL"
+                    ></k3-switch>
+                  </div>
+                  <label class="settings-font-axis">
+                    <span class="settings-font-axis__head">
+                      <span data-i18n="playground.ctrl.settings.icons.wght">Weight</span>
+                      <span class="settings-font-axis__tag notranslate" translate="no">wght</span>
+                      <span class="settings-font-axis__value" data-icon-axis-value="wght">400</span>
+                    </span>
+                    <k3-slider
+                      id="settings-icon-wght"
+                      data-icon-axis="wght"
+                      min="100"
+                      max="700"
+                      step="1"
+                      value="400"
+                      value-indicator
+                      aria-label="Weight"
+                      data-i18n-aria-label="playground.ctrl.settings.icons.wght"
+                    ></k3-slider>
+                  </label>
+                  <label class="settings-font-axis">
+                    <span class="settings-font-axis__head">
+                      <span data-i18n="playground.ctrl.settings.icons.GRAD">Grade</span>
+                      <span class="settings-font-axis__tag notranslate" translate="no">GRAD</span>
+                      <span class="settings-font-axis__value" data-icon-axis-value="GRAD">0</span>
+                    </span>
+                    <k3-slider
+                      id="settings-icon-GRAD"
+                      data-icon-axis="GRAD"
+                      min="-50"
+                      max="200"
+                      step="1"
+                      value="0"
+                      value-indicator
+                      aria-label="Grade"
+                      data-i18n-aria-label="playground.ctrl.settings.icons.GRAD"
+                    ></k3-slider>
+                  </label>
+                  <label class="settings-font-axis">
+                    <span class="settings-font-axis__head">
+                      <span data-i18n="playground.ctrl.settings.icons.opsz">Optical size</span>
+                      <span class="settings-font-axis__tag notranslate" translate="no">opsz</span>
+                      <span class="settings-font-axis__value" data-icon-axis-value="opsz">24</span>
+                    </span>
+                    <k3-slider
+                      id="settings-icon-opsz"
+                      data-icon-axis="opsz"
+                      min="20"
+                      max="48"
+                      step="1"
+                      value="24"
+                      value-indicator
+                      aria-label="Optical size"
+                      data-i18n-aria-label="playground.ctrl.settings.icons.opsz"
+                    ></k3-slider>
+                  </label>
+                </div>
+              </div>
+            </k3-card>
+            <k3-button
+              id="btn-settings-icons-reset"
+              class="settings-reset-btn"
+              variant="filled"
+              size="sm"
+              data-i18n="playground.ctrl.settings.icons.reset"
+              >Reset icons</k3-button
+            >
+          </section>
+        </div>
+
+        <div
+          class="settings-tab-panel"
+          data-settings-tab="color"
+          id="settings-tab-color"
+          role="tabpanel"
+        >
         <section class="settings-section" aria-labelledby="settings-color-title">
           <h3
             id="settings-color-title"
@@ -20111,106 +20430,152 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
           </h3>
           <k3-card variant="filled" class="settings-card">
             <div class="settings-card-body">
-              <div
-                id="settings-seed-presets"
-                class="settings-seed-presets"
-                role="group"
-                aria-label="MD2 500 color presets"
-              ></div>
-            </div>
-          </k3-card>
-        </section>
-
-        <section class="settings-section" aria-labelledby="settings-spec-title">
-          <h3 id="settings-spec-title" class="settings-section-title" data-i18n="playground.ctrl.settings.spec">
-            Color spec
-          </h3>
-          <k3-card variant="filled" class="settings-card">
-            <div class="settings-card-body">
-              <k3-select
-                id="settings-spec"
-                variant="outlined"
-                value="2025"
-                label="Material color spec"
-                data-i18n-label="playground.ctrl.settings.specLabel"
-              >
-                <k3-menu-item value="2026" data-i18n="playground.ctrl.spec.2026">2026 · MCU CMF</k3-menu-item>
-                <k3-menu-item value="2025" data-i18n="playground.ctrl.spec.2025">2025 · Material 3 Expressive</k3-menu-item>
-                <k3-menu-item value="2021" data-i18n="playground.ctrl.spec.2021">2021 · Material 3 (legacy)</k3-menu-item>
-              </k3-select>
-              <p class="settings-hint" data-i18n="playground.ctrl.settings.specHint">
-                Only variants MCU keeps for the chosen spec are listed. 2026 → CMF (dual seed). 2025 → Tonal Spot, Vibrant, Expressive, Neutral. 2021 → full legacy set including Fidelity, Content, Monochrome, Rainbow and Fruit Salad.
-              </p>
-            </div>
-          </k3-card>
-        </section>
-
-        <section class="settings-section" aria-labelledby="settings-variant-title">
-          <h3
-            id="settings-variant-title"
-            class="settings-section-title"
-            data-i18n="playground.ctrl.settings.variant"
-          >
-            Color variant
-          </h3>
-          <k3-card variant="filled" class="settings-card">
-            <div class="settings-card-body">
-              <k3-button-group
-                id="settings-variant-group"
-                class="settings-group settings-group--cols-2"
-                selection="single"
-                aria-label="Color variant"
-              >
-                <k3-button data-settings-variant="tonalspot" size="xs" variant="tonal">
-                  <span data-i18n="playground.ctrl.variant.tonalspot">Tonal Spot</span>
-                </k3-button>
-                <k3-button data-settings-variant="vibrant" size="xs" variant="tonal">
-                  <span data-i18n="playground.ctrl.variant.vibrant">Vibrant</span>
-                </k3-button>
-                <k3-button data-settings-variant="fidelity" size="xs" variant="tonal">
-                  <span data-i18n="playground.ctrl.variant.fidelity">Fidelity</span>
-                </k3-button>
-                <k3-button data-settings-variant="expressive" size="xs" variant="tonal">
-                  <span data-i18n="playground.ctrl.variant.expressive">Expressive</span>
-                </k3-button>
-                <k3-button data-settings-variant="content" size="xs" variant="tonal">
-                  <span data-i18n="playground.ctrl.variant.content">Content</span>
-                </k3-button>
-                <k3-button data-settings-variant="monochrome" size="xs" variant="tonal">
-                  <span data-i18n="playground.ctrl.variant.monochrome">Monochrome</span>
-                </k3-button>
-                <k3-button data-settings-variant="neutral" size="xs" variant="tonal">
-                  <span data-i18n="playground.ctrl.variant.neutral">Neutral</span>
-                </k3-button>
-                <k3-button data-settings-variant="rainbow" size="xs" variant="tonal">
-                  <span data-i18n="playground.ctrl.variant.rainbow">Rainbow</span>
-                </k3-button>
-                <k3-button data-settings-variant="fruitsalad" size="xs" variant="tonal">
-                  <span data-i18n="playground.ctrl.variant.fruitsalad">Fruit Salad</span>
-                </k3-button>
-                <k3-button data-settings-variant="cmf" size="xs" variant="tonal">
-                  <span data-i18n="playground.ctrl.variant.cmf">CMF</span>
-                </k3-button>
-              </k3-button-group>
-              <div
-                id="settings-secondary-seed-row"
-                class="settings-secondary-seed"
-                hidden
-              >
-                <label class="color-seed-label">
-                  <span data-i18n="playground.ctrl.settings.secondarySeed">Secondary seed</span>
+              <div class="settings-seed-toolbar">
+                <div
+                  id="settings-seed-presets"
+                  class="settings-seed-presets"
+                  role="group"
+                  aria-label="MD2 500 color presets"
+                ></div>
+                <div class="settings-seed-custom">
+                  <label class="color-seed-label settings-seed-custom__swatch-label">
+                    <span class="visually-hidden" data-i18n="playground.ctrl.settings.customSeed"
+                      >Custom seed</span
+                    >
+                    <input
+                      id="settings-seed-swatch"
+                      class="color-seed-input color-seed-swatch settings-seed-custom__swatch"
+                      type="color"
+                      value="#3F51B5"
+                      aria-label="Seed color"
+                      data-i18n-aria-label="playground.ctrl.settings.customSeed"
+                    />
+                  </label>
+                  <label class="color-hex-label settings-seed-custom__hex-label">
+                    <span data-i18n="doc.color-lab.hex">HEX</span>
+                    <input
+                      id="settings-seed-hex"
+                      class="color-hex-input settings-seed-custom__hex"
+                      type="text"
+                      spellcheck="false"
+                      maxlength="7"
+                      value="#3F51B5"
+                      placeholder="#3F51B5"
+                      aria-label="Seed HEX"
+                      data-i18n-aria-label="playground.ctrl.settings.customHex"
+                    />
+                  </label>
+                  <p class="settings-hint" data-i18n="playground.ctrl.settings.customHexHint">
+                    Any color, as #RGB or #RRGGBB
+                  </p>
+                </div>
+                <div class="settings-seed-from-image">
                   <input
-                    id="settings-secondary-seed"
-                    class="color-seed-swatch settings-secondary-seed-swatch"
-                    type="color"
-                    value="#8B1A4A"
-                    aria-label="Secondary seed color"
-                    data-i18n-aria-label="playground.ctrl.settings.secondarySeed"
+                    id="settings-seed-image-input"
+                    class="visually-hidden"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/*"
+                    tabindex="-1"
+                    aria-hidden="true"
                   />
-                </label>
-                <p class="settings-hint" data-i18n="playground.ctrl.settings.secondarySeedHint">
-                  CMF (Spec 2026) blends a second seed into the scheme.
-                </p>
+                  <div class="settings-seed-from-image__picker">
+                    <k3-button
+                      id="settings-seed-from-image"
+                      class="settings-seed-from-image__upload"
+                      variant="tonal"
+                      shape="round"
+                      style="--k3-btn-height: 4rem"
+                    >
+                      <span
+                        slot="icon"
+                        class="ms notranslate"
+                        translate="no"
+                        lang="zxx"
+                        data-k3-icon="upload"
+                        aria-hidden="true"
+                      ></span>
+                      <span data-i18n="playground.ctrl.settings.fromImage">From an image</span>
+                    </k3-button>
+                    <div
+                      id="settings-seed-from-image-samples"
+                      class="settings-seed-from-image__samples"
+                      role="group"
+                      aria-label="Sample images"
+                      data-i18n-aria-label="playground.ctrl.settings.fromImage.samples"
+                    >
+                      <button
+                        type="button"
+                        class="settings-seed-from-image__sample k3-focus-ring"
+                        data-settings-sample="primary"
+                        data-settings-sample-src="/theme-samples/primary.png"
+                        aria-pressed="false"
+                        aria-label="Glass blocks sample"
+                        data-i18n-aria-label="playground.ctrl.settings.fromImage.sample.primary"
+                      >
+                        <span class="settings-seed-from-image__sample-media">
+                          <img
+                            src="/theme-samples/primary.png"
+                            alt=""
+                            width="214"
+                            height="64"
+                            decoding="async"
+                          />
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        class="settings-seed-from-image__sample k3-focus-ring"
+                        data-settings-sample="secondary"
+                        data-settings-sample-src="/theme-samples/secondary.png"
+                        aria-pressed="false"
+                        aria-label="Fern sample"
+                        data-i18n-aria-label="playground.ctrl.settings.fromImage.sample.secondary"
+                      >
+                        <span class="settings-seed-from-image__sample-media">
+                          <img
+                            src="/theme-samples/secondary.png"
+                            alt=""
+                            width="214"
+                            height="64"
+                            decoding="async"
+                          />
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        class="settings-seed-from-image__sample k3-focus-ring"
+                        data-settings-sample="tertiary"
+                        data-settings-sample-src="/theme-samples/tertiary.png"
+                        aria-pressed="false"
+                        aria-label="Pop art sample"
+                        data-i18n-aria-label="playground.ctrl.settings.fromImage.sample.tertiary"
+                      >
+                        <span class="settings-seed-from-image__sample-media">
+                          <img
+                            src="/theme-samples/tertiary.png"
+                            alt=""
+                            width="214"
+                            height="64"
+                            decoding="async"
+                          />
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                  <p
+                    id="settings-seed-from-image-status"
+                    class="settings-hint settings-seed-from-image__status"
+                    aria-live="polite"
+                    hidden
+                  ></p>
+                  <div
+                    id="settings-seed-from-image-palette"
+                    class="settings-seed-from-image__palette"
+                    role="group"
+                    aria-label="Colors from image"
+                    hidden
+                  ></div>
+                </div>
               </div>
             </div>
           </k3-card>
@@ -20347,6 +20712,123 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
           </k3-card>
         </section>
 
+        <section class="settings-section" aria-labelledby="settings-spec-title">
+          <h3 id="settings-spec-title" class="settings-section-title" data-i18n="playground.ctrl.settings.spec">
+            Color spec
+          </h3>
+          <k3-card variant="filled" class="settings-card">
+            <div class="settings-card-body">
+              <k3-chip-set
+                id="settings-spec-group"
+                class="settings-group settings-chip-set"
+                selection="single"
+                aria-label="Material color spec"
+                data-i18n-aria-label="playground.ctrl.settings.specLabel"
+              >
+                <k3-chip variant="filter" value="2026" data-settings-spec="2026">
+                  <span data-i18n="playground.ctrl.spec.2026">2026 · MCU CMF</span>
+                </k3-chip>
+                <k3-chip variant="filter" value="2025" data-settings-spec="2025" selected>
+                  <span data-i18n="playground.ctrl.spec.2025">2025 · Material 3 Expressive</span>
+                </k3-chip>
+                <k3-chip variant="filter" value="2021" data-settings-spec="2021">
+                  <span data-i18n="playground.ctrl.spec.2021">2021 · Material 3 (legacy)</span>
+                </k3-chip>
+              </k3-chip-set>
+              <p class="settings-hint" data-i18n="playground.ctrl.settings.specHint">
+                Only variants MCU keeps for the chosen spec are listed. 2026 → CMF (dual seed). 2025 → Tonal Spot, Vibrant, Expressive, Neutral. 2021 → full legacy set including Fidelity, Content, Monochrome, Rainbow and Fruit Salad.
+              </p>
+            </div>
+          </k3-card>
+        </section>
+
+        <section class="settings-section" aria-labelledby="settings-variant-title">
+          <h3
+            id="settings-variant-title"
+            class="settings-section-title"
+            data-i18n="playground.ctrl.settings.variant"
+          >
+            Color variant
+          </h3>
+          <k3-card variant="filled" class="settings-card">
+            <div class="settings-card-body">
+              <k3-chip-set
+                id="settings-variant-group"
+                class="settings-group settings-chip-set"
+                selection="single"
+                aria-label="Color variant"
+              >
+                <k3-chip
+                  variant="filter"
+                  value="tonalspot"
+                  data-settings-variant="tonalspot"
+                >
+                  <span data-i18n="playground.ctrl.variant.tonalspot">Tonal Spot</span>
+                </k3-chip>
+                <k3-chip variant="filter" value="vibrant" data-settings-variant="vibrant">
+                  <span data-i18n="playground.ctrl.variant.vibrant">Vibrant</span>
+                </k3-chip>
+                <k3-chip variant="filter" value="fidelity" data-settings-variant="fidelity">
+                  <span data-i18n="playground.ctrl.variant.fidelity">Fidelity</span>
+                </k3-chip>
+                <k3-chip
+                  variant="filter"
+                  value="expressive"
+                  data-settings-variant="expressive"
+                >
+                  <span data-i18n="playground.ctrl.variant.expressive">Expressive</span>
+                </k3-chip>
+                <k3-chip variant="filter" value="content" data-settings-variant="content">
+                  <span data-i18n="playground.ctrl.variant.content">Content</span>
+                </k3-chip>
+                <k3-chip
+                  variant="filter"
+                  value="monochrome"
+                  data-settings-variant="monochrome"
+                >
+                  <span data-i18n="playground.ctrl.variant.monochrome">Monochrome</span>
+                </k3-chip>
+                <k3-chip variant="filter" value="neutral" data-settings-variant="neutral">
+                  <span data-i18n="playground.ctrl.variant.neutral">Neutral</span>
+                </k3-chip>
+                <k3-chip variant="filter" value="rainbow" data-settings-variant="rainbow">
+                  <span data-i18n="playground.ctrl.variant.rainbow">Rainbow</span>
+                </k3-chip>
+                <k3-chip
+                  variant="filter"
+                  value="fruitsalad"
+                  data-settings-variant="fruitsalad"
+                >
+                  <span data-i18n="playground.ctrl.variant.fruitsalad">Fruit Salad</span>
+                </k3-chip>
+                <k3-chip variant="filter" value="cmf" data-settings-variant="cmf">
+                  <span data-i18n="playground.ctrl.variant.cmf">CMF</span>
+                </k3-chip>
+              </k3-chip-set>
+              <div
+                id="settings-secondary-seed-row"
+                class="settings-secondary-seed"
+                hidden
+              >
+                <label class="color-seed-label">
+                  <span data-i18n="playground.ctrl.settings.secondarySeed">Secondary seed</span>
+                  <input
+                    id="settings-secondary-seed"
+                    class="color-seed-swatch settings-secondary-seed-swatch"
+                    type="color"
+                    value="#8B1A4A"
+                    aria-label="Secondary seed color"
+                    data-i18n-aria-label="playground.ctrl.settings.secondarySeed"
+                  />
+                </label>
+                <p class="settings-hint" data-i18n="playground.ctrl.settings.secondarySeedHint">
+                  CMF (Spec 2026) blends a second seed into the scheme.
+                </p>
+              </div>
+            </div>
+          </k3-card>
+        </section>
+
         <section class="settings-section" aria-labelledby="settings-contrast-title">
           <h3
             id="settings-contrast-title"
@@ -20357,29 +20839,42 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
           </h3>
           <k3-card variant="filled" class="settings-card">
             <div class="settings-card-body">
-              <k3-button-group
+              <k3-chip-set
                 id="settings-contrast-group"
-                class="settings-group settings-group--connected"
-                variant="connected"
-                equal-width
-                size="xs"
+                class="settings-group settings-chip-set"
                 selection="single"
                 aria-label="Contrast"
               >
-                <k3-button data-settings-contrast="default" size="xs" variant="tonal">
+                <k3-chip variant="filter" value="default" data-settings-contrast="default">
                   <span data-i18n="playground.ctrl.contrast.default">Default</span>
-                </k3-button>
-                <k3-button data-settings-contrast="medium" size="xs" variant="tonal">
+                </k3-chip>
+                <k3-chip variant="filter" value="medium" data-settings-contrast="medium">
                   <span data-i18n="playground.ctrl.contrast.medium">Medium</span>
-                </k3-button>
-                <k3-button data-settings-contrast="high" size="xs" variant="tonal">
+                </k3-chip>
+                <k3-chip variant="filter" value="high" data-settings-contrast="high">
                   <span data-i18n="playground.ctrl.contrast.high">High</span>
-                </k3-button>
-              </k3-button-group>
+                </k3-chip>
+              </k3-chip-set>
             </div>
           </k3-card>
         </section>
+        <k3-button
+          id="btn-settings-color-reset"
+          class="settings-reset-btn"
+          variant="filled"
+          size="sm"
+          data-i18n="playground.ctrl.settings.color.reset"
+          >Reset colors</k3-button
+        >
+        </div>
 
+        <div
+          class="settings-tab-panel"
+          data-settings-tab="motion"
+          id="settings-tab-motion"
+          role="tabpanel"
+          hidden
+        >
         <section class="settings-section" aria-labelledby="settings-motion-title">
           <h3
             id="settings-motion-title"
@@ -20390,53 +20885,66 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
           </h3>
           <k3-card variant="filled" class="settings-card">
             <div class="settings-card-body">
-              <k3-button-group
+              <k3-chip-set
                 id="settings-motion-group"
-                class="settings-group settings-group--connected"
-                variant="connected"
-                equal-width
-                size="xs"
+                class="settings-group settings-chip-set"
                 selection="single"
                 aria-label="Motion scheme"
               >
-                <k3-button data-settings-motion="standard" size="xs" variant="tonal">
+                <k3-chip variant="filter" value="standard" data-settings-motion="standard">
                   <span data-i18n="playground.ctrl.motion.standard">Standard</span>
-                </k3-button>
-                <k3-button data-settings-motion="expressive" size="xs" variant="tonal">
+                </k3-chip>
+                <k3-chip
+                  variant="filter"
+                  value="expressive"
+                  data-settings-motion="expressive"
+                >
                   <span data-i18n="playground.ctrl.motion.expressive">Expressive</span>
-                </k3-button>
-                <k3-button data-settings-motion="fluid" size="xs" variant="tonal">
+                </k3-chip>
+                <k3-chip variant="filter" value="fluid" data-settings-motion="fluid">
                   <span data-i18n="playground.ctrl.motion.fluid">Fluid</span>
-                </k3-button>
-              </k3-button-group>
-              <div class="settings-row settings-row--switch">
-                <span class="settings-label" data-i18n="playground.ctrl.motion.animations"
-                  >Animations</span
-                >
-                <k3-switch id="settings-animations" aria-label="Animations"></k3-switch>
-              </div>
-              <div class="settings-row settings-row--switch">
-                <span class="settings-label" data-i18n="playground.ctrl.snow"
-                  >Snow</span
-                >
-                <k3-switch
-                  id="settings-snow"
-                  aria-label="Snow"
-                  data-i18n-aria-label="playground.ctrl.snow"
-                ></k3-switch>
-              </div>
-              <div class="settings-row settings-row--switch">
-                <span class="settings-label" data-i18n="playground.ctrl.sparkle"
-                  >Sparkle</span
-                >
-                <k3-switch
-                  id="settings-sparkle"
-                  aria-label="Sparkle"
-                  data-i18n-aria-label="playground.ctrl.sparkle"
-                ></k3-switch>
-              </div>
+                </k3-chip>
+              </k3-chip-set>
             </div>
           </k3-card>
+          <div class="settings-card-cols settings-card-cols--3" role="group">
+            <k3-card variant="filled" class="settings-card">
+              <div class="settings-card-body">
+                <div class="settings-row settings-row--switch">
+                  <span class="settings-label" data-i18n="playground.ctrl.motion.animations"
+                    >Animations</span
+                  >
+                  <k3-switch id="settings-animations" aria-label="Animations"></k3-switch>
+                </div>
+              </div>
+            </k3-card>
+            <k3-card variant="filled" class="settings-card">
+              <div class="settings-card-body">
+                <div class="settings-row settings-row--switch">
+                  <span class="settings-label" data-i18n="playground.ctrl.snow">Snow</span>
+                  <k3-switch
+                    id="settings-snow"
+                    aria-label="Snow"
+                    data-i18n-aria-label="playground.ctrl.snow"
+                  ></k3-switch>
+                </div>
+              </div>
+            </k3-card>
+            <k3-card variant="filled" class="settings-card">
+              <div class="settings-card-body">
+                <div class="settings-row settings-row--switch">
+                  <span class="settings-label" data-i18n="playground.ctrl.sparkle"
+                    >Sparkle</span
+                  >
+                  <k3-switch
+                    id="settings-sparkle"
+                    aria-label="Sparkle"
+                    data-i18n-aria-label="playground.ctrl.sparkle"
+                  ></k3-switch>
+                </div>
+              </div>
+            </k3-card>
+          </div>
         </section>
 
         <section class="settings-section" aria-labelledby="settings-dir-title">
@@ -20449,39 +20957,36 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
           </h3>
           <k3-card variant="filled" class="settings-card">
             <div class="settings-card-body">
-              <k3-button-group
+              <k3-chip-set
                 id="settings-dir-group"
-                class="settings-group settings-group--connected settings-group--dir"
-                variant="connected"
-                equal-width
-                size="xs"
+                class="settings-group settings-chip-set settings-group--dir"
                 selection="single"
                 aria-label="Direction"
                 dir="ltr"
               >
-                <k3-button
+                <k3-chip
+                  variant="filter"
+                  value="ltr"
                   data-settings-dir="ltr"
-                  size="xs"
-                  variant="tonal"
                   aria-label="Left to right"
                   data-i18n-aria-label="playground.ctrl.dir.ltr"
                 >
                   <span class="notranslate" translate="no" lang="zxx" dir="ltr"
                     >&lt;&nbsp;LTR</span
                   >
-                </k3-button>
-                <k3-button
+                </k3-chip>
+                <k3-chip
+                  variant="filter"
+                  value="rtl"
                   data-settings-dir="rtl"
-                  size="xs"
-                  variant="tonal"
                   aria-label="Right to left"
                   data-i18n-aria-label="playground.ctrl.dir.rtl"
                 >
                   <span class="notranslate" translate="no" lang="zxx" dir="ltr"
                     >RTL&nbsp;&gt;</span
                   >
-                </k3-button>
-              </k3-button-group>
+                </k3-chip>
+              </k3-chip-set>
             </div>
           </k3-card>
         </section>
@@ -20494,22 +20999,49 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
           >
             Layout
           </h3>
-          <k3-card variant="filled" class="settings-card">
-            <div class="settings-card-body settings-pair">
-              <div id="settings-container-row" class="settings-row settings-row--switch">
-                <span class="settings-label" data-i18n="playground.ctrl.container"
-                  >Container</span
-                >
-                <k3-switch id="settings-container" aria-label="Container"></k3-switch>
+          <div class="settings-card-cols settings-card-cols--2">
+            <k3-card
+              id="settings-container-row"
+              variant="filled"
+              class="settings-card"
+            >
+              <div class="settings-card-body">
+                <div class="settings-row settings-row--switch">
+                  <span class="settings-label" data-i18n="playground.ctrl.container"
+                    >Container</span
+                  >
+                  <k3-switch id="settings-container" aria-label="Container"></k3-switch>
+                </div>
               </div>
-              <div class="settings-row settings-row--switch">
-                <span class="settings-label" data-i18n="playground.ctrl.grid">Grid</span>
-                <k3-switch id="settings-grid" aria-label="Grid"></k3-switch>
+            </k3-card>
+            <k3-card variant="filled" class="settings-card">
+              <div class="settings-card-body">
+                <div class="settings-row settings-row--switch">
+                  <span class="settings-label" data-i18n="playground.ctrl.grid">Grid</span>
+                  <k3-switch id="settings-grid" aria-label="Grid"></k3-switch>
+                </div>
               </div>
-            </div>
-          </k3-card>
+            </k3-card>
+          </div>
         </section>
 
+        <k3-button
+          id="btn-settings-motion-reset"
+          class="settings-reset-btn"
+          variant="filled"
+          size="sm"
+          data-i18n="playground.ctrl.settings.motion.reset"
+          >Reset motion</k3-button
+        >
+        </div>
+
+        <div
+          class="settings-tab-panel"
+          data-settings-tab="sound"
+          id="settings-tab-sound"
+          role="tabpanel"
+          hidden
+        >
         <section class="settings-section" aria-labelledby="settings-sound-title">
           <h3
             id="settings-sound-title"
@@ -20518,27 +21050,42 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
           >
             Sound
           </h3>
-          <k3-card variant="filled" class="settings-card">
-            <div class="settings-card-body settings-pair">
-              <div class="settings-row settings-row--switch">
-                <span class="settings-label" data-i18n="playground.ctrl.audio">Audio</span>
-                <k3-switch
-                  id="settings-audio"
-                  aria-label="Audio"
-                  data-i18n-aria-label="playground.ctrl.audio"
-                ></k3-switch>
+          <div class="settings-card-cols settings-card-cols--2">
+            <k3-card variant="filled" class="settings-card">
+              <div class="settings-card-body">
+                <div class="settings-row settings-row--switch">
+                  <span class="settings-label" data-i18n="playground.ctrl.audio">Audio</span>
+                  <k3-switch
+                    id="settings-audio"
+                    aria-label="Audio"
+                    data-i18n-aria-label="playground.ctrl.audio"
+                  ></k3-switch>
+                </div>
               </div>
-              <div class="settings-row settings-row--switch">
-                <span class="settings-label" data-i18n="playground.ctrl.music">Music</span>
-                <k3-switch
-                  id="settings-music"
-                  aria-label="Music"
-                  data-i18n-aria-label="playground.ctrl.music"
-                ></k3-switch>
+            </k3-card>
+            <k3-card variant="filled" class="settings-card">
+              <div class="settings-card-body">
+                <div class="settings-row settings-row--switch">
+                  <span class="settings-label" data-i18n="playground.ctrl.music">Music</span>
+                  <k3-switch
+                    id="settings-music"
+                    aria-label="Music"
+                    data-i18n-aria-label="playground.ctrl.music"
+                  ></k3-switch>
+                </div>
               </div>
-            </div>
-          </k3-card>
+            </k3-card>
+          </div>
         </section>
+        <k3-button
+          id="btn-settings-sound-reset"
+          class="settings-reset-btn"
+          variant="filled"
+          size="sm"
+          data-i18n="playground.ctrl.settings.sound.reset"
+          >Reset sound</k3-button
+        >
+        </div>
           </div>
         </div>
         <aside
@@ -20583,18 +21130,40 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
                 ></span>
                 Expressive
               </k3-chip>
-              <k3-switch selected tabindex="-1" aria-hidden="true"></k3-switch>
             </div>
-            <k3-fab size="default" variant="primary" tabindex="-1" aria-hidden="true">
+            <k3-text-field
+              class="settings-hub__preview-field"
+              variant="outlined"
+              type="email"
+              tabindex="-1"
+              data-i18n-label="playground.ctrl.settings.previewEmail"
+              label="Email"
+            ></k3-text-field>
+            <div class="settings-hub__preview-row settings-hub__preview-row--fab">
               <span
-                slot="icon"
-                class="ms notranslate"
-                translate="no"
-                lang="zxx"
-                data-k3-icon="add"
+                class="settings-hub__preview-notif"
+                data-i18n="playground.ctrl.settings.previewNotifications"
+                >Notifications</span
+              >
+              <k3-switch selected tabindex="-1" aria-hidden="true"></k3-switch>
+              <k3-fab
+                class="settings-hub__preview-fab"
+                size="default"
+                variant="primary"
+                tabindex="-1"
                 aria-hidden="true"
-              ></span>
-            </k3-fab>
+                aria-label="Add"
+              >
+                <span
+                  slot="icon"
+                  class="ms notranslate"
+                  translate="no"
+                  lang="zxx"
+                  data-k3-icon="add"
+                  aria-hidden="true"
+                ></span>
+              </k3-fab>
+            </div>
           </div>
         </aside>
       </div>

@@ -1161,8 +1161,7 @@ k3-top-app-bar.shell-appbar[blur] {
  overflow-x: hidden;
  overflow-y: auto;
  overscroll-behavior: contain;
- padding: var(--k3-sys-spacing-space200, 1rem) var(--k3-sys-spacing-space300, 1.5rem)
-  var(--k3-sys-spacing-space400, 1.5rem);
+ padding: var(--k3-sys-spacing-space300, 1.5rem);
  --k3-scroll-track-inset: var(--k3-sys-shape-corner-large, 1rem);
 }
 .settings-hub__pane--preview {
@@ -1236,6 +1235,23 @@ k3-top-app-bar.shell-appbar[blur] {
  justify-content: space-between;
  gap: var(--k3-sys-spacing-space200, 1rem);
 }
+.settings-hub__preview-field {
+ width: 100%;
+ min-width: 0;
+}
+.settings-hub__preview-row--fab {
+ justify-content: flex-start;
+}
+.settings-hub__preview-notif {
+ flex: 1 1 auto;
+ min-width: 0;
+ font-size: var(--k3-sys-typescale-body-medium-size, 0.875rem);
+ color: var(--k3-sys-color-on-surface);
+}
+.settings-hub__preview-fab {
+ flex: 0 0 auto;
+ margin-inline-start: auto;
+}
 @media (min-width: 905px) {
  .settings-hub {
   flex-direction: row;
@@ -1261,9 +1277,114 @@ k3-top-app-bar.shell-appbar[blur] {
  box-sizing: border-box;
  min-width: 0;
  max-width: 100%;
- /* 24dp start · room for edge scrollbar on end */
- padding-inline: 1.5rem 0.75rem;
- padding-block-end: 0.25rem;
+ /* Pane already pads — avoid double inset that felt cramped / uneven */
+ padding: 0;
+}
+.settings-tabs {
+ display: block;
+ margin-block-end: calc(-1 * var(--k3-sys-spacing-space100, 0.5rem));
+}
+.settings-tab-panel {
+ display: flex;
+ flex-direction: column;
+ gap: var(--k3-sys-spacing-space400, 1.5rem);
+ min-width: 0;
+}
+.settings-tab-panel[hidden] {
+ display: none !important;
+}
+.settings-tab-panel > .settings-reset-btn,
+.settings-section > .settings-reset-btn {
+ align-self: center;
+ margin-inline: auto;
+}
+/* Error / destructive — red fill, white label via shadow parts */
+.settings-reset-btn::part(container) {
+ background: var(--k3-sys-color-error);
+ color: var(--k3-sys-color-on-error);
+}
+.settings-reset-btn::part(label),
+.settings-reset-btn::part(icon),
+.settings-reset-btn::part(trailing-icon) {
+ color: var(--k3-sys-color-on-error);
+}
+.settings-font-preview {
+ display: grid;
+ gap: var(--k3-sys-spacing-space100, 0.5rem);
+ padding: var(--k3-sys-spacing-space200, 0.75rem);
+ border-radius: var(--k3-sys-shape-corner-large, 1rem);
+ background: var(--k3-sys-color-surface-container-high);
+ color: var(--k3-sys-color-on-surface);
+}
+.settings-font-preview__display {
+ margin: 0;
+ font-family: var(--k3-ref-typeface-brand);
+ font-size: clamp(1.75rem, 4vw, 2.75rem);
+ line-height: 1.15;
+ letter-spacing: -0.02em;
+ font-variation-settings: inherit;
+}
+.settings-font-preview__pangram {
+ margin: 0;
+ font-family: var(--k3-ref-typeface-plain);
+ font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+ line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
+ color: var(--k3-sys-color-on-surface-variant);
+ font-variation-settings: inherit;
+}
+.settings-font-axes {
+ display: grid;
+ gap: var(--k3-sys-spacing-space300, 1rem);
+}
+.settings-font-axis {
+ display: grid;
+ gap: var(--k3-sys-spacing-space100, 0.5rem);
+ min-width: 0;
+}
+.settings-font-axis__head {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: baseline;
+ gap: var(--k3-sys-spacing-space100, 0.5rem);
+ font-size: var(--k3-sys-typescale-label-large-size, 0.875rem);
+ color: var(--k3-sys-color-on-surface);
+}
+.settings-font-axis__tag {
+ font-family: var(--k3-ref-typeface-code, ui-monospace, monospace);
+ font-size: var(--k3-sys-typescale-label-small-size, 0.6875rem);
+ color: var(--k3-sys-color-on-surface-variant);
+}
+.settings-font-axis__value {
+ margin-inline-start: auto;
+ font-variant-numeric: tabular-nums;
+ font-family: var(--k3-ref-typeface-code, ui-monospace, monospace);
+ color: var(--k3-sys-color-primary);
+}
+.settings-font-axis--switch {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: var(--k3-sys-spacing-space100, 0.5rem);
+}
+.settings-font-axis--switch .settings-font-axis__head {
+ flex: 1 1 auto;
+}
+.settings-icons-preview {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: flex-start;
+ gap: var(--k3-sys-spacing-space300, 1rem);
+ padding: var(--k3-sys-spacing-space200, 0.75rem);
+ border-radius: var(--k3-sys-shape-corner-large, 1rem);
+ background: var(--k3-sys-color-surface-container-high);
+ color: var(--k3-sys-color-on-surface);
+}
+.settings-icons-preview__glyph {
+ font-size: calc(var(--k3-sys-icon-optical-size, 24) * 1px);
+ width: 1em;
+ height: 1em;
 }
 .settings-section {
  display: flex;
@@ -1271,18 +1392,12 @@ k3-top-app-bar.shell-appbar[blur] {
  gap: var(--k3-sys-spacing-space200, 0.75rem);
  min-width: 0;
 }
-.settings-section--reset {
- gap: 0;
-}
-.settings-theme-reset-btn {
- display: block;
- width: 100%;
-}
 .settings-section-title {
  margin: 0;
  font-size: var(--k3-sys-typescale-title-small-size, 0.875rem);
  font-weight: var(--k3-sys-typescale-title-medium-emphasized-weight, 600);
  color: var(--k3-sys-color-primary);
+ line-height: var(--k3-sys-typescale-title-small-line-height, 1.25rem);
 }
 /* Filled cards under each section title */
 .settings-card {
@@ -1338,6 +1453,31 @@ k3-top-app-bar.shell-appbar[blur] {
 .settings-row--switch {
  min-height: 2.5rem; /* 40 — align with switch */
 }
+/* One choice per card — 2 or 3 equal columns */
+.settings-card-cols {
+ display: grid;
+ gap: var(--k3-layout-gutter, var(--k3-sys-spacing-space100, 0.5rem));
+ width: 100%;
+ min-width: 0;
+ align-items: stretch;
+}
+.settings-card-cols--2 {
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.settings-card-cols--3 {
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* Container toggle hidden &lt;905 — Grid card fills the row */
+.settings-card-cols--2:has(> [hidden]) {
+ grid-template-columns: minmax(0, 1fr);
+}
+.settings-card-cols .settings-card {
+ height: 100%;
+}
+.settings-card-cols .settings-row--switch {
+ min-width: 0;
+ flex-wrap: nowrap;
+}
 /* AMOLED — label + hint stacked at start, switch at end (never wraps under). */
 .settings-row--amoled {
  flex-wrap: nowrap;
@@ -1365,6 +1505,19 @@ k3-top-app-bar.shell-appbar[blur] {
  max-width: 100%;
  width: 100%;
  min-width: 0;
+}
+/* Scheme / contrast / motion — filter chips wrap like sujaysn choice chips */
+.settings-chip-set {
+ display: block;
+ width: 100%;
+}
+.settings-chip-set k3-chip {
+ flex: 0 0 auto;
+}
+.settings-chip-set k3-chip:not([selected])::part(container) {
+ background: transparent;
+ color: var(--k3-sys-color-on-surface-variant);
+ box-shadow: inset 0 0 0 1px var(--k3-sys-color-outline);
 }
 /* Connected bar — fill the card width */
 .settings-group--connected {
@@ -1415,45 +1568,310 @@ k3-top-app-bar.shell-appbar[blur] {
  max-width: 100%;
  box-sizing: border-box;
 }
-/* MD2 500 bases — tooltip wrap + k3-focus-ring (3→6→3) */
-.settings-seed-presets {
+.settings-seed-toolbar {
+ display: flex;
+ flex-direction: column;
+ gap: var(--k3-sys-spacing-space300, 1.5rem);
+ width: 100%;
+ min-width: 0;
+}
+.settings-seed-custom {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: flex-end;
+ gap: var(--k3-sys-spacing-space200, 1rem) var(--k3-sys-spacing-space300, 1.5rem);
+ width: 100%;
+}
+.settings-seed-custom__swatch-label {
  display: grid;
- grid-template-columns: repeat(7, minmax(0, 1fr));
+ gap: var(--k3-sys-spacing-space50, 0.25rem);
+}
+.settings-seed-custom__swatch {
+ width: 2.5rem;
+ height: 2.5rem;
+ padding: 0;
+ border: 0.125rem solid var(--k3-sys-color-outline-variant);
+ border-radius: var(--k3-sys-shape-corner-full, 999px);
+ background: transparent;
+ cursor: pointer;
+}
+.settings-seed-custom__hex-label {
+ display: grid;
+ gap: var(--k3-sys-spacing-space50, 0.25rem);
+ flex: 1 1 10rem;
+ min-width: 8rem;
+ max-width: 16rem;
+ font-size: var(--k3-sys-typescale-label-medium-size, 0.75rem);
+ color: var(--k3-sys-color-on-surface-variant);
+}
+.settings-seed-custom__hex {
+ box-sizing: border-box;
+ width: 100%;
+ min-height: 2.5rem;
+ padding: 0.5rem 0.75rem;
+ border: 1px solid var(--k3-sys-color-outline);
+ border-radius: var(--k3-sys-shape-corner-extra-small, 0.25rem);
+ background: var(--k3-sys-color-surface);
+ color: var(--k3-sys-color-on-surface);
+ font: inherit;
+ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.settings-seed-custom__hex.is-invalid {
+ border-color: var(--k3-sys-color-error);
+}
+.settings-seed-custom .settings-hint {
+ flex: 1 1 100%;
+ margin: 0;
+}
+.settings-seed-from-image {
+ display: flex;
+ flex-direction: column;
+ align-items: flex-start;
+ gap: var(--k3-sys-spacing-space100, 0.5rem);
+}
+/* Equal-width pills — same recipe as portfolio.dartegnian.com accent-switcher */
+.settings-seed-from-image__picker {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: stretch;
+ gap: var(--k3-sys-spacing-space200, 1rem);
+ width: 100%;
+}
+.settings-seed-from-image__picker > k3-button.settings-seed-from-image__upload {
+ flex: 1 1 0;
+ min-width: 7.5rem;
+ height: 4rem;
+ align-self: stretch;
+ --k3-btn-height: 4rem;
+}
+.settings-seed-from-image__samples {
+ display: flex;
+ flex: 3 1 0;
+ flex-wrap: nowrap;
+ align-items: stretch;
+ gap: var(--k3-sys-spacing-space200, 1rem);
+ min-width: 0;
+ /* Room for selected 3→6→3 focus ring (same as FAB Tab) */
+ padding: 0.25rem;
+ margin: -0.25rem;
+ overflow: visible;
+}
+.settings-seed-from-image__sample {
+ box-sizing: border-box;
+ display: block;
+ flex: 1 1 0;
+ width: auto;
+ min-width: 0;
+ height: 4rem;
+ margin: 0;
+ padding: 0;
+ /* Host overflow:visible — ring is box-shadow (outline ignores radius on wide pills) */
+ overflow: visible;
+ border: none;
+ border-radius: 9999px;
+ background: transparent;
+ cursor: pointer;
+ appearance: none;
+ -webkit-appearance: none;
+ outline: none;
+}
+.settings-seed-from-image__sample-media {
+ display: block;
+ box-sizing: border-box;
+ width: 100%;
+ height: 100%;
+ overflow: hidden;
+ border-radius: 9999px;
+ clip-path: inset(0 round 9999px);
+ background: var(--k3-sys-color-surface-container);
+}
+.settings-seed-from-image__sample img {
+ display: block;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ pointer-events: none;
+}
+/*
+ * Selected ring — box-shadow follows pill radius (CSS outline often squares on
+ * wide buttons). Same 3→6→3 pulse + secondary as FAB Tab focus.
+ */
+.settings-seed-from-image__sample.is-active,
+.settings-seed-from-image__sample.is-active:focus,
+.settings-seed-from-image__sample.is-active:focus-visible {
+ outline: none;
+ --settings-sample-ring: var(--k3-focus-ring-color, var(--k3-sys-color-secondary));
+ --settings-sample-gap: var(--k3-sys-color-surface-container-low, var(--k3-sys-color-surface));
+ box-shadow:
+  0 0 0 var(--k3-focus-ring-offset, 2px) var(--settings-sample-gap),
+  0 0 0 calc(var(--k3-focus-ring-offset, 2px) + var(--k3-focus-ring-width, 3px))
+   var(--settings-sample-ring);
+ animation: settings-sample-ring-pulse var(--k3-focus-ring-duration, var(--k3-sys-motion-duration-long2, 500ms))
+  ease-out;
+}
+@keyframes settings-sample-ring-pulse {
+ 0%,
+ 100% {
+  box-shadow:
+   0 0 0 var(--k3-focus-ring-offset, 2px) var(--settings-sample-gap),
+   0 0 0 calc(var(--k3-focus-ring-offset, 2px) + var(--k3-focus-ring-width, 3px))
+    var(--settings-sample-ring);
+ }
+ 50% {
+  box-shadow:
+   0 0 0 var(--k3-focus-ring-offset, 2px) var(--settings-sample-gap),
+   0 0 0 calc(var(--k3-focus-ring-offset, 2px) + var(--k3-focus-ring-active-width, 6px))
+    var(--settings-sample-ring);
+ }
+}
+@media (prefers-reduced-motion: reduce) {
+ .settings-seed-from-image__sample.is-active {
+  animation: none;
+ }
+}
+.settings-seed-from-image__status[hidden],
+.settings-seed-from-image__palette[hidden] {
+ display: none !important;
+}
+.settings-seed-from-image__palette {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: var(--k3-sys-spacing-space200, 1rem);
+ padding: calc(var(--k3-focus-ring-offset, 2px) + var(--k3-focus-ring-active-width, 6px));
+ margin: calc(-1 * (var(--k3-focus-ring-offset, 2px) + var(--k3-focus-ring-active-width, 6px)));
+ overflow: visible;
+}
+.settings-seed-from-image__source {
+ position: relative;
+ flex: 0 0 auto;
+ width: 4rem; /* 64dp — larger than extracted swatches */
+ height: 4rem;
+}
+.settings-seed-from-image__thumb {
+ display: block;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ border-radius: var(--k3-sys-shape-corner-small, 0.5rem);
+ border: 0.125rem solid var(--k3-sys-color-outline-variant);
+ background: var(--k3-sys-color-surface-container);
+}
+.settings-seed-from-image__clear {
+ position: absolute;
+ top: -0.4rem;
+ inset-inline-end: -0.4rem;
+ box-sizing: border-box;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ width: 1.5rem;
+ height: 1.5rem;
+ margin: 0;
+ padding: 0;
+ border: none;
+ border-radius: var(--k3-sys-shape-corner-full, 999px);
+ background: var(--k3-sys-color-error);
+ color: var(--k3-sys-color-on-error);
+ box-shadow: var(--k3-sys-elevation-level1);
+ cursor: pointer;
+ appearance: none;
+}
+.settings-seed-from-image__clear .ms,
+.settings-seed-from-image__clear [data-k3-icon] {
+ font-size: 1rem;
+ line-height: 1;
+ color: inherit;
+}
+.settings-seed-from-image__swatch {
+ box-sizing: border-box;
+ width: 3.25rem; /* 52dp — match presets / upload thumb */
+ height: 3.25rem;
+ margin: 0;
+ padding: 0;
+ border: 0.125rem solid var(--k3-sys-color-outline-variant);
+ border-radius: 9999px;
+ background: var(--preset, var(--k3-sys-color-primary));
+ cursor: pointer;
+ appearance: none;
+ -webkit-appearance: none;
+ outline: none;
+ overflow: visible;
+}
+/* Same select ring as image samples / MD2 presets */
+.settings-seed-from-image__swatch.is-active,
+.settings-seed-from-image__swatch.is-active:focus,
+.settings-seed-from-image__swatch.is-active:focus-visible {
+ border-color: transparent;
+ outline: none;
+ --settings-sample-ring: var(--k3-focus-ring-color, var(--k3-sys-color-secondary));
+ --settings-sample-gap: var(--k3-sys-color-surface-container-low, var(--k3-sys-color-surface));
+ box-shadow:
+  0 0 0 var(--k3-focus-ring-offset, 2px) var(--settings-sample-gap),
+  0 0 0 calc(var(--k3-focus-ring-offset, 2px) + var(--k3-focus-ring-width, 3px))
+   var(--settings-sample-ring);
+ animation: settings-sample-ring-pulse var(--k3-focus-ring-duration, var(--k3-sys-motion-duration-long2, 500ms))
+  ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+ .settings-seed-from-image__swatch.is-active {
+  animation: none;
+ }
+}
+/* MD2 500 chromatics — one row, as large as fits (ring padding included) */
+.settings-seed-presets {
+ --settings-seed-ring-pad: calc(
+  var(--k3-focus-ring-offset, 2px) + var(--k3-focus-ring-active-width, 6px)
+ );
+ display: flex;
+ flex-wrap: nowrap;
+ align-items: center;
  gap: var(--k3-sys-spacing-space100, 0.5rem);
  width: 100%;
  max-width: none;
+ /* Contour 3→6→3 stays inside — no x-scroll */
+ padding: var(--settings-seed-ring-pad);
+ overflow: visible;
 }
 .settings-seed-presets > k3-tooltip {
  display: flex;
+ flex: 1 1 0;
+ width: auto;
  min-width: 0;
- width: 100%;
+ justify-content: center;
+ overflow: visible;
 }
 .settings-seed-presets > k3-tooltip::part(anchor) {
  display: flex;
  width: 100%;
  min-width: 0;
+ justify-content: center;
+ overflow: visible;
 }
 .settings-seed-preset {
  box-sizing: border-box;
+ /* Grow with the row; 52dp target, shrinks if the dialog is narrow */
+ width: min(100%, 3.25rem);
  aspect-ratio: 1;
- width: 100%;
- max-width: none;
+ height: auto;
+ flex: 0 0 auto;
  margin: 0;
  padding: 0;
  border: 0.125rem solid var(--k3-sys-color-outline-variant);
- border-radius: var(--k3-sys-shape-corner-full, 999px);
+ border-radius: 9999px;
  background: var(--preset, var(--k3-sys-color-primary));
  cursor: pointer;
  appearance: none;
+ -webkit-appearance: none;
+ outline: none;
+ overflow: visible;
  transition:
  transform var(--k3-sys-motion-duration-short2, 100ms)
- var(--k3-sys-motion-easing-standard, ease),
- box-shadow var(--k3-sys-motion-duration-short2, 100ms)
  var(--k3-sys-motion-easing-standard, ease),
  border-color var(--k3-sys-motion-duration-short2, 100ms)
  var(--k3-sys-motion-easing-standard, ease);
 }
-.settings-seed-preset:hover {
+.settings-seed-preset:hover:not(.is-active) {
  box-shadow: var(--k3-sys-elevation-level1);
 }
 .settings-seed-preset:active {
@@ -1475,9 +1893,25 @@ k3-top-app-bar.shell-appbar[blur] {
 [data-color-variant][hidden] {
  display: none !important;
 }
-.settings-seed-preset.is-active {
- border-color: var(--k3-sys-color-on-surface);
- box-shadow: 0 0 0 0.125rem var(--k3-sys-color-primary);
+/* Same select ring as image samples (box-shadow pill + 3→6→3) */
+.settings-seed-preset.is-active,
+.settings-seed-preset.is-active:focus,
+.settings-seed-preset.is-active:focus-visible {
+ border-color: transparent;
+ outline: none;
+ --settings-sample-ring: var(--k3-focus-ring-color, var(--k3-sys-color-secondary));
+ --settings-sample-gap: var(--k3-sys-color-surface-container-low, var(--k3-sys-color-surface));
+ box-shadow:
+  0 0 0 var(--k3-focus-ring-offset, 2px) var(--settings-sample-gap),
+  0 0 0 calc(var(--k3-focus-ring-offset, 2px) + var(--k3-focus-ring-width, 3px))
+   var(--settings-sample-ring);
+ animation: settings-sample-ring-pulse var(--k3-focus-ring-duration, var(--k3-sys-motion-duration-long2, 500ms))
+  ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+ .settings-seed-preset.is-active {
+  animation: none;
+ }
 }
 /* Light-DOM focus ring — same 3→6→3 grow-shrink as focusRingStyles */
 .k3-focus-ring {
@@ -1852,6 +2286,72 @@ k3-avatar [slot='badge'].ms {
  color: var(--k3-sys-color-on-surface);
  background: transparent;
 }
+/*
+ * Stacked Flex wordmark above the glass card.
+ * Size = sujaysn --text-hero (beyond M3 display-large 3.5625rem).
+ * Specificity must beat `.comp-page h1` (clamp 2–2.75rem) — hence h1.home-hero-wordmark.
+ * Per-letter --hover proximity morph (wght / wdth) — ROND forced to 0.
+ */
+.comp-page h1.home-hero-wordmark,
+h1.home-hero-wordmark {
+ position: relative;
+ z-index: 2;
+ margin: 0;
+ display: grid;
+ justify-items: start;
+ gap: 0.02em;
+ /* Hero display — capped at 150px (sujaysn goes to 15rem; too large here) */
+ font-size: clamp(4.5rem, 13vw, 150px);
+ font-weight: 420;
+ line-height: 0.86;
+ letter-spacing: -0.035em;
+ color: var(--k3-sys-color-on-surface);
+ font-family: var(--k3-ref-typeface-brand);
+ text-wrap: balance;
+ /* sujaysn --hero-weight 420 · stretch ~82% — ROND stays 0 */
+ --home-hero-wght-base: 420;
+ --home-hero-wdth-base: 82;
+ --home-hero-opsz: 144;
+}
+.home-hero-wordmark__brand,
+.home-hero-wordmark__accent {
+ display: block;
+ max-width: 100%;
+ font-size: inherit;
+ line-height: inherit;
+ letter-spacing: inherit;
+ font-family: inherit;
+ font-optical-sizing: none;
+}
+.home-hero-wordmark__accent {
+ color: var(--k3-sys-color-primary);
+}
+/* Letter units — hover adds weight + width; never Soft/ROND */
+.home-hero-letter {
+ display: inline-block;
+ font-optical-sizing: none;
+ font-variation-settings:
+  'wght' clamp(
+   1,
+   calc(var(--home-hero-wght-base, 420) + var(--hover, 0) * 420),
+   1000
+  ),
+  'wdth' clamp(
+   25,
+   calc(var(--home-hero-wdth-base, 82) + var(--hover, 0) * 34),
+   151
+  ),
+  'opsz' var(--home-hero-opsz, 144),
+  'slnt' 0,
+  'GRAD' 0,
+  'ROND' 0;
+ transition:
+  font-variation-settings var(--k3-sys-motion-duration-spatial-default)
+   var(--k3-sys-motion-easing-spatial);
+}
+html[data-k3-reduce-motion] .home-hero-letter {
+ transition: none;
+}
 /* Glass shell spans all 12 cols; inner k3-layout-grid = copy 6 + morph 6 */
 .home-hero-banner__card {
  position: relative;
@@ -1860,9 +2360,13 @@ k3-avatar [slot='badge'].ms {
  width: 100%;
  box-sizing: border-box;
  align-items: center;
- row-gap: var(--k3-sys-spacing-space400, 1.5rem);
- padding: var(--k3-sys-spacing-space400, 1.5rem);
+ /* Compact now that the wordmark lives outside the card */
+ row-gap: var(--k3-sys-spacing-space200, 0.75rem);
+ padding: var(--k3-sys-spacing-space300, 1rem);
  border-radius: var(--k3-sys-shape-corner-extra-large, 1.75rem);
+ /* cq for morph scale vs card / visual column */
+ container-type: inline-size;
+ container-name: home-hero-card;
  /* Frosted secondary — enough see-through for orbits under blur(8) */
  background: color-mix(
  in srgb,
@@ -1884,8 +2388,10 @@ k3-avatar [slot='badge'].ms {
  display: flex;
  flex-direction: column;
  align-items: flex-start;
+ justify-content: center;
  box-sizing: border-box;
  color: inherit;
+ gap: var(--k3-sys-spacing-space200, 0.75rem);
 }
 
 /* —— Home · solar orbits (behind title · Bulma-inspired) —— */
@@ -2076,7 +2582,7 @@ html[data-k3-reduce-motion].home-hero-orbit-dot {
  display: flex;
  flex-wrap: wrap;
  gap: var(--k3-sys-spacing-space100, 0.5rem);
- margin-bottom: var(--k3-sys-spacing-space300, 1rem);
+ margin: 0;
 }
 .home-hero-banner__chips k3-chip {
  --k3-chip-container-shape: 999px;
@@ -2162,9 +2668,10 @@ html[data-k3-reduce-motion].home-hero-orbit-dot {
  animation: none !important;
  }
 }
+.home-hero-banner .hero-lead,
 .home-hero-banner.hero-lead {
  max-width: 42ch;
- margin: var(--k3-sys-spacing-space300, 1rem) 0 0;
+ margin: 0;
  color: color-mix(
  in srgb,
  var(--k3-sys-color-on-secondary-container) 82%,
@@ -2177,7 +2684,7 @@ html[data-k3-reduce-motion].home-hero-orbit-dot {
  display: flex;
  flex-wrap: wrap;
  gap: var(--k3-sys-spacing-space200, 0.75rem);
- margin-top: var(--k3-sys-spacing-space400, 1.5rem);
+ margin: 0;
 }
 .home-hero-banner__gh {
  display: inline-flex;
@@ -2189,7 +2696,7 @@ html[data-k3-reduce-motion].home-hero-orbit-dot {
  flex-wrap: wrap;
  align-items: center;
  gap: 0.55rem;
- margin: var(--k3-sys-spacing-space300, 1rem) 0 0;
+ margin: 0;
  font-size: 0.92rem;
  font-weight: 550;
  color: color-mix(
@@ -2214,29 +2721,41 @@ html[data-k3-reduce-motion].home-hero-orbit-dot {
  min-width: 0;
  width: 100%;
  display: grid;
- place-items: center;
- min-height: clamp(12rem, 28vw, 18rem);
+ place-items: center end;
+ /* Stretch to copy row height — morph uses that as its size budget */
+ min-height: 0;
+ height: 100%;
  z-index: 2;
- align-self: center;
+ align-self: stretch;
+ container-type: size;
+ container-name: home-hero-visual;
 }
+/* Material shape cluster — square sized to the visual/copy row (not a fixed 34rem) */
 .home-hero-morph {
  position: relative;
  aspect-ratio: 1 / 1;
- /* Half of previous clamp(22rem, 54vw, 40rem) */
- width: clamp(11rem, 27vw, 20rem);
- justify-self: center;
+ /* Prefer matching copy column height; cap so it never overflows the half-card */
+ height: min(100%, 100cqb);
+ width: auto;
+ max-width: 100%;
+ max-height: 100%;
+ justify-self: end;
  z-index: 1;
+ opacity: 0.72;
+ pointer-events: none;
 }
-/* Spin on a DIV wrapper — CSS transform on the SVG freezes SMIL `d` morph paint. */
+/* Spin on a DIV wrapper — CSS transform on the SVG freezes path `d` morph paint. */
 .home-hero-morph__shape {
  position: absolute;
- inset: 0;
- width: 100%;
- height: 100%;
+ left: var(--home-hero-morph-left, 0%);
+ top: var(--home-hero-morph-top, 0%);
+ width: var(--home-hero-morph-size, 40%);
+ aspect-ratio: 1 / 1;
+ height: auto;
  color: inherit;
  transform-origin: 50% 50%;
- --home-hero-morph-oy: 0%;
- animation: home-hero-morph-turn var(--home-hero-morph-turn, 120s) linear infinite;
+ animation: home-hero-morph-turn var(--home-hero-morph-turn, 120s)
+  var(--home-hero-morph-direction, normal) linear infinite;
  will-change: transform;
 }
 .home-hero-morph__svg {
@@ -2244,78 +2763,57 @@ html[data-k3-reduce-motion].home-hero-orbit-dot {
  width: 100%;
  height: 100%;
  fill: currentColor;
- transform-origin: 50% 50%;
- /* Scale on SVG so it does not fight the rotate animation on the shape wrapper */
- transform: scale(var(--home-hero-morph-scale, 1));
 }
-/* Depth: back → mid → front, more spread so all three silhouettes read */
-.home-hero-morph__shape--back {
- color: var(--k3-sys-color-tertiary);
- opacity: 0.92;
- --home-hero-morph-turn: 150s;
- --home-hero-morph-scale: 1;
- --home-hero-morph-oy: 12%;
+.home-hero-morph__shape--primary-container {
+ color: var(--k3-sys-color-primary-container);
 }
-.home-hero-morph__shape--mid {
- color: var(--k3-sys-color-primary);
- --home-hero-morph-turn: 110s;
- --home-hero-morph-scale: 0.7;
- --home-hero-morph-oy: 0%;
+.home-hero-morph__shape--tertiary-container {
+ color: var(--k3-sys-color-tertiary-container);
 }
-.home-hero-morph__shape--front {
+.home-hero-morph__shape--secondary-container {
  color: var(--k3-sys-color-secondary-container);
- --home-hero-morph-turn: 90s;
- --home-hero-morph-scale: 0.46;
- --home-hero-morph-oy: -12%;
+}
+.home-hero-morph__shape--primary {
+ color: var(--k3-sys-color-primary);
 }
 .home-hero-morph__still {
  display: none;
 }
-.home-hero-morph__mark {
- position: absolute;
- inset: 0;
- display: grid;
- place-items: center;
- color: var(--k3-sys-color-on-secondary-container);
- pointer-events: none;
- z-index: 2;
-}
-.home-hero-morph__k {
- font-family: var(--k3-sys-typescale-display-large-font, inherit);
- /* Half of previous clamp(4rem, 14vw, 6.5rem) */
- font-size: clamp(2rem, 7vw, 3.25rem);
- font-weight: 800;
- letter-spacing: -0.04em;
- line-height: 1;
- user-select: none;
- color: var(--k3-sys-color-on-secondary-container);
-}
 @keyframes home-hero-morph-turn {
  from {
- transform: translateY(var(--home-hero-morph-oy, 0%)) rotate(0deg);
+ transform: rotate(0deg);
  }
  to {
- transform: translateY(var(--home-hero-morph-oy, 0%)) rotate(360deg);
+ transform: rotate(360deg);
  }
 }
 @media (width >= 905px) {
 .home-hero-banner {
  align-content: center;
- padding-block: 4rem;
- min-height: min(72svh, 44rem);
+ padding-block: var(--k3-sys-spacing-space500, 2rem)
+  var(--k3-sys-spacing-space400, 1.5rem);
+ /* Wordmark + compact card — no need for tall empty hero */
+ min-height: 0;
  }
 .home-hero-banner.hero-title {
  font-size: clamp(3.75rem, 6.5vw, 5.75rem);
  }
 .home-hero-banner__card {
+ align-items: stretch;
  align-content: center;
  }
 .home-hero-banner__copy,
 .home-hero-banner__visual {
- align-self: center;
+ align-self: stretch;
  }
 .home-hero-banner__visual {
- min-height: 18rem;
+ min-height: 0;
+ }
+.home-hero-morph {
+ /* Slight inset so cluster breathes inside the card edge */
+ height: min(100%, 92cqb);
+ width: auto;
+ max-width: min(100%, 92cqi);
  }
 }
 /* <905: 8/4 tracks — copy + visual stack full width (span-6 alone is wrong @8) */
@@ -2335,15 +2833,24 @@ html[data-k3-reduce-motion].home-hero-orbit-dot {
 .home-hero-banner__meta {
  justify-content: center;
  }
+.home-hero-banner .hero-lead,
 .home-hero-banner.hero-lead {
  margin-inline: auto;
  }
 .home-hero-banner__visual {
  min-height: 0;
- padding-block: 1rem;
+ height: auto;
+ padding-block: var(--k3-sys-spacing-space100, 0.5rem) 0;
+ place-items: center;
+ /* inline-size only — no stretched row height when stacked */
+ container-type: inline-size;
  }
 .home-hero-morph {
- width: min(11rem, 42vw);
+ height: auto;
+ width: min(100%, clamp(8rem, 36cqi, 11rem));
+ max-width: 100%;
+ justify-self: center;
+ opacity: 0.6;
  }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2357,13 +2864,13 @@ html[data-k3-reduce-motion].home-hero-orbit-dot {
  display: block;
  }
 }
-html[data-k3-reduce-motion].home-hero-morph__shape {
+html[data-k3-reduce-motion] .home-hero-morph__shape {
  animation: none;
 }
-html[data-k3-reduce-motion].home-hero-morph__animated {
+html[data-k3-reduce-motion] .home-hero-morph__animated {
  display: none;
 }
-html[data-k3-reduce-motion].home-hero-morph__still {
+html[data-k3-reduce-motion] .home-hero-morph__still {
  display: block;
 }
 

@@ -13,8 +13,11 @@ export function deriveDialogFooterChrome(opts: {
   closeAction: boolean;
   hasHeaderActions: boolean;
   hasActionsSlot: boolean;
+  /** Hub basic keeps header-actions next to the header close (not in footer). */
+  hubHeaderChrome?: boolean;
 }): DialogFooterChrome {
-  const headerInFooter = !opts.fullscreen && opts.hasHeaderActions;
+  const headerInFooter =
+    !opts.fullscreen && opts.hasHeaderActions && !opts.hubHeaderChrome;
   const showDefaultClose =
     opts.closeAction && !opts.fullscreen && !opts.hasActionsSlot && !headerInFooter;
   return {

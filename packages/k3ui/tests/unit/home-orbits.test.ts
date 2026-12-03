@@ -23,15 +23,38 @@ describe('home hero orbits', () => {
     expect(app).toMatch(/mountHomeOrbits/);
   });
 
-  it('halves morph stack size and spreads layer scales', () => {
+  it('pauses solar spin when animations preference turns off', () => {
+    const app = fs.readFileSync(path.resolve(__dirname, '../../playground/app.ts'), 'utf8');
+    const mount = fs.readFileSync(
+      path.resolve(__dirname, '../../playground/home-orbits/mount.ts'),
+      'utf8',
+    );
+    expect(mount).toMatch(/export function syncHomeOrbitsMotion/);
+    expect(mount).toMatch(/prefersReducedMotion/);
+    expect(app).toMatch(/syncHomeOrbitsMotion/);
+    expect(app).toMatch(
+      /applyAnimationsPreference[\s\S]*?syncHomeOrbitsMotion/,
+    );
+  });
+
+  it('uses a Sujay-style positioned Material shape cluster', () => {
     const css = fs.readFileSync(
       path.resolve(__dirname, '../../playground/playground.css'),
       'utf8',
     );
-    expect(css).toMatch(/\.home-hero-morph\s*\{[^}]*clamp\(11rem,\s*27vw,\s*20rem\)/s);
-    expect(css).toMatch(/\.home-hero-morph__k\s*\{[^}]*clamp\(2rem,\s*7vw,\s*3\.25rem\)/s);
-    expect(css).toMatch(/--home-hero-morph-scale:\s*0\.46/);
-    expect(css).toMatch(/--home-hero-morph-oy:\s*12%/);
+    const mount = fs.readFileSync(
+      path.resolve(__dirname, '../../playground/hero-morph/mount.ts'),
+      'utf8',
+    );
+    /* Cluster scales with the visual/copy row (cqb), not a fixed 34rem box */
+    expect(css).toMatch(/\.home-hero-morph\s*\{[^}]*aspect-ratio:\s*1\s*\/\s*1/s);
+    expect(css).toMatch(/100cqb|92cqb/);
+    expect(css).toMatch(/--home-hero-morph-left/);
+    expect(css).toMatch(/home-hero-morph__shape--primary-container/);
+    expect(mount).toMatch(/Cookie9Sided/);
+    expect(mount).toMatch(/Clover4Leaf/);
+    expect(mount).toMatch(/HERO_SHAPE_LAYERS/);
+    expect(mount).not.toMatch(/centreMark|home-hero-morph__k/);
   });
 
   it('uses 4 evenly spaced rings (720 · 960 · 1200 · 1440) and CSS centering', () => {

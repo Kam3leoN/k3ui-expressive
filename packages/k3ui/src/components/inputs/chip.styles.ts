@@ -165,12 +165,60 @@ export const chipStyles = css`
 
   .icon .check {
     font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20 !important;
-    transition: transform var(--k3-sys-motion-duration-spatial-fast)
-      var(--k3-sys-motion-easing-expressive-spatial);
   }
 
-  :host([selected]) .icon .check {
-    transform: scale(1);
+  /*
+   * Filter check animation (sujaysn / M3 choice chip):
+   * slot always mounted — inline-size 8→26 + icon opacity/scale spring.
+   * Easing follows --k3-sys-motion-easing-spatial-fast (expressive bounce by default).
+   */
+  :host([variant='filter']:not([has-avatar]):not([drag-handle])) .chip {
+    gap: 0;
+  }
+
+  :host([variant='filter']:not([has-avatar]):not([drag-handle])) .icon.leading.check-slot {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: auto;
+    inline-size: 0.5rem; /* 8 — collapsed */
+    height: 1.125rem;
+    overflow: hidden;
+    transition: inline-size var(--k3-sys-motion-duration-spatial-fast)
+      var(--k3-sys-motion-easing-spatial-fast);
+  }
+
+  :host([variant='filter'][selected]:not([has-avatar]):not([drag-handle]))
+    .icon.leading.check-slot {
+    inline-size: 1.625rem; /* 26 = 18 icon + 8 gap */
+  }
+
+  :host([variant='filter']) .icon.leading.check-slot .check {
+    flex: 0 0 auto;
+    opacity: 0;
+    scale: 0.4;
+    transition:
+      opacity var(--k3-sys-motion-duration-effects-fast) var(--k3-sys-motion-easing-effects-fast),
+      scale var(--k3-sys-motion-duration-spatial-fast) var(--k3-sys-motion-easing-spatial-fast);
+  }
+
+  :host([variant='filter'][selected]) .icon.leading.check-slot .check {
+    opacity: 1;
+    scale: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :host([variant='filter']) .icon.leading.check-slot,
+    :host([variant='filter']) .icon.leading.check-slot .check {
+      transition: none;
+    }
+  }
+
+  :host-context([data-k3-reduce-motion]) .icon.leading.check-slot,
+  :host-context([data-k3-reduce-motion]) .icon.leading.check-slot .check {
+    transition: none;
   }
 
   .avatar {

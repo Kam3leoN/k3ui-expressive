@@ -2,6 +2,8 @@
  * Specs for `k3-confetti` — defaults aligned with canvas-confetti / K3ui v1.
  */
 
+import { MATERIAL_CONFETTI_COLORS } from './confetti.colors.js';
+
 export const ConfettiSpecs = {
   behaviors: {
     particleCount: 50,
@@ -20,15 +22,8 @@ export const ConfettiSpecs = {
     originX: 0.5,
     originY: 0.5,
   },
-  colors: [
-    '#26ccff',
-    '#a25afd',
-    '#ff5e7e',
-    '#88ff5a',
-    '#fcff42',
-    '#ffa62d',
-    '#ff36ff',
-  ] as const,
+  /** Material Design accents only (`--k3-ref-palette-*-500`). */
+  colors: MATERIAL_CONFETTI_COLORS,
   shapes: {
     available: ['square', 'circle', 'star'] as const,
     default: ['square', 'circle'] as const,
@@ -51,21 +46,12 @@ export const ConfettiSpecs = {
   /** Defaults for `rain()` — particle drizzle from the top. */
   rain: {
     count: 250,
-    gravity: 0.9,
-    duration: 3,
-    colors: [
-      '#e67e22',
-      '#2ecc71',
-      '#3498db',
-      '#84AAC2',
-      '#E6D68D',
-      '#F67933',
-      '#42A858',
-      '#4F50A2',
-      '#A86BB7',
-      '#e74c3c',
-      '#1abc9c',
-    ] as const,
+    gravity: 1.15,
+    /** Total effect length (s); launch window = 60 %; particles live `ticks`. */
+    duration: 9,
+    /** Fall lifetime per particle (engine ticks). */
+    ticks: 1800,
+    colors: MATERIAL_CONFETTI_COLORS,
   },
 };
 

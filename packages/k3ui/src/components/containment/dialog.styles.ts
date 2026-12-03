@@ -80,17 +80,32 @@ export const dialogStyles: CSSResultGroup = [
         max-height: min(var(--k3-dialog-hub-max-height, 88vh), calc(100vh - 3rem));
         min-width: min(35rem, calc(100vw - 3rem));
       }
-      /* Hub keeps a header close affordance (like fullscreen chrome). */
-      .panel.basic.size-hub .close {
-        display: grid;
-        order: 1;
-        margin-inline-start: auto;
-      }
+      /* Hub — title + trailing actions (reset) + close, vertically centered. */
       .panel.basic.size-hub .header {
-        padding-block: 1rem 0;
+        min-height: 3.5rem; /* 56 */
+        padding-block: 0.75rem; /* 12 */
+        padding-inline: 1.5rem; /* 24 */
+        align-items: center;
       }
       .panel.basic.size-hub .header-main {
         flex: 1 1 auto;
+        min-width: 0;
+      }
+      .panel.basic.size-hub .header-actions.has {
+        display: inline-flex;
+        order: 1;
+        margin-inline-start: auto;
+        gap: 0.25rem; /* 4 */
+      }
+      .panel.basic.size-hub .close {
+        display: grid;
+        order: 2;
+        margin-inline-start: 0;
+      }
+      .panel.basic.size-hub .footer {
+        min-height: 4rem; /* 64 — room for Save */
+        padding: 1rem 1.5rem 1.5rem; /* 16 / 24 / 24 */
+        align-items: center;
       }
       /* Hub body — children own scroll (split panes); no nested page scroll. */
       .panel.basic.size-hub .body.k3-scroll {
@@ -103,13 +118,6 @@ export const dialogStyles: CSSResultGroup = [
         flex-direction: column;
         padding: 0;
       }
-      /* FLIP morph from origin — CSS enter keyframes must not fight WAAPI. */
-      .panel.basic.morphing,
-      .panel.basic.morphing.open {
-        animation: none !important;
-        transition: none !important;
-      }
-
       /*
        * Full-screen — Y-axis enter/exit + fade · spatial overshoot (milder
        * than menu fast — large surface).

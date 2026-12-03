@@ -13,6 +13,7 @@ const HOME_SHAPE_ALLOW = new Set<string>([
   'Slanted',
   'Arch',
   'Pill',
+  'Bun',
   'Diamond',
   'Pentagon',
   'Gem',

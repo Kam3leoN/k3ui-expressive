@@ -1,7 +1,7 @@
 import { html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
-import { K3Element, stateLayerStyles } from '../../core/index.js';
+import { emitLifecycle, K3Element, stateLayerStyles } from '../../core/index.js';
 import { i18n } from '../../i18n/index.js';
 import { hostReset } from '../_shared.js';
 import { PauseableTimeout } from './snackbar-timer.js';
@@ -141,10 +141,12 @@ export class K3Toast extends K3Element {
           timer: new PauseableTimeout(() => this.beginLeave(record.id)),
         };
         next.push(live);
+        emitLifecycle(this, 'open-start', { source: 'api', id: record.id });
         requestAnimationFrame(() => {
           live.entering = false;
           this.live = [...this.live];
           this.armTimer(live);
+          emitLifecycle(this, 'open-end', { source: 'api', id: record.id });
         });
       }
     }
@@ -213,6 +215,7 @@ export class K3Toast extends K3Element {
     live.timer.clear();
     live.leaving = true;
     live.swipeDir = swipe;
+    emitLifecycle(this, 'close-start', { source: 'api', id });
     /* Reindex peers now — they transition down while this one exits */
     this.live = [...this.live];
     queueMicrotask(() => this.syncStackGeometry());
@@ -220,6 +223,7 @@ export class K3Toast extends K3Element {
     const ms = 480;
     window.setTimeout(() => {
       toastManager.dismiss(id);
+      emitLifecycle(this, 'close-end', { source: 'api', id });
     }, ms);
   }
 

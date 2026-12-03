@@ -1229,7 +1229,7 @@ marquee.addContent("<b>New</b> item", { html: true });
 // Imperative (no element required):
 ConfettiPresets.fireBasic();
 ConfettiPresets.fireFireworks();
-rain({ count: 250, gravity: 0.9, duration: 3 });`,
+rain({ count: 250, gravity: 1.15, duration: 9 });`,
   },
   firework: {
     components: ['k3-firework', 'k3-button'],

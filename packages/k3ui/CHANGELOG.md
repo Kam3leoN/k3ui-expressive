@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.2.9] — 2026-12-03
+
+### Added
+
+- Playground settings hub: Color · Type · Icons · Motion · Sound tabs with per-tab reset (enabled only when dirty)
+- Google Sans Flex axes (wght / wdth / opsz / slnt / GRAD / ROND) + Material Symbols icon axes
+- Theme seed from image + HEX / MD2 presets wiring
+- Home Flex wordmark with proximity letter hover (no ROND Soft)
+
+### Changed
+
+- Home glass card compacted after wordmark moved outside; morph cluster scales with copy height
+- Solar orbits pause when Animations is off (`syncHomeOrbitsMotion`)
+- Hero title size capped at 150px (`clamp(4.5rem, 13vw, 150px)`)
+
 ## [1.2.8] — 2026-12-02
 
 ### Added

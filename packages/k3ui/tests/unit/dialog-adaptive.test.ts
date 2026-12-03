@@ -113,7 +113,7 @@ describe('k3-dialog adaptive fullscreen', () => {
     await el.hide();
   });
 
-  it('accepts an origin element on show() for morph', async () => {
+  it('show() still accepts an optional origin arg (ignored — expressive enter only)', async () => {
     window.K3UI_MANUAL = true;
     await init({ components: ['k3-dialog', 'k3-button'], theme: { mode: 'light' } });
     const origin = document.createElement('button');
@@ -121,10 +121,14 @@ describe('k3-dialog adaptive fullscreen', () => {
     document.body.appendChild(origin);
     el = document.createElement('k3-dialog') as DialogEl;
     el.size = 'standard';
-    el.innerHTML = `<span slot="headline">Morph</span>`;
+    el.innerHTML = `<span slot="headline">Open</span>`;
     document.body.appendChild(el);
     await el.updateComplete;
     await expect(el.show(origin)).resolves.toBe(true);
+    await el.updateComplete;
+    const panel = el.shadowRoot?.querySelector('.panel') as HTMLElement;
+    expect(panel?.classList.contains('open')).toBe(true);
+    expect(panel?.classList.contains('morphing')).toBe(false);
     await el.hide();
     origin.remove();
   });

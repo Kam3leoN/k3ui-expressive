@@ -22,7 +22,11 @@ import {
 } from './confetti/confetti.specs.js';
 import { confettiStyles } from './confetti/confetti.styles.js';
 
-export type { ConfettiFireOptions, ConfettiPresetId, ConfettiRainOptions };
+export type {
+  ConfettiFireOptions,
+  ConfettiPresetId,
+  ConfettiRainOptions,
+};
 export {
   ConfettiCannon,
   ConfettiPresets,
@@ -132,7 +136,7 @@ export class K3Confetti extends K3Element {
 
   /**
    * Confetti rain from the top of the viewport.
-   * @example el.rain({ count: 250, gravity: 0.9, duration: 3 })
+   * @example el.rain({ count: 250, gravity: 1.15, duration: 9 })
    */
   rain(options: ConfettiRainOptions = {}): void {
     this.emit('k3-confetti-start', { preset: 'rain', options });
