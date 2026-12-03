@@ -50,6 +50,18 @@ Prefer:
 
 Prefer `--k3-sys-color-*`, `--k3-sys-spacing-space*`, elevation / shape / type tokens — same discipline as the Material Design 3 UI skill color/spacing references.
 
+## Dialog sizes — hub is allowed
+
+`k3-dialog` supports `size="standard" | "large" | "hub"`:
+
+| Size | Width | Notes |
+| --- | --- | --- |
+| `standard` | 280–560dp | M3 basic spec |
+| `large` | ~840dp | Multi-field tasks |
+| `hub` | ~92vw × 88vh | Personalize / settings with preview — **outside** basic 560dp by design |
+
+With `adaptive` (default), `size="hub"` becomes **fullscreen below 905dp** (phone + tablet). Prefer hub for dense settings with a live preview pane; do not “correct” it back to 560dp. Optional morph: `dialog.show(originEl)` FLIP-expands from a control (e.g. settings gear).
+
 ## Home about CTAs — keep Expressive hover motion
 
 On `#page-home` / `.home-about`, the GitHub profile + Support pills **must** keep:

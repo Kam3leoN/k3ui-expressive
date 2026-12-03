@@ -14,9 +14,11 @@ import {
   haptic,
   attachOutsideDismiss,
   attachOverlayInvokerCommands,
+  allowsExpressiveMotion,
   type OutsideDismissController,
 } from '../../core/index.js';
 import { overlayStack } from '../../core/overlay-stack.js';
+import { canWebAnimate, spatialFastTiming } from '../../motion/morph.js';
 import { hostReset } from '../_shared.js';
 import { i18n } from '../../i18n/index.js';
 import { dialogStyles } from './dialog.styles.js';
@@ -31,7 +33,7 @@ import {
 
 /**
  * Dialog variant — M3 anatomy.
- * - 'basic' — centered modal (280–560dp, 28dp corners)
+ * - 'basic' — centered modal (size controls width)
  * - 'fullscreen' — edge-to-edge task surface; **compact only** when 'adaptive'
  *   (default). At ≥600dp the layout swaps to basic (M3 Adaptive design).
  *
@@ -40,8 +42,19 @@ import {
  */
 export type DialogVariant = 'basic' | 'fullscreen';
 
+/**
+ * Basic dialog width tier (ignored when resolved layout is fullscreen).
+ * - 'standard' — M3 basic 280–560dp
+ * - 'large' — up to ~840dp (multi-field / medium tasks)
+ * - 'hub' — viewport-filling inset (~92vw × 88vh, 28dp corners); like a
+ *   Personalize hub. With 'adaptive' (default), &lt;905dp → fullscreen.
+ */
+export type DialogSize = 'standard' | 'large' | 'hub';
+
 /** Compact window — M3 width &lt; 600dp (fullscreen dialogs stay here). */
 const COMPACT_MQ = '(max-width: 599.98px)';
+/** Hub / medium window — &lt;905dp → hub becomes fullscreen (phone + tablet). */
+const HUB_COMPACT_MQ = '(max-width: 904.98px)';
 
 /**
  * Material 3 Dialog — basic + fullscreen (adaptive).
@@ -71,9 +84,16 @@ export class K3Dialog extends K3Element {
 
   /** basic (default) · fullscreen */
   @property({ reflect: true }) variant: DialogVariant = 'basic';
+  /**
+   * Width tier for the centered (non-fullscreen) panel.
+   * 'hub' unlocks viewport-scale dialogs (Personalize-style); override further
+   * with '--k3-dialog-hub-max-width' / '--k3-dialog-hub-max-height'.
+   */
+  @property({ reflect: true }) size: DialogSize = 'standard';
   @property({ type: Boolean, reflect: true }) open = false;
   /**
-   * When 'variant="fullscreen"', swap to basic at ≥600dp (M3 Adaptive).
+   * When 'variant="fullscreen"' or 'size="hub"', swap to the large centered
+   * surface past the adaptive breakpoint (600dp / 905dp for hub).
    * Set 'adaptive="false"' to force edge-to-edge on all breakpoints
    * (still elevates to body so the rail is covered — do not offset under it).
    */
@@ -87,11 +107,15 @@ export class K3Dialog extends K3Element {
   @state() private visible = false;
   /** True while window width is compact (&lt;600dp). */
   @state() private compact = true;
+  /** True while window width is &lt;905dp (hub → fullscreen). */
+  @state() private hubCompact = true;
   @state() private headerElevated = false;
   @state() private footerElevated = false;
   @state() private hasIcon = false;
   @state() private hasHeaderActions = false;
   @state() private hasFooterActions = false;
+  /** True while FLIP morph from an origin control is active. */
+  @state() private morphing = false;
 
   @query('.panel') private panelEl!: HTMLElement;
   @query('.body') private bodyEl!: HTMLElement;
@@ -100,6 +124,7 @@ export class K3Dialog extends K3Element {
   /** Modal behaviours (focus trap, Escape, scroll lock) are live. */
   private modalActive = false;
   private compactMq: MediaQueryList | null = null;
+  private hubCompactMq: MediaQueryList | null = null;
   private readonly portal = new LayerPortal();
   /** In-flight enter — shared by show() and 'open' attribute. */
   private enterPromise: Promise<void> | null = null;
@@ -107,16 +132,23 @@ export class K3Dialog extends K3Element {
   private _outsideDismiss: OutsideDismissController | null = null;
   /** Invoker Commands (--show / --hide / --toggle) disposer. */
   private _invokerDispose: (() => void) | null = null;
+  /** Optional origin for open morph (gear / FAB / etc.). */
+  private morphOriginEl: HTMLElement | null = null;
+  private morphFromRect: DOMRect | null = null;
 
   /** Effective fullscreen after adaptive swap. */
   private isFullscreen(): boolean {
-    if (this.variant !== 'fullscreen') return false;
-    if (!this.adaptive) return true;
-    return this.compact;
+    if (this.variant === 'fullscreen') {
+      if (!this.adaptive) return true;
+      return this.compact;
+    }
+    if (this.size === 'hub' && this.adaptive) return this.hubCompact;
+    return false;
   }
 
   private onCompactChange = (): void => {
     this.compact = this.compactMq?.matches ?? true;
+    this.hubCompact = this.hubCompactMq?.matches ?? true;
     this.syncSlots();
   };
 
@@ -132,6 +164,7 @@ export class K3Dialog extends K3Element {
    * Paint closed state first, then flip '.open' — required after portal /
    * first open so fade / Y-slide actually runs (no sudden pop-in).
    * Basic = scaleY + spatial-fast overshoot (menus); fullscreen = translateY + fade.
+   * With an origin rect → FLIP morph from that control into the panel.
    */
   private playEnter(): Promise<void> {
     if (this.visible) return Promise.resolve();
@@ -139,15 +172,71 @@ export class K3Dialog extends K3Element {
     this.enterPromise = (async () => {
       this.elevateLayer();
       this.visible = false;
+      this.morphing = false;
       await this.updateComplete;
       void this.panelEl?.offsetWidth; /* commit closed transform */
       await afterPaint();
+      const from = this.morphFromRect;
+      this.morphFromRect = null;
+      const useMorph =
+        !!from &&
+        !this.isFullscreen() &&
+        allowsExpressiveMotion() &&
+        !!this.panelEl &&
+        canWebAnimate(this.panelEl);
+      if (useMorph) this.morphing = true;
       this.visible = true;
       await this.updateComplete;
+      if (useMorph && from) await this.playMorphFromOrigin(from);
+      this.morphing = false;
     })().finally(() => {
       this.enterPromise = null;
+      this.morphing = false;
     });
     return this.enterPromise;
+  }
+
+  /** FLIP: expand panel from origin control bounds into the settled dialog. */
+  private async playMorphFromOrigin(from: DOMRect): Promise<void> {
+    const panel = this.panelEl;
+    if (!panel) return;
+    await afterPaint();
+    const to = panel.getBoundingClientRect();
+    if (to.width < 8 || to.height < 8) return;
+
+    const scaleX = Math.max(0.06, from.width / to.width);
+    const scaleY = Math.max(0.06, from.height / to.height);
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const { duration, easing } = spatialFastTiming(panel);
+
+    panel.style.animation = 'none';
+    try {
+      await panel
+        .animate(
+          [
+            {
+              opacity: 0.55,
+              transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`,
+              borderRadius: '50%',
+            },
+            {
+              opacity: 1,
+              transform: 'translate(-50%, -50%) scale(1, 1)',
+              borderRadius: '1.75rem',
+            },
+          ],
+          { duration: Math.max(duration, 280), easing, fill: 'both' },
+        )
+        .finished;
+    } catch {
+      /* cancelled */
+    } finally {
+      panel.style.removeProperty('animation');
+      panel.style.removeProperty('transform');
+      panel.style.removeProperty('opacity');
+      panel.style.removeProperty('border-radius');
+    }
   }
 
   /** Dialogs always act as modal overlays for floating chrome. */
@@ -176,16 +265,34 @@ export class K3Dialog extends K3Element {
     if (this.isFullscreen()) {
       return new DOMRect(0, 0, w, h);
     }
-    const pw = Math.min(35 * 16, w - 3 * 16); /* max 560 · 24dp*2 */
-    const ph = Math.min(h * 0.8, 40 * 16);
+    const inset = 3 * 16;
+    let pw: number;
+    let ph: number;
+    if (this.size === 'hub') {
+      pw = Math.min(76 * 16, w - inset);
+      ph = Math.min(h * 0.88, h - inset);
+    } else if (this.size === 'large') {
+      pw = Math.min(52.5 * 16, w - inset); /* ~840dp */
+      ph = Math.min(h * 0.85, 48 * 16);
+    } else {
+      pw = Math.min(35 * 16, w - inset); /* max 560 · 24dp*2 */
+      ph = Math.min(h * 0.8, 40 * 16);
+    }
     return new DOMRect((w - pw) / 2, (h - ph) / 2, pw, ph);
   }
 
-  async show(): Promise<boolean> {
+  /**
+   * Open the dialog. Pass an origin control to FLIP-morph the panel from that
+   * element's bounds (e.g. settings gear → hub). Ignored when reduced-motion
+   * or when the resolved layout is fullscreen.
+   */
+  async show(origin?: HTMLElement | null): Promise<boolean> {
     /* Scrim already up — do not open another dialog beside it (nested from inside OK). */
     if (overlayStack.wouldOpenBeside(this, document.activeElement as HTMLElement | null)) {
       return false;
     }
+    this.morphOriginEl = origin ?? null;
+    this.morphFromRect = origin?.getBoundingClientRect?.() ?? null;
     const ok = await runOpenClose(
       this,
       'open',
@@ -329,8 +436,11 @@ export class K3Dialog extends K3Element {
     this._invokerDispose = attachOverlayInvokerCommands(this);
     if (typeof matchMedia === 'function') {
       this.compactMq = matchMedia(COMPACT_MQ);
+      this.hubCompactMq = matchMedia(HUB_COMPACT_MQ);
       this.compact = this.compactMq.matches;
+      this.hubCompact = this.hubCompactMq.matches;
       this.compactMq.addEventListener('change', this.onCompactChange);
+      this.hubCompactMq.addEventListener('change', this.onCompactChange);
     }
   }
 
@@ -360,9 +470,11 @@ export class K3Dialog extends K3Element {
     }
     if (
       changed.has('variant') ||
+      changed.has('size') ||
       changed.has('closeAction') ||
       changed.has('adaptive') ||
-      changed.has('compact')
+      changed.has('compact') ||
+      changed.has('hubCompact')
     ) {
       /* Defer past this update cycle — avoid Lit change-in-update */
       queueMicrotask(() => this.syncSlots());
@@ -373,7 +485,9 @@ export class K3Dialog extends K3Element {
     /* Reparenting to body (portal) is not a teardown — keep the modal state. */
     if (!this.portal.isElevating) this.deactivateModal(true);
     this.compactMq?.removeEventListener('change', this.onCompactChange);
+    this.hubCompactMq?.removeEventListener('change', this.onCompactChange);
     this.compactMq = null;
+    this.hubCompactMq = null;
     /* Reparent to body fires disconnect — keep home markers for restore */
     if (!this.portal.isElevating) {
       unregisterSheetChromeHost(this);
@@ -406,6 +520,10 @@ export class K3Dialog extends K3Element {
       open: this.visible,
       basic: !fullscreen,
       fullscreen,
+      morphing: this.morphing,
+      'size-standard': !fullscreen && this.size === 'standard',
+      'size-large': !fullscreen && this.size === 'large',
+      'size-hub': !fullscreen && this.size === 'hub',
       'has-icon': this.hasIcon && !fullscreen,
     })}
         part="container"

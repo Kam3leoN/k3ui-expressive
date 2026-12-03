@@ -20063,20 +20063,21 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
       disable-for-reduced-motion
     ></k3-sparkle-mouse>
 
-    <!-- Settings side sheet — m3e-style colorimetry + contrast -->
-    <k3-sheet
-      id="settings-sheet"
-      class="settings-sheet"
-      placement="side"
-      side="end"
-      modal
-      aria-labelledby="settings-sheet-title"
+    <!-- Settings hub dialog — Personalize-style (controls + live preview) -->
+    <k3-dialog
+      id="settings-dialog"
+      class="settings-dialog"
+      size="hub"
+      close-action
+      aria-labelledby="settings-dialog-title"
     >
-      <span slot="headline" id="settings-sheet-title" data-i18n="playground.ctrl.settings"
+      <span slot="headline" id="settings-dialog-title" data-i18n="playground.ctrl.settings"
         >Settings</span
       >
 
-      <div class="settings-body">
+      <div class="settings-hub">
+        <div class="settings-hub__pane settings-hub__pane--controls k3-scroll">
+          <div class="settings-body">
         <section
           id="settings-theme-reset"
           class="settings-section settings-section--reset"
@@ -20538,8 +20539,66 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
             </div>
           </k3-card>
         </section>
+          </div>
+        </div>
+        <aside
+          class="settings-hub__pane settings-hub__pane--preview k3-scroll"
+          aria-labelledby="settings-preview-title"
+        >
+          <p
+            id="settings-preview-title"
+            class="settings-hub__preview-title"
+            data-i18n="playground.ctrl.settings.preview"
+          >
+            Preview
+          </p>
+          <div class="settings-hub__preview-card settings-hub__preview-card--hero">
+            <span class="settings-hub__preview-k" aria-hidden="true">K</span>
+            <div class="settings-hub__preview-copy">
+              <strong data-i18n="playground.ctrl.settings.previewBrand">Material K3ui</strong>
+              <small data-i18n="playground.ctrl.settings.previewBlurb"
+                >Live theme · components follow your seeds</small
+              >
+            </div>
+            <div class="settings-hub__preview-actions">
+              <k3-button variant="filled" size="sm" tabindex="-1">
+                <span data-i18n="playground.home.lift.start">Get started</span>
+              </k3-button>
+              <k3-button variant="tonal" size="sm" tabindex="-1">GitHub</k3-button>
+            </div>
+          </div>
+          <div class="settings-hub__preview-card">
+            <span class="settings-hub__preview-label" data-i18n="playground.ctrl.settings.previewControls"
+              >Controls</span
+            >
+            <div class="settings-hub__preview-row">
+              <k3-chip tabindex="-1">
+                <span
+                  slot="icon"
+                  class="ms notranslate"
+                  translate="no"
+                  lang="zxx"
+                  data-k3-icon="palette"
+                  aria-hidden="true"
+                ></span>
+                Expressive
+              </k3-chip>
+              <k3-switch selected tabindex="-1" aria-hidden="true"></k3-switch>
+            </div>
+            <k3-fab size="default" variant="primary" tabindex="-1" aria-hidden="true">
+              <span
+                slot="icon"
+                class="ms notranslate"
+                translate="no"
+                lang="zxx"
+                data-k3-icon="add"
+                aria-hidden="true"
+              ></span>
+            </k3-fab>
+          </div>
+        </aside>
       </div>
-    </k3-sheet>
+    </k3-dialog>
 
     <!--
       Shell chrome:

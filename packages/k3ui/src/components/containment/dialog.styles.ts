@@ -65,6 +65,50 @@ export const dialogStyles: CSSResultGroup = [
         border-radius: var(--k3-sys-shape-corner-extra-large); /* 28dp */
         --k3-scroll-track-inset: 0.5rem;
       }
+      /* Large — multi-field / medium tasks (~840dp) */
+      .panel.basic.size-large {
+        width: min(var(--k3-dialog-max-width, 52.5rem), calc(100vw - 3rem));
+        max-height: min(85vh, 48rem);
+      }
+      /*
+       * Hub — viewport-scale Personalize surface (outside M3 basic 560dp).
+       * Adaptive: &lt;905dp resolves to .fullscreen instead.
+       */
+      .panel.basic.size-hub {
+        width: min(var(--k3-dialog-hub-max-width, 76rem), calc(100vw - 3rem));
+        height: min(var(--k3-dialog-hub-max-height, 88vh), calc(100vh - 3rem));
+        max-height: min(var(--k3-dialog-hub-max-height, 88vh), calc(100vh - 3rem));
+        min-width: min(35rem, calc(100vw - 3rem));
+      }
+      /* Hub keeps a header close affordance (like fullscreen chrome). */
+      .panel.basic.size-hub .close {
+        display: grid;
+        order: 1;
+        margin-inline-start: auto;
+      }
+      .panel.basic.size-hub .header {
+        padding-block: 1rem 0;
+      }
+      .panel.basic.size-hub .header-main {
+        flex: 1 1 auto;
+      }
+      /* Hub body — children own scroll (split panes); no nested page scroll. */
+      .panel.basic.size-hub .body.k3-scroll {
+        overflow: hidden;
+      }
+      .panel.basic.size-hub .body-inner {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+      }
+      /* FLIP morph from origin — CSS enter keyframes must not fight WAAPI. */
+      .panel.basic.morphing,
+      .panel.basic.morphing.open {
+        animation: none !important;
+        transition: none !important;
+      }
 
       /*
        * Full-screen — Y-axis enter/exit + fade · spatial overshoot (milder

@@ -3,8 +3,9 @@ import { init } from '../../src/index.js';
 
 type DialogEl = HTMLElement & {
   variant: 'basic' | 'fullscreen';
+  size: 'standard' | 'large' | 'hub';
   adaptive: boolean;
-  show: () => Promise<boolean>;
+  show: (origin?: HTMLElement | null) => Promise<boolean>;
   hide: () => Promise<boolean>;
   updateComplete: Promise<unknown>;
   shadowRoot: ShadowRoot | null;
@@ -87,5 +88,44 @@ describe('k3-dialog adaptive fullscreen', () => {
     const panel = el.shadowRoot?.querySelector('.panel');
     expect(panel!.classList.contains('fullscreen')).toBe(true);
     await el.hide();
+  });
+
+  it('applies size=hub panel class when not hub-compact', async () => {
+    window.K3UI_MANUAL = true;
+    await init({ components: ['k3-dialog', 'k3-button'], theme: { mode: 'light' } });
+    el = document.createElement('k3-dialog') as DialogEl;
+    el.size = 'hub';
+    el.adaptive = true;
+    el.innerHTML = `<span slot="headline">Hub</span><p>Body</p>`;
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await el.show();
+    await el.updateComplete;
+    const panel = el.shadowRoot?.querySelector('.panel');
+    expect(panel).toBeTruthy();
+    const hubCompact = window.matchMedia('(max-width: 904.98px)').matches;
+    if (hubCompact) {
+      expect(panel!.classList.contains('fullscreen')).toBe(true);
+    } else {
+      expect(panel!.classList.contains('basic')).toBe(true);
+      expect(panel!.classList.contains('size-hub')).toBe(true);
+    }
+    await el.hide();
+  });
+
+  it('accepts an origin element on show() for morph', async () => {
+    window.K3UI_MANUAL = true;
+    await init({ components: ['k3-dialog', 'k3-button'], theme: { mode: 'light' } });
+    const origin = document.createElement('button');
+    origin.id = 'dlg-origin';
+    document.body.appendChild(origin);
+    el = document.createElement('k3-dialog') as DialogEl;
+    el.size = 'standard';
+    el.innerHTML = `<span slot="headline">Morph</span>`;
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await expect(el.show(origin)).resolves.toBe(true);
+    await el.hide();
+    origin.remove();
   });
 });

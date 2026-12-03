@@ -634,14 +634,14 @@ function setMotionScheme(scheme: MotionScheme): void {
   syncSettingsSheet();
 }
 
-type SettingsSheet = HTMLElement & {
-  show: () => Promise<boolean>;
+type SettingsDialog = HTMLElement & {
+  show: (origin?: HTMLElement | null) => Promise<boolean>;
   hide: (source?: string) => Promise<boolean>;
   open: boolean;
 };
 
-function settingsSheet(): SettingsSheet | null {
-  return document.getElementById('settings-sheet') as SettingsSheet | null;
+function settingsDialog(): SettingsDialog | null {
+  return document.getElementById('settings-dialog') as SettingsDialog | null;
 }
 
 /** Selected = filled (primary) · idle = tonal — readable toggle in the sheet. */
@@ -842,19 +842,27 @@ function mountSettingsMd2SeedPresets(): void {
   }).join('');
 }
 
-async function openSettingsSheet(): Promise<void> {
-  await registry.register('k3-sheet');
-  await registry.register('k3-card');
-  await registry.register('k3-button');
-  await registry.register('k3-button-group');
-  await registry.register('k3-tooltip');
-  await registry.register('k3-switch');
-  await registry.register('k3-select');
+async function openSettingsDialog(origin?: HTMLElement | null): Promise<void> {
+  await registry.registerAll([
+    'k3-dialog',
+    'k3-card',
+    'k3-button',
+    'k3-button-group',
+    'k3-tooltip',
+    'k3-switch',
+    'k3-select',
+    'k3-chip',
+    'k3-fab',
+  ]);
   mountSettingsMd2SeedPresets();
   syncSettingsSheet();
   applyPlaygroundI18n();
-  const sheet = settingsSheet();
-  if (sheet && typeof sheet.show === 'function') await sheet.show();
+  const dlg = settingsDialog();
+  const from =
+    origin ??
+    (document.getElementById('btn-settings') as HTMLElement | null) ??
+    (document.getElementById('btn-settings-icon') as HTMLElement | null);
+  if (dlg && typeof dlg.show === 'function') await dlg.show(from);
 }
 
 function applyAnimationsPreference(): void {
@@ -4648,8 +4656,9 @@ function wireShellChrome(): void {
   queueMicrotask(syncSettingsSheet);
   requestAnimationFrame(syncSettingsSheet);
 
-  const openSettings = (): void => {
-    void openSettingsSheet();
+  const openSettings = (ev?: Event): void => {
+    const t = ev?.currentTarget;
+    void openSettingsDialog(t instanceof HTMLElement ? t : null);
   };
   document.getElementById('btn-settings')?.addEventListener('k3-click', openSettings);
   document.getElementById('home-thoughtful-settings')?.addEventListener('k3-click', openSettings);
@@ -4958,7 +4967,7 @@ function wireCommandPalette(): void {
 
   const goSettings = (): void => {
     void palette.hide?.();
-    void openSettingsSheet();
+    void openSettingsDialog();
   };
 
   palette.addEventListener('k3-command-select', ((e: CustomEvent<{ value?: string }>) => {

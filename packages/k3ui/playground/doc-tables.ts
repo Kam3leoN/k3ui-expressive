@@ -201,12 +201,18 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
   dialog: {
     properties: [
       ['variant', "'basic'|'fullscreen'", 'basic', 'Chrome / adaptive layout'],
+      [
+        'size',
+        "'standard'|'large'|'hub'",
+        'standard',
+        'Basic width · hub ≈92vw×88vh (fullscreen &lt;905 when adaptive)',
+      ],
       ['open', 'boolean', 'false', 'Visibility'],
-      ['adaptive', 'boolean', 'true', 'Fullscreen → basic at ≥600dp'],
+      ['adaptive', 'boolean', 'true', 'Fullscreen/hub → centered past breakpoint'],
       ['close-action', 'boolean', 'true', 'Footer Close on basic / adapted'],
     ],
     methods: [
-      ['show', '() => Promise<boolean>', 'Open'],
+      ['show', '(origin?) => Promise<boolean>', 'Open · optional morph-from element'],
       ['hide', '(source?) => Promise<boolean>', 'Close'],
     ],
     events: [
