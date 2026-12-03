@@ -69,10 +69,10 @@ export type BreadcrumbVisibleEntry =
 
 /** Collapse middle segments when 'collapseAfter' is exceeded (v1 behaviour). */
 export function buildVisibleBreadcrumbItems(
-  items: BreadcrumbItem[],
+  items: BreadcrumbItem[] | null | undefined,
   collapseAfter: number | null,
 ): BreadcrumbVisibleEntry[] {
-  if (items.length === 0) return [];
+  if (!items?.length) return [];
   if (collapseAfter == null || items.length <= collapseAfter) {
     return items.map((item, index) => ({ kind: 'item', item, index }));
   }

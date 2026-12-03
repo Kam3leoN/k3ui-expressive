@@ -9,6 +9,7 @@
 @use '../tokens/layout';
 @use '../tokens/table';
 @use '../tokens/scrollbar';
+@use '../tokens/kbd';
 @use '../tokens/helpers' as k3-helpers;
 
 /* Fonts are shipped separately (dist/fonts) — import k3ui/fonts-ui.css or

@@ -57,7 +57,7 @@ Follow `.cursor/rules/demo-cases-m3.mdc` + `demo-layout-columns.mdc` +
 </div>
 ```
 
-- Frame surface = tonal `surface-container` + dots — not outline-only
+- Frame surface = MaterialMe stage (`transparent` + 4dp soft `circle` dots) — not outline-only
 - `overflow: visible` so menus/tooltips are not clipped
 - Doc blurbs full-width (no invented `max-width: 40rem`)
 - Page template order: `.cursor/rules/doc-page-template.mdc`

@@ -2724,8 +2724,14 @@ function waitNextPaint(): Promise<void> {
 
 function showPage(id: string): void {
   const articleId = articlePageId(id);
-  /* Canonicalize URL when alias / legacy hash was used */
-  if (articleId !== id) {
+  /*
+   * Canonicalize alias / legacy hashes (`#/k3-form-field` → `#/form-field`).
+   * `currentPageId()` already resolves aliases, so `id` may equal `articleId`
+   * while `location.hash` still shows the raw bookmark — compare the raw hash.
+   */
+  const rawHash = location.hash.replace(/^#\/?/, '').split('?')[0] || 'home';
+  const rawId = rawHash === '' ? 'home' : rawHash;
+  if (rawId !== articleId) {
     const next = `#/${articleId}`;
     if (location.hash !== next) history.replaceState(null, '', next);
   }

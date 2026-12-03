@@ -138,6 +138,7 @@ code {
  border-radius: 0.25rem;
  background: var(--k3-sys-color-surface-container-highest);
 }
+/* Native <kbd> keycap chrome → src/tokens/_kbd.scss (via k3ui.scss) */
 
 .ms {
  font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', sans-serif;
@@ -3516,38 +3517,51 @@ html[data-k3-reduce-motion].home-ambient__blob {
 }
 
 /*
- * Demo case — m3.material.io Material 3 Expressive style:
- * soft surface-container (like app bar) + faint tight dots — never primary-container
- * (too loud vs page surface) and never bare surface (would disappear).
+ * Demo stage — MaterialMe `.styleExample` (materialme.io/components/dialogs):
+ * transparent canvas + 4dp dotted grid, corner extra-large (~28).
+ *
+ * Dots: `circle` + soft AA in px (hard rem stops look square / vanish <1px).
+ * Never primary-container. Menus/popovers must not clip → overflow visible.
  */
 .demo-frame {
- --k3-demo-dot: color-mix(in srgb, var(--k3-sys-color-on-surface) 10%, transparent);
+ /* Pattern tokens */
+ --k3-demo-pattern-size: 0.25rem; /* 4dp */
+ --k3-demo-dot-r: 0.65px;
+ --k3-demo-dot-soft: 1px;
+ --k3-demo-dot: color-mix(in srgb, var(--k3-sys-color-on-surface) 34%, transparent);
+ /* Chrome */
  position: relative;
- z-index: 0; /* under menus / popovers (k3-menu ≥ 50) */
+ z-index: 0;
  box-sizing: border-box;
- /* Never clip menus / focus rings / expanding UI — bg still follows radius */
  overflow: visible;
  border: 0;
- border-radius: var(--k3-sys-shape-corner-extra-large, 1.75rem); /* ~28dp */
+ border-radius: var(--k3-sys-shape-corner-extra-large, 1.75rem);
  box-shadow: none;
- background-color: var(--k3-sys-color-surface-container);
- background-image: radial-gradient(circle, var(--k3-demo-dot) 0.7px, transparent 0.85px);
- background-size: 0.4375rem 0.4375rem; /* 7dp — tighter than before */
- background-position: 0.2rem 0.2rem;
+ background-color: transparent !important;
+ background-image: radial-gradient(
+  circle,
+  var(--k3-demo-dot) var(--k3-demo-dot-r),
+  transparent var(--k3-demo-dot-soft)
+ );
+ background-size: var(--k3-demo-pattern-size) var(--k3-demo-pattern-size);
+ background-position: 0 0;
+}
+
+html[data-k3-color-mode='dark'] .demo-frame,
+html[data-theme='dark'] .demo-frame,
+:root.dark .demo-frame {
+ --k3-demo-dot: color-mix(in srgb, var(--k3-sys-color-on-surface) 28%, transparent);
 }
 
 /*
- * Equal-width case row (m3.material.io) — canonical: `.demo-frame--cases`
+ * Case row — canonical `.demo-frame--cases`
  * Aliases `--demo` / `--icon-button` / `--fab` kept for existing markup.
  *
- * Grid breakout: only the frame chrome may leave the 12-col overlay. Break out
- * of `.main`'s 20dp inset, then re-pad with the same gap so cases sit back on
- * the columns and never touch the frame edge (cards / wide demos).
+ * Breakout: only frame chrome leaves the 12-col overlay (cancel `.main`
+ * full-gap, then re-pad inline with the same gap so cases align to tracks).
+ * Pad block: MaterialMe 36 → 48dp ≥1024.
  */
-.demo-frame--cases,
-.demo-frame--demo,
-.demo-frame--icon-button,
-.demo-frame--fab {
+:is(.demo-frame--cases, .demo-frame--demo, .demo-frame--icon-button, .demo-frame--fab) {
  display: flex;
  flex-wrap: wrap;
  align-items: flex-start;
@@ -3557,20 +3571,20 @@ html[data-k3-reduce-motion].home-ambient__blob {
  margin-inline: calc(-1 * var(--k3-layout-full-gap, 1.25rem));
  width: calc(100% + 2 * var(--k3-layout-full-gap, 1.25rem));
  max-width: none;
- padding-block: 2rem 1.5rem;
+ padding-block: 2.25rem; /* 36dp */
  padding-inline: var(--k3-layout-full-gap, 1.25rem);
  box-sizing: border-box;
 }
-.demo-frame--cases > *,
-.demo-frame--demo > *,
-.demo-frame--icon-button > *,
-.demo-frame--fab > * {
+
+@media (min-width: 1024px) {
+ :is(.demo-frame--cases, .demo-frame--demo, .demo-frame--icon-button, .demo-frame--fab) {
+  padding-block: 3rem; /* 48dp */
+ }
+}
+
+:is(.demo-frame--cases, .demo-frame--demo, .demo-frame--icon-button, .demo-frame--fab) > * {
  flex: 1 1 auto;
- /*
- * Buttons / compact controls: max-content → wrap instead of crush.
- * Wide demos (cards, lists) use `.grid-2` / `.grid-3` — those overrides
- * set min-width: 0 so content stays inside the frame.
- */
+ /* Compact controls: max-content → wrap; `.grid-*` overrides min-width: 0 */
  min-width: max-content;
  max-width: 100%;
 }
@@ -4514,14 +4528,6 @@ html[data-k3-reduce-motion].color-swatch {
 .color-role-swatch {
  grid-column: span 2;
  }
-}
-
-html[data-k3-color-mode='dark'].demo-frame {
- --k3-demo-dot: color-mix(in srgb, var(--k3-sys-color-on-surface) 12%, transparent);
- background-color: var(--k3-sys-color-surface-container);
- background-image: radial-gradient(circle, var(--k3-demo-dot) 0.7px, transparent 0.85px);
- background-size: 0.4375rem 0.4375rem;
- background-position: 0.2rem 0.2rem;
 }
 
 .row {

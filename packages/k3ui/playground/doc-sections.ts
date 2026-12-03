@@ -351,6 +351,18 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     a11y: 'doc.field-group.a11y',
     versions: { na: 'Single layout — fieldset + legend' },
   },
+  'form-field': {
+    theming: [
+      ['gap', 'space100', 'Stack gap label → control → supporting'],
+      ['max-width', '28rem', 'Host max width'],
+      ['label', 'body-medium emphasized', 'External label type'],
+    ],
+    keyboard: { na: 'No host key handling — slotted control owns keyboard' },
+    focus: 'doc.form-field.focus',
+    motion: { na: 'No host motion — static label / helper stack' },
+    a11y: 'doc.form-field.a11y',
+    versions: { na: 'Single layout — label + slot + supporting' },
+  },
   'pin-field': {
     theming: [
       ['--k3-pin-cell', '3rem', 'Cell size'],

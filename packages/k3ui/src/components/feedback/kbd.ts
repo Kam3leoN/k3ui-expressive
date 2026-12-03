@@ -1,30 +1,14 @@
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { K3Element } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
+import { KbdSpecs, parseKbdKeys, type KbdSize } from './kbd.specs.js';
 import { kbdStyles } from './kbd.styles.js';
 
-/**
- * Split a chord string into key tokens.
- * '"Ctrl+K"' → '['Ctrl','K']' · '"⌘⇧P"' stays one glyph cluster when no '+'/space.
- */
-export function parseKbdKeys(value: string): string[] {
-  const raw = value.trim();
-  if (!raw) return [];
-  if (raw.includes('+')) {
-    return raw
-      .split('+')
-      .map((p) => p.trim())
-      .filter(Boolean);
-  }
-  if (/\s/.test(raw)) {
-    return raw.split(/\s+/).filter(Boolean);
-  }
-  return [raw];
-}
+export { KbdSpecs, parseKbdKeys, type KbdSize } from './kbd.specs.js';
 
 /**
- * Keyboard key / chord display — Material-style keycaps.
+ * Keyboard key / chord display — pnpm.io / DocSearch keycaps (20×20 min).
  *
  * ```html
  * <k3-kbd keys="Ctrl+K"></k3-kbd>
@@ -32,18 +16,20 @@ export function parseKbdKeys(value: string): string[] {
  * <k3-kbd keys="⌘+⇧+P" size="sm"></k3-kbd>
  * ```
  *
- * Prefer 'keys' for chords ('+' or spaces). Default slot is a single label.
+ * Prefer `keys` for chords (`+` or spaces). Default slot is a single label.
+ * Height is fixed; width grows with the label. Chord keys sit side-by-side.
  */
 export class K3Kbd extends K3Element {
   static override styles = [hostReset, kbdStyles];
 
   /**
-   * Chord or key list — '"Ctrl+K"', '"Shift Enter"', or a single glyph.
+   * Chord or key list — `Ctrl+K`, `Shift Enter`, or a single glyph.
    * When empty, the default slot content is used as one key.
    */
   @property() keys = '';
-  /** Visual size — 'sm' · 'md' (default) · 'lg'. */
-  @property({ reflect: true }) size: 'sm' | 'md' | 'lg' = 'md';
+
+  /** Type / padding scale — tile size stays locked (`KbdSpecs.tile`). */
+  @property({ reflect: true }) size: KbdSize = KbdSpecs.defaultSize;
 
   private resolvedKeys(): string[] {
     const fromAttr = parseKbdKeys(this.keys);
@@ -61,17 +47,16 @@ export class K3Kbd extends K3Element {
 
   override render() {
     const parts = this.resolvedKeys();
-    if (!parts.length) {
-      return html`<span class="chord" part="chord"><kbd class="key" part="key"><slot></slot></kbd></span>`;
-    }
     return html`
       <span class="chord" part="chord">
-        ${parts.map(
-          (k, i) => html`
-            ${i > 0 ? html`<span class="sep" part="sep" aria-hidden="true">+</span>` : null}
-            <kbd class="key" part="key">${k}</kbd>
-          `,
-        )}
+        ${parts.length
+          ? parts.map(
+              (k, i) => html`
+                ${i > 0 ? html`<span class="sep" part="sep" aria-hidden="true">+</span>` : nothing}
+                <kbd class="key" part="key">${k}</kbd>
+              `,
+            )
+          : html`<kbd class="key" part="key"><slot></slot></kbd>`}
       </span>
     `;
   }

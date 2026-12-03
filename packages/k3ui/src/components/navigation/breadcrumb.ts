@@ -40,7 +40,8 @@ export class K3Breadcrumb extends K3Element {
     attribute: 'items',
     converter: {
       fromAttribute: parseBreadcrumbItems,
-      toAttribute: (v: BreadcrumbItem[]) => (v.length ? JSON.stringify(v) : null),
+      toAttribute: (v: BreadcrumbItem[] | null | undefined) =>
+        v?.length ? JSON.stringify(v) : null,
     },
   })
   items: BreadcrumbItem[] = [];

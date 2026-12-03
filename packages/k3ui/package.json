@@ -102,6 +102,7 @@
     "budget:bundle": "node scripts/budget-bundle.mjs",
     "check:consumer": "node scripts/check-consumer-import.mjs",
     "version:bump": "node scripts/bump-version.mjs",
+    "gen:published-urls": "tsx scripts/gen-published-urls.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "node scripts/run-coverage.mjs",

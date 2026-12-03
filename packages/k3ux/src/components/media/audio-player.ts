@@ -2371,10 +2371,12 @@ export class K3AudioPlayer extends K3Element {
       const idx = this.tab === 'queue' ? 0 : 1;
       this.renderRoot.querySelectorAll('k3-button-segmented.tabs').forEach((node) => {
         const seg = node as HTMLElement & {
-          getSelectedIndices(): number[];
-          setSelectedIndices(indices: number[]): void;
+          getSelectedIndices?: () => number[];
+          setSelectedIndices?: (indices: number[]) => void;
         };
-        if (seg.getSelectedIndices()[0] !== idx) seg.setSelectedIndices([idx]);
+        /* Segmented may not be upgraded yet while the player page is hidden. */
+        if (typeof seg.getSelectedIndices !== 'function') return;
+        if (seg.getSelectedIndices()[0] !== idx) seg.setSelectedIndices?.([idx]);
       });
     }
     if (changed.has('playing')) this.wake();

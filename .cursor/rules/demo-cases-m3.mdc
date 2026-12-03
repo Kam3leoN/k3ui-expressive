@@ -10,7 +10,7 @@ alwaysApply: true
 
 ```
 .demo-block
-  └─ .demo-frame.demo-frame--cases   ← tonal surface-container + dots serrés
+  └─ .demo-frame.demo-frame--cases   ← MaterialMe stage (transparent + dots 4dp)
        └─ .demo-case × N             ← colonne égale (flex 1)
             ├─ .demo-case-stage      ← contrôle(s)
             └─ .demo-case-num        ← pill horizontale 1…N (sous la colonne)
@@ -21,8 +21,8 @@ alwaysApply: true
 
 ## Règles dures
 
-1. **Pas** d’outline sur `.demo-frame` — fond `surface-container` (comme app bar), **pas** `primary-container` / `surface`
-2. Dots serrés (~7dp) · `on-surface` ~10 % opacité
+1. **Pas** d’outline sur `.demo-frame` — fond **`transparent !important`** (stage MaterialMe), **pas** `primary-container` / fill opaque
+2. Dots MaterialMe : grille **4dp** · `circle` + AA soft (`0.65px`→`1px`) · mix `on-surface` ~34 % light / ~28 % dark (pas de hard-stop rem — sinon carrés)
 3. Grille **égale** centrée — pas left-packed · **`min-width: max-content`** (jamais de chevauchement)
 4. **Stack** (`.demo-frame--stack`) : pill horizontale **toujours à gauche** du stage (`flex-direction: row` + `order: -1`) — jamais centrée sous une case pleine largeur
 5. **`overflow: visible`** + **`z-index: 0`** — ne jamais clipper menus / popovers (k3-menu ≥ 50)

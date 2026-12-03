@@ -247,6 +247,12 @@ document.querySelector("k3-button-pad")?.addEventListener("k3-navigate", (e) => 
   <k3-text-field label="Password" type="password"></k3-text-field>
 </k3-field-group>`,
   },
+  'form-field': {
+    components: ['k3-form-field', 'k3-text-field'],
+    html: `<k3-form-field label="Email" supporting-text="Work address">
+  <k3-text-field variant="outlined"></k3-text-field>
+</k3-form-field>`,
+  },
   'pin-field': {
     components: ['k3-pin-field'],
     html: `<k3-pin-field length="4" label="Code"></k3-pin-field>`,
@@ -495,7 +501,7 @@ cal.addEventListener("k3-change", (e) => console.log(e.detail));`,
 <k3-loading-indicator contained></k3-loading-indicator>`,
   },
   lazy: {
-    components: ['k3-lazy'],
+    components: ['k3-lazy', 'k3-card'],
     html: `<!-- Skeleton (default) — registers what it contains when it scrolls into view -->
 <k3-lazy>
   <k3-card>…</k3-card>
@@ -858,12 +864,8 @@ tags.addEventListener('k3-change', () => console.log(tags.value));`,
 </k3-footer-bar>`,
   },
   tabs: {
-    components: ['k3-tabs', 'k3-tab'],
-    html: `<k3-tabs>
-  <k3-tab selected>One</k3-tab>
-  <k3-tab>Two</k3-tab>
-  <k3-tab>Three</k3-tab>
-</k3-tabs>`,
+    components: ['k3-tabs'],
+    html: `<k3-tabs variant="secondary" labels="One,Two,Three"></k3-tabs>`,
   },
   'navigation-bar': {
     components: ['k3-nav-bar', 'k3-nav-item'],
@@ -1672,14 +1674,7 @@ qr.addEventListener("k3-download", (e) => {
     {"src":"/track.mp3","title":"Néon Caramel","artist":"Les Faux Jumeaux","duration":214,"seed":"#E8A0BF"}
   ]'
 ></k3-audio-player>
-
-<!-- Compact · Toolbar (click → sticky · playlist upward) · Phone · Full -->
-<k3-audio-player variant="compact" tracks='[...]'></k3-audio-player>
-<!-- dock-toggle = demo undock only; sticky respects --k3-shell-rail-inline-size -->
-<k3-audio-player variant="toolbar" dock-toggle tracks='[...]'></k3-audio-player>
-<!-- Prefer phone on smartphone viewports -->
-<k3-audio-player variant="phone" tracks='[...]'></k3-audio-player>
-<k3-audio-player variant="full" tracks='[...]'></k3-audio-player>`,
+<!-- Also: variant=compact|toolbar|phone|full · toolbar may use dock-toggle -->`,
   },
   breadcrumb: {
     components: ['k3-breadcrumb'],

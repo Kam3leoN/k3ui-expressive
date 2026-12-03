@@ -532,7 +532,7 @@
                   class="home-thoughtful-card__link"
                   variant="text"
                   size="sm"
-                  data-nav="color-roles"
+                  data-nav="a11y"
                 >
                   <span data-i18n="playground.home.thoughtful.people.cta">Explore color accessibility</span>
                   <span
@@ -5387,6 +5387,118 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                 <li>
                   <span class="pill-num">2</span
                   ><span class="variant-label" data-i18n="doc.field-group.state.disabled"
+                    >disabled</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="comp-page" data-page="form-field" id="page-form-field" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.inputs">Inputs</p>
+            <h1 data-i18n="doc.form-field.title">Form field</h1>
+            <p data-i18n="doc.form-field.blurb">
+              External label + helper — wraps one control without a floating label.
+            </p>
+            <p class="doc-intro" data-i18n="doc.form-field.intro">
+              Use form-field when the control should not carry its own floating label — for
+              example a checkbox, switch, or a text field that needs a static label above and
+              helper text below. Group-level errors belong on field-group; keep field-level
+              errors here.
+            </p>
+          </header>
+          <div class="surface surface-flush stack gap-lg" data-doc-examples>
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.examples">Examples</h2>
+            </header>
+            <header class="section-head sub">
+              <h3 data-i18n="doc.form-field.option.label">label</h3>
+              <p data-i18n="doc.form-field.option.label.desc">
+                Static label above the slotted control.
+              </p>
+            </header>
+            <div class="demo-block">
+              <div
+                class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2"
+                data-demo-enhance="off"
+              >
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-form-field
+                      data-i18n-label="playground.demo.text-field.email.label"
+                      data-i18n-supporting-text="playground.demo.text-field.email.supporting"
+                    >
+                      <k3-text-field variant="outlined" type="email"></k3-text-field>
+                    </k3-form-field>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-form-field data-i18n-label="playground.demo.form-field.newsletter">
+                      <k3-checkbox checked></k3-checkbox>
+                    </k3-form-field>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num">1</span
+                  ><span class="variant-label" data-i18n="doc.form-field.option.supporting"
+                    >supporting-text</span
+                  >
+                </li>
+                <li>
+                  <span class="pill-num">2</span
+                  ><span class="variant-label" data-i18n="doc.checkbox.title">Checkbox</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="surface stack gap-lg">
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.states">States</h2>
+            </header>
+            <div class="demo-block">
+              <div
+                class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2"
+                data-demo-enhance="off"
+              >
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-form-field
+                      data-i18n-label="playground.demo.text-field.email.label"
+                      data-i18n-error="playground.demo.field-group.required.error"
+                    >
+                      <k3-text-field variant="outlined" type="email"></k3-text-field>
+                    </k3-form-field>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-form-field
+                      data-i18n-label="playground.demo.text-field.email.label"
+                      disabled
+                    >
+                      <k3-text-field variant="outlined" value="a@b.c"></k3-text-field>
+                    </k3-form-field>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num">1</span
+                  ><span class="variant-label" data-i18n="doc.form-field.state.error">error</span>
+                </li>
+                <li>
+                  <span class="pill-num">2</span
+                  ><span class="variant-label" data-i18n="doc.form-field.state.disabled"
                     >disabled</span
                   >
                 </li>
@@ -18915,6 +19027,175 @@ K3UI.theme.apply({ seed: '#3F51B5', mode: 'auto', variant: 'tonalspot' });
               Click a swatch to copy HEX · Alt+click to copy the CSS variable.
             </p>
             <div id="color-extras-palettes" class="color-palettes" aria-label="Additional color palettes"></div>
+          </div>
+        </article>
+
+        <!-- STYLES: ACCESSIBILITY -->
+        <article class="comp-page" data-page="a11y" id="page-a11y" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.styles">Styles</p>
+            <h1 data-i18n="doc.a11y.title">Accessibility</h1>
+            <p data-i18n="doc.a11y.blurb">
+              Live toggles — direction, text scale, contrast, reduce motion, strong focus, forced-colors preview.
+            </p>
+            <p class="doc-intro" data-i18n="doc.a11y.intro">
+              Try accessibility preferences the way products should: direction, readable text scale, MCU contrast, reduced motion, stronger focus rings, and a forced-colors simulation. Prefer scoped preview for layout and scale; theme tokens inherit into child components.
+            </p>
+          </header>
+
+          <div class="demo-block" data-demo-enhance="off">
+            <h2 data-i18n="doc.a11y.controls.title">Controls</h2>
+            <p data-i18n="doc.a11y.controls.blurb">
+              Changes apply to the preview below. Contrast and strong focus use theme.apply on the preview host; reduce motion mirrors K3UI.init on the document and restores when you leave.
+            </p>
+            <div class="a11y-controls surface stack gap-md">
+              <div class="a11y-control">
+                <span class="a11y-control__label" id="a11y-dir-label" data-i18n="doc.a11y.label.direction"
+                  >Direction</span
+                >
+                <k3-button-group
+                  id="a11y-dir-group"
+                  variant="connected"
+                  equal-width
+                  size="xs"
+                  selection="single"
+                  aria-labelledby="a11y-dir-label"
+                >
+                  <k3-button data-a11y-dir="ltr" size="xs" selected variant="filled">
+                    <span data-i18n="doc.a11y.label.direction.ltr">LTR</span>
+                  </k3-button>
+                  <k3-button data-a11y-dir="rtl" size="xs" variant="tonal">
+                    <span data-i18n="doc.a11y.label.direction.rtl">RTL</span>
+                  </k3-button>
+                </k3-button-group>
+              </div>
+
+              <div class="a11y-control">
+                <span class="a11y-control__label" id="a11y-scale-label" data-i18n="doc.a11y.label.text-scale"
+                  >Text scale</span
+                >
+                <k3-button-group
+                  id="a11y-scale-group"
+                  variant="connected"
+                  equal-width
+                  size="xs"
+                  selection="single"
+                  aria-labelledby="a11y-scale-label"
+                >
+                  <k3-button data-a11y-scale="100" size="xs" selected variant="filled">
+                    <span data-i18n="doc.a11y.label.text-scale.100">100%</span>
+                  </k3-button>
+                  <k3-button data-a11y-scale="125" size="xs" variant="tonal">
+                    <span data-i18n="doc.a11y.label.text-scale.125">125%</span>
+                  </k3-button>
+                  <k3-button data-a11y-scale="150" size="xs" variant="tonal">
+                    <span data-i18n="doc.a11y.label.text-scale.150">150%</span>
+                  </k3-button>
+                  <k3-button data-a11y-scale="200" size="xs" variant="tonal">
+                    <span data-i18n="doc.a11y.label.text-scale.200">200%</span>
+                  </k3-button>
+                </k3-button-group>
+              </div>
+
+              <div class="a11y-control">
+                <span class="a11y-control__label" id="a11y-contrast-label" data-i18n="doc.a11y.label.contrast"
+                  >Contrast</span
+                >
+                <k3-button-group
+                  id="a11y-contrast-group"
+                  variant="connected"
+                  equal-width
+                  size="xs"
+                  selection="single"
+                  aria-labelledby="a11y-contrast-label"
+                >
+                  <k3-button data-a11y-contrast="default" size="xs" selected variant="filled">
+                    <span data-i18n="doc.a11y.label.contrast.default">Default</span>
+                  </k3-button>
+                  <k3-button data-a11y-contrast="medium" size="xs" variant="tonal">
+                    <span data-i18n="doc.a11y.label.contrast.medium">Medium</span>
+                  </k3-button>
+                  <k3-button data-a11y-contrast="high" size="xs" variant="tonal">
+                    <span data-i18n="doc.a11y.label.contrast.high">High</span>
+                  </k3-button>
+                </k3-button-group>
+              </div>
+
+              <div class="a11y-control a11y-control--switches k3-layout-grid k3-demo-cols-3">
+                <label class="a11y-switch">
+                  <k3-switch id="a11y-reduce-motion" aria-labelledby="a11y-reduce-motion-label"></k3-switch>
+                  <span id="a11y-reduce-motion-label" data-i18n="doc.a11y.label.reduce-motion"
+                    >Reduce motion</span
+                  >
+                </label>
+                <label class="a11y-switch">
+                  <k3-switch id="a11y-strong-focus" aria-labelledby="a11y-strong-focus-label"></k3-switch>
+                  <span id="a11y-strong-focus-label" data-i18n="doc.a11y.label.strong-focus"
+                    >Strong focus</span
+                  >
+                </label>
+                <label class="a11y-switch">
+                  <k3-switch id="a11y-forced-colors" aria-labelledby="a11y-forced-colors-label"></k3-switch>
+                  <span id="a11y-forced-colors-label" data-i18n="doc.a11y.label.forced-colors"
+                    >Forced colors preview</span
+                  >
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-block" data-demo-enhance="off">
+            <h2 data-i18n="doc.a11y.preview.title">Live sample</h2>
+            <p data-i18n="doc.a11y.preview.blurb">
+              Representative controls inside a content pane — react to the toggles above.
+            </p>
+            <div
+              class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid"
+              data-demo-enhance="off"
+            >
+              <div class="demo-case">
+                <div class="demo-case-stage a11y-preview-stage">
+                  <div id="a11y-preview" class="a11y-preview" data-a11y-preview>
+                    <k3-content-pane class="a11y-preview-pane" shape="extra-large" elevated>
+                      <div class="a11y-preview-inner stack gap-md">
+                        <k3-text-field
+                          label="Label"
+                          data-i18n-label="doc.a11y.preview.field"
+                          supporting-text=""
+                        ></k3-text-field>
+                        <div class="row wrap gap-sm items-center">
+                          <k3-button variant="filled" size="md">
+                            <span data-i18n="doc.a11y.preview.submit">Continue</span>
+                          </k3-button>
+                          <k3-button variant="tonal" size="md">
+                            <span data-i18n="doc.a11y.preview.chip">Filter</span>
+                          </k3-button>
+                          <k3-chip
+                            variant="filter"
+                            label="Filter"
+                            data-i18n-label="doc.a11y.preview.chip"
+                          ></k3-chip>
+                        </div>
+                        <div class="row wrap gap-md items-center">
+                          <k3-checkbox>
+                            <span data-i18n="doc.a11y.preview.checkbox">Remember me</span>
+                          </k3-checkbox>
+                          <k3-switch>
+                            <span data-i18n="doc.a11y.preview.switch">Notifications</span>
+                          </k3-switch>
+                        </div>
+                        <k3-slider value="40" aria-label="Volume"></k3-slider>
+                        <p class="a11y-preview-note hint" data-i18n="doc.a11y.preview.note">
+                          Tab through the sample to feel focus rings. Forced-colors mode is a CSS
+                          preview class — the OS media query cannot be forced in-browser.
+                        </p>
+                      </div>
+                    </k3-content-pane>
+                  </div>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">1</span>
+              </div>
+            </div>
           </div>
         </article>
 

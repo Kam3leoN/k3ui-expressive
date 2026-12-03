@@ -1574,6 +1574,21 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['supporting', 'Helper / error'],
     ],
   },
+  'form-field': {
+    properties: [
+      ['label', 'string', "''", 'External label above the control'],
+      ['supporting-text', 'string', "''", 'Helper under the control'],
+      ['error', 'string', "''", 'Error — replaces supporting + error chrome'],
+      ['disabled', 'boolean', 'false', 'Disables host + pointer events'],
+    ],
+    events: { na: 'No custom events — slotted control emits its own' },
+    slots: [['(default)', 'One control (k3-text-field · k3-checkbox · k3-switch · …)']],
+    'css-parts': [
+      ['label', 'External label'],
+      ['control', 'Slot wrapper'],
+      ['supporting', 'Helper / error'],
+    ],
+  },
   'pin-field': {
     properties: [
       ['label', 'string', "''", 'Static label above cells'],
@@ -2136,15 +2151,15 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
   kbd: {
     properties: [
       ['keys', 'string', "''", 'Chord (`Ctrl+K`) or single key — else default slot'],
-      ['size', "'sm'|'md'|'lg'", 'md', 'Keycap scale'],
+      ['size', "'sm'|'md'|'lg'", 'md', 'Type / padding only — tile stays 20×20'],
     ],
     methods: [],
     events: [],
     slots: [['(default)', 'Single key label when `keys` is empty']],
     'css-parts': [
       ['chord', 'Wrapper for the key row'],
-      ['key', 'Each `<kbd>` keycap'],
-      ['sep', 'Plus separator between keys'],
+      ['key', 'Each `<kbd>` keycap (DocSearch / pnpm style)'],
+      ['sep', 'Hidden `+` between chord keys (a11y / copy)'],
     ],
   },
   'command-palette': {

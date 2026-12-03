@@ -111,6 +111,8 @@ export const PAGE_ID_ALIASES: Record<string, string> = {
   'k3-chip-set': 'chip',
   'card-set': 'card',
   'k3-card-set': 'card',
+  'form-field': 'form-field',
+  'k3-form-field': 'form-field',
   /* Nested / child tags → parent page */
   'menu-item': 'menu',
   'k3-menu-item': 'menu',
