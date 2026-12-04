@@ -8,7 +8,7 @@ let cycle: WordCycle | undefined;
 /** Mount once after shell DOM is ready. */
 export function mountShellChrome(): void {
   const pill = document.querySelector<HTMLElement>(
-    '#home-hero-title .word-cycle__pill, #home-hero-title .hero-title__accent',
+    '#home-hero-title .word-cycle__pill, #home-hero-title .home-hero-wordmark__accent',
   );
   if (pill?.dataset.words && !cycle) {
     cycle = new WordCycle(pill);

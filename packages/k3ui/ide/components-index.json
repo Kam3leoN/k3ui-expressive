@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T14:27:40.933Z",
+  "generatedAt": "2026-12-04T10:27:25.741Z",
   "count": 118,
   "components": [
     {
@@ -952,11 +952,13 @@
       "module": "src/components/containment/dialog.js",
       "attributes": [
         "variant",
+        "size",
         "open",
         "adaptive",
         "close-action",
         "visible",
         "compact",
+        "hubCompact",
         "headerElevated",
         "footerElevated",
         "hasIcon",
@@ -967,6 +969,7 @@
         "trap",
         "modalActive",
         "compactMq",
+        "hubCompactMq",
         "portal",
         "enterPromise",
         "_outsideDismiss",
@@ -1373,7 +1376,7 @@
     {
       "tag": "k3-kbd",
       "className": "K3Kbd",
-      "description": "Keyboard key / chord display — Material-style keycaps.\r\n\r\n```html\r\n<k3-kbd keys=\"Ctrl+K\"></k3-kbd>\r\n<k3-kbd>Esc</k3-kbd>\r\n<k3-kbd keys=\"⌘+⇧+P\" size=\"sm\"></k3-kbd>\r\n```\r\n\r\nPrefer 'keys' for chords ('+' or spaces). Default slot is a single label.",
+      "description": "Keyboard key / chord display — pnpm.io / DocSearch keycaps (20×20 min).\n\n```html\n<k3-kbd keys=\"Ctrl+K\"></k3-kbd>\n<k3-kbd>Esc</k3-kbd>\n<k3-kbd keys=\"⌘+⇧+P\" size=\"sm\"></k3-kbd>\n```\n\nPrefer `keys` for chords (`+` or spaces). Default slot is a single label.\nHeight is fixed; width grows with the label. Chord keys sit side-by-side.",
       "module": "src/components/feedback/kbd.js",
       "attributes": [
         "keys",
@@ -1921,7 +1924,7 @@
     {
       "tag": "k3-quote",
       "className": "K3Quote",
-      "description": "Material You quote — citation card with concave SVG author chip.\r\n\r\nDefault 'chip=\"inset\"' carves the author into a corner (Material You New Tab).\r\n'chip=\"tab\"' protrudes the author outside like a bookmark tab.\r\nPlace with 'corner' (bottom-end default · bottom-start · top-end · top-start).\r\n\r\n```html\r\n<k3-quote author=\"Naruto Uzumaki\" corner=\"bottom-end\" chip=\"inset\">\r\n  Hard work is worthless for those that don't believe in themselves.\r\n</k3-quote>\r\n\r\n<k3-quote author=\"Alex\" corner=\"top-start\" chip=\"tab\">Outside tab.</k3-quote>\r\n```",
+      "description": "Material You quote — citation card with concave SVG author chip.\r\n\r\nDefault 'chip=\"inset\"' carves the author at bottom-end (bas-droite).\r\n'chip=\"tab\"' protrudes at top-start (haut-gauche) unless corner is set.\r\nSet `--k3-quote-notch-fill` to the surface behind the card so fillets match.\r\n\r\n```html\r\n<k3-quote author=\"Naruto Uzumaki\">Inset · bottom-end.</k3-quote>\r\n<k3-quote author=\"Alex\" chip=\"tab\">Tab · top-start.</k3-quote>\r\n```",
       "module": "src/components/containment/quote.js",
       "attributes": [
         "author",
@@ -1929,6 +1932,8 @@
         "job-title",
         "corner",
         "chip",
+        "cornerExplicit",
+        "syncingDefaultCorner",
         "layout",
         "tilt",
         "tilt-dir",

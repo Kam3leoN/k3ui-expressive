@@ -132,7 +132,7 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
   ],
   'buttons-menu': [
     { token: 'trigger', value: 'k3-button + chevron' },
-    { token: 'menu', value: 'vertical M3e · pad 4 · gap/divider 8 · corner 16' },
+    { token: 'menu', value: 'vertical M3 Expressive · pad 4 · gap/divider 8 · corner 16' },
     { token: 'item', value: 'k3-menu-item · 48 · pad 12 · icon gap 8' },
     { token: 'width', value: '112–280 dp' },
     { token: 'lifecycle', value: 'open / close' },
@@ -357,7 +357,7 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'cell', value: '40 dp day · 72×36 month/year' },
     { token: 'range', value: 'short: 1 wide field · long: Start/End + edge toggles' },
     { token: 'a11y', value: 'role=grid · aria-pressed · aria-current=date' },
-    { token: 'ref', value: 'm3e-calendar + m3e-datepicker · M3 date pickers guidelines' },
+    { token: 'ref', value: 'Material 3 date pickers guidelines (calendar + datepicker)' },
   ],
   'mood-calendar': [
     { token: 'journal', value: 'k3-dialog modal on day select' },
@@ -377,11 +377,11 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'period', value: '52 × 80 beside · 38 under (dial horizontal)' },
     { token: 'input', value: 'Enter time · numeric fields · auto-advance · OS keyboard' },
     { token: 'a11y', value: 'listbox dial · radiogroup fields/AM-PM · focus trap' },
-    { token: 'ref', value: 'm3e-timepicker (matraic/m3e) · M3 time pickers' },
+    { token: 'ref', value: 'Material 3 time pickers guidelines' },
   ],
   progress: [
     { token: 'track.height', value: '4 dp (default) · variable' },
-    { token: 'shape', value: 'flat · wavy (M3E)' },
+    { token: 'shape', value: 'flat · wavy (Material 3 Expressive)' },
     { token: 'modes', value: 'determinate · indeterminate' },
     { token: 'slots', value: 'leading · trailing · supporting' },
     { token: 'layout.linear', value: 'default · top · bottom' },
@@ -398,7 +398,7 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'color', value: '--k3-skeleton-color · surface-container-highest' },
     { token: 'slot', value: 'default — content to mimic (optional)' },
     { token: 'a11y', value: 'role=status · aria-busy · reduced-motion' },
-    { token: 'ref', value: 'm3e-skeleton (matraic/m3e)' },
+    { token: 'ref', value: 'Material 3 skeleton loading patterns' },
   ],
   snackbar: [
     { token: 'mode', value: 'expressive (default) · standard' },
@@ -422,7 +422,7 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'timer', value: 'front only · paused on hover / focus / loading' },
     { token: 'loading', value: 'k3-loading-indicator shape morph' },
     { token: 'swipe.dismiss', value: 'touch / pen · follows finger · ≥48 dp or fling' },
-    { token: 'motion.enter', value: 'rise from edge · icon scale-in · stretch (M3E springs)' },
+    { token: 'motion.enter', value: 'rise from edge · icon scale-in · stretch (Material 3 Expressive springs)' },
     { token: 'motion.scheme', value: 'data-k3-motion standard → standard mode' },
     { token: 'stacked', value: 'action > 128 dp → action row (standard motion)' },
     { token: 'api', value: 'K3UI.snackbar.show() · showSnackbar()' },
@@ -556,7 +556,7 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'ref', value: 'Material You New Tab motivational quotes' },
   ],
   menu: [
-    { token: 'variant', value: 'vertical (M3e) · baseline' },
+    { token: 'variant', value: 'vertical (M3 Expressive) · baseline' },
     { token: 'density', value: '0 (default) · −1 · −2 · −3 → item 48/40/36/32' },
     { token: 'container.corner', value: '16 dp (parent + submenu)' },
     { token: 'container.pad', value: '4 dp all (vertical) · 0 baseline' },
@@ -576,7 +576,7 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'color', value: 'standard · vibrant (tertiary)' },
     { token: 'divider', value: '1 dp · band 8 (vertical) · band 1px (baseline)' },
     { token: 'gap', value: 'vertical only · divider="gap" · not on baseline' },
-    { token: 'submenu', value: 'overlap 4 · corner 16 (M3e) / 4 (baseline) · nested' },
+    { token: 'submenu', value: 'overlap 4 · corner 16 (M3 Expressive) / 4 (baseline) · nested' },
     { token: 'shortcut', value: 'end-aligned trailing' },
     {
       token: 'motion.enter/exit',
@@ -660,7 +660,7 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'motion', value: 'expandCollapseStyles grid' },
   ],
   toolbar: [
-    { token: 'variant', value: 'docked · floating (M3E — replaces bottom app bar)' },
+    { token: 'variant', value: 'docked · floating (Material 3 Expressive — replaces bottom app bar)' },
     { token: 'shape', value: 'full (pill) · rounded (Extra large 28dp · Meet)' },
     { token: 'expanded', value: 'slot=expand · scaleY upward (menu spring)' },
     { token: 'color', value: 'standard (surface-container) · vibrant (primary-container)' },
@@ -695,12 +695,12 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'morph', value: 'feature-matched' },
   ],
   'color-roles': [
-    { token: 'engine', value: 'MCU SchemeExpressive (M3E 2025/26)' },
+    { token: 'engine', value: 'MCU SchemeExpressive (Material 3 Expressive 2025/26)' },
     { token: 'roles', value: 'containers + fixed + surface-tint' },
     { token: 'state', value: 'hover 8% · focus/press 12% · drag 16%' },
   ],
   'color-palettes': [
-    { token: 'engine', value: 'MCU SchemeExpressive (M3E 2025/26)' },
+    { token: 'engine', value: 'MCU SchemeExpressive (Material 3 Expressive 2025/26)' },
     { token: 'tones', value: '0–100 ladder' },
   ],
   'color-extras': [

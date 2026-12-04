@@ -1825,7 +1825,7 @@
         },
         {
           "name": "showFilterCheck",
-          "description": "Type: boolean"
+          "description": "Type: boolean — Filter check is always mounted (collapsed when unselected) so width + scale\r\ncan animate like M3 / sujaysn choice chips — only when no custom leading."
         },
         {
           "name": "isDisabled",
@@ -2776,12 +2776,16 @@
           "description": "Type: DialogVariant — basic (default) · fullscreen"
         },
         {
+          "name": "size",
+          "description": "Type: DialogSize — Width tier for the centered (non-fullscreen) panel.\r\n'hub' unlocks viewport-scale dialogs (Personalize-style); override further\r\nwith '--k3-dialog-hub-max-width' / '--k3-dialog-hub-max-height'."
+        },
+        {
           "name": "open",
           "description": "Type: boolean"
         },
         {
           "name": "adaptive",
-          "description": "Type: boolean — When 'variant=\"fullscreen\"', swap to basic at ≥600dp (M3 Adaptive).\r\nSet 'adaptive=\"false\"' to force edge-to-edge on all breakpoints\r\n(still elevates to body so the rail is covered — do not offset under it)."
+          "description": "Type: boolean — When 'variant=\"fullscreen\"' or 'size=\"hub\"', swap to the large centered\r\nsurface past the adaptive breakpoint (600dp / 905dp for hub).\r\nSet 'adaptive=\"false\"' to force edge-to-edge on all breakpoints\r\n(still elevates to body so the rail is covered — do not offset under it)."
         },
         {
           "name": "close-action",
@@ -2794,6 +2798,10 @@
         {
           "name": "compact",
           "description": "Type: boolean — True while window width is compact (&lt;600dp)."
+        },
+        {
+          "name": "hubCompact",
+          "description": "Type: boolean — True while window width is &lt;905dp (hub → fullscreen)."
         },
         {
           "name": "headerElevated",
@@ -2832,6 +2840,11 @@
         },
         {
           "name": "compactMq",
+          "description": "Type: MediaQueryList | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "hubCompactMq",
           "description": "Type: MediaQueryList | null",
           "valueSet": "v"
         },
@@ -3922,16 +3935,15 @@
     },
     {
       "name": "k3-kbd",
-      "description": "Keyboard key / chord display — Material-style keycaps.\r\n\r\n```html\r\n<k3-kbd keys=\"Ctrl+K\"></k3-kbd>\r\n<k3-kbd>Esc</k3-kbd>\r\n<k3-kbd keys=\"⌘+⇧+P\" size=\"sm\"></k3-kbd>\r\n```\r\n\r\nPrefer 'keys' for chords ('+' or spaces). Default slot is a single label.",
+      "description": "Keyboard key / chord display — pnpm.io / DocSearch keycaps (20×20 min).\n\n```html\n<k3-kbd keys=\"Ctrl+K\"></k3-kbd>\n<k3-kbd>Esc</k3-kbd>\n<k3-kbd keys=\"⌘+⇧+P\" size=\"sm\"></k3-kbd>\n```\n\nPrefer `keys` for chords (`+` or spaces). Default slot is a single label.\nHeight is fixed; width grows with the label. Chord keys sit side-by-side.",
       "attributes": [
         {
           "name": "keys",
-          "description": "Type: string — Chord or key list — '\"Ctrl+K\"', '\"Shift Enter\"', or a single glyph.\r\nWhen empty, the default slot content is used as one key."
+          "description": "Type: string — Chord or key list — `Ctrl+K`, `Shift Enter`, or a single glyph.\nWhen empty, the default slot content is used as one key."
         },
         {
           "name": "size",
-          "description": "Type: 'sm' | 'md' | 'lg' — Visual size — 'sm' · 'md' (default) · 'lg'.",
-          "valueSet": "v"
+          "description": "Type: KbdSize — Type / padding scale — tile size stays locked (`KbdSpecs.tile`)."
         }
       ]
     },
@@ -5595,7 +5607,7 @@
     },
     {
       "name": "k3-quote",
-      "description": "Material You quote — citation card with concave SVG author chip.\r\n\r\nDefault 'chip=\"inset\"' carves the author into a corner (Material You New Tab).\r\n'chip=\"tab\"' protrudes the author outside like a bookmark tab.\r\nPlace with 'corner' (bottom-end default · bottom-start · top-end · top-start).\r\n\r\n```html\r\n<k3-quote author=\"Naruto Uzumaki\" corner=\"bottom-end\" chip=\"inset\">\r\n  Hard work is worthless for those that don't believe in themselves.\r\n</k3-quote>\r\n\r\n<k3-quote author=\"Alex\" corner=\"top-start\" chip=\"tab\">Outside tab.</k3-quote>\r\n```",
+      "description": "Material You quote — citation card with concave SVG author chip.\r\n\r\nDefault 'chip=\"inset\"' carves the author at bottom-end (bas-droite).\r\n'chip=\"tab\"' protrudes at top-start (haut-gauche) unless corner is set.\r\nSet `--k3-quote-notch-fill` to the surface behind the card so fillets match.\r\n\r\n```html\r\n<k3-quote author=\"Naruto Uzumaki\">Inset · bottom-end.</k3-quote>\r\n<k3-quote author=\"Alex\" chip=\"tab\">Tab · top-start.</k3-quote>\r\n```",
       "attributes": [
         {
           "name": "author",
@@ -5611,11 +5623,19 @@
         },
         {
           "name": "corner",
-          "description": "Type: QuoteCorner — Author chip corner — logical bottom-end by default."
+          "description": "Type: QuoteCorner — Author chip corner. Defaults: inset → bottom-end · tab → top-start."
         },
         {
           "name": "chip",
           "description": "Type: QuoteChip — 'inset' (carved, default) or 'tab' (protruding)."
+        },
+        {
+          "name": "cornerExplicit",
+          "description": "Type: boolean — True once the consumer sets corner (attr or API) — skips chip defaults."
+        },
+        {
+          "name": "syncingDefaultCorner",
+          "description": "Type: boolean — Guard so reflecting the chip default does not mark corner explicit."
         },
         {
           "name": "layout",
@@ -5657,7 +5677,7 @@
         },
         {
           "name": "fitAuthorWidth",
-          "description": "Hug author text — MYNT: scrollWidth + 2×16 padding."
+          "description": "Hug author text — MYNT: scrollWidth + 2×16 padding; drives card mask."
         }
       ]
     },

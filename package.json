@@ -33,7 +33,7 @@
     "test:e2e": "npm run test:e2e -w k3ui",
     "check": "npm run lint && npm test && npm run build",
     "pack:dry": "npm pack --dry-run -w k3ui && npm pack --dry-run -w k3ux",
-    "release:k3ui": "npm publish -w k3ui",
+    "release:k3ui": "npm publish -w @kam3leon/k3ui",
     "release:k3ux": "npm publish -w k3ux"
   },
   "optionalDependencies": {

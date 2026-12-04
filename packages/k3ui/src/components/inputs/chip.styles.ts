@@ -216,8 +216,8 @@ export const chipStyles = css`
     }
   }
 
-  :host-context([data-k3-reduce-motion]) .icon.leading.check-slot,
-  :host-context([data-k3-reduce-motion]) .icon.leading.check-slot .check {
+  :host([data-k3-reduce-motion]) .icon.leading.check-slot,
+  :host([data-k3-reduce-motion]) .icon.leading.check-slot .check {
     transition: none;
   }
 

@@ -668,7 +668,7 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     ],
     focus: 'doc.snackbar.focus',
     motion: [
-      ['Expressive open', 'Circle rises from the edge · icon scales in · stretch from center', 'M3E springs as CSS linear()'],
+      ['Expressive open', 'Circle rises from the edge · icon scales in · stretch from center', 'Material 3 Expressive springs as CSS linear()'],
       ['Close', 'Back to the circle, out through the edge', 'Emphasized accelerate'],
       ['Swipe', 'Follows the finger · fling ≥ 48 dp dismisses', 'Touch / pen'],
       ['Reduced motion', 'Fades only', 'OS or data-k3-reduce-motion'],
@@ -1142,6 +1142,42 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     a11y: 'doc.coverflow.a11y',
     versions: 'doc.coverflow.versions.blurb',
   },
+  'adaptive-layout': {
+    theming: { na: 'Pending gabarit migration' },
+    keyboard: { na: 'Pending gabarit migration' },
+    focus: { na: 'Pending gabarit migration' },
+    motion: { na: 'Pending gabarit migration' },
+    a11y: { na: 'Pending gabarit migration' },
+    versions: { na: 'Pending gabarit migration' },
+  },
+  'drawer-layout': {
+    theming: { na: 'Pending gabarit migration' },
+    keyboard: { na: 'Pending gabarit migration' },
+    focus: { na: 'Pending gabarit migration' },
+    motion: { na: 'Pending gabarit migration' },
+    a11y: { na: 'Pending gabarit migration' },
+    versions: { na: 'Pending gabarit migration' },
+  },
+  'content-pane': {
+    theming: [
+      ['shape', 'none→full', 'Maps to --k3-sys-shape-corner-*'],
+      ['elevated', 'boolean', 'Elevation level1 vs level0'],
+      ['--k3-content-pane-pad', 'space200', 'Inner padding on scroll inner'],
+    ],
+    keyboard: { na: 'Scrollport — no host keyboard API' },
+    focus: { na: 'Non-interactive surface — slotted controls own focus' },
+    motion: { na: 'Static chrome' },
+    a11y: { na: 'Expose structure via surrounding landmarks and labels' },
+    versions: { na: 'Single scrollable surface — shape · scrollable · elevated' },
+  },
+  'headline': {
+    theming: { na: 'Pending gabarit migration' },
+    keyboard: { na: 'Pending gabarit migration' },
+    focus: { na: 'Pending gabarit migration' },
+    motion: { na: 'Pending gabarit migration' },
+    a11y: { na: 'Pending gabarit migration' },
+    versions: { na: 'Pending gabarit migration' },
+  },
   'card': {
     theming: [
       ['variant', 'filled|outlined|elevated', 'Surface'],
@@ -1180,7 +1216,7 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
   },
   'list': {
     theming: [
-      ['variant', 'standard|segmented', 'Continuous vs M3E gaps'],
+      ['variant', 'standard|segmented', 'Continuous vs M3 Expressive gaps'],
       ['item radius', 'sys shape', 'Segmented corner morph'],
       ['selection chrome', 'radio|checkbox|switch', 'Trailing / leading'],
     ],
@@ -1324,6 +1360,17 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     a11y: 'doc.nav-bar.a11y',
     versions: 'doc.nav-bar.versions.blurb',
   },
+  'nav-menu': {
+    theming: [['label', 'string', 'Accessible name + optional heading']],
+    keyboard: [
+      ['↑ / ↓', 'Move between destinations'],
+      ['→ / ←', 'Expand or collapse nested items'],
+    ],
+    focus: { na: 'Rows are focusable k3-nav-menu-item controls' },
+    motion: { na: 'Nested expand — shared collapse styles' },
+    a11y: { na: 'Hierarchical navigation — label on host' },
+    versions: { na: 'k3-nav-menu + nested k3-nav-menu-item' },
+  },
   'navigation-rail': {
     theming: [
       ['size', 'compact|large', '96dp · 280dp (220–360)'],
@@ -1409,6 +1456,14 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     a11y: 'doc.scroll-to-top.a11y',
     versions: { na: 'Single FAB control — variant/progress are options' },
   },
+  'search-view': {
+    theming: { na: 'Pending gabarit migration' },
+    keyboard: { na: 'Pending gabarit migration' },
+    focus: { na: 'Pending gabarit migration' },
+    motion: { na: 'Pending gabarit migration' },
+    a11y: { na: 'Pending gabarit migration' },
+    versions: { na: 'Pending gabarit migration' },
+  },
   stepper: {
     theming: [
       ['orientation', 'horizontal|vertical|auto', 'Layout'],
@@ -1474,6 +1529,25 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     motion: [['expand', 'grid 0fr→1fr', 'Shared expandCollapseStyles']],
     a11y: 'doc.expansion-panel.a11y',
     versions: 'doc.expansion-panel.versions.blurb',
+  },
+  truncate: {
+    theming: [['position', 'top|bottom|start|end', 'Plain tooltip when clipped']],
+    keyboard: { na: 'Tooltip via nested k3-tooltip when truncated' },
+    focus: { na: 'Non-interactive text host' },
+    motion: { na: 'No host motion' },
+    a11y: { na: 'Full string in plain tooltip when overflow' },
+    versions: { na: 'Single-line ellipsis + auto tooltip' },
+  },
+  'slide-group': {
+    theming: [['label', 'string', 'Accessible name for the scroll region']],
+    keyboard: [
+      ['← / →', 'Scroll track when overflow'],
+      ['Tab', 'Focus slotted chips / controls'],
+    ],
+    focus: { na: 'Prev/next icon buttons when overflow' },
+    motion: { na: 'Track scroll — instant under reduced motion' },
+    a11y: { na: 'region + label · overflow affordances' },
+    versions: { na: 'Horizontal chip strip with scroll nudges' },
   },
   'toolbar': {
     theming: [

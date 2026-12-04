@@ -153,7 +153,7 @@ export function geminiHeaders(key: string): HeadersInit {
 }
 
 export function parseProviderError(
-  provider: LlmProvider,
+  _provider: LlmProvider,
   status: number,
   body: string,
 ): string {

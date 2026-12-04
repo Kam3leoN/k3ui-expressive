@@ -16,8 +16,9 @@ describe('shell chrome (hero accent)', () => {
     );
     expect(html).not.toContain('id="shell-poster-clock"');
     expect(html).not.toContain('shell-poster-clock');
-    expect(hero).toContain('class="hero-title__accent"');
-    expect(hero).toContain('>expressive</span>');
+    expect(hero).toContain('class="home-hero-wordmark__accent"');
+    expect(hero).toContain('data-i18n="playground.hero.title.accent"');
+    expect(hero).toMatch(/>\s*Expressive\s*<\/span/);
     expect(hero).not.toContain('data-words=');
     expect(hero).not.toContain('Material You');
     expect(hero).not.toContain('word-cycle__pill');
@@ -32,12 +33,12 @@ describe('shell chrome (hero accent)', () => {
   it('mountShellChrome leaves static accent alone (no word cycle)', () => {
     document.body.innerHTML = `
       <h1 id="home-hero-title">
-        <span class="hero-title__accent">expressive</span>
+        <span class="home-hero-wordmark__accent">Expressive</span>
       </h1>
     `;
     expect(() => mountShellChrome()).not.toThrow();
-    expect(document.querySelector('#home-hero-title .hero-title__accent')?.textContent).toBe(
-      'expressive',
+    expect(document.querySelector('#home-hero-title .home-hero-wordmark__accent')?.textContent).toBe(
+      'Expressive',
     );
     expect(document.querySelector('.word-cycle__word')).toBeNull();
   });

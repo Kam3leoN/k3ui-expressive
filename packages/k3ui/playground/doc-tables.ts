@@ -1897,7 +1897,7 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['value', 'number', '0', '0–1 determinate'],
       ['max', 'number', '1', 'Denominator for value'],
       ['indeterminate', 'boolean', 'false', 'Indeterminate'],
-      ['shape', "'flat'|'wavy'", 'flat', 'Track paint (wavy = M3E squiggly)'],
+      ['shape', "'flat'|'wavy'", 'flat', 'Track paint (wavy = Material 3 Expressive squiggly)'],
       ['wavy', 'boolean', 'false', 'Alias — sets shape=wavy'],
       ['wave-length', 'number', '0', 'Wavelength dp (0 = 40 linear · 15 circular)'],
       ['wave-height', 'number', '0', 'Amplitude dp (0 = 3 linear · 1.6 circular)'],
@@ -2285,7 +2285,7 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
   },
   list: {
     properties: [
-      ['variant', "'standard'|'segmented'", 'segmented', 'Continuous vs M3E gaps — inherited density="-1…-3" shortens rows 4 dp per step'],
+      ['variant', "'standard'|'segmented'", 'segmented', 'Continuous vs M3 Expressive gaps — inherited density="-1…-3" shortens rows 4 dp per step'],
       ['selection', "'none'|'single'|'multiple'|'switch'", 'none', 'Child selection mode'],
       ['multi', 'boolean', 'false', 'Promotes none / single to multiple'],
       ['hide-selection-indicator', 'boolean', 'false', 'Keep selected surface without chrome (indicator otherwise replaces trailing content)'],
@@ -2366,6 +2366,13 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
     ],
     events: [['k3-change', '{ index }', 'Tab changed']],
   },
+  'nav-menu': {
+    properties: [['label', 'string', "''", 'Accessible name / optional heading']],
+    methods: { na: 'No public methods' },
+    events: [['k3-select', '{ value }', 'Destination chosen']],
+    slots: [['(default)', 'k3-nav-menu-item destinations']],
+    'css-parts': { na: 'No exported parts' },
+  },
   'navigation-rail': {
     properties: [
       ['active', 'number', '0', 'Active index'],
@@ -2424,13 +2431,24 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
     events: [
       ['beforeinput', 'cancelable', 'Before step selection changes'],
       ['input', '—', 'Step selected state changed'],
-      ['change', '—', 'Selected step changed (M3E)'],
+      ['change', '—', 'Selected step changed (Material 3 Expressive)'],
       ['k3-change', '{ index, step }', 'Selected step changed'],
     ],
     slots: [
       ['step', '`k3-step` headers (auto slot)'],
       ['panel', '`k3-step-panel` bodies (auto slot)'],
     ],
+  },
+  'content-pane': {
+    properties: [
+      ['shape', 'ContentPaneShape', 'extra-large', 'Corner shape token'],
+      ['scrollable', 'boolean', 'true', 'Scrollable body (edge scrollbar)'],
+      ['elevated', 'boolean', 'false', 'Optional elevation level1'],
+    ],
+    methods: { na: 'No public methods' },
+    events: { na: 'No custom events' },
+    slots: [['(default)', 'Pane body (padding on inner)']],
+    'css-parts': { na: 'No exported parts' },
   },
   'split-pane': {
     properties: [
@@ -2477,7 +2495,7 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['expandAll()', 'void', 'Expand every node'],
     ],
     events: [
-      ['change', '—', 'Selection changed (M3E)'],
+      ['change', '—', 'Selection changed (Material 3 Expressive)'],
       ['k3-change', '{ values, item, selected }', 'Selection changed'],
     ],
     slots: [
@@ -2519,6 +2537,22 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['actions', 'Trailing header actions'],
     ],
     options: { na: 'Wrap in k3-accordion for exclusive open (multi attr)' },
+  },
+  truncate: {
+    properties: [
+      ['position', "'top'|'bottom'|'start'|'end'", 'top', 'Tooltip placement when truncated'],
+    ],
+    methods: { na: 'No public methods' },
+    events: { na: 'No custom events' },
+    slots: [['(default)', 'Single-line text']],
+    'css-parts': [['text', 'Clipped text span']],
+  },
+  'slide-group': {
+    properties: [['label', 'string', "''", 'Accessible name for the region']],
+    methods: { na: 'No public methods' },
+    events: { na: 'No custom events' },
+    slots: [['(default)', 'Horizontal chips or controls']],
+    'css-parts': { na: 'No exported parts' },
   },
   toolbar: {
     properties: [

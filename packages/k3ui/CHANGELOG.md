@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.10] — 2026-12-04
+
+### Added
+
+- First npm publish as `@kam3leon/k3ui` (unscoped `k3ui` blocked — too similar to existing `k3-ui`)
+- DocSearch / pnpm-style `k3-kbd` keycaps + MaterialMe transparent demo-frame dots
+- Executable usage-snippet coverage + published URL registry
+
+### Changed
+
+- Playground demo stages: transparent canvas, soft 4dp circle dots
+- Chip reduced-motion: drop unsupported `:host-context`
+
 ## [1.2.9] — 2026-12-03
 
 ### Added

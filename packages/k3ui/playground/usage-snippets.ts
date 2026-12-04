@@ -769,7 +769,7 @@ palette.addEventListener('k3-command-select', (e) => console.log(e.detail.value)
   <k3-list-item value="b" selected><span slot="headline">Beta</span></k3-list-item>
 </k3-list>
 
-<!-- M3E expand — standard (continuous) or segmented + exclusive -->
+<!-- Material 3 Expressive expand — standard (continuous) or segmented + exclusive -->
 <k3-list variant="standard">
   <k3-list-item expandable>
     <span slot="headline">Section</span>
@@ -875,6 +875,14 @@ tags.addEventListener('k3-change', () => console.log(tags.value));`,
 </k3-nav-bar>`,
     css: defaultCss,
   },
+  'nav-menu': {
+    components: ['k3-nav-menu', 'k3-nav-menu-item'],
+    html: `<k3-nav-menu label="Project">
+  <k3-nav-menu-item value="overview" selected>Overview</k3-nav-menu-item>
+  <k3-nav-menu-item value="settings">Settings</k3-nav-menu-item>
+</k3-nav-menu>`,
+    css: defaultCss,
+  },
   'navigation-rail': {
     components: ['k3-nav-rail', 'k3-nav-item', 'k3-extended-fab'],
     html: `<k3-nav-rail layout="modal" position="start" collapsible>
@@ -947,6 +955,12 @@ tags.addEventListener('k3-change', () => console.log(tags.value));`,
   </k3-tree-item>
 </k3-tree>`,
   },
+  'content-pane': {
+    components: ['k3-content-pane'],
+    html: `<k3-content-pane shape="extra-large" scrollable elevated>
+  Scrollable body content
+</k3-content-pane>`,
+  },
   'split-pane': {
     components: ['k3-split-pane'],
     html: `<k3-split-pane value="40" detents="0 25 50 75 100" wrap-detents>
@@ -967,6 +981,19 @@ tags.addEventListener('k3-change', () => console.log(tags.value));`,
     <p slot="content">Exclusive when multi is off.</p>
   </k3-expansion-panel>
 </k3-accordion>`,
+  },
+  truncate: {
+    components: ['k3-truncate', 'k3-tooltip'],
+    html: `<k3-truncate style="max-width:12rem">Long product name that clips</k3-truncate>`,
+  },
+  'slide-group': {
+    components: ['k3-slide-group', 'k3-chip'],
+    html: `<k3-slide-group label="Filters">
+  <k3-chip>All</k3-chip>
+  <k3-chip>Docs</k3-chip>
+  <k3-chip>Media</k3-chip>
+</k3-slide-group>`,
+    css: defaultCss,
   },
   toolbar: {
     components: [

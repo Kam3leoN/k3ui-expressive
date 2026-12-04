@@ -15,9 +15,13 @@ Complete product rewrite of the legacy class-based K3ui (same product name, new 
 <k3-button variant="filled">Hello</k3-button>
 ```
 
+```bash
+npm i @kam3leon/k3ui
+```
+
 ```ts
-import { K3UI } from 'k3ui';
-import 'k3ui/k3ui.css';
+import { K3UI } from '@kam3leon/k3ui';
+import '@kam3leon/k3ui/k3ui.css';
 
 await K3UI.init({
   locale: 'fr-FR',             // BCP 47 tag or 'fr' / 'en'
