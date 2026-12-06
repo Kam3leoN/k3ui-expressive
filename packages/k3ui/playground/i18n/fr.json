@@ -226,7 +226,7 @@
   "doc.button-grid.guidelines.pin": "Pads PIN",
   "doc.button-grid.guidelines.pin.blurb": "Utilisez count=10 pour un PIN bancaire (labels finissant par 0). Préférez order=shuffle pour un placement non fixe ; écoutez k3-select pour chaque chiffre.",
   "doc.button-grid.hero.actions.label": "Exemple de grille de boutons",
-  "doc.button-grid.intro": "Button Grid propose neuf actions égales en 3×3 compact. Le mode FAB s’ouvre depuis le centre ; le mode pad reste ouvert. Préférez des libellés courts, un seul jeu clair, et filled, tonal ou outlined selon la surface.",
+  "doc.button-grid.intro": "Grille de boutons propose 9 actions possibles en 3x3 avec un mode FAB ou PAD personnalisable.",
   "doc.button-grid.option.count": "Nombre",
   "doc.button-grid.option.count.desc": "4 · 6 · 8 · 9 · 10 cellules (max 10).",
   "doc.button-grid.option.order": "Ordre",

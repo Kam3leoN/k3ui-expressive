@@ -9401,7 +9401,8 @@ k3-button[selected] [slot='trailing-icon'][data-k3-icon] {
 }
 
 #page-buttons-grid .doc-hero__actions {
-  width: min(100%, 14rem);
+  /* Open 3×3 tonal pad in the hero — a bit wider than FAB-only. */
+  width: min(100%, 16rem);
 }
 
 @media (max-width: 599px) {

@@ -226,7 +226,7 @@
   "doc.button-grid.guidelines.pin": "PIN pads",
   "doc.button-grid.guidelines.pin.blurb": "Use count=10 for banking PIN entry (labels end with 0). Prefer order=shuffle so digit placement is not fixed; listen to k3-select for each digit.",
   "doc.button-grid.hero.actions.label": "Button grid example",
-  "doc.button-grid.intro": "Button Grid offers nine peer actions in a compact 3×3. FAB mode expands from a centre trigger; pad mode stays open. Prefer short labels, one clear primary set, and filled, tonal, or outlined to match the surface.",
+  "doc.button-grid.intro": "Button Grid offers 9 actions in a 3×3 with a customizable FAB or PAD mode.",
   "doc.button-grid.option.count": "Count",
   "doc.button-grid.option.count.desc": "4 · 6 · 8 · 9 · 10 cells (max 10).",
   "doc.button-grid.option.order": "Order",
