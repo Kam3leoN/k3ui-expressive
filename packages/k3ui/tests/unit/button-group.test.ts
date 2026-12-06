@@ -182,6 +182,30 @@ describe('k3-button-group', () => {
     expect(detail.values).toEqual(['bold', 'italic']);
   });
 
+  it('standard group press enables shape radius morph (not only solo buttons)', () => {
+    const btnSheets = (
+      customElements.get('k3-button') as CustomElementConstructor & {
+        styles?: Array<{ cssText?: string }>;
+      }
+    ).styles;
+    const btnCss = (btnSheets ?? []).map((s) => s.cssText ?? '').join('');
+    /* M3: press changes width AND shape in standard groups — do not gate on :not([data-bg]). */
+    expect(btnCss).toContain(":host([data-pressed]:not([data-connected]))");
+    expect(btnCss).not.toContain(":host([data-pressed]:not([data-bg]))");
+    expect(btnCss).toContain(
+      ":host([shape='round'][selected]:not([data-connected]):not([data-pressed]))",
+    );
+
+    const ibSheets = (
+      customElements.get('k3-icon-button') as CustomElementConstructor & {
+        styles?: Array<{ cssText?: string }>;
+      }
+    ).styles;
+    const ibCss = (ibSheets ?? []).map((s) => s.cssText ?? '').join('');
+    expect(ibCss).toContain(":host([data-pressed]:not([data-connected]))");
+    expect(ibCss).not.toContain(":host([data-pressed]:not([data-connected]):not([data-bg]))");
+  });
+
   it('standard press expands by ExpandedRatio, steals only from immediate neighbors', async () => {
     host.innerHTML = `
       <k3-button-group variant="standard" selection="none" label="Actions">
@@ -237,7 +261,29 @@ describe('k3-button-group', () => {
     const edgeGrowth = Math.min(80 * ButtonGroupExpandedRatio, 16);
     expect(parseFloat(first.style.width)).toBeCloseTo(80 + edgeGrowth, 1);
     expect(parseFloat(items[1]!.style.width)).toBeCloseTo(80 - edgeGrowth, 1);
-    expect(items[2]!.style.width).toBe('');
+    /* Untouched morphable shells stay pinned at rest (px→px enter transition). */
+    expect(parseFloat(items[2]!.style.width)).toBeCloseTo(80, 1);
+  });
+
+  it('uses shared k3-focus-escape so the ring is not clipped by morph overflow', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const groupSrc = fs.readFileSync(
+      path.resolve(__dirname, '../../src/components/actions/button-group.ts'),
+      'utf8',
+    );
+    const stylesSrc = fs.readFileSync(
+      path.resolve(__dirname, '../../src/components/actions/button-group.styles.ts'),
+      'utf8',
+    );
+    const escapeSrc = fs.readFileSync(
+      path.resolve(__dirname, '../../src/core/focus-ring.ts'),
+      'utf8',
+    );
+    expect(groupSrc).toContain('focusRingEscapeStyles');
+    expect(groupSrc).toContain('k3-focus-escape');
+    expect(stylesSrc).toMatch(/\.group[\s\S]*?overflow:\s*visible/);
+    expect(escapeSrc).toMatch(/\.k3-focus-escape:focus-within\s*\{[\s\S]*?overflow:\s*visible/);
   });
 
   it('connected snaps 2dp gap via devicePixelSnapCss', async () => {
@@ -398,7 +444,7 @@ describe('k3-button-group', () => {
       }
     ).styles;
     const cssText = (sheets ?? []).map((s) => s.cssText ?? '').join('');
-    expect(cssText).toContain(':host([selected])');
+    expect(cssText).toContain(':host([data-group-select][selected])');
     expect(cssText).toContain(':host([data-group-select][data-bg]:not([selected]))');
     expect(cssText).toContain('--k3-sys-color-primary');
     expect(cssText).toContain('--k3-sys-color-secondary-container');

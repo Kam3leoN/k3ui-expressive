@@ -1,13 +1,68 @@
 :root {
  --doc-rail: 6rem; /* nav-rail compact 96dp Material 3 Expressive */
  --doc-pad: clamp(1.25rem, 3vw, 2.5rem);
- --doc-bar-h: 4.5rem;
+ --doc-appbar-h: 4rem; /* shell app bar small / 64dp */
+ --doc-bar-h: var(--doc-appbar-h);
+ /* md3.io doc chrome: appbar↔hero↔tabs = side full-gap */
+ --doc-hero-gap: var(--k3-layout-full-gap, 1.25rem);
+ --doc-sticky-tabs-h: 5rem; /* k3-tabs pill ≈ m3 .tabbed-navigation 80dp */
+ --doc-tabs-sticky-gap: var(--doc-hero-gap, 1.25rem); /* appbar ↔ tabs */
+ /* Breathing room under pill → content + TOC (no space1000 token — 100dp literal) */
+ --doc-tabs-after-gap: 6.25rem; /* 100dp */
+ --doc-tabs-sticky-top: 0px; /* pin in .shell-scroll (appbar via scroll pad) */
+ /*
+  * Stuck skirt: opaque surface from sticky top through appbar↔tabs gap and
+  * the UPPER half of the pill. Skirt bottom = tabs midline; lower half of
+  * the pill hangs below (masks upper border-radius peek-through).
+  */
+ --doc-tabs-stuck-skirt-h: calc(
+  var(--doc-tabs-sticky-gap, 1.25rem) + var(--doc-sticky-tabs-h, 5rem) / 2
+ );
+ /* Scrollport band below stuck chrome: gap + tabs + after (no appbar) */
+ --doc-tabs-stuck-band: calc(
+  var(--doc-tabs-sticky-gap, 1.25rem) + var(--doc-sticky-tabs-h, 5rem) +
+   var(--doc-tabs-after-gap, 6.25rem)
+ );
+ --doc-toc-sticky-top: var(--doc-tabs-stuck-band);
+ /*
+  * Stuck motion — expressive/fluid both ways; standard / reduce-motion = snap.
+  * max-width on .doc-page-tabs-inner must stay a length (never `none`).
+  */
+ --doc-tabs-stuck-duration: var(--k3-sys-motion-duration-spatial-default, 500ms);
+ --doc-tabs-stuck-easing: var(
+  --k3-sys-motion-easing-spatial,
+  var(--k3-sys-motion-easing-expressive-spatial, cubic-bezier(0.38, 1.21, 0.22, 1))
+ );
+ --doc-tabs-stuck-duration-effects: var(--k3-sys-motion-duration-effects-default, 200ms);
+ --doc-tabs-stuck-easing-effects: var(
+  --k3-sys-motion-easing-effects,
+  var(--k3-sys-motion-easing-expressive-effects, cubic-bezier(0.2, 0, 0, 1))
+ );
  /* Snackbar elevates to body — 16 dp float off the window edge (not sticky) */
  --k3-snackbar-inset: 1rem;
  --k3-snackbar-inset-inline: var(--k3-snackbar-inset);
  --k3-snackbar-inset-inline-start: var(--k3-snackbar-inset);
  --k3-snackbar-inset-inline-end: var(--k3-snackbar-inset);
  --k3-snackbar-inset-bottom: max(var(--k3-snackbar-inset), env(safe-area-inset-bottom, 0px));
+}
+
+/* Standard motion — stuck chrome snaps both ways (no spring) */
+html[data-k3-motion='standard'] {
+ --doc-tabs-stuck-duration: 0ms;
+ --doc-tabs-stuck-duration-effects: 0ms;
+}
+
+html[data-k3-reduce-motion],
+html[data-k3-reduce-motion=''] {
+ --doc-tabs-stuck-duration: 0ms;
+ --doc-tabs-stuck-duration-effects: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+ :root {
+  --doc-tabs-stuck-duration: 0ms;
+  --doc-tabs-stuck-duration-effects: 0ms;
+ }
 }
 
 /* Rail mode: start inset = rail width + 16 dp only when position=start */
@@ -28,7 +83,8 @@ body:has(.app[data-nav='bar']) {
 
 html {
  color-scheme: light dark;
- background: var(--k3-sys-color-surface-container, var(--k3-sys-color-background, #fbf8fe));
+ /* Flat surface — no mesh/ambient page wash (matches stuck tabs shelf + opaque appbar) */
+ background: var(--k3-sys-color-surface, #fbf8fe);
  /* Shell owns scroll — never show the document’s native Windows scrollbar */
  height: 100%;
  overflow: hidden;
@@ -43,7 +99,7 @@ body {
  font-size: var(--k3-sys-typescale-body-large-size, 1rem);
  line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
  letter-spacing: var(--k3-sys-typescale-body-large-tracking, 0.03125rem);
- background: var(--k3-sys-color-surface-container, var(--k3-sys-color-background, #fbf8fe));
+ background: var(--k3-sys-color-surface, #fbf8fe);
  color: var(--k3-sys-color-on-surface, #31323b);
  transition:
  background-color var(--k3-sys-motion-duration-short4, 200ms) ease,
@@ -124,6 +180,23 @@ body {
  font-size: 0.875rem;
  font-weight: 500;
  line-height: 1.25rem;
+}
+/*
+ * Boot banner sits BEFORE .app and already pushes the shell down via its
+ * in-flow spacer. Absolute/sticky chrome must NOT also add --k3-banner-offset
+ * (that was parking the appbar one banner-height too low).
+ */
+html:has(#boot-error:not([hidden])) k3-top-app-bar.shell-appbar {
+ top: 0 !important;
+}
+html:has(#boot-error:not([hidden])) .app[data-nav='rail'] .shell-rail {
+ top: 0;
+}
+html:has(#boot-error:not([hidden]))
+ .app[data-nav='rail']:has(#nav-rail[layout='modal'])
+ .shell-rail {
+ top: 0;
+ height: 100%;
 }
 
 code,
@@ -559,12 +632,8 @@ body:has(.app[data-nav='rail']:has(#nav-rail[layout='modal'])) {
 }
 /* App bar = full panel width; never tracks rail expand (no modal bleed) */
 .app[data-nav='rail']:has(#nav-rail[layout='xr']) .shell-appbar {
- /* Keep absolute overlay when blur — do not reset to relative (kills glass) */
+ /* Opaque absolute overlay (same as default shell) */
  z-index: 20 !important;
-}
-.app[data-nav='rail']:has(#nav-rail[layout='xr']) .shell-appbar:not([blur]) {
- position: relative !important;
- inset: auto !important;
 }
 .app[data-nav='rail']:has(#nav-rail[layout='xr']) .shell-scroll {
  background: transparent;
@@ -614,6 +683,12 @@ body:has(.app[data-nav='rail']:has(#nav-rail[layout='xr'])) {
 .shell-scroll.k3-scroll {
  /* Square shell — no radius → inset 0 (thumb may hug top/bottom edge) */
  --k3-scroll-track-inset: 0;
+ /*
+  * overflow-x:hidden on the scrollport kills position:sticky descendants
+  * (Chromium). clip still blocks sideways paint without that sticky trap.
+  * @see md3.io .navigation-tabs / .doc-toc sticky under fixed header
+  */
+ overflow-x: clip;
 }
 
 /* Doc page load — fixed veil (boot + SPA). First paint = this layer. */
@@ -1053,31 +1128,35 @@ k3-fab-menu.shell-github-menu {
 }
 
 /*
- * Docs app bar — below rail (30).
- * With [blur]: overlay the scrollport so ambient + content paint behind the
- * glass (backdrop-filter is a no-op when the bar is a flex sibling above
- * the scroll and only opaque surface sits behind it).
+ * Docs app bar — opaque surface overlay (no blur/glass). Content must not
+ * show through under the bar; sticky tabs skirt uses the same surface.
+ * Elevation (nav-rail level1) only while `.shell-scroll` has scrolled —
+ * `scroll-target=".shell-scroll"` + host [scrolled] from k3-top-app-bar.
  */
 k3-top-app-bar.shell-appbar {
- position: relative;
- z-index: 20 !important; /* beat :host { z-index: 10 } */
- flex-shrink: 0;
- margin-block-end: 0;
- /* Let search focus shadow paint outside the 64dp row */
- overflow: visible;
-}
-k3-top-app-bar.shell-appbar[blur] {
- --k3-appbar-blur: 16px;
- --k3-appbar-blur-fill: 72%;
  position: absolute;
  inset-inline: 0;
  top: var(--k3-banner-offset, 0px);
  width: 100%;
+ z-index: 20 !important; /* beat :host { z-index: 10 } */
  flex-shrink: 0;
+ margin-block-end: 0;
+ /* Let search focus / elev shadow paint outside the 64dp row */
+ overflow: visible;
+ background: var(--k3-sys-color-surface, #fbf8fe);
+ box-shadow: none;
+ transition: box-shadow var(--doc-tabs-stuck-duration-effects) var(--doc-tabs-stuck-easing-effects);
 }
-.shell-content:has(> .shell-appbar[blur]) > .shell-scroll {
- /* Clear the overlaid 64dp bar so first content stays reachable */
- padding-block-start: 4rem;
+k3-top-app-bar.shell-appbar[scrolled] {
+ box-shadow: var(--k3-nav-rail-elevation, var(--k3-sys-elevation-level1));
+}
+/* Keep shell fill on surface (not container) — elev is the scroll cue */
+k3-top-app-bar.shell-appbar[scrolled]::part(container) {
+ background: var(--k3-sys-color-surface, #fbf8fe);
+}
+.shell-content:has(> .shell-appbar) > .shell-scroll {
+ /* Clear the overlaid app bar so first content stays reachable */
+ padding-block-start: var(--doc-appbar-h, 4rem);
 }
 .shell-appbar::part(container) {
  overflow: visible;
@@ -3557,9 +3636,8 @@ html[data-theme='dark'] .demo-frame,
  * Case row — canonical `.demo-frame--cases`
  * Aliases `--demo` / `--icon-button` / `--fab` kept for existing markup.
  *
- * Breakout: only frame chrome leaves the 12-col overlay (cancel `.main`
- * full-gap, then re-pad inline with the same gap so cases align to tracks).
- * Pad block: MaterialMe 36 → 48dp ≥1024.
+ * Flush with content column (no full-gap breakout — dotted chrome matches
+ * text/TOC band). Pad block: MaterialMe 36 → 48dp ≥1024.
  */
 :is(.demo-frame--cases, .demo-frame--demo, .demo-frame--icon-button, .demo-frame--fab) {
  display: flex;
@@ -3568,11 +3646,11 @@ html[data-theme='dark'] .demo-frame,
  justify-content: center;
  column-gap: 0;
  row-gap: 1.5rem; /* 24dp when wrapping */
- margin-inline: calc(-1 * var(--k3-layout-full-gap, 1.25rem));
- width: calc(100% + 2 * var(--k3-layout-full-gap, 1.25rem));
- max-width: none;
+ margin-inline: 0;
+ width: 100%;
+ max-width: 100%;
  padding-block: 2.25rem; /* 36dp */
- padding-inline: var(--k3-layout-full-gap, 1.25rem);
+ padding-inline: 0;
  box-sizing: border-box;
 }
 
@@ -3591,11 +3669,7 @@ html[data-theme='dark'] .demo-frame,
 /*
  * Grid demos — cases fill tracks and MUST shrink (minmax(0,1fr)).
  * Never let card / media intrinsic size blow past the frame edge.
- *
- * IMPORTANT: bare `.grid-2` sets `width/max-width: 100%` (same specificity,
- * later in file) which would cancel the --cases breakout and leave cases
- * 40dp short of the overlay (12-col tracks no longer align). Re-assert
- * breakout + the same tracks/gutter as `.k3-layout-grid` / overlay here.
+ * Same content-column width as text (no full-gap breakout).
  */
 .demo-frame--cases.grid-2,
 .demo-frame--cases.grid-3,
@@ -3607,11 +3681,10 @@ html[data-theme='dark'] .demo-frame,
  display: grid;
  grid-template-columns: repeat(var(--k3-layout-columns, 12), minmax(0, 1fr));
  gap: var(--k3-layout-gutter, 0.5rem);
- /* Restore breakout — must beat `.grid-2 { width/max-width: 100% }` */
- margin-inline: calc(-1 * var(--k3-layout-full-gap, 1.25rem));
- width: calc(100% + 2 * var(--k3-layout-full-gap, 1.25rem));
- max-width: none;
- padding-inline: var(--k3-layout-full-gap, 1.25rem);
+ margin-inline: 0;
+ width: 100%;
+ max-width: 100%;
+ padding-inline: 0;
  box-sizing: border-box;
  /* Safety: clip accidental horizontal overflow; menus are position:fixed */
  overflow-x: clip;
@@ -4036,12 +4109,11 @@ html[data-theme='dark'] .demo-frame,
  */
 .demo-frame--width-matrix {
  display: block;
- /* Same breakout as --cases: frame chrome may leave the 12-col overlay */
- margin-inline: calc(-1 * var(--k3-layout-full-gap, 1.25rem));
- width: calc(100% + 2 * var(--k3-layout-full-gap, 1.25rem));
- max-width: none;
+ margin-inline: 0;
+ width: 100%;
+ max-width: 100%;
  padding-block: 2rem 1.5rem;
- padding-inline: var(--k3-layout-full-gap, 1.25rem);
+ padding-inline: 0;
  box-sizing: border-box;
 }
 .width-matrix {
@@ -4272,25 +4344,34 @@ html[data-theme='dark'] .demo-frame,
  margin-block-end: 0;
 }
 
-/* Doc API tables — Specs / Properties / Methods / … via <k3-table> */
+/* Doc API tables — Specs / Properties / Methods / … (m3 Specs card style) */
 .doc-tables {
  display: flex;
  flex-direction: column;
- gap: 1.5rem;
- margin-top: 1.5rem;
+ gap: var(--k3-sys-spacing-space400, 2rem);
+ margin-top: 0;
  width: 100%;
 }
 .doc-table {
  display: flex;
  flex-direction: column;
- gap: 0.75rem;
+ gap: var(--k3-sys-spacing-space200, 0.75rem);
  width: 100%;
 }
 .doc-table-title {
  margin: 0;
- font-size: var(--k3-sys-typescale-title-medium-size);
- font-weight: 600;
+ font-size: var(--k3-sys-typescale-title-large-size, 1.375rem);
+ line-height: var(--k3-sys-typescale-title-large-line-height, 1.75rem);
+ font-weight: 500;
  color: var(--k3-sys-color-on-surface);
+}
+
+/* API tables (Properties / Methods / Events / …) — JetBrains Mono throughout */
+.doc-table .doc-m3-table,
+.doc-table .doc-m3-table th,
+.doc-table .doc-m3-table td,
+.doc-table .doc-m3-table code {
+  font-family: var(--k3-ref-typeface-code, 'JetBrains Mono', ui-monospace, monospace);
 }
 .doc-table k3-table,
 .token-scale k3-table {
@@ -8114,4 +8195,1267 @@ k3-fab.ms-fill-icon {
 
 html[data-k3-reduce-motion].a11y-preview {
  transition: none;
+}
+
+/* ── Buttons doc shell (md3.io-style hero + tabs + TOC) ─────────────── */
+
+/*
+ * Escape `.k3-container` body-max — never under collapsed rail.
+ * --k3-breakout-* set by syncBreakoutMetrics() in app.ts (rail-safe).
+ */
+.k3-container-breakout {
+  box-sizing: border-box;
+  /* No position:relative — same node may be position:sticky (doc tabs). */
+  width: var(--k3-breakout-width, 100%);
+  max-width: none;
+  margin-inline-start: var(--k3-breakout-shift-start, 0px);
+  margin-inline-end: 0;
+  padding-inline: var(--k3-layout-full-gap, 1.25rem);
+}
+
+/*
+ * Top gap = side full-gap (not --doc-pad). Shell-scroll already clears the
+ * fixed/blur app bar (padding-block-start: 4rem).
+ */
+.main:has(#page-buttons.is-active),
+.main:has(#page-buttons-grid.is-active),
+.main:has(#page-buttons-group.is-active) {
+  padding-block-start: var(--doc-hero-gap, 1.25rem);
+}
+
+.doc-hero {
+  align-items: stretch;
+  margin-block: 0;
+  margin-block-end: var(--doc-hero-gap, 1.25rem);
+  gap: var(--k3-layout-gutter);
+  padding-block: 0;
+}
+
+/* Shared dual-pane hero chrome (other pages may reuse) */
+.doc-hero__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--k3-sys-spacing-space300, 1rem);
+  min-width: 0;
+  min-height: 22rem;
+  padding: var(--k3-sys-spacing-space500, 2rem) var(--k3-sys-spacing-space600, 2.5rem);
+  border-radius: var(--k3-sys-shape-corner-extra-large, 1.75rem);
+  background: var(--k3-sys-color-surface-container);
+  color: var(--k3-sys-color-on-surface);
+  box-sizing: border-box;
+}
+
+/*
+ * Buttons split-asset hero (m3.material.io)
+ * — 2 equal cards, gap 8dp, radius 24px, pane floor 24rem
+ * — fill = tabs track (surface-container-low), not primary-container
+ * — right pane: scoped themeApi (#btn-hero-theme); no elevated sample
+ *   (elevated fill === card fill; M3: patterned backgrounds only)
+ */
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero--split.special {
+  gap: var(--k3-layout-gutter, 0.5rem);
+  align-items: stretch;
+  grid-auto-rows: minmax(var(--btn-hero-pane-min), auto);
+}
+
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero--split.special > .doc-hero__copy,
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero--split.special > .doc-hero__stage {
+  min-height: var(--btn-hero-pane-min);
+  min-block-size: var(--btn-hero-pane-min);
+  border-radius: var(--btn-hero-radius);
+  background: var(--k3-sys-color-surface-container-low);
+  color: var(--k3-sys-color-on-surface);
+}
+
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__copy.special {
+  justify-content: center;
+  gap: var(--k3-sys-spacing-space200, 0.75rem);
+  padding: var(--btn-hero-pad);
+  /* Keep H1 / blurb clear of absolute badge stack (top-end) */
+  padding-inline-end: max(var(--btn-hero-pad), 11rem);
+}
+
+/* Blurb — m3 hero description ~22/30 (title-large, slightly airier LH) */
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__copy.special .doc-hero__blurb {
+  color: var(--k3-sys-color-on-surface-variant);
+  font-size: var(--k3-sys-typescale-title-large-size, 1.375rem);
+  line-height: 1.875rem; /* 30dp — matches m3.material.io hero .description */
+  letter-spacing: var(--k3-sys-typescale-title-large-tracking, 0);
+}
+
+/* H1 — m3 Buttons overview ~96px / wght 475, tracking serré (beats .comp-page h1 clamp) */
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__copy.special h1 {
+  margin: 0;
+  font-size: 6rem;
+  line-height: 6rem;
+  font-weight: 500;
+  font-variation-settings: 'wght' 475;
+  letter-spacing: -0.03em;
+  color: var(--k3-sys-color-on-surface);
+  max-width: none;
+}
+
+/* Kill generic .doc-hero__stage gradients; keep scoped scheme surface roles */
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group)
+  .doc-hero--split.special
+  > .doc-hero__stage:is(#btn-hero-theme, #bg-hero-theme, #bgrp-hero-theme) {
+  overflow: hidden;
+  background: var(--k3-sys-color-surface-container-low) !important;
+  color-scheme: inherit;
+}
+
+/*
+ * Section titles (all tabs) — m3.material.io h2 measured
+ * desktop display-large 57/64 · mobile display-small 36/44 · wght ≈ 475.
+ * Includes Labs/corners h3, mounted API .doc-table-title, narrative, Usage.
+ */
+#page-buttons [data-buttons-tab] .section-head.sub > h2,
+#page-buttons [data-buttons-tab] .section-head.sub > h3,
+#page-buttons [data-buttons-tab] .doc-table-title,
+#page-buttons [data-buttons-tab] .doc-narrative > h2,
+#page-buttons [data-buttons-tab] .doc-usage .section-head > h2,
+#page-buttons-grid [data-bg-tab] .section-head.sub > h2,
+#page-buttons-grid [data-bg-tab] .section-head.sub > h3,
+#page-buttons-grid [data-bg-tab] .doc-table-title,
+#page-buttons-grid [data-bg-tab] .doc-narrative > h2,
+#page-buttons-grid [data-bg-tab] .doc-usage .section-head > h2 {
+  margin: 0;
+  font-size: var(--k3-sys-typescale-display-large-size, 3.5625rem);
+  line-height: var(--k3-sys-typescale-display-large-line-height, 4rem);
+  font-weight: 500;
+  font-variation-settings: 'wght' 475;
+  letter-spacing: var(--k3-sys-typescale-display-large-tracking, -0.015625rem);
+  color: var(--k3-sys-color-on-surface);
+}
+
+/*
+ * Specs / Guidelines / A11y — same section rhythm as Overview (64dp).
+ */
+#page-buttons [data-buttons-tab='specs'],
+#page-buttons [data-buttons-tab='guidelines'],
+#page-buttons [data-buttons-tab='accessibility'],
+#page-buttons-grid [data-bg-tab='specs'],
+#page-buttons-grid [data-bg-tab='guidelines'],
+#page-buttons-grid [data-bg-tab='accessibility'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k3-sys-spacing-space800, 4rem); /* 64dp */
+}
+/* Title ↔ own table stay tight; 64dp only before the next section title */
+#page-buttons [data-buttons-tab='specs'] > .surface.stack,
+#page-buttons-grid [data-bg-tab='specs'] > .surface.stack {
+  gap: var(--k3-sys-spacing-space200, 0.75rem);
+}
+#page-buttons [data-buttons-tab='specs'] > [data-doc-mount='specs'],
+#page-buttons [data-buttons-tab='accessibility'] > [data-doc-mount='a11y'],
+#page-buttons-grid [data-bg-tab='specs'] > [data-doc-mount='specs'],
+#page-buttons-grid [data-bg-tab='accessibility'] > [data-doc-mount='a11y'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k3-sys-spacing-space800, 4rem); /* 64dp — Usage / API / Keyboard… */
+}
+/* API tables (Properties / Events / Slots / …) — same 64dp between blocks */
+#page-buttons [data-buttons-tab='specs'] .doc-tables,
+#page-buttons [data-buttons-tab='accessibility'] .doc-tables,
+#page-buttons-grid [data-bg-tab='specs'] .doc-tables,
+#page-buttons-grid [data-bg-tab='accessibility'] .doc-tables {
+  gap: var(--k3-sys-spacing-space800, 4rem); /* 64dp */
+}
+#page-buttons [data-buttons-tab='specs'] > section > .section-head.sub:first-child,
+#page-buttons [data-buttons-tab='guidelines'] > section > .section-head.sub:first-child,
+#page-buttons [data-buttons-tab='accessibility'] > section > .section-head.sub:first-child {
+  margin-block-start: 0;
+}
+/* Nested Specs tables (Measurements corners, …) — net 64dp after prior table
+ * (flex gap space200 already applies → subtract it from the margin) */
+#page-buttons [data-buttons-tab='specs'] > .surface.stack > .doc-m3-table-wrap + .section-head.sub,
+#page-buttons [data-buttons-tab='specs'] > .surface.stack > .doc-tables + .section-head.sub {
+  margin-block-start: calc(
+    var(--k3-sys-spacing-space800, 4rem) - var(--k3-sys-spacing-space200, 0.75rem)
+  );
+}
+/* Labs nested h3 titles — keep overview-like air between sub-blocks */
+#page-buttons #btn-a11y-labs > .section-head.sub + .section-head.sub,
+#page-buttons #btn-a11y-labs > .doc-m3-table-wrap + .section-head.sub,
+#page-buttons #btn-a11y-labs > .btn-a11y-lab-controls + .section-head.sub,
+#page-buttons #btn-a11y-labs > .demo-frame + .section-head.sub,
+#page-buttons #btn-a11y-labs > .btn-forced-stage + .section-head.sub,
+#page-buttons #btn-a11y-labs > ul + .section-head.sub {
+  margin-block-start: var(--k3-sys-spacing-space800, 4rem);
+}
+
+#page-buttons [data-buttons-tab='overview'] > section:has(.doc-feature-list) {
+  margin-block-end: var(--k3-sys-spacing-space800, 4rem); /* 64dp */
+}
+#page-buttons [data-doc-examples] > .section-head.sub {
+  margin-block-start: 0;
+}
+#page-buttons [data-doc-examples] > .demo-block + .section-head.sub {
+  margin-block-start: var(--k3-sys-spacing-space800, 4rem); /* 64dp */
+}
+
+/*
+ * Overview demo frames — m3 Stage: airy pad + solid surface (dots on top)
+ * + scoped theme toggle (top-end).
+ */
+#page-buttons [data-buttons-tab='overview'] .demo-frame--cases,
+#page-buttons [data-buttons-tab='overview'] .demo-frame--demo,
+#page-buttons [data-buttons-tab='overview'] .demo-frame--live,
+#page-buttons-group [data-bgrp-tab='overview'] .demo-frame--cases,
+#page-buttons-group [data-bgrp-tab='overview'] .demo-frame--live {
+  min-height: 16rem;
+  padding-block: 4rem; /* 64dp — airier than global 36/48 */
+  padding-inline: var(--k3-sys-spacing-space500, 2rem);
+  padding-block-start: 4.5rem; /* room for theme toggle */
+  box-sizing: border-box;
+}
+
+#page-buttons [data-buttons-tab='overview'] .demo-frame--themed,
+#page-buttons-grid [data-bg-tab='overview'] .demo-frame--themed,
+#page-buttons-group [data-bgrp-tab='overview'] .demo-frame--themed {
+  /* Solid stage so light↔dark is visible; keep MaterialMe dots */
+  background-color: var(--k3-sys-color-surface) !important;
+  color: var(--k3-sys-color-on-surface);
+  color-scheme: inherit;
+}
+
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .demo-frame__theme-toggle {
+  position: absolute;
+  inset-block-start: var(--k3-sys-spacing-space200, 0.75rem);
+  inset-inline-end: var(--k3-sys-spacing-space200, 0.75rem);
+  z-index: 2;
+}
+
+/*
+ * Compact overview cases (shape / toggle / color / icon):
+ * k3-layout-grid sets align-items:stretch → fixed-width .demo-case-num
+ * sticks to the start edge (looks “à gauche”). Keep column + center so
+ * the pill sits under the control.
+ */
+#page-buttons [data-buttons-tab='overview'] .demo-frame--cases.k3-layout-grid > .demo-case {
+  align-items: center;
+}
+
+#page-buttons
+  [data-buttons-tab='overview']
+  .demo-frame--cases.k3-layout-grid
+  > .demo-case
+  > .demo-case-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: auto;
+  max-width: 100%;
+}
+
+#page-buttons .doc-demo-note {
+  margin: var(--k3-sys-spacing-space200, 0.75rem) 0 0;
+  max-width: none;
+  color: var(--k3-sys-color-on-surface-variant);
+  font-size: var(--k3-sys-typescale-body-medium-size, 0.875rem);
+  line-height: var(--k3-sys-typescale-body-medium-line-height, 1.25rem);
+}
+
+/* Padding demo — caption under each SM sample (Baseline / Recommended) */
+#page-buttons .demo-case-stage--stack {
+  flex-direction: column;
+  gap: var(--k3-sys-spacing-space200, 0.75rem);
+}
+#page-buttons .demo-case-caption {
+  color: var(--k3-sys-color-on-surface-variant);
+  font-size: var(--k3-sys-typescale-label-medium-size, 0.75rem);
+  line-height: var(--k3-sys-typescale-label-medium-line-height, 1rem);
+  text-align: center;
+}
+
+/*
+ * Shape / width matrix (no overview airy pad) — mild inset from frame edge only.
+ */
+#page-buttons .demo-frame--width-matrix {
+  padding-inline-start: var(--k3-sys-spacing-space300, 1rem);
+}
+
+#page-buttons .variant-guides--split > .variant-guide:last-child {
+  /* A/B legend — slight optical inset (not under the 1–5 column) */
+  padding-inline-start: var(--k3-sys-spacing-space200, 0.75rem);
+}
+
+@media (min-width: 1024px) {
+  #page-buttons [data-buttons-tab='overview'] .demo-frame--cases,
+  #page-buttons [data-buttons-tab='overview'] .demo-frame--demo,
+  #page-buttons [data-buttons-tab='overview'] .demo-frame--live,
+  #page-buttons-grid [data-bg-tab='overview'] .demo-frame--cases,
+  #page-buttons-grid [data-bg-tab='overview'] .demo-frame--demo,
+  #page-buttons-grid [data-bg-tab='overview'] .demo-frame--live,
+  #page-buttons-group [data-bgrp-tab='overview'] .demo-frame--cases,
+  #page-buttons-group [data-bgrp-tab='overview'] .demo-frame--live {
+    min-height: 18rem;
+    padding-block: 5rem; /* 80dp */
+    padding-inline: var(--k3-sys-spacing-space600, 2.5rem);
+    padding-block-start: 5.5rem;
+  }
+}
+
+@media (max-width: 599.98px) {
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__copy.special h1 {
+    font-size: clamp(2.75rem, 14vw, 4.5rem);
+    line-height: 1;
+  }
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__copy.special {
+    padding: var(--k3-sys-spacing-space500, 2rem);
+  }
+  #page-buttons [data-buttons-tab] .section-head.sub > h2,
+  #page-buttons [data-buttons-tab] .section-head.sub > h3,
+  #page-buttons [data-buttons-tab] .doc-table-title,
+  #page-buttons [data-buttons-tab] .doc-narrative > h2,
+  #page-buttons [data-buttons-tab] .doc-usage .section-head > h2,
+  #page-buttons-grid [data-bg-tab] .section-head.sub > h2,
+  #page-buttons-grid [data-bg-tab] .section-head.sub > h3,
+  #page-buttons-grid [data-bg-tab] .doc-table-title,
+  #page-buttons-grid [data-bg-tab] .doc-narrative > h2,
+  #page-buttons-grid [data-bg-tab] .doc-usage .section-head > h2 {
+    font-size: var(--k3-sys-typescale-display-small-size, 2.25rem);
+    line-height: var(--k3-sys-typescale-display-small-line-height, 2.75rem);
+    letter-spacing: var(--k3-sys-typescale-display-small-tracking, 0);
+  }
+  .doc-hero__copy,
+  .doc-hero__stage {
+    min-height: 16rem;
+  }
+  .doc-hero__copy {
+    padding: var(--k3-sys-spacing-space400, 1.5rem);
+  }
+}
+
+.doc-hero__blurb {
+  margin: 0;
+  max-width: none;
+  color: var(--k3-sys-color-on-surface-variant);
+  font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+  line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
+}
+
+.doc-hero__bullets {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  color: var(--k3-sys-color-on-surface-variant);
+  font-size: var(--k3-sys-typescale-body-medium-size, 0.875rem);
+  line-height: var(--k3-sys-typescale-body-medium-line-height, 1.25rem);
+}
+
+.doc-hero__bullets li + li {
+  margin-block-start: var(--k3-sys-spacing-space100, 0.5rem);
+}
+
+/*
+ * m3.material.io component overview — sparkle feature highlights
+ * (buttons / cards / … “Two variants…”, “Five color options…”)
+ */
+.doc-feature-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--k3-sys-spacing-space100, 0.5rem); /* 8dp — denser than body-large stack */
+  max-width: none;
+  width: 100%;
+}
+
+.doc-feature-list > li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k3-sys-spacing-space150, 0.75rem);
+  margin: 0;
+  color: var(--k3-sys-color-on-surface);
+  font-size: var(--k3-sys-typescale-body-large-size, 1rem);
+  line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
+  font-weight: var(--k3-sys-typescale-body-large-weight, 400);
+}
+
+/* Option names (default, elevated, avant/après, …) — heavier than body */
+.doc-feature-list strong {
+  font-weight: 600;
+  font-variation-settings: 'wght' 600;
+}
+
+.doc-feature-list__spark {
+  flex: none;
+  width: 1.25rem; /* 20dp */
+  height: 1.25rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  margin-block-start: 0.125rem; /* optical align with cap height */
+  color: var(--k3-sys-color-on-surface);
+}
+
+.doc-hero__stage {
+  position: relative;
+  min-width: 0;
+  min-height: 22rem;
+  display: grid;
+  place-items: center;
+  /* Tight inset — product card fills the stage (md3.io) */
+  padding: var(--k3-sys-spacing-space300, 1rem);
+  padding-block-end: calc(var(--k3-sys-spacing-space300, 1rem) + 2.75rem);
+  border-radius: var(--k3-sys-shape-corner-extra-large, 1.75rem);
+  overflow: visible;
+  background:
+    radial-gradient(120% 80% at 10% 20%, color-mix(in srgb, var(--k3-sys-color-primary) 55%, transparent), transparent 55%),
+    radial-gradient(90% 70% at 90% 10%, color-mix(in srgb, var(--k3-sys-color-tertiary) 50%, transparent), transparent 50%),
+    radial-gradient(80% 60% at 70% 90%, color-mix(in srgb, var(--k3-sys-color-secondary) 45%, transparent), transparent 55%),
+    var(--k3-sys-color-primary-container);
+}
+
+/* Theme control — bottom-start of the stage */
+.doc-hero__theme-toggle {
+  position: absolute;
+  inset-block-end: var(--k3-sys-spacing-space200, 0.75rem);
+  inset-inline-start: var(--k3-sys-spacing-space200, 0.75rem);
+  z-index: 2;
+}
+
+/* Stage samples — stacked, intrinsic width per size */
+.doc-hero__actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--k3-sys-spacing-space200, 0.75rem);
+  width: min(100%, 20rem);
+  color-scheme: inherit;
+}
+
+.doc-hero__actions > k3-button {
+  width: auto;
+  max-width: 100%;
+}
+
+.doc-page-tabs-sentinel {
+  block-size: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+/*
+ * Doc sticky pill tabs
+ * 1. Host — sticky at --doc-tabs-sticky-top; breakout full-bleed when unscrolled
+ * 2. Skirt (::before) — stuck only: gap + upper ½ tabs (surface)
+ * 3. Inner — shrinks to toc-layout band when stuck (syncBreakoutMetrics)
+ * 4. Pill — nav-rail elevation (level1) when stuck
+ */
+.doc-page-tabs-sticky,
+.doc-page-tabs-sticky.k3-container-breakout {
+  position: sticky;
+  inset-block-start: var(--doc-tabs-sticky-top, 0px);
+  top: var(--doc-tabs-sticky-top, 0px);
+  z-index: 20;
+  margin-block-end: var(--doc-tabs-after-gap, 6.25rem);
+  padding-block: 0;
+  box-sizing: border-box;
+  background-color: transparent;
+  overflow: visible;
+  transition: padding-block-start var(--doc-tabs-stuck-duration) var(--doc-tabs-stuck-easing);
+}
+
+.doc-page-tabs-sticky[data-stuck] {
+  padding-block-start: var(--doc-tabs-sticky-gap, 1.25rem);
+}
+
+.doc-page-tabs-sticky::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 0;
+  background-color: var(--k3-sys-color-surface, #fbf8fe);
+  border-radius: 0 0 1.25rem 1.25rem;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    height var(--doc-tabs-stuck-duration) var(--doc-tabs-stuck-easing),
+    opacity var(--doc-tabs-stuck-duration-effects) var(--doc-tabs-stuck-easing-effects);
+}
+
+.doc-page-tabs-sticky[data-stuck]::before {
+  height: var(--doc-tabs-stuck-skirt-h);
+  opacity: 1;
+}
+
+.doc-page-tabs-inner {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%; /* length — stuck↔unstuck max-width must interpolate */
+  margin-inline: auto;
+  transition:
+    max-width var(--doc-tabs-stuck-duration) var(--doc-tabs-stuck-easing),
+    width var(--doc-tabs-stuck-duration) var(--doc-tabs-stuck-easing),
+    margin-inline-start var(--doc-tabs-stuck-duration) var(--doc-tabs-stuck-easing);
+}
+
+.doc-page-tabs-sticky k3-tabs.doc-page-tabs {
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: var(--doc-sticky-tabs-h, 5rem);
+  max-height: var(--doc-sticky-tabs-h, 5rem);
+  overflow: visible; /* elevation shadow */
+  line-height: 0; /* kill host strut from empty panels */
+  border-radius: 2.5rem; /* match pill track — shadow follows */
+  box-shadow: none;
+  transition: box-shadow var(--doc-tabs-stuck-duration-effects) var(--doc-tabs-stuck-easing-effects);
+}
+
+.doc-page-tabs-sticky[data-stuck] k3-tabs.doc-page-tabs {
+  box-shadow: var(--k3-nav-rail-elevation, var(--k3-sys-elevation-level1));
+}
+
+/* Container ON — pill width = article column (not outboard TOC) */
+.main.k3-container .doc-page-tabs-sticky[data-stuck] .doc-page-tabs-inner {
+  width: var(--doc-tabs-stuck-width, 100%);
+  max-width: var(--doc-tabs-stuck-width, 100%);
+  margin-inline-start: var(--doc-tabs-stuck-margin-start, 0px);
+  margin-inline-end: auto;
+}
+
+/* Buttons / Buttons Grid shell — same shrink */
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-page-tabs-sticky[data-stuck] .doc-page-tabs-inner {
+  width: var(--doc-tabs-stuck-width, 100%);
+  max-width: var(--doc-tabs-stuck-width, 100%);
+  margin-inline-start: var(--doc-tabs-stuck-margin-start, 0px);
+  margin-inline-end: auto;
+}
+
+/* Container OFF — near full-bleed with full-gap inset */
+.main.k3-container-none .doc-page-tabs-sticky[data-stuck] .doc-page-tabs-inner {
+  width: min(calc(100% - 2 * var(--k3-layout-full-gap, 1.25rem)), 100%);
+  max-width: 100%;
+}
+
+.doc-tab-shell {
+  margin-block-end: var(--k3-sys-spacing-space600, 2.5rem);
+}
+
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) {
+  /* Viewport chrome: appbar + stuck band (gap + tabs + after) */
+  --doc-sticky-chrome: calc(var(--doc-appbar-h, 4rem) + var(--doc-tabs-stuck-band));
+  /* Outboard TOC rail (≥1280) — ~160dp like m3.material.io */
+  --doc-toc-outboard-w: 10rem;
+  --doc-toc-outboard-gap: var(--k3-sys-spacing-space500, 2.5rem);
+  /* Split hero panes */
+  --btn-hero-pane-min: 24rem;
+  --btn-hero-radius: 1.5rem; /* 24px */
+  --btn-hero-pad: 3.5rem; /* 56px — measured on m3 */
+}
+
+/*
+ * TOC sticky: pin below sticky tabs (scrollport-local; appbar via shell pad).
+ */
+.doc-tab-shell .k3-toc-layout__toc {
+  position: sticky;
+  top: var(--doc-toc-sticky-top);
+  inset-block-start: var(--doc-toc-sticky-top);
+  align-self: start;
+  z-index: 10;
+  max-block-size: calc(100dvh - var(--doc-sticky-chrome) - var(--doc-hero-gap, 1.25rem));
+}
+
+#page-buttons #buttons-doc-toc,
+#page-buttons-grid #buttons-grid-doc-toc {
+  --k3-toc-sticky-offset: 0px;
+  --k3-toc-max-height: inherit;
+  --k3-toc-scroll-offset: var(--doc-sticky-chrome);
+}
+
+/* Native hash / scrollIntoView honor the same chrome offset */
+#page-buttons [id^='btn-'],
+#page-buttons .section-head.sub[id],
+#page-buttons-grid [id^='bg-'],
+#page-buttons-grid .section-head.sub[id] {
+  scroll-margin-block-start: var(--doc-sticky-chrome);
+}
+
+/* Split hero at page top — no sticky chrome clearance */
+#page-buttons .doc-hero#btn-overview-intro,
+#page-buttons-grid .doc-hero#bg-overview-intro {
+  scroll-margin-block-start: 0;
+}
+
+/*
+ * Tabs → content + TOC: padding on the shell (not margin) so the gap
+ * cannot collapse against the sticky tabs / feature list.
+ */
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-page-tabs-sticky {
+  margin-block-end: 0;
+}
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-tab-shell {
+  margin-block-start: 0;
+  padding-block-start: var(--doc-tabs-after-gap, 6.25rem);
+}
+
+/*
+ * Buttons TOC breakpoints (m3.material.io / md3.io inspired)
+ *  <1200  — hide TOC; article uses full shell width (tablet + phone)
+ *  1200–1279 — in-grid 9+3 / 6+2 inside container
+ *  ≥1280 — TOC outboard of the container: content reclaim full body-max,
+ *           rail hangs in the right margin (airier reading column)
+ */
+@media (max-width: 1199px) {
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .k3-toc-layout__toc {
+    display: none;
+  }
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .k3-toc-layout__content {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1280px) {
+  /*
+   * Break out like sticky tabs: article stays on the container column
+   * (--doc-tabs-stuck-*), TOC hangs in the right gutter (shrinks article
+   * only if the gutter is too narrow — never clips under overflow-x:clip).
+   */
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-tab-shell.k3-toc-layout {
+    display: grid;
+    box-sizing: border-box;
+    width: var(--k3-breakout-width, 100%);
+    max-width: none;
+    margin-inline-start: var(--k3-breakout-shift-start, 0px);
+    margin-inline-end: 0;
+    padding-inline: var(--k3-layout-full-gap, 1.25rem);
+    grid-template-columns:
+      var(--doc-tabs-stuck-margin-start, 0px)
+      minmax(0, var(--doc-tabs-stuck-width, 100%))
+      var(--doc-toc-outboard-gap, 2.5rem)
+      var(--doc-toc-outboard-w, 10rem)
+      minmax(0, 1fr);
+    column-gap: 0;
+    row-gap: 0;
+    align-items: start;
+  }
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .k3-toc-layout__content {
+    grid-column: 2;
+    width: 100%;
+    max-width: 100%;
+  }
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .k3-toc-layout__toc {
+    grid-column: 4;
+    width: var(--doc-toc-outboard-w, 10rem);
+    max-width: var(--doc-toc-outboard-w, 10rem);
+  }
+}
+
+/*
+ * m3.material.io Specs tables — single style for Variants, Measurements,
+ * Usage/API mounts, and legacy .doc-simple-table.
+ * @see https://m3.material.io/components/buttons/specs
+ */
+.doc-m3-table-wrap,
+.doc-table-wrap {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid var(--k3-sys-color-outline-variant);
+  border-radius: var(--k3-sys-shape-corner-extra-large, 1.75rem);
+  --k3-scroll-track-inset: var(--k3-sys-shape-corner-extra-large, 1.75rem);
+  background: var(--k3-sys-color-surface);
+}
+
+.doc-m3-table,
+.doc-simple-table {
+  /* One size everywhere (header · body · footer · chips) — was body-large 16px */
+  --doc-m3-table-font-size: 0.8125rem; /* 13px — same as former chip size */
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  font-size: var(--doc-m3-table-font-size);
+  line-height: 1.35;
+  color: var(--k3-sys-color-on-surface);
+}
+
+.doc-m3-table th,
+.doc-m3-table td,
+.doc-simple-table th,
+.doc-simple-table td {
+  box-sizing: border-box;
+  padding-inline: var(--k3-sys-spacing-space300, 1.5rem);
+  text-align: start;
+  vertical-align: middle;
+  font-weight: 400;
+  border-inline-end: 1px solid var(--k3-sys-color-outline-variant);
+  border-block-end: 1px solid var(--k3-sys-color-outline-variant);
+  /* Long unions / tokens — wrap inside the cell, never bleed into neighbors */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* material-web.dev API chips — same font-size as the table (1em) */
+.doc-m3-table code,
+.doc-simple-table code {
+  display: inline-block;
+  padding: 0.15em 0.45em;
+  border-radius: var(--k3-sys-shape-corner-extra-small, 0.25rem);
+  background: var(--k3-sys-color-surface-container-highest);
+  color: var(--k3-sys-color-on-surface);
+  font-family: var(--k3-ref-typeface-code, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 1em;
+  line-height: inherit;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/*
+ * Availability chips — pale tint + on-container (theme light/dark, AAA text).
+ * Available → success · -- → error · not recommended → warning.
+ * Mix with surface so the fill stays soft; on-* tokens keep contrast as the
+ * theme swaps container roles (data-k3-color-mode).
+ */
+.doc-m3-table code.doc-m3-chip--ok {
+  background: color-mix(
+    in srgb,
+    var(--k3-sys-color-success-container, #a1f6a8) 55%,
+    var(--k3-sys-color-surface, #fbf8fe) 45%
+  );
+  color: var(--k3-sys-color-on-success-container, #0d3818);
+}
+.doc-m3-table code.doc-m3-chip--na {
+  background: color-mix(
+    in srgb,
+    var(--k3-sys-color-error-container, #f9dadd) 45%,
+    var(--k3-sys-color-surface, #fbf8fe) 55%
+  );
+  color: var(--k3-sys-color-on-error-container, #6e0523);
+}
+.doc-m3-table code.doc-m3-chip--warn {
+  background: color-mix(
+    in srgb,
+    var(--k3-sys-color-warning-container, #fce3b0) 55%,
+    var(--k3-sys-color-surface, #fbf8fe) 45%
+  );
+  color: var(--k3-sys-color-on-warning-container, #3f2e04);
+}
+
+/* Inner wrap only — never display:flex on td/th (breaks table geometry) */
+.doc-m3-table__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k3-sys-spacing-space100, 0.5rem);
+  max-width: 100%;
+}
+
+.doc-m3-table th:last-child,
+.doc-m3-table td:last-child,
+.doc-simple-table th:last-child,
+.doc-simple-table td:last-child {
+  border-inline-end: none;
+}
+
+/* Body — tighter row height (header / footer keep their own pad) */
+.doc-m3-table tbody th,
+.doc-m3-table tbody td,
+.doc-simple-table tbody th,
+.doc-simple-table tbody td {
+  padding-block: var(--k3-sys-spacing-space100, 0.5rem);
+  background: var(--k3-sys-color-surface);
+  font-weight: 400;
+}
+
+/* No bottom rule on last body row unless a footer follows */
+.doc-m3-table:not(:has(tfoot)) tbody tr:last-child th,
+.doc-m3-table:not(:has(tfoot)) tbody tr:last-child td,
+.doc-simple-table:not(:has(tfoot)) tbody tr:last-child th,
+.doc-simple-table:not(:has(tfoot)) tbody tr:last-child td {
+  border-block-end: none;
+}
+
+/* Header + footer — same chrome · emphasized · always start-aligned */
+.doc-m3-table thead th,
+.doc-m3-table tfoot th,
+.doc-m3-table tfoot td,
+.doc-simple-table thead th,
+.doc-simple-table tfoot th,
+.doc-simple-table tfoot td {
+  padding-block: var(--k3-sys-spacing-space200, 0.75rem);
+  background: var(--k3-sys-color-surface-container-low);
+  color: var(--k3-sys-color-on-surface);
+  text-align: start;
+  font-weight: var(--k3-sys-typescale-label-large-emphasized-weight, 600);
+  font-variation-settings: 'wght' 600;
+}
+
+.doc-m3-table tfoot tr:last-child th,
+.doc-m3-table tfoot tr:last-child td,
+.doc-simple-table tfoot tr:last-child th,
+.doc-simple-table tfoot tr:last-child td {
+  border-block-end: none;
+}
+
+/* Legacy class — keep start-aligned (no center) */
+.doc-m3-table__center {
+  text-align: start;
+}
+
+/* ── Buttons labs — color matrix · baseline · a11y ───────────────────── */
+.btn-color-swatches {
+  display: flex;
+  align-items: center;
+  gap: var(--k3-sys-spacing-space100, 0.5rem);
+  min-width: 0;
+}
+.btn-color-swatch {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 2.5rem; /* 40 */
+  height: 1.5rem; /* 24 */
+  border-radius: var(--k3-sys-shape-corner-extra-small, 0.25rem);
+  background: var(--_bg, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k3-sys-color-outline) 28%, transparent);
+  position: relative;
+}
+.btn-color-swatch::after {
+  content: 'Aa';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--_fg, var(--k3-sys-color-on-surface));
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.btn-color-swatch--outline {
+  box-shadow: inset 0 0 0 1px var(--_ol, var(--k3-sys-color-outline-variant));
+}
+.btn-color-swatch--text {
+  box-shadow: none;
+  background: color-mix(in srgb, var(--k3-sys-color-surface-container-highest) 55%, transparent);
+}
+.btn-color-roles {
+  font-family: var(--k3-ref-typeface-code, 'JetBrains Mono', ui-monospace, monospace);
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  color: var(--k3-sys-color-on-surface-variant);
+}
+
+.btn-baseline-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k3-sys-spacing-space200, 0.75rem);
+  align-items: center;
+}
+.btn-baseline-size-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k3-sys-spacing-space100, 0.5rem);
+  margin-block-end: var(--k3-sys-spacing-space200, 0.75rem);
+}
+.btn-baseline-size-chip {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--k3-sys-shape-corner-full, 9999px);
+  background: var(--k3-sys-color-surface-container-highest);
+  color: var(--k3-sys-color-on-surface);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  max-width: 100%;
+  text-align: center;
+}
+.btn-baseline-size-chip[aria-current='true'] {
+  background: var(--k3-sys-color-secondary-container);
+  color: var(--k3-sys-color-on-secondary-container);
+}
+.btn-baseline-size-chip:focus-visible {
+  outline: 2px solid var(--k3-sys-color-primary);
+  outline-offset: 2px;
+}
+
+/* Overview live — connected group tight under the frame */
+#page-buttons [data-btn-live] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--k3-sys-spacing-space100, 0.5rem);
+}
+/*
+ * Connected live chips — always horizontal connected + nowrap.
+ * Do NOT flex-wrap (breaks data-bg first/last corners → “shape stuck start”).
+ * Do NOT overflow:auto (scrollbars). Keep opt labels ≤ ~3 words so the row fits.
+ */
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .btn-live-opts {
+  align-self: center;
+  max-width: none;
+  margin: 0;
+  overflow: visible;
+}
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .btn-live-opts::part(container) {
+  flex-wrap: nowrap;
+  justify-content: center;
+  overflow: visible;
+  max-width: none;
+  width: max-content;
+}
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .demo-frame--live {
+  display: grid;
+  place-items: center;
+  min-height: 14rem;
+}
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .demo-frame--live .demo-case {
+  display: grid;
+  place-items: center;
+  min-width: max-content;
+}
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .demo-frame--live .demo-case-stage {
+  display: grid;
+  place-items: center;
+}
+
+/* A11y keyboard live — equal gap, centered row (Save · Delete · Follow) */
+#page-buttons #btn-a11y-keyboard-stage .btn-a11y-keyboard-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--k3-sys-spacing-space200, 0.75rem);
+  min-width: 0;
+}
+
+/* A11y Focus — live LTR/RTL rows; ring = real k3-focus-ring on Tab */
+#page-buttons #btn-a11y-focus-stage .btn-a11y-focus-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--k3-sys-spacing-space300, 1rem);
+  min-width: 0;
+  overflow: visible;
+}
+#page-buttons #btn-a11y-focus-stage .btn-a11y-focus-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--k3-sys-spacing-space100, 0.5rem);
+  overflow: visible;
+}
+#page-buttons #btn-a11y-focus-stage .btn-a11y-focus-ord {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--k3-sys-shape-corner-full, 999px);
+  background: var(--k3-sys-color-on-surface);
+  color: var(--k3-sys-color-surface);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Hierarchy — case 2 stacks tonal + elevated (same secondary priority) */
+#page-buttons #btn-guide-hierarchy-stage .btn-guide-hierarchy-secondary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--k3-sys-spacing-space100, 0.5rem);
+  min-width: 0;
+}
+
+
+.btn-a11y-lab-controls,
+.btn-guide-live-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--k3-sys-spacing-space200, 0.75rem);
+  flex-wrap: wrap;
+}
+
+/*
+ * Guidelines — Do / Don’t (m3.material.io): frame + bottom green/red bar.
+ * Bottom corners of the frame are squared so they meet the bar flush.
+ */
+:is(#page-buttons, #page-buttons-group) .doc-gd-pair {
+  margin-block-start: var(--k3-sys-spacing-space200, 0.75rem);
+}
+:is(#page-buttons, #page-buttons-group) .doc-gd-card {
+  display: flex;
+  flex-direction: column;
+  /* 2dp between frame and do/don’t bar */
+  gap: var(--k3-sys-spacing-space25, 0.125rem);
+  min-width: 0;
+}
+:is(#page-buttons, #page-buttons-group) .doc-gd-card > p {
+  margin: 0;
+  margin-block-start: var(--k3-sys-spacing-space150, 0.625rem);
+  color: var(--k3-sys-color-on-surface-variant);
+  font-size: var(--k3-sys-typescale-body-medium-size, 0.875rem);
+  line-height: var(--k3-sys-typescale-body-medium-line-height, 1.25rem);
+}
+:is(#page-buttons, #page-buttons-group) .doc-gd-card .demo-frame {
+  margin: 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+:is(#page-buttons, #page-buttons-group) .doc-gd-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--k3-sys-spacing-space100, 0.5rem);
+  margin: 0;
+  padding-block: var(--k3-sys-spacing-space200, 0.75rem);
+  padding-inline: var(--k3-sys-spacing-space300, 1rem);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  border-end-start-radius: var(--k3-sys-shape-corner-large, 1rem);
+  border-end-end-radius: var(--k3-sys-shape-corner-large, 1rem);
+  font-size: var(--k3-sys-typescale-label-large-size, 0.875rem);
+  font-weight: var(--k3-sys-typescale-label-large-weight, 500);
+  line-height: 1.2;
+}
+:is(#page-buttons, #page-buttons-group) .doc-gd-bar .ms,
+:is(#page-buttons, #page-buttons-group) .doc-gd-bar [data-k3-icon] {
+  width: 1.125rem;
+  height: 1.125rem;
+  font-size: 1.125rem;
+  color: inherit;
+}
+/* Doc chrome — fixed M3 guideline greens/reds (not theme tertiary) */
+:is(#page-buttons, #page-buttons-group) .doc-gd-bar--do {
+  background: #146c2e;
+  color: #fff;
+}
+:is(#page-buttons, #page-buttons-group) .doc-gd-bar--dont {
+  background: #b3261e;
+  color: #fff;
+}
+
+/*
+ * Selected button icons — light-DOM .ms hardcodes FILL 0 and beats ::slotted.
+ * Scope playground-wide so toggles FILL on activation everywhere.
+ */
+k3-button[selected] [slot='icon'].ms,
+k3-button[selected] [slot='trailing-icon'].ms,
+k3-button[selected] [slot='icon'][data-k3-icon],
+k3-button[selected] [slot='trailing-icon'][data-k3-icon] {
+  font-variation-settings:
+    'FILL' 1,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+/*
+ * Width & adaptive — beat `.demo-frame--live` (grid + max-content) so the stage
+ * is a full-width flex row; `block` can then stretch the painted surface.
+ */
+#page-buttons #btn-guide-width-stage.demo-frame--live {
+  display: flex;
+  place-items: unset;
+  width: 100%;
+}
+#page-buttons #btn-guide-width-stage.demo-frame--live > .demo-case {
+  display: flex;
+  flex: 1 1 auto;
+  place-items: unset;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  align-self: stretch;
+  justify-content: center;
+  align-items: center;
+}
+#page-buttons #btn-guide-width-stage .btn-guide-width-stage-inner.demo-case-stage {
+  display: flex;
+  place-items: unset;
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+  align-items: center;
+}
+#page-buttons #btn-guide-width-stage .btn-guide-width-stage-inner--stretch {
+  justify-content: flex-start;
+}
+#page-buttons #btn-guide-width-stage .btn-guide-width-stage-inner--stretch k3-button {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+}
+#page-buttons #btn-guide-width-stage .btn-guide-width-stage-inner--stretch k3-button::part(container) {
+  width: 100%;
+}
+
+#page-buttons .btn-a11y-contrast-plain,
+#page-buttons .btn-a11y-contrast-busy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--k3-sys-spacing-space200, 0.75rem);
+  width: 100%;
+  min-block-size: 5.5rem;
+  padding: var(--k3-sys-spacing-space300, 1rem);
+  border-radius: var(--k3-sys-shape-corner-large, 1rem);
+  box-sizing: border-box;
+}
+#page-buttons .btn-a11y-contrast-plain {
+  background: var(--k3-sys-color-surface);
+}
+#page-buttons .btn-a11y-contrast-busy {
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--k3-sys-color-primary) 55%, transparent),
+      color-mix(in srgb, var(--k3-sys-color-tertiary) 45%, var(--k3-sys-color-secondary-container))
+    );
+}
+
+/* Visual ~200% type preview (scales paint; keeps layout readable in the frame) */
+#page-buttons #btn-a11y-text-scale-stage.btn-a11y-text-scale--on .demo-case-stage {
+  zoom: 2;
+}
+.btn-touch-stage .btn-touch-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: 3.5rem; /* room for 48dp overlay */
+}
+.btn-touch-stage.btn-touch-overlay-on .btn-touch-cell::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 3rem; /* 48dp */
+  height: 3rem;
+  translate: -50% -50%;
+  border-radius: var(--k3-sys-shape-corner-extra-small, 0.25rem);
+  border: 1px dashed var(--k3-sys-color-error);
+  pointer-events: none;
+  box-sizing: border-box;
+  z-index: 2;
+}
+.btn-forced-stage {
+  padding: var(--k3-sys-spacing-space300, 1rem);
+  border-radius: var(--k3-sys-shape-corner-large, 1rem);
+  background: var(--k3-sys-color-surface-container-low);
+}
+
+/*
+ * Hero status chips — top-end of title card (Official / Expressive / Custom).
+ */
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__copy.special {
+  position: relative;
+}
+
+.doc-hero__badges {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: var(--k3-sys-spacing-space300, 1rem);
+  inset-inline-end: var(--k3-sys-spacing-space300, 1rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--k3-sys-spacing-space100, 0.5rem);
+  pointer-events: none;
+}
+
+.doc-hero__badges k3-chip {
+  pointer-events: none;
+}
+
+/* Official / Custom — primary filled */
+.doc-hero-badge--filled::part(container) {
+  background: var(--k3-sys-color-primary);
+  color: var(--k3-sys-color-on-primary);
+  box-shadow: none;
+}
+
+.doc-hero-badge--filled::part(label) {
+  color: var(--k3-sys-color-on-primary);
+}
+
+/* Expressive — tonal */
+.doc-hero-badge--tonal::part(container) {
+  background: var(--k3-sys-color-secondary-container);
+  color: var(--k3-sys-color-on-secondary-container);
+  box-shadow: none;
+}
+
+.doc-hero-badge--tonal::part(label) {
+  color: var(--k3-sys-color-on-secondary-container);
+}
+
+#page-buttons-grid .doc-hero__actions {
+  width: min(100%, 14rem);
+}
+
+@media (max-width: 599px) {
+  .doc-hero__copy,
+  .doc-hero__stage {
+    min-height: 14rem;
+  }
+}
+
+
+/* buttons-group md3 shell — mirrors buttons-grid tab chrome */
+#page-buttons-group [data-bgrp-tab] .section-head.sub > h2,
+#page-buttons-group [data-bgrp-tab] .section-head.sub > h3,
+#page-buttons-group [data-bgrp-tab] .doc-table-title,
+#page-buttons-group [data-bgrp-tab] .doc-narrative > h2,
+#page-buttons-group [data-bgrp-tab] .doc-usage .section-head > h2 {
+  font-size: var(--k3-sys-typescale-display-large-size, 3.5625rem);
+  line-height: var(--k3-sys-typescale-display-large-line-height, 4rem);
+  font-weight: 475;
+  letter-spacing: var(--k3-sys-typescale-display-large-tracking, -0.016em);
+}
+
+#page-buttons-group [data-bgrp-tab='specs'],
+#page-buttons-group [data-bgrp-tab='guidelines'],
+#page-buttons-group [data-bgrp-tab='accessibility'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k3-sys-spacing-space400, 1.5rem);
+}
+
+#page-buttons-group [data-bgrp-tab='specs'] > .surface.stack {
+  gap: var(--k3-sys-spacing-space300, 1rem);
+}
+
+#page-buttons-group [data-bgrp-tab='specs'] > [data-doc-mount='specs'],
+#page-buttons-group [data-bgrp-tab='accessibility'] > [data-doc-mount='a11y'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k3-sys-spacing-space400, 1.5rem);
+}
+
+#page-buttons-group [data-bgrp-tab='specs'] .doc-tables,
+#page-buttons-group [data-bgrp-tab='accessibility'] .doc-tables {
+  margin: 0;
+}
+
+@media (max-width: 599.98px) {
+  #page-buttons-group [data-bgrp-tab] .section-head.sub > h2,
+  #page-buttons-group [data-bgrp-tab] .section-head.sub > h3,
+  #page-buttons-group [data-bgrp-tab] .doc-table-title,
+  #page-buttons-group [data-bgrp-tab] .doc-narrative > h2,
+  #page-buttons-group [data-bgrp-tab] .doc-usage .section-head > h2 {
+    font-size: var(--k3-sys-typescale-display-small-size, 2.25rem);
+    line-height: var(--k3-sys-typescale-display-small-line-height, 2.75rem);
+  }
 }

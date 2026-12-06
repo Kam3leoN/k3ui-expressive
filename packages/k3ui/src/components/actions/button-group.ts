@@ -5,6 +5,7 @@ import {
   K3Element,
   devicePixelSnapCss,
   emitLifecycle,
+  focusRingEscapeStyles,
   handleFocusNavKey,
   isRtl,
   normalizeLabel,
@@ -68,7 +69,7 @@ type GroupChild = HTMLElement & {
  * @see ./button-group.press.ts
  */
 export class K3ButtonGroup extends K3Element {
-  static override styles = [hostReset, buttonGroupStyles];
+  static override styles = [hostReset, focusRingEscapeStyles, buttonGroupStyles];
 
   @property({
     reflect: true,
@@ -302,8 +303,21 @@ export class K3ButtonGroup extends K3Element {
       this.releaseTimer = null;
     }
 
-    if (!this.restWidths || this.restWidths.length !== list.length) {
+    /*
+     * Width transition is px→px only. First press must pin rest widths and
+     * reflow before growing — otherwise the expand snaps (auto→px).
+     */
+    const capturingRest =
+      !this.restWidths || this.restWidths.length !== list.length;
+    if (capturingRest) {
       this.restWidths = list.map((el) => el.getBoundingClientRect().width);
+      this.pinGroupWidth(this.restWidths);
+      list.forEach((el, i) => {
+        if (isButtonGroupWidthMorphable(el)) {
+          this.setChildWidth(el, this.restWidths![i]!);
+        }
+      });
+      void this.offsetWidth;
     }
 
     const plan = planPressWidths({
@@ -323,7 +337,12 @@ export class K3ButtonGroup extends K3Element {
     const touchSet = new Set(plan.touched);
     list.forEach((el, i) => {
       if (!touchSet.has(i) || !isButtonGroupWidthMorphable(el)) {
-        this.clearChildWidth(el);
+        /* Keep untouched morphable shells pinned at rest while a press is active. */
+        if (isButtonGroupWidthMorphable(el) && this.restWidths?.[i] != null) {
+          this.setChildWidth(el, this.restWidths[i]!);
+        } else {
+          this.clearChildWidth(el);
+        }
         return;
       }
       this.setChildWidth(el, plan.widths[i]!);
@@ -513,7 +532,7 @@ export class K3ButtonGroup extends K3Element {
     const labelledBy = this.getAttribute('aria-labelledby');
     return html`<div
       part="container"
-      class="group"
+      class="group k3-focus-escape"
       role="presentation"
       aria-labelledby=${ifDefined(labelledBy || undefined)}
       @click=${this.onSlotClick}

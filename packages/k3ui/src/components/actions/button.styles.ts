@@ -6,8 +6,12 @@ export const buttonStyles = css`
     /* Small (default) — M3 Expressive */
     --k3-btn-height: 2.5rem; /* 40 */
     --k3-btn-pad-inline: 1rem; /* 16 */
+    --k3-btn-pad-inline-start: var(--k3-btn-pad-inline);
+    --k3-btn-pad-inline-end: var(--k3-btn-pad-inline);
     --k3-btn-gap: 0.5rem;
     --k3-btn-icon: 1.25rem; /* 20 */
+    --k3-btn-outline-width: 0.0625rem; /* 1dp — XS / SM / MD */
+    --k3-btn-hit: var(--k3-sys-touch-target, 3rem); /* ≥48dp */
     --k3-btn-font-size: var(--k3-sys-typescale-label-large-size);
     --k3-btn-font-weight: var(--k3-sys-typescale-label-large-weight);
     /* Pill = half height — interpolates cleanly with square/pressed */
@@ -20,9 +24,14 @@ export const buttonStyles = css`
     position: relative;
     z-index: 0;
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
     vertical-align: middle;
     max-width: 100%;
     box-sizing: border-box;
+    /* XS/SM paint under 48 — host hit area still meets M3 touch target */
+    min-height: max(var(--k3-btn-height), var(--k3-btn-hit));
+    min-width: max(var(--k3-btn-height), var(--k3-btn-hit));
     /* Label is light-DOM — must set on :host (not only shadow button) */
     user-select: none;
     -webkit-user-select: none;
@@ -32,19 +41,32 @@ export const buttonStyles = css`
   :host(:focus-within) {
     z-index: 4;
   }
+  /* Adaptive / full-width — surface fills host; content stays centered */
+  :host([block]) {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+  }
+  :host([block]) .container {
+    width: 100%;
+    max-width: none;
+  }
   /* Group segment — host is the layout slot that press-morphs */
   :host([data-bg]) {
     min-width: 0;
+    min-height: var(--k3-btn-height);
     overflow: visible;
   }
   :host([data-connected]) {
     display: flex;
     flex: 1 1 0;
     width: auto;
+    min-width: 0;
+    min-height: var(--k3-btn-height);
   }
   :host([size='xs']) {
     --k3-btn-height: 2rem;
-    --k3-btn-pad-inline: 0.75rem;
+    --k3-btn-pad-inline: 0.75rem; /* 12 */
     --k3-btn-gap: 0.25rem;
     --k3-btn-icon: 1.25rem;
     --k3-btn-radius-square: 0.75rem;
@@ -52,7 +74,7 @@ export const buttonStyles = css`
   }
   :host([size='md']) {
     --k3-btn-height: 3.5rem; /* 56 */
-    --k3-btn-pad-inline: 1.5rem;
+    --k3-btn-pad-inline: 1.5rem; /* 24 */
     --k3-btn-gap: 0.5rem;
     --k3-btn-icon: 1.5rem;
     --k3-btn-font-size: var(--k3-sys-typescale-title-medium-size);
@@ -62,9 +84,10 @@ export const buttonStyles = css`
   }
   :host([size='lg']) {
     --k3-btn-height: 6rem; /* 96 */
-    --k3-btn-pad-inline: 3rem;
+    --k3-btn-pad-inline: 3rem; /* 48 */
     --k3-btn-gap: 0.75rem;
     --k3-btn-icon: 2rem;
+    --k3-btn-outline-width: 0.125rem; /* 2dp */
     --k3-btn-font-size: var(--k3-sys-typescale-headline-small-size);
     --k3-btn-font-weight: var(--k3-sys-typescale-headline-medium-emphasized-weight);
     --k3-btn-radius-square: 1.75rem; /* 28 */
@@ -72,13 +95,40 @@ export const buttonStyles = css`
   }
   :host([size='xl']) {
     --k3-btn-height: 8.5rem; /* 136 */
-    --k3-btn-pad-inline: 4rem;
+    --k3-btn-pad-inline: 4rem; /* 64 */
     --k3-btn-gap: 1rem;
     --k3-btn-icon: 2.5rem;
+    --k3-btn-outline-width: 0.1875rem; /* 3dp */
     --k3-btn-font-size: var(--k3-sys-typescale-headline-large-size);
     --k3-btn-font-weight: var(--k3-sys-typescale-headline-medium-emphasized-weight);
     --k3-btn-radius-square: 1.75rem;
     --k3-btn-radius-pressed: 1rem;
+  }
+
+  /*
+   * Optical padding with icon — Material Web / Compose ButtonWithIcon:
+   * leading side tighter than label-only (16↔24 baseline; 12↔16 Expressive SM).
+   * LG/XL token leading-space stays symmetric.
+   */
+  :host([data-has-icon][size='xs']) {
+    --k3-btn-pad-inline-start: 0.5rem; /* 8 */
+  }
+  :host([data-has-icon]:not([size])),
+  :host([data-has-icon][size='sm']) {
+    --k3-btn-pad-inline-start: 0.75rem; /* 12 */
+  }
+  :host([data-has-icon][size='md']) {
+    --k3-btn-pad-inline-start: 1rem; /* 16 */
+  }
+  :host([data-has-trailing][size='xs']) {
+    --k3-btn-pad-inline-end: 0.5rem;
+  }
+  :host([data-has-trailing]:not([size])),
+  :host([data-has-trailing][size='sm']) {
+    --k3-btn-pad-inline-end: 0.75rem;
+  }
+  :host([data-has-trailing][size='md']) {
+    --k3-btn-pad-inline-end: 1rem;
   }
 
   /* Resting shape from attribute */
@@ -88,18 +138,22 @@ export const buttonStyles = css`
   :host([shape='square']) {
     --k3-btn-radius: var(--k3-btn-radius-square);
   }
-  /* Toggle select: round↔square (soft), NOT pressed — disabled in connected groups */
-  :host([shape='round'][selected]:not([data-connected])) {
+  /*
+   * Toggle select: round↔square (soft) — skip while pressed so press radius
+   * wins (same specificity otherwise). Connected groups use seam vars.
+   */
+  :host([shape='round'][selected]:not([data-connected]):not([data-pressed])) {
     --k3-btn-radius: var(--k3-btn-radius-square);
   }
-  :host([shape='square'][selected]:not([data-connected])) {
+  :host([shape='square'][selected]:not([data-connected]):not([data-pressed])) {
     --k3-btn-radius: var(--k3-btn-radius-round);
   }
   /*
    * Press radius morph — size (H/W) never changes.
-   * Skip in groups (data-bg) — avoids flash with select shape morph.
+   * Solo + standard groups (M3: press changes width AND shape). Connected
+   * keeps shared seam radii from the group host.
    */
-  :host([data-pressed]:not([data-bg])) {
+  :host([data-pressed]:not([data-connected])) {
     --k3-btn-radius: var(--k3-btn-radius-pressed);
   }
 
@@ -113,6 +167,17 @@ export const buttonStyles = css`
     pointer-events: auto;
   }
 
+  /* Elevated: elevation 1 → 0 when disabled (M3 specs) */
+  :host([disabled]) .elevated {
+    box-shadow: none;
+  }
+
+  /* Busy — keep paint / focus; block press morph + wait cursor */
+  :host([loading]),
+  :host([progress]) {
+    cursor: wait;
+  }
+
   .container {
     position: relative;
     display: inline-flex;
@@ -123,7 +188,8 @@ export const buttonStyles = css`
     height: var(--k3-btn-height);
     min-height: var(--k3-btn-height);
     max-width: 100%;
-    padding-inline: var(--k3-btn-pad-inline);
+    padding-inline-start: var(--k3-btn-pad-inline-start);
+    padding-inline-end: var(--k3-btn-pad-inline-end);
     /* Reset native <button> / <a> chrome */
     margin: 0;
     border: none;
@@ -238,16 +304,21 @@ export const buttonStyles = css`
     background: var(--k3-sys-color-secondary-container);
     color: var(--k3-sys-color-on-secondary-container);
   }
+  /* Default outlined — on-surface-variant label (M3 color table) */
   .outlined {
     background: transparent;
-    color: var(--k3-sys-color-primary);
-    box-shadow: inset 0 0 0 1px var(--k3-sys-color-outline-variant);
+    color: var(--k3-sys-color-on-surface-variant);
+    box-shadow: inset 0 0 0 var(--k3-btn-outline-width)
+      var(--k3-sys-color-outline-variant);
   }
+  /* M3 elevated: surface-container-low + elevation level1 (1dp).
+   * Parent should be surface (or patterned) — same fill as the button kills the lift.
+   * Shadow values match --k3-sys-elevation-level1 (comma fallbacks break var()). */
   .elevated {
     background: var(--k3-sys-color-surface-container-low);
     color: var(--k3-sys-color-primary);
     box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.3),
+      0 1px 2px 0 rgb(0 0 0 / 0.3),
       0 1px 3px 1px rgb(0 0 0 / 0.15);
   }
   .text {
@@ -256,6 +327,48 @@ export const buttonStyles = css`
   }
   :host([variant='text']) {
     --k3-btn-pad-inline: 0.75rem;
+  }
+
+  /*
+   * Standalone toggle — M3 Expressive color matrix
+   * @see https://m3.material.io/components/buttons/specs (Toggle unselected / selected)
+   * Text has no toggle tokens — keep primary. Groups use data-group-select below.
+   */
+  :host([toggle]:not([selected]):not([data-bg])) .filled {
+    background: var(--k3-sys-color-surface-container);
+    color: var(--k3-sys-color-on-surface-variant);
+  }
+  :host([toggle]:not([selected]):not([data-bg])) .tonal {
+    background: var(--k3-sys-color-secondary-container);
+    color: var(--k3-sys-color-on-secondary-container);
+  }
+  :host([toggle]:not([selected]):not([data-bg])) .elevated {
+    background: var(--k3-sys-color-surface-container-low);
+    color: var(--k3-sys-color-primary);
+  }
+  :host([toggle]:not([selected]):not([data-bg])) .outlined {
+    background: transparent;
+    color: var(--k3-sys-color-on-surface-variant);
+    box-shadow: inset 0 0 0 var(--k3-btn-outline-width)
+      var(--k3-sys-color-outline-variant);
+  }
+
+  /* Selected standalone (toggle or forced selected outside a select group) */
+  :host([selected]:not([data-group-select])) .filled,
+  :host([selected]:not([data-group-select])) .elevated {
+    background: var(--k3-sys-color-primary);
+    color: var(--k3-sys-color-on-primary);
+    box-shadow: none;
+  }
+  :host([selected]:not([data-group-select])) .tonal {
+    background: var(--k3-sys-color-secondary);
+    color: var(--k3-sys-color-on-secondary);
+    box-shadow: none;
+  }
+  :host([selected]:not([data-group-select])) .outlined {
+    background: var(--k3-sys-color-inverse-surface);
+    color: var(--k3-sys-color-inverse-on-surface);
+    box-shadow: none;
   }
 
   /*
@@ -273,12 +386,13 @@ export const buttonStyles = css`
   :host([data-group-select][data-bg]:not([selected])) .outlined {
     background: transparent;
     color: var(--k3-sys-color-on-surface-variant);
-    box-shadow: inset 0 0 0 1px var(--k3-sys-color-outline-variant);
+    box-shadow: inset 0 0 0 var(--k3-btn-outline-width)
+      var(--k3-sys-color-outline-variant);
   }
-  :host([selected]) .filled,
-  :host([selected]) .tonal,
-  :host([selected]) .outlined,
-  :host([selected]) .elevated,
+  :host([data-group-select][selected]) .filled,
+  :host([data-group-select][selected]) .tonal,
+  :host([data-group-select][selected]) .outlined,
+  :host([data-group-select][selected]) .elevated,
   :host([data-connected][selected]) .container {
     background: var(--k3-sys-color-primary);
     color: var(--k3-sys-color-on-primary);
@@ -307,6 +421,22 @@ export const buttonStyles = css`
   .icon:not(.has),
   .trailing:not(.has) {
     display: none;
+  }
+
+  /* Loading / progress — circular indicator replaces leading icon */
+  .icon.loading > slot {
+    display: none !important;
+  }
+  .icon.loading > .icon-progress,
+  .icon.loading > k3-progress {
+    display: block;
+    width: var(--k3-btn-icon);
+    height: var(--k3-btn-icon);
+    color: inherit;
+    /* Match button surface fg (on-primary / primary / …) */
+    --k3-progress-active: currentColor;
+    --k3-progress-track: color-mix(in srgb, currentColor 28%, transparent);
+    --k3-progress-stop: currentColor;
   }
 
   /* Slotted icons (Material Symbols, svg, img…) */

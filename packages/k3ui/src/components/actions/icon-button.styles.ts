@@ -222,19 +222,21 @@ export const iconButtonStyles = css`
   :host([shape='square']) {
     --k3-ib-radius: var(--k3-ib-radius-square);
   }
-  /* Toggle select: round ↔ square (soft) — skip in connected groups */
-  :host([shape='round'][selected]:not([data-connected])) {
+  /*
+   * Toggle select: round ↔ square — skip while pressed so press radius wins.
+   * Connected groups use seam vars from the group host.
+   */
+  :host([shape='round'][selected]:not([data-connected]):not([data-pressed])) {
     --k3-ib-radius: var(--k3-ib-radius-square);
   }
-  :host([shape='square'][selected]:not([data-connected])) {
+  :host([shape='square'][selected]:not([data-connected]):not([data-pressed])) {
     --k3-ib-radius: var(--k3-ib-radius-round);
   }
   /*
-   * Press radius — skip selectable groups (select morph flash).
-   * Solo + selection=none groups (Noph transport) keep pressed corners.
+   * Press radius — solo + standard groups (M3: press changes shape).
+   * Connected keeps shared seam radii.
    */
-  :host([data-pressed]:not([data-connected]):not([data-bg])),
-  :host([data-pressed]:not([data-connected]):not([data-group-select])) {
+  :host([data-pressed]:not([data-connected])) {
     --k3-ib-radius: var(--k3-ib-radius-pressed);
   }
 
