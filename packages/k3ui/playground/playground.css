@@ -8269,7 +8269,8 @@ html[data-k3-reduce-motion].a11y-preview {
 }
 
 :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__copy.special {
-  justify-content: center;
+  /* Title → blurb → badges from the top (not vertically centered). */
+  justify-content: flex-start;
   gap: var(--k3-sys-spacing-space200, 0.75rem);
   padding: var(--btn-hero-pad);
 }

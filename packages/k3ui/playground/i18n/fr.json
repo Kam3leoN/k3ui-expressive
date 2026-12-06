@@ -319,7 +319,7 @@
   "doc.button-group.hint.sizes-connected": "Connected reste à 2dp ; coins XS→XL.",
   "doc.button-group.hint.sizes-standard": "Écart volontairement plus grand en XS/SM (18 / 12 dp) pour garder une cible tactile ≥48 dp — MD/LG/XL = 8 dp. Ce n’est pas du connected (2 dp).",
   "doc.button-group.hint.standard": "Gap XS 18 · SM 12 · MD/LG/XL 8 · press +15% largeur + forme · round↔square à la sélection.",
-  "doc.button-group.intro": "Les button groups organisent les boutons et ajoutent des interactions entre eux",
+  "doc.button-group.intro": "Les groupes de boutons organisent les boutons et ajoutent des interactions entre eux",
   "doc.button-group.live.always": "Toujours",
   "doc.button-group.live.connected": "Connected",
   "doc.button-group.live.horizontal": "Horizontal",
