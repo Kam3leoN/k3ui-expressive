@@ -9401,14 +9401,27 @@ k3-button[selected] [slot='trailing-icon'][data-k3-icon] {
 }
 
 #page-buttons-grid .doc-hero__actions {
-  /* FAB filled + open tonal pad side by side */
+  /* FAB filled + open tonal pad — always one row (base .doc-hero__actions is column) */
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
-  gap: var(--k3-layout-gutter, 0.5rem);
-  width: min(100%, 28rem);
+  gap: var(--k3-sys-spacing-space300, 1rem);
+  width: max-content;
+  max-width: 100%;
+}
+
+#page-buttons-grid .doc-hero__actions > k3-button-grid {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 599.98px) {
+  #page-buttons-grid .doc-hero__actions {
+    gap: var(--k3-layout-gutter, 0.5rem);
+    transform: scale(0.92);
+    transform-origin: center center;
+  }
 }
 
 @media (max-width: 599px) {
