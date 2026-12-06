@@ -78,7 +78,9 @@ describe('Buttons Group — shell contract + markup', () => {
     expect(html).toContain('id="bgrp-arrow-val"');
     expect(shell).toContain("href: '#bgrp-specs-motion'");
     expect(shell).toContain("href: '#bgrp-guidelines-behavior'");
-    expect(html).toMatch(/id="buttons-group-doc-toc"[\s\S]*?items="\[\]"/);
+    expect(html).toMatch(
+      /id="buttons-group-doc-toc"[\s\S]*?scroll-root="\.shell-scroll"[\s\S]*?items="\[\]"/,
+    );
   });
 
   it('hero blurb is short + feature list matches M3 overview', () => {

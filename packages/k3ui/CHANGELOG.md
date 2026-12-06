@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.2.11] — 2026-12-06
+
+### Added
+
+- Buttons / Buttons Grid / Buttons Group md3 doc shells (Overview · Specs · Guidelines · Accessibility, TOC, deep links)
+- `k3-button` loading / determinate `progress` in the leading icon slot
+- Button Grid layouts + expressive cluster geometry; Button Group doc live playgrounds
+
+### Fixed
+
+- Standard `k3-button-group` press: pin host width + width-only transition (no L/R slide when centered)
+- Doc TOC anchors: require `scroll-root=".shell-scroll"` on shell `k3-toc` (Buttons Group / Grid)
+- Button hero badges under blurb; Grid hero FAB + tonal pad side-by-side
+
+### Changed
+
+- Doc M3 skill: hard rule for TOC `scroll-root`; mirrored under `packages/k3ui/skills/`
+
 ## [1.2.10] — 2026-12-04
 
 ### Added
@@ -40,6 +58,18 @@
 - Version bump to 1.2.8
 
 ## [Unreleased]
+
+### Changed — Tree as a file explorer (`k3-tree`, `k3-tree-item`)
+
+- Explorer rows by default (VS Code / Cursor): 26 px rows, 18 px indent, 24 px icons, 16 px chevron; label in the code face (JetBrains Mono) at body-medium **emphasized**, tracking −0.06em. The M3 list scale stays available with `density="0" | "-1" | "-2" | "-3"`
+- SVG elbow connectors (`├ └ │`, 2 px, 50 % opacity) drawn per row from the tree tokens (`--k3-tree-connector-*`); mirrored in RTL; `hide-connectors` to turn them off
+- Default file / folder icons from **Material Icon Theme** — manifest and SVGs load on demand (pinned CDN, `configureTreeIcons({ base })` to self-host); light variants follow `data-k3-color-mode`; `icons="none"` opts out
+- Icon overrides for files and folders: item `icon` / `open-icon` (theme name or image URL; `<icon>-open` used automatically), global `configureTreeIcons({ resolve })`; a failing icon falls back to the theme default
+- Lazy children: item `lazy` + tree `loader(item)` (or a `k3-load` listener with `detail.waitUntil`) — `k3-loading-indicator` while loading, `k3-load-end` / `k3-load-error`, failed loads stay retryable; checked folders cascade to children loaded later
+- `tree.data` builds items from plain `K3TreeNode[]`; `createTreeItems()` exported; the tree now tracks items added deep inside items (lazy loads, app edits)
+- Material 3 Expressive motion: group height on the spatial-default spring (effects on close), chevron on spatial-fast, staggered rows + connector draw on open, icon pop; all off under reduced motion / standard scheme
+- Multi selection uses `k3-checkbox` only (no row tint); single selection keeps the secondary-container row
+- i18n: `tree.loading`, `tree.loadError`, `tree.select` (en · fr); RTL through `isRtl()` for keys, chevron and drawing; file names keep their own direction (`unicode-bidi: plaintext`)
 
 ### Changed — Navigation rail fluid motion (`k3-nav-rail`)
 

@@ -71,6 +71,22 @@
 }
 
 /*
+ * Escape a parent `.k3-container` (body-max) — md3.io hero / tab bar.
+ * Metrics from playground `syncBreakoutMetrics()`:
+ *   --k3-breakout-width / --k3-breakout-shift-start
+ * Clears collapsed rail (--k3-shell-rail-inline-size); expanded overlay may cover.
+ */
+.k3-container-breakout {
+  box-sizing: border-box;
+  /* No position:relative — same node may be position:sticky (doc tabs). */
+  width: var(--k3-breakout-width, 100%);
+  max-width: none;
+  margin-inline-start: var(--k3-breakout-shift-start, 0px);
+  margin-inline-end: 0;
+  padding-inline: var(--k3-layout-full-gap);
+}
+
+/*
  * Reusable layout grid — use everywhere content must sit on columns
  * (playground demos, doc-nav, catalog, cards…). Same tracks + gutter as
  * '.k3-layout-grid-overlay' so container ON/OFF stay aligned.

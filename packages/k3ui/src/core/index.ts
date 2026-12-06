@@ -97,7 +97,7 @@ export {
   type FocusNavTriggerPosition,
 } from './focus-nav.js';
 export { stateLayerStyles } from './state-layer.js';
-export { focusRingStyles } from './focus-ring.js';
+export { focusRingStyles, focusRingEscapeStyles } from './focus-ring.js';
 export { selectionTargetStyles, selectionThumbStateStyles } from './selection-target.js';
 export { edgeScrollbarStyles } from './scrollbar.js';
 export {

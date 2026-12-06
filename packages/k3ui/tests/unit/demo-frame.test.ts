@@ -14,13 +14,19 @@ describe('playground demo-frame (MaterialMe stage)', () => {
     expect(css).not.toMatch(/\.demo-frame\s*\{[^}]*background-color:\s*var\(--k3-sys-color-surface-container\)/s);
   });
 
-  it('pads case frames 36→48dp and breaks out with full-gap inline', () => {
+  it('pads case frames 36→48dp flush with content (no full-gap breakout)', () => {
     expect(css).toMatch(
       /:is\(\.demo-frame--cases,\s*\.demo-frame--demo,\s*\.demo-frame--icon-button,\s*\.demo-frame--fab\)\s*\{[^}]*padding-block:\s*2\.25rem/s,
     );
     expect(css).toMatch(/@media\s*\(min-width:\s*1024px\)\s*\{[^}]*padding-block:\s*3rem/s);
     expect(css).toMatch(
-      /:is\(\.demo-frame--cases,\s*\.demo-frame--demo,\s*\.demo-frame--icon-button,\s*\.demo-frame--fab\)\s*\{[^}]*padding-inline:\s*var\(--k3-layout-full-gap/s,
+      /:is\(\.demo-frame--cases,\s*\.demo-frame--demo,\s*\.demo-frame--icon-button,\s*\.demo-frame--fab\)\s*\{[^}]*margin-inline:\s*0/s,
+    );
+    expect(css).toMatch(
+      /:is\(\.demo-frame--cases,\s*\.demo-frame--demo,\s*\.demo-frame--icon-button,\s*\.demo-frame--fab\)\s*\{[^}]*width:\s*100%/s,
+    );
+    expect(css).not.toMatch(
+      /:is\(\.demo-frame--cases,\s*\.demo-frame--demo,\s*\.demo-frame--icon-button,\s*\.demo-frame--fab\)\s*\{[^}]*margin-inline:\s*calc\(-1 \* var\(--k3-layout-full-gap/s,
     );
   });
 

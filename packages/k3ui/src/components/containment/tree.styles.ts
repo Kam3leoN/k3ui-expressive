@@ -1,7 +1,10 @@
 import { css } from 'lit';
 import { edgeScrollbarStyles } from '../../core/index.js';
 
-/** Host tree — plain scrollport (M3 Expressive 'tree' parity). */
+/**
+ * Host tree — plain scrollport. Owns the row geometry tokens that items inherit
+ * (and that 'k3-tree.metrics' reads to draw the SVG connectors).
+ */
 export const treeStyles = [
   edgeScrollbarStyles,
   css`
@@ -12,13 +15,20 @@ export const treeStyles = [
         var(--k3-sys-color-on-surface) 40%,
         transparent
       );
-      /* Inherited by k3-tree-item (replaces :host-context density). */
-      --k3-tree-item-height: 3rem;
+      /* Inherited by k3-tree-item (replaces :host-context density). Explorer defaults: */
+      --k3-tree-item-height: 1.625rem; /* 26px */
+      --k3-tree-item-inset: 1.125rem; /* 18px per level */
+      --k3-tree-item-leading-space: 0.5rem;
+      --k3-tree-item-toggle-size: 1rem;
+      --k3-tree-item-icon-size: 1.5rem; /* 24px theme icons */
       display: block;
       outline: none;
       min-height: 0;
       --k3-scroll-size: var(--k3-tree-scrollbar-width);
       color: var(--k3-sys-color-on-surface);
+    }
+    :host([density='0']) {
+      --k3-tree-item-height: 3rem;
     }
     :host([density='-1']),
     :host([density='compact']) {

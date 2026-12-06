@@ -7,12 +7,30 @@ export const BUTTONS_API: ComponentApiTables = {
     ['variant', "'filled'|'tonal'|'elevated'|'outlined'|'text'", 'filled', 'Visual style'],
     ['size', "'xs'|'sm'|'md'|'lg'|'xl'", 'sm', 'Height scale (default sm=40)'],
     ['shape', "'round'|'square'", 'round', 'Corner family'],
+    [
+      'block',
+      'boolean',
+      'false',
+      'Full-width adaptive — surface stretches; icon + label stay centered',
+    ],
     ['disabled', 'boolean', 'false', 'Disables press'],
     [
       'disabled-interactive',
       'boolean',
       'false',
       'With disabled: stay focusable (aria-disabled) for tooltips',
+    ],
+    [
+      'loading',
+      'boolean',
+      'false',
+      'Busy — circular progress in icon slot (indeterminate unless progress set)',
+    ],
+    [
+      'progress',
+      'number',
+      '—',
+      'Determinate 0–1 in icon slot (implies busy; percent >1 accepted)',
     ],
     /* Toggle a11y — aria-pressed only when toggle / group / radio */
     ['toggle', 'boolean', 'false', 'Click flips selected + k3-change · aria-pressed'],
@@ -33,7 +51,7 @@ export const BUTTONS_API: ComponentApiTables = {
     ['name', 'string', "''", 'Submitter name (with value) when type=submit'],
     ['value', 'string', "''", 'Submitter / toggle value'],
     /* Link mode */
-    ['href', 'string', "''", 'Link mode — renders <a>'],
+    ['href', 'string', "''", 'Link mode — renders an anchor'],
     ['target', 'string', "''", 'Link target (_blank…)'],
     ['rel', 'string', "''", 'Link rel (default noopener noreferrer when _blank)'],
     ['download', 'string', "''", 'Download file name (with href)'],
@@ -50,6 +68,7 @@ export const BUTTONS_API: ComponentApiTables = {
   'css-parts': [
     ['container', 'Inner button / link surface'],
     ['icon', 'Leading icon wrapper'],
+    ['progress', 'Circular progress in the icon slot while busy'],
     ['label', 'Label wrapper'],
     ['trailing-icon', 'Trailing icon wrapper'],
   ],

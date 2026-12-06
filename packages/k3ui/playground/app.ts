@@ -51,11 +51,26 @@ import {
   orderedComponents,
   neighborComponents,
   findComponent,
-  resolvePageId,
   setDocProduct,
   DOC_COMPONENTS,
   type DocProduct,
 } from './catalog.js';
+import { docRouteHash, parseDocRoute } from './doc-route.js';
+import {
+  releaseButtonsDocShell,
+  syncButtonsDocFromHash,
+  wireButtonsDocShell,
+} from './doc-buttons-shell.js';
+import {
+  releaseButtonsGridDocShell,
+  syncButtonsGridDocFromHash,
+  wireButtonsGridDocShell,
+} from './doc-buttons-grid-shell.js';
+import {
+  releaseButtonsGroupDocShell,
+  syncButtonsGroupDocFromHash,
+  wireButtonsGroupDocShell,
+} from './doc-buttons-group-shell.js';
 import { bindChords } from '../src/core/keyboard.js';
 import {
   NAV_DESTINATIONS,
@@ -369,10 +384,12 @@ function applyContainerLayout(): void {
   if (!available) {
     main.classList.remove('k3-container');
     main.classList.add('k3-container-none');
+    syncBreakoutMetrics();
     return;
   }
   main.classList.toggle('k3-container', containerOn);
   main.classList.toggle('k3-container-none', !containerOn);
+  syncBreakoutMetrics();
 }
 
 function t(key: string, vars?: Record<string, string | number>): string {
@@ -422,7 +439,7 @@ function sheetLabel(key: string): HTMLElement {
 function currentPageId(): string {
   const hash = location.hash.replace(/^#\/?/, '') || 'home';
   const raw = (hash === '' ? 'home' : hash).split('?')[0] || 'home';
-  return raw === 'home' ? 'home' : resolvePageId(raw);
+  return parseDocRoute(raw === 'home' ? 'home' : raw).pageId;
 }
 
 /** Color family — Styles → Color submenu (each is its own page). */
@@ -489,9 +506,9 @@ function makeCardsFamilyMenuItem(
   return cardsParent;
 }
 
-/** Resolve legacy hashes → title-aligned slugs (Family-Type). */
+/** Resolve legacy hashes → title-aligned slugs (Family-Type). Strips doc tabs. */
 function articlePageId(hashId: string): string {
-  return resolvePageId(hashId);
+  return parseDocRoute(hashId).pageId;
 }
 
 function isColorFamilyPage(hashId: string): boolean {
@@ -542,6 +559,13 @@ function applyPlaygroundI18n(): void {
     if (!key || el.children.length > 0) return;
     const text = t(key);
     if (el.textContent !== text) el.textContent = text;
+  });
+  /* Trusted catalog HTML only (e.g. <strong> option names in feature lists). */
+  document.querySelectorAll<HTMLElement>('[data-i18n-html]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-html');
+    if (!key) return;
+    const html = t(key);
+    if (el.innerHTML !== html) el.innerHTML = html;
   });
   document.querySelectorAll<HTMLElement>('[data-i18n-placeholder]').forEach((el) => {
     const key = el.getAttribute('data-i18n-placeholder');
@@ -1380,6 +1404,7 @@ function syncShellRailInlineSize(): void {
   const root = document.documentElement;
   if (navMode() === 'bar') {
     root.style.setProperty('--k3-shell-rail-inline-size', '0px');
+    syncBreakoutMetrics();
     return;
   }
   const rail = document.getElementById('nav-rail');
@@ -1393,14 +1418,88 @@ function syncShellRailInlineSize(): void {
       '--k3-shell-rail-inline-size',
       gutter || 'calc(1.5rem + 6rem + 0.75rem)',
     );
+    syncBreakoutMetrics();
     return;
   }
   if (layout === 'modal') {
     root.style.setProperty('--k3-shell-rail-inline-size', shellModalRailCompactInlineSize(rail));
+    syncBreakoutMetrics();
     return;
   }
   const w = rail?.getBoundingClientRect().width ?? 0;
   root.style.setProperty('--k3-shell-rail-inline-size', `${Math.round(w)}px`);
+  syncBreakoutMetrics();
+}
+
+/** Parse a CSS length used as a layout metric (px / rem; calc → XR fallback). */
+function cssLengthToPx(raw: string, fallback = 0): number {
+  const v = raw.trim();
+  if (!v) return fallback;
+  if (v.endsWith('px')) return parseFloat(v) || fallback;
+  if (v.endsWith('rem')) return (parseFloat(v) || 0) * 16 || fallback;
+  if (v.startsWith('calc(')) {
+    /* XR gutter: ~1.5rem + 6rem rail + 0.75rem */
+    return 1.5 * 16 + 6 * 16 + 0.75 * 16;
+  }
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+/**
+ * Breakout + stuck-tabs align metrics (rail-safe).
+ * - `--k3-breakout-*`: full band after collapsed rail (escape `.main` body-max)
+ * - `--doc-tabs-stuck-*`: pill width/inset = `.main` content box (= toc-layout)
+ */
+function syncBreakoutMetrics(): void {
+  const root = document.documentElement;
+  const main = document.querySelector('.shell-scroll > .main');
+  const railPx = cssLengthToPx(
+    getComputedStyle(root).getPropertyValue('--k3-shell-rail-inline-size'),
+    0,
+  );
+
+  const viewportW = window.innerWidth || document.documentElement.clientWidth || 0;
+  root.style.setProperty('--k3-breakout-width', `${Math.max(0, Math.round(viewportW - railPx))}px`);
+
+  if (!(main instanceof HTMLElement)) {
+    root.style.setProperty('--k3-breakout-shift-start', '0px');
+    root.style.setProperty('--doc-tabs-stuck-width', '100%');
+    root.style.setProperty('--doc-tabs-stuck-margin-start', '0px');
+    return;
+  }
+
+  const cs = getComputedStyle(main);
+  const padStart = parseFloat(cs.paddingInlineStart) || 0;
+  const padEnd = parseFloat(cs.paddingInlineEnd) || 0;
+  const mainLeft = main.getBoundingClientRect().left + padStart;
+  /* Breakout left edge = collapsed-rail end */
+  root.style.setProperty('--k3-breakout-shift-start', `${Math.round(railPx - mainLeft)}px`);
+
+  const fullGapPx = cssLengthToPx(
+    getComputedStyle(root).getPropertyValue('--k3-layout-full-gap'),
+    20,
+  );
+  /*
+   * Stuck pill = article column only (not outboard TOC). Prefer toc-layout
+   * content when present (Buttons md3 shell); else main content box.
+   */
+  const tocContent =
+    main.querySelector('.comp-page.is-active .k3-toc-layout__content') ??
+    main.querySelector('.k3-toc-layout__content');
+  let contentWidth: number;
+  let contentLeft: number;
+  if (tocContent instanceof HTMLElement && tocContent.getBoundingClientRect().width > 0) {
+    const box = tocContent.getBoundingClientRect();
+    contentWidth = Math.max(0, Math.round(box.width));
+    contentLeft = box.left;
+  } else {
+    contentWidth = Math.max(0, Math.round(main.clientWidth - padStart - padEnd));
+    contentLeft = mainLeft;
+  }
+  /* Breakout has padding-inline: full-gap — inset inner to contentLeft */
+  const stuckMarginStart = Math.max(0, Math.round(contentLeft - railPx - fullGapPx));
+  root.style.setProperty('--doc-tabs-stuck-width', `${contentWidth}px`);
+  root.style.setProperty('--doc-tabs-stuck-margin-start', `${stuckMarginStart}px`);
 }
 
 /** Bottom-end FAB / STT → sticky audio `inset-inline-end`. */
@@ -2726,20 +2825,13 @@ function showPage(id: string): void {
   const articleId = articlePageId(id);
   /*
    * Canonicalize alias / legacy hashes (`#/k3-form-field` → `#/form-field`).
-   * `currentPageId()` already resolves aliases, so `id` may equal `articleId`
-   * while `location.hash` still shows the raw bookmark — compare the raw hash.
+   * Preserve doc sub-tabs (`#/buttons/develop`) when the page supports them.
    */
   const rawHash = location.hash.replace(/^#\/?/, '').split('?')[0] || 'home';
-  const rawId = rawHash === '' ? 'home' : rawHash;
-  if (rawId !== articleId) {
-    const next = `#/${articleId}`;
-    if (location.hash !== next) history.replaceState(null, '', next);
-  }
-  /* Accueil — always write `#/home` (empty / `#/` / `#` were invisible in the bar). */
-  if (articleId === 'home') {
-    const h = location.hash;
-    if (h !== '#/home') history.replaceState(null, '', '#/home');
-  }
+  const route = parseDocRoute(rawHash === '' ? 'home' : rawHash);
+  const tab = route.pageId === articleId ? route.tab : null;
+  const next = articleId === 'home' ? '#/home' : docRouteHash(articleId, tab);
+  if (location.hash !== next) history.replaceState(null, '', next);
   const pages = document.querySelectorAll<HTMLElement>('.comp-page');
   let found = false;
   pages.forEach((page) => {
@@ -2759,6 +2851,10 @@ function showPage(id: string): void {
   const resolvedId = articleId === 'home' || !found ? 'home' : articleId;
   /* Live banner demo — destroy when leaving the Banner doc page. */
   if (resolvedId !== 'banner') void destroyPlaygroundLiveBanner();
+  /* Buttons M3 shell — release scoped hero / demo themes when leaving. */
+  if (resolvedId !== 'buttons') releaseButtonsDocShell();
+  if (resolvedId !== 'buttons-grid') releaseButtonsGridDocShell();
+  if (resolvedId !== 'buttons-group') releaseButtonsGroupDocShell();
   /* A11y showcase — restore document reduce-motion + release local theme target. */
   if (resolvedId !== 'a11y') restoreA11yShowcase();
   /* Demo snow only on Snow page; shell snow is suppressed there (settings switch ignored). */
@@ -2767,9 +2863,9 @@ function showPage(id: string): void {
   /* Demo sparkle only on Sparkle mouse page; shell trail suppressed there. */
   if (resolvedId !== 'sparkle-mouse') pauseDemoSparkle();
   void applyShellSparkle(resolvedId);
-  /* Doc ambient wall stays on every page (Material mesh, light + dark). */
+  /* Flat surface pages — no mesh ambient (pairs with opaque appbar + sticky shelf). */
   const ambient = document.getElementById('home-ambient');
-  if (ambient) ambient.hidden = false;
+  if (ambient) ambient.hidden = true;
   /* Solar orbits layer is home-only (fixed, outside shell-scroll). */
   void import('./home-orbits/mount.js').then((m) =>
     m.setHomeOrbitsLayerVisible(resolvedId === 'home'),
@@ -2779,6 +2875,9 @@ function showPage(id: string): void {
   buildNavMenu();
   syncDocNav(resolvedId);
   syncPageProductBadge(resolvedId);
+  if (resolvedId === 'buttons') syncButtonsDocFromHash();
+  if (resolvedId === 'buttons-grid') syncButtonsGridDocFromHash();
+  if (resolvedId === 'buttons-group') syncButtonsGroupDocFromHash();
   const scroll = document.querySelector('.shell-scroll');
   if (scroll) scroll.scrollTop = 0;
   else window.scrollTo(0, 0);
@@ -2907,7 +3006,8 @@ async function mountHomeAmbient(): Promise<void> {
       return blob;
     }),
   );
-  host.hidden = false;
+  /* Kept mounted for tests / future toggle — pages use flat surface only. */
+  host.hidden = true;
 }
 
 /** Schedule work after first paint (idle when available). */
@@ -4318,6 +4418,64 @@ async function boot(): Promise<void> {
         await ensureDocTables(articleId);
         wirePinSuccessDemo();
       }
+      if (articleId === 'buttons') {
+        await wireButtonsDocShell({
+          resolvedIsDark,
+          register: (tags) => registry.registerAll(tags),
+        });
+        const tabs = document.getElementById('buttons-doc-tabs') as
+          | (HTMLElement & { labels?: string })
+          | null;
+        if (tabs) {
+          tabs.labels = [
+            t('doc.button.tab.overview'),
+            t('doc.button.tab.specs'),
+            t('doc.button.tab.guidelines'),
+            t('doc.button.tab.a11y'),
+          ].join(',');
+        }
+        applyPlaygroundI18n();
+        /* After labels / i18n — hash tab must win (labels re-render must not leave Overview). */
+        syncButtonsDocFromHash();
+      }
+      if (articleId === 'buttons-grid') {
+        await wireButtonsGridDocShell({
+          resolvedIsDark,
+          register: (tags) => registry.registerAll(tags),
+        });
+        const tabs = document.getElementById('buttons-grid-doc-tabs') as
+          | (HTMLElement & { labels?: string })
+          | null;
+        if (tabs) {
+          tabs.labels = [
+            t('doc.button-grid.tab.overview'),
+            t('doc.button-grid.tab.specs'),
+            t('doc.button-grid.tab.guidelines'),
+            t('doc.button-grid.tab.a11y'),
+          ].join(',');
+        }
+        applyPlaygroundI18n();
+        syncButtonsGridDocFromHash();
+      }
+      if (articleId === 'buttons-group') {
+        await wireButtonsGroupDocShell({
+          resolvedIsDark,
+          register: (tags) => registry.registerAll(tags),
+        });
+        const tabs = document.getElementById('buttons-group-doc-tabs') as
+          | (HTMLElement & { labels?: string })
+          | null;
+        if (tabs) {
+          tabs.labels = [
+            t('doc.button-group.tab.overview'),
+            t('doc.button-group.tab.specs'),
+            t('doc.button-group.tab.guidelines'),
+            t('doc.button-group.tab.a11y'),
+          ].join(',');
+        }
+        applyPlaygroundI18n();
+        syncButtonsGroupDocFromHash();
+      }
       /* Labs that need upgraded CEs — wire after registerAll for this page. */
       if (articleId === 'countdown') wireCountdownLab();
       if (articleId === 'carousel') wireCarouselLab();
@@ -4371,9 +4529,12 @@ async function boot(): Promise<void> {
     document.documentElement.removeAttribute('data-k3-deeplink');
     document.documentElement.removeAttribute('data-k3-booting');
 
-    window.addEventListener('hashchange', () => {
+    const onHashRoute = (): void => {
       void navigateDocPage(currentPageId(), ensurePageComponents);
-    });
+    };
+    window.addEventListener('hashchange', onHashRoute);
+    /* Tab switches use pushState — back/forward need popstate too. */
+    window.addEventListener('popstate', onHashRoute);
 
     afterFirstPaint(() => {
       /* Material Symbols variable fonts (several MB, Google CDN) load on demand
@@ -4615,6 +4776,13 @@ async function boot(): Promise<void> {
       });
     }
     window.addEventListener('resize', syncBarChromeSoon, { passive: true });
+    window.addEventListener(
+      'resize',
+      () => {
+        syncShellRailInlineSize();
+      },
+      { passive: true },
+    );
 
     /* FAB menu + scroll-to-top → sticky audio end inset */
     observeFloatingChromeInset();
@@ -5897,14 +6065,7 @@ function wireDemoPages(): void {
   wireArrowPadGridDemos();
   wireDatePickerDemo();
 
-  const wireToggle = (id: string): void => {
-    const el = document.getElementById(id) as (HTMLElement & { selected: boolean }) | null;
-    el?.addEventListener('k3-click', () => {
-      el.selected = !el.selected;
-    });
-  };
-  wireToggle('btn-toggle');
-  wireToggle('btn-toggle-square');
+  /* Toggle demos use the `toggle` attribute — no manual selected wiring. */
   wireSliderLab();
   wireProgressLab();
   wireCountdownLab();
@@ -7741,51 +7902,8 @@ function wireIndexListDemo(): void {
   })();
 }
 
-/** Buttons Group arrows / Pad / Grid — live value labels on demo pages. */
+/** Pad / Grid — live value labels on demo pages (button-group arrows → overview-live shell). */
 function wireArrowPadGridDemos(): void {
-  /* Connected chevron pairs — full NATO / US military phonetic alphabet */
-  const arrowVal = document.getElementById('arrow-val');
-  const arrowList = [
-    'Alpha',
-    'Bravo',
-    'Charlie',
-    'Delta',
-    'Echo',
-    'Foxtrot',
-    'Golf',
-    'Hotel',
-    'India',
-    'Juliet',
-    'Kilo',
-    'Lima',
-    'Mike',
-    'November',
-    'Oscar',
-    'Papa',
-    'Quebec',
-    'Romeo',
-    'Sierra',
-    'Tango',
-    'Uniform',
-    'Victor',
-    'Whiskey',
-    'X-ray',
-    'Yankee',
-    'Zulu',
-  ];
-  let arrowIndex = 0;
-  const syncArrowVal = (): void => {
-    if (arrowVal) arrowVal.textContent = arrowList[arrowIndex] ?? '';
-  };
-  document.querySelectorAll<HTMLElement>('[data-arrow-step]').forEach((btn) => {
-    btn.addEventListener('k3-click', () => {
-      const step = Number(btn.getAttribute('data-arrow-step') || '0');
-      if (!step || !arrowList.length) return;
-      arrowIndex = ((arrowIndex + step) % arrowList.length + arrowList.length) % arrowList.length;
-      syncArrowVal();
-    });
-  });
-
   const padVal = document.getElementById('pad-val');
   document.querySelectorAll('k3-button-pad').forEach((el) => {
     el.addEventListener('k3-navigate', ((e: CustomEvent<{ direction?: string }>) => {

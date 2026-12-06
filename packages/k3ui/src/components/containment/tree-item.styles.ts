@@ -1,8 +1,12 @@
 import { css } from 'lit';
 
 /**
- * Tree item chrome — mirrors M3 Expressive 'tree-item' (secondaryContainer selected,
- * label-large, density height, level indent, chevron rotate).
+ * Tree item chrome — file-explorer row (VS Code / Cursor) on k3ui tokens:
+ * - 26px rows, 18px indent, 24px Material Icon Theme icons, 16px chevron
+ * - SVG elbow connectors (2px, 50% opacity), mirrored in RTL
+ * - body-medium **emphasized** in the code face (JetBrains Mono), tracking -0.06em
+ * - Material 3 Expressive springs (chevron · checkbox · group height in JS)
+ * Roomy M3 densities ('0' … '-3') keep their 48 → 32px heights.
  */
 export const treeItemStyles = css`
   :host {
@@ -11,13 +15,14 @@ export const treeItemStyles = css`
     outline: none;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
-    /* Density: inherit from k3-tree · item-level [density] overrides below */
-    --k3-tree-item-height: var(--k3-tree-item-height, 3rem);
   }
   :host([hidden]) {
     display: none !important;
   }
-  /* Parent k3-tree sets --k3-tree-item-height (inherited). Item density overrides: */
+  /* Item-level density overrides (the tree host sets the inherited default). */
+  :host([density='0']) {
+    --k3-tree-item-height: 3rem;
+  }
   :host([density='-1']),
   :host([density='compact']) {
     --k3-tree-item-height: 2.5rem;
@@ -35,36 +40,41 @@ export const treeItemStyles = css`
     align-items: center;
     position: relative;
     box-sizing: border-box;
-    height: var(--k3-tree-item-height, 3rem);
-    padding-inline-start: var(
-      --k3-tree-item-leading-space,
-      var(--k3-sys-spacing-space200, 1rem)
-    );
-    padding-inline-end: var(
-      --k3-tree-item-trailing-space,
-      var(--k3-sys-spacing-space200, 1rem)
-    );
-    padding-block-start: var(--k3-tree-item-top-space, var(--k3-sys-spacing-space100, 0.5rem));
-    padding-block-end: var(--k3-tree-item-bottom-space, var(--k3-sys-spacing-space100, 0.5rem));
+    height: var(--k3-tree-item-height, 1.625rem);
+    padding-inline-start: var(--k3-tree-item-leading-space, 0.5rem);
+    padding-inline-end: var(--k3-tree-item-trailing-space, 0.75rem);
+    padding-block-start: var(--k3-tree-item-top-space, 0);
+    padding-block-end: var(--k3-tree-item-bottom-space, 0);
     border-radius: var(--k3-tree-item-shape, var(--k3-sys-shape-corner-none, 0));
-    font-size: var(--k3-tree-item-font-size, var(--k3-sys-typescale-label-large-size, 0.875rem));
+    font-family: var(
+      --k3-tree-item-font-family,
+      var(
+        --k3-ref-typeface-code,
+        'JetBrains Mono',
+        ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        Consolas,
+        monospace
+      )
+    );
+    font-size: var(--k3-tree-item-font-size, var(--k3-sys-typescale-body-medium-size, 0.875rem));
     font-weight: var(
       --k3-tree-item-font-weight,
-      var(--k3-sys-typescale-label-large-weight, 500)
+      var(--k3-sys-typescale-body-medium-emphasized-weight, 500)
     );
     line-height: var(
       --k3-tree-item-line-height,
-      var(--k3-sys-typescale-label-large-line-height, 1.25rem)
+      var(--k3-sys-typescale-body-medium-line-height, 1.25rem)
     );
-    letter-spacing: var(
-      --k3-tree-item-tracking,
-      var(--k3-sys-typescale-label-large-tracking, 0.00625rem)
-    );
-    color: var(--k3-tree-item-label-color, var(--k3-sys-color-on-surface-variant));
+    letter-spacing: var(--k3-tree-item-tracking, -0.06em);
+    color: var(--k3-tree-item-label-color, var(--k3-sys-color-on-surface));
+    white-space: nowrap;
     transition:
-      color var(--k3-sys-motion-duration-short4, 200ms) var(--k3-sys-motion-easing-standard, ease),
-      background-color var(--k3-sys-motion-duration-short4, 200ms)
-        var(--k3-sys-motion-easing-standard, ease);
+      color var(--k3-sys-motion-duration-effects-fast, 150ms)
+        var(--k3-sys-motion-easing-effects, ease),
+      background-color var(--k3-sys-motion-duration-effects-fast, 150ms)
+        var(--k3-sys-motion-easing-effects, ease);
   }
   :host(:not([disabled])) .base {
     cursor: pointer;
@@ -78,35 +88,68 @@ export const treeItemStyles = css`
     );
     pointer-events: none;
   }
-  :host([selected]:not([disabled])) .base {
+  /* Single selection paints the row; multi selection lives in the checkbox only. */
+  :host([selected]:not([disabled]):not([data-multi])) .base {
     color: var(--k3-tree-item-selected-label-color, var(--k3-sys-color-on-secondary-container));
     background-color: var(
       --k3-tree-item-selected-container-color,
       var(--k3-sys-color-secondary-container)
     );
   }
-  :host([selected]:not([disabled])) .base.k3-state-layer::after {
+  :host([selected]:not([disabled]):not([data-multi])) .base.k3-state-layer::after {
     background: var(
       --k3-tree-item-selected-container-hover-color,
       var(--k3-sys-color-on-secondary-container)
     );
   }
-  :host(:not([selected]):not([disabled])) .base.k3-state-layer::after {
+  :host(:not([selected]):not([disabled])) .base.k3-state-layer::after,
+  :host([data-multi]:not([disabled])) .base.k3-state-layer::after {
     background: var(
       --k3-tree-item-unselected-container-hover-color,
       var(--k3-sys-color-on-surface)
     );
   }
   :host([data-active][data-focus-visible]:not([disabled])) .base {
-    outline: 3px solid var(--k3-sys-color-secondary);
-    outline-offset: 2px;
+    outline: 2px solid var(--k3-sys-color-secondary);
+    outline-offset: -2px;
   }
 
   .inset {
-    margin-inline-start: calc(
-      var(--k3-tree-item-inset, var(--k3-sys-spacing-space400, 2rem)) *
-        var(--k3-tree-item-level, 0)
-    );
+    flex: none;
+    margin-inline-start: calc(var(--k3-tree-item-inset, 1.125rem) * var(--k3-tree-item-level, 0));
+  }
+
+  .content {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* ── Connectors (SVG) ─────────────────────────────────────────────── */
+  .connectors {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    overflow: visible;
+    pointer-events: none;
+    opacity: var(--k3-tree-connector-opacity, 0.5);
+  }
+  /* SVG is drawn left-to-right; mirror it inside its inline-start box in RTL. */
+  :host([data-rtl]) .connectors {
+    transform: scaleX(-1);
+  }
+  .connectors path {
+    fill: none;
+    stroke: var(--k3-tree-connector-color, var(--k3-sys-color-outline));
+    stroke-width: var(--k3-tree-connector-width, 2px);
+    shape-rendering: crispEdges;
+  }
+  .connectors .elbow {
+    stroke-dasharray: 1;
+  }
+  .base:hover .connectors .elbow {
+    stroke: var(--k3-tree-connector-hover-color, var(--k3-sys-color-on-surface-variant));
   }
 
   /*
@@ -119,23 +162,105 @@ export const treeItemStyles = css`
     display: var(--k3-tree-toggle-display, none);
     align-items: center;
     justify-content: center;
-    width: var(--k3-tree-item-icon-size, 1.5rem);
-    height: var(--k3-tree-item-icon-size, 1.5rem);
-    margin-inline-end: var(
-      --k3-tree-item-toggle-label-space,
-      var(--k3-sys-spacing-space100, 0.5rem)
-    );
-    color: inherit;
+    width: var(--k3-tree-item-toggle-size, 1rem);
+    height: var(--k3-tree-item-toggle-size, 1rem);
+    margin-inline-end: var(--k3-tree-item-toggle-label-space, 0.125rem);
+    color: var(--k3-tree-item-toggle-color, var(--k3-sys-color-on-surface-variant));
   }
-  :host([data-with-items]) .toggle {
+  :host([data-with-items]) .toggle,
+  :host([lazy]) .toggle {
     display: inline-flex;
   }
-  :host(:not([data-with-items])) .toggle {
+  :host(:not([data-with-items]):not([lazy])) .toggle {
     visibility: hidden;
   }
   .toggle-icon,
   ::slotted([slot='toggle-icon']),
-  ::slotted([slot='open-toggle-icon']),
+  ::slotted([slot='open-toggle-icon']) {
+    width: 1em;
+    height: 1em;
+    font-size: var(--k3-tree-item-toggle-size, 1rem);
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Default chevron — Material Symbols (not the label face). */
+  .toggle-icon {
+    font-family: var(
+      --k3-sys-icon-font-family,
+      'Material Symbols Rounded',
+      'Material Symbols Outlined',
+      sans-serif
+    );
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: normal;
+    font-feature-settings: 'liga';
+    font-variation-settings:
+      'FILL' 0,
+      'wght' 400,
+      'GRAD' 0,
+      'opsz' 20;
+    /* Spatial-fast spring — the chevron bounces past 90° and settles. */
+    transition: transform var(--k3-sys-motion-duration-spatial-fast, 350ms)
+      var(--k3-sys-motion-easing-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.9));
+  }
+  .toggle-icon.error {
+    color: var(--k3-sys-color-error);
+    transition: none;
+  }
+  /* RTL: chevron points to the inline start (left) and still turns down when open. */
+  :host([data-rtl]) .toggle-icon:not(.error) {
+    transform: rotate(180deg);
+  }
+  :host([open]) .toggle-icon:not(.error),
+  :host([open][data-rtl]) .toggle-icon:not(.error) {
+    transform: rotate(90deg);
+  }
+  :host([data-with-open-toggle][open]) slot[name='toggle-icon'],
+  :host([data-with-open-toggle]:not([open])) slot[name='open-toggle-icon'] {
+    display: none;
+  }
+  .spinner {
+    --k3-loading-size: var(--k3-tree-item-toggle-size, 1rem);
+  }
+
+  .checkbox {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    margin-inline-end: var(--k3-tree-item-checkbox-label-space, 0.25rem);
+  }
+  :host(:not([data-multi])) .checkbox {
+    display: none;
+  }
+  .checkbox k3-checkbox {
+    /* Fit the dense row — the whole row is the hit target. */
+    --k3-sys-touch-target: var(--k3-tree-item-checkbox-target, 1.5rem);
+  }
+
+  .icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--k3-tree-item-icon-size, 1.5rem);
+    height: var(--k3-tree-item-icon-size, 1.5rem);
+    margin-inline-end: var(--k3-tree-item-icon-label-space, 0.375rem);
+    color: inherit;
+  }
+  :host([data-no-icon]) .icon {
+    display: none;
+  }
+  .theme-icon {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .theme-icon:not([src]) {
+    visibility: hidden;
+  }
   ::slotted([slot='icon']),
   ::slotted([slot='selected-icon']) {
     width: 1em;
@@ -146,78 +271,20 @@ export const treeItemStyles = css`
     align-items: center;
     justify-content: center;
   }
-  /* Default chevron — Material Symbols (not Google Sans inherit) */
-  .toggle-icon {
-    font-family: var(
-      --k3-sys-icon-font-family,
-      'Material Symbols Rounded',
-      'Material Symbols Outlined',
-      sans-serif
-    );
-    font-weight: 400;
-    font-style: normal;
-    font-feature-settings: 'liga';
-    font-variation-settings:
-      'FILL' 0,
-      'wght' 400,
-      'GRAD' 0,
-      'opsz' 24;
-    transition: transform var(--k3-sys-motion-duration-medium1, 250ms)
-      var(--k3-sys-motion-easing-standard, ease);
-  }
-  :host([open]) .toggle-icon {
-    transform: rotate(90deg);
-  }
-  :host([data-with-open-toggle][open]) slot[name='toggle-icon'],
-  :host([data-with-open-toggle]:not([open])) slot[name='open-toggle-icon'] {
-    display: none;
-  }
 
-  .checkbox {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    margin-inline-end: var(
-      --k3-tree-item-checkbox-label-space,
-      var(--k3-sys-spacing-space100, 0.5rem)
-    );
-  }
-  :host(:not([data-multi])) .checkbox {
-    display: none;
-  }
-  .checkbox k3-checkbox {
-    /* Shrink touch chrome — row is the hit target */
-    --k3-sys-touch-target: 2rem;
-  }
-
-  .icon {
-    flex: none;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    margin-inline-end: var(
-      --k3-tree-item-icon-label-space,
-      var(--k3-sys-spacing-space100, 0.5rem)
-    );
-    color: inherit;
-  }
-  :host([data-with-icon]) .icon {
-    display: inline-flex;
-  }
-  :host([selected]:not([data-with-items]):not([data-multi])) slot[name='icon']:not(:empty)
-    ~ * {
-    /* selected-icon takes over when present — handled in template */
-  }
-
+  /*
+   * File names keep their own direction inside an RTL tree ('.github' never
+   * becomes 'github.'); the box hugs the text so it stays next to the icon.
+   */
   .label {
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
+    flex: 0 1 auto;
+    display: block;
     position: relative;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
+    unicode-bidi: plaintext;
   }
   ::slotted(a[slot='label']) {
     all: unset;
@@ -228,7 +295,7 @@ export const treeItemStyles = css`
     display: block;
   }
   :host(:not([data-with-items])) .group,
-  :host(:not([open])) .group {
+  :host(:not([open]):not([data-closing])) .group {
     display: none;
   }
 
@@ -246,6 +313,9 @@ export const treeItemStyles = css`
       color: Highlight;
       background: Canvas;
       outline: 1px solid Highlight;
+    }
+    .connectors path {
+      stroke: CanvasText;
     }
   }
 `;

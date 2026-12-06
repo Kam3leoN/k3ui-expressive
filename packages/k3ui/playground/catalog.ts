@@ -15,6 +15,8 @@ export interface DocComponent {
   blurbKey: string;
   /** Defaults to `k3ui`. */
   product?: DocProduct;
+  /** Maison / non-M3 component — hero may show a Custom status chip. */
+  custom?: boolean;
 }
 
 export const DOC_CATEGORIES = [

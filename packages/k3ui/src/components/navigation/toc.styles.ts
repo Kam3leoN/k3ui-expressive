@@ -24,6 +24,8 @@ export const tocStyles = css`
     border-radius: var(--k3-sys-shape-corner-extra-large, 1.75rem);
     background: var(--k3-sys-color-surface-container-high);
     color: var(--k3-sys-color-on-surface);
+    /* Radius + ring: allow outline past the surface edge when list unlocks */
+    overflow: visible;
   }
 
   .kicker {
@@ -41,10 +43,10 @@ export const tocStyles = css`
     flex-direction: column;
     gap: 0.15rem;
     list-style: none;
-    margin: 0;
-    padding: 0;
+    /* margin/padding for ring → .k3-focus-escape (focusRingEscapeStyles) */
     max-block-size: var(--k3-toc-max-height);
     overflow-y: auto;
+    --k3-scroll-track-inset: 0;
   }
 
   .link {
@@ -64,6 +66,8 @@ export const tocStyles = css`
     text-align: start;
     text-decoration: none;
     cursor: pointer;
+    position: relative;
+    z-index: 0;
     transition:
       background-color var(--k3-sys-motion-duration-effects-short, 200ms)
         var(--k3-sys-motion-easing-effects, ease),
@@ -76,14 +80,29 @@ export const tocStyles = css`
     background: color-mix(in srgb, var(--k3-sys-color-on-surface) 6%, transparent);
   }
 
+  .link.k3-focus-ring {
+    --k3-focus-ring-color: var(--k3-sys-color-secondary);
+  }
+
   .link:focus-visible {
-    outline: 2px solid var(--k3-sys-color-primary);
-    outline-offset: 1px;
+    z-index: 2;
   }
 
   .link[aria-current='location'] {
     color: var(--k3-sys-color-on-secondary-container);
     background: var(--k3-sys-color-secondary-container);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .link--level-2 {

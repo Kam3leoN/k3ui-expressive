@@ -1,4 +1,4 @@
-import { html, nothing, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -17,12 +17,16 @@ import {
 import { slotHasContent } from '../../core/slots.js';
 import { FluidPressController } from '../../motion/fluid-press-controller.js';
 import { hostReset } from '../_shared.js';
+import K3Progress from '../feedback/progress.js';
 import { buttonStyles } from './button.styles.js';
 import K3Ripple from './ripple.js';
 
-/* Ensure ripple is defined when button loads (lazy catalog) */
+/* Ensure deps are defined when button loads (lazy catalog) */
 if (!customElements.get('k3-ripple')) {
   customElements.define('k3-ripple', K3Ripple);
+}
+if (!customElements.get('k3-progress')) {
+  customElements.define('k3-progress', K3Progress);
 }
 
 export type ButtonVariant = 'filled' | 'tonal' | 'outlined' | 'elevated' | 'text';
@@ -40,15 +44,19 @@ export type ButtonShape = 'round' | 'square';
  * With 'href', renders as a link ('target' · 'rel' · 'download').
  *
  * @slot - Button label
- * @slot icon - Leading icon
+ * @slot icon - Leading icon (hidden while 'loading' / 'progress')
  * @slot trailing-icon - Trailing icon
+ * @attr block - Full-width adaptive surface (icon + label stay centered)
  * @csspart container - Inner button / anchor surface
  * @csspart icon - Leading icon wrapper
+ * @csspart progress - Circular progress in the icon slot (busy)
  * @csspart label - Label wrapper
  * @csspart trailing-icon - Trailing icon wrapper
  * @cssproperty --k3-btn-h - Button height (size token)
- * @cssproperty --k3-btn-pad-inline - Horizontal padding
- * @cssproperty --k3-btn-radius - Corner radius (morph target)
+ * @cssproperty --k3-btn-pad-inline - Horizontal padding (label-only)
+ * @cssproperty --k3-btn-pad-inline-start - Leading padding (tighter with icon)
+ * @cssproperty --k3-btn-pad-inline-end - Trailing padding (tighter with trailing-icon)
+ * @cssproperty --k3-btn-outline-width - Outlined stroke (1 / 1 / 1 / 2 / 3 dp)
  * @fires k3-click - Activated (user)
  * @fires k3-change - Toggle / selected changed
  */
@@ -76,9 +84,38 @@ export class K3Button extends K3Element {
    */
   @property({ type: Boolean, reflect: true, attribute: 'disabled-interactive' })
   disabledInteractive = false;
+  /**
+   * Busy — circular progress replaces the leading icon slot; blocks activation
+   * (keeps focus / paint; not the same as 'disabled' opacity).
+   * Omit 'progress' for indeterminate; set 'progress' 0–1 for determinate.
+   */
+  @property({ type: Boolean, reflect: true }) loading = false;
+  /**
+   * Determinate progress 0–1 in the icon slot. Presence also implies busy
+   * (even without 'loading'). Omit for indeterminate when 'loading'.
+   */
+  @property({
+    type: Number,
+    reflect: true,
+    converter: {
+      fromAttribute: (value: string | null) => {
+        if (value === null || value.trim() === '') return Number.NaN;
+        const n = Number(value);
+        return Number.isFinite(n) ? n : Number.NaN;
+      },
+      toAttribute: (value: number) =>
+        Number.isFinite(value) ? String(value) : null,
+    },
+  })
+  progress = Number.NaN;
   /** Toggle mode — click flips 'selected' and emits 'k3-change' (like icon-button). */
   @property({ type: Boolean, reflect: true }) toggle = false;
   @property({ type: Boolean, reflect: true }) selected = false;
+  /**
+   * Full-width (adaptive) — host + painted surface stretch to the container;
+   * icon + label stay grouped and centered (M3 width guideline).
+   */
+  @property({ type: Boolean, reflect: true }) block = false;
   /** Single-select button group — exposes 'role=radio' + 'aria-checked'. */
   @property({ type: Boolean, reflect: true, attribute: 'data-radio' }) radio = false;
   @property() type: FormSubmitterType = 'button';
@@ -120,8 +157,60 @@ export class K3Button extends K3Element {
     return !!this.href.trim();
   }
 
+  /** Determinate 'progress' attribute is set to a finite 0–1 (or percent) value. */
+  private get hasProgressValue(): boolean {
+    return Number.isFinite(this.progress);
+  }
+
+  /** Show circular progress in the leading icon slot. */
+  private get showIconProgress(): boolean {
+    return this.loading || this.hasProgressValue;
+  }
+
+  /** Activation blocked while busy (loading / determinate progress). */
+  private get isBusy(): boolean {
+    return this.showIconProgress;
+  }
+
+  /** Icon-slot progress metrics — diameter + stroke match '--k3-btn-icon'. */
+  private progressMetrics(): { size: number; thickness: number } {
+    switch (this.size) {
+      case 'xs':
+      case 'sm':
+        return { size: 20, thickness: 2.5 };
+      case 'md':
+        return { size: 24, thickness: 3 };
+      case 'lg':
+        return { size: 32, thickness: 3.5 };
+      case 'xl':
+        return { size: 40, thickness: 4 };
+      default:
+        return { size: 20, thickness: 2.5 };
+    }
+  }
+
+  /** Clamp determinate progress to 0–1 (legacy percent &gt; 1 → /100). */
+  private progressFraction(): number {
+    let v = this.progress;
+    if (!Number.isFinite(v)) return 0;
+    if (v > 1) v = v / 100;
+    return Math.min(1, Math.max(0, v));
+  }
+
   override firstUpdated(): void {
     queueMicrotask(() => this.syncSlots());
+  }
+
+  override updated(changed: PropertyValues): void {
+    if (changed.has('loading') || changed.has('progress')) {
+      this.syncIconPadAttrs();
+    }
+  }
+
+  /** Reflect leading / trailing icon for optical padding (M3 ButtonWithIcon). */
+  private syncIconPadAttrs(): void {
+    this.toggleAttribute('data-has-icon', this.hasIcon || this.showIconProgress);
+    this.toggleAttribute('data-has-trailing', this.hasTrailing);
   }
 
   private syncSlots(): void {
@@ -134,15 +223,15 @@ export class K3Button extends K3Element {
     const nextTrailing = !!trailing && slotHasContent(trailing);
     const nextLabel = !!label && slotHasContent(label);
     if (
-      nextIcon === this.hasIcon &&
-      nextTrailing === this.hasTrailing &&
-      nextLabel === this.hasLabel
+      nextIcon !== this.hasIcon ||
+      nextTrailing !== this.hasTrailing ||
+      nextLabel !== this.hasLabel
     ) {
-      return;
+      this.hasIcon = nextIcon;
+      this.hasTrailing = nextTrailing;
+      this.hasLabel = nextLabel;
     }
-    this.hasIcon = nextIcon;
-    this.hasTrailing = nextTrailing;
-    this.hasLabel = nextLabel;
+    this.syncIconPadAttrs();
   }
 
   private onSlotChange = (): void => {
@@ -150,7 +239,7 @@ export class K3Button extends K3Element {
   };
 
   private onPointerDown = (): void => {
-    if (this.disabled) return; /* includes disabled-interactive */
+    if (this.disabled || this.isBusy) return; /* includes disabled-interactive */
     this.pressed = true;
     this.setAttribute('data-pressed', '');
     emitLifecycle(this, 'press-start', { source: 'user' });
@@ -168,7 +257,7 @@ export class K3Button extends K3Element {
   }
 
   private onClick = (e: Event): void => {
-    if (this.disabled) {
+    if (this.disabled || this.isBusy) {
       e.preventDefault();
       e.stopPropagation();
       return;
@@ -201,11 +290,35 @@ export class K3Button extends K3Element {
     };
   }
 
-  private renderChrome(): TemplateResult {
+  private renderIconProgress(): TemplateResult {
+    const { size, thickness } = this.progressMetrics();
+    const determinate = this.hasProgressValue;
     return html`
-      <k3-ripple ?disabled=${this.disabled}></k3-ripple>
-      <span part="icon" class="icon ${this.hasIcon ? 'has' : ''}">
-        <slot name="icon" @slotchange=${this.onSlotChange}></slot>
+      <k3-progress
+        part="progress"
+        class="icon-progress"
+        variant="circular"
+        ?indeterminate=${!determinate}
+        .value=${determinate ? this.progressFraction() : 0}
+        .size=${size}
+        .thickness=${thickness}
+        show-stop="false"
+        aria-hidden="true"
+      ></k3-progress>
+    `;
+  }
+
+  private renderChrome(): TemplateResult {
+    const iconBusy = this.showIconProgress;
+    return html`
+      <k3-ripple ?disabled=${this.disabled || this.isBusy}></k3-ripple>
+      <span
+        part="icon"
+        class="icon ${this.hasIcon || iconBusy ? 'has' : ''} ${iconBusy ? 'loading' : ''}"
+      >
+        ${iconBusy
+          ? this.renderIconProgress()
+          : html`<slot name="icon" @slotchange=${this.onSlotChange}></slot>`}
       </span>
       <span part="label" class="label ${this.hasLabel ? 'has' : ''}">
         <span class="label-clip">
@@ -238,16 +351,18 @@ export class K3Button extends K3Element {
       ariaHaspopup: this.forwardedAria('aria-haspopup') ?? nothing,
       ariaControls: this.forwardedAria('aria-controls') ?? nothing,
       ariaCurrent: this.forwardedAria('aria-current') ?? nothing,
-      ariaBusy: this.forwardedAria('aria-busy') ?? nothing,
-      /* Host attr wins; otherwise reflect disabled / disabled-interactive. */
-      ariaDisabled:
-        hostDisabled ?? (this.disabled ? 'true' : nothing),
+      ariaBusy:
+        this.forwardedAria('aria-busy') ?? (this.isBusy ? 'true' : nothing),
+      ariaDisabled: hostDisabled ?? (this.disabled ? 'true' : nothing),
     };
   }
 
   override render() {
     const a = this.surfaceAria();
     const classes = classMap(this.surfaceClassMap());
+
+    /* Playground illustrated focus — paints real k3-focus-ring tokens (3px / 2px) */
+    const demoFocus = this.hasAttribute('data-focus-demo') ? '' : nothing;
 
     if (this.isLink) {
       const rel =
@@ -257,7 +372,7 @@ export class K3Button extends K3Element {
         <a
           part="container"
           class=${classes}
-          href=${this.disabled ? nothing : this.href}
+          href=${this.disabled || this.isBusy ? nothing : this.href}
           target=${ifDefined(this.target || undefined)}
           rel=${ifDefined(rel || undefined)}
           download=${ifDefined(this.download || undefined)}
@@ -273,6 +388,7 @@ export class K3Button extends K3Element {
           aria-controls=${a.ariaControls}
           aria-current=${a.ariaCurrent}
           aria-busy=${a.ariaBusy}
+          data-k3-focus=${demoFocus}
           tabindex=${linkTab}
           @pointerdown=${this.onPointerDown}
           @pointerup=${this.onPointerUp}
@@ -305,6 +421,7 @@ export class K3Button extends K3Element {
         aria-controls=${a.ariaControls}
         aria-current=${a.ariaCurrent}
         aria-busy=${a.ariaBusy}
+        data-k3-focus=${demoFocus}
         tabindex=${this.disabled && this.disabledInteractive ? 0 : nothing}
         @pointerdown=${this.onPointerDown}
         @pointerup=${this.onPointerUp}

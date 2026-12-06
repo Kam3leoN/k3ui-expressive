@@ -22,11 +22,21 @@ const stagger1 = unsafeCSS(`${ButtonGridStaggerMs[1]}ms`);
 const stagger2 = unsafeCSS(`${ButtonGridStaggerMs[2]}ms`);
 
 /**
+ * FastSpatial radius longhands — same recipe as k3-icon-button.
+ * Kept as one fragment so cell / expanded / pad stay in sync.
+ */
+const radiusMorph = unsafeCSS(`
+  border-start-start-radius var(--k3-btn-grid-radius-ms) var(--k3-btn-grid-radius-ease),
+  border-start-end-radius var(--k3-btn-grid-radius-ms) var(--k3-btn-grid-radius-ease),
+  border-end-end-radius var(--k3-btn-grid-radius-ms) var(--k3-btn-grid-radius-ease),
+  border-end-start-radius var(--k3-btn-grid-radius-ms) var(--k3-btn-grid-radius-ease)
+`);
+
+/**
  * Styles for 'k3-button-grid'.
  *
- * Gap / size fallbacks only — runtime sets '--k3-btn-grid-gap' and
- * '--k3-btn-grid-size' via 'devicePixelSnapCss(2)' so hairlines stay
- * integer device pixels at fractional DPR (e.g. Windows 125%).
+ * Runtime sets '--k3-btn-grid-gap', '--k3-btn-grid-cols/rows',
+ * '--k3-btn-grid-size-inline/block' (+ legacy '--k3-btn-grid-size').
  *
  * @see ./button-grid.specs.ts
  */
@@ -34,9 +44,21 @@ export const buttonGridStyles = css`
   :host {
     --k3-btn-grid-cell: ${cell};
     --k3-btn-grid-gap: ${gap};
+    --k3-btn-grid-cols: 3;
+    --k3-btn-grid-rows: 3;
     --k3-btn-grid-size: ${size};
+    --k3-btn-grid-size-inline: var(--k3-btn-grid-size);
+    --k3-btn-grid-size-block: var(--k3-btn-grid-size);
     --k3-btn-grid-outer-r: ${outerR};
     --k3-btn-grid-inner-r: ${innerR};
+    /* Select morph → circle (icon-button round = half container) */
+    --k3-btn-grid-radius-round: calc(var(--k3-btn-grid-cell) / 2);
+    --k3-btn-grid-radius-pressed: 0.5rem; /* 8dp — ~48dp icon-button press */
+    --k3-btn-grid-radius-ms: var(--k3-sys-motion-duration-spatial-fast, 350ms);
+    --k3-btn-grid-radius-ease: var(
+      --k3-sys-motion-easing-spatial-fast,
+      cubic-bezier(0.42, 1.67, 0.21, 0.9)
+    );
     --k3-btn-grid-icon: ${icon};
     --k3-btn-grid-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
     --k3-btn-grid-decelerate: var(
@@ -58,8 +80,8 @@ export const buttonGridStyles = css`
       inset 0 1px 0 rgba(255, 255, 255, 0.08);
     position: relative;
     display: inline-block;
-    width: var(--k3-btn-grid-size);
-    height: var(--k3-btn-grid-size);
+    width: var(--k3-btn-grid-size-inline);
+    height: var(--k3-btn-grid-size-block);
     isolation: isolate;
     vertical-align: middle;
     outline: none;
@@ -70,22 +92,22 @@ export const buttonGridStyles = css`
   }
 
   /* ── Variants ── */
-  :host([variant='tonal']) {
-    --k3-btn-grid-bg: var(--k3-sys-color-secondary-container);
-    --k3-btn-grid-fg: var(--k3-sys-color-on-secondary-container);
+  :host([variant='tonal']),
+  :host([variant='outlined']) {
     --k3-btn-grid-shadow: none;
     --k3-btn-grid-shadow-hover: none;
     --k3-btn-grid-fab-shadow: none;
     --k3-btn-grid-fab-shadow-hover: none;
   }
 
+  :host([variant='tonal']) {
+    --k3-btn-grid-bg: var(--k3-sys-color-secondary-container);
+    --k3-btn-grid-fg: var(--k3-sys-color-on-secondary-container);
+  }
+
   :host([variant='outlined']) {
     --k3-btn-grid-bg: transparent;
     --k3-btn-grid-fg: var(--k3-sys-color-primary);
-    --k3-btn-grid-shadow: none;
-    --k3-btn-grid-shadow-hover: none;
-    --k3-btn-grid-fab-shadow: none;
-    --k3-btn-grid-fab-shadow-hover: none;
   }
 
   /* ── Shared cell / FAB chrome ── */
@@ -214,11 +236,11 @@ export const buttonGridStyles = css`
   /* ── Grid ── */
   .grid {
     display: grid;
-    grid-template-columns: repeat(3, var(--k3-btn-grid-cell));
-    grid-template-rows: repeat(3, var(--k3-btn-grid-cell));
+    grid-template-columns: repeat(var(--k3-btn-grid-cols, 3), var(--k3-btn-grid-cell));
+    grid-template-rows: repeat(var(--k3-btn-grid-rows, 3), var(--k3-btn-grid-cell));
     gap: var(--k3-btn-grid-gap);
-    width: var(--k3-btn-grid-size);
-    height: var(--k3-btn-grid-size);
+    width: var(--k3-btn-grid-size-inline);
+    height: var(--k3-btn-grid-size-block);
     box-sizing: border-box;
     transform: scale(0.88);
     transition: transform 0.45s var(--k3-btn-grid-decelerate);
@@ -229,18 +251,61 @@ export const buttonGridStyles = css`
     transition: transform 0.55s var(--k3-btn-grid-spring) 0.04s;
   }
 
-  /* ── Cells ── */
+  /* ── Cells ──
+   * Shape morph = k3-icon-button recipe: corner CSS vars → FastSpatial.
+   * Transition order: transform · opacity · 4 radii · box-shadow
+   * (stagger delays rely on this).
+   */
   .cell {
+    --k3-btn-grid-rss: var(--k3-btn-grid-inner-r);
+    --k3-btn-grid-rse: var(--k3-btn-grid-inner-r);
+    --k3-btn-grid-ree: var(--k3-btn-grid-inner-r);
+    --k3-btn-grid-res: var(--k3-btn-grid-inner-r);
     transform: scale(0);
     opacity: 0;
     will-change: transform, opacity;
+    border-start-start-radius: var(--k3-btn-grid-rss);
+    border-start-end-radius: var(--k3-btn-grid-rse);
+    border-end-end-radius: var(--k3-btn-grid-ree);
+    border-end-start-radius: var(--k3-btn-grid-res);
     transition:
       transform 0.42s var(--k3-btn-grid-decelerate),
-      opacity 0.28s var(--k3-btn-grid-decelerate);
+      opacity 0.28s var(--k3-btn-grid-decelerate),
+      ${radiusMorph},
+      box-shadow var(--k3-btn-grid-state-ms) var(--k3-btn-grid-decelerate);
     transition-delay: 0s;
     font-size: 0.9375rem;
     font-weight: 500;
     letter-spacing: 0.02em;
+  }
+
+  /* Resting seam radii — :not so select/press vars win */
+  .cell[data-edge-top][data-edge-start]:not(.selected):not(:active) {
+    --k3-btn-grid-rss: var(--k3-btn-grid-outer-r);
+  }
+  .cell[data-edge-top][data-edge-end]:not(.selected):not(:active) {
+    --k3-btn-grid-rse: var(--k3-btn-grid-outer-r);
+  }
+  .cell[data-edge-bottom][data-edge-end]:not(.selected):not(:active) {
+    --k3-btn-grid-ree: var(--k3-btn-grid-outer-r);
+  }
+  .cell[data-edge-bottom][data-edge-start]:not(.selected):not(:active) {
+    --k3-btn-grid-res: var(--k3-btn-grid-outer-r);
+  }
+
+  .cell.selected {
+    z-index: 2;
+    --k3-btn-grid-rss: var(--k3-btn-grid-radius-round);
+    --k3-btn-grid-rse: var(--k3-btn-grid-radius-round);
+    --k3-btn-grid-ree: var(--k3-btn-grid-radius-round);
+    --k3-btn-grid-res: var(--k3-btn-grid-radius-round);
+  }
+
+  .cell:active:not(.selected) {
+    --k3-btn-grid-rss: var(--k3-btn-grid-radius-pressed);
+    --k3-btn-grid-rse: var(--k3-btn-grid-radius-pressed);
+    --k3-btn-grid-ree: var(--k3-btn-grid-radius-pressed);
+    --k3-btn-grid-res: var(--k3-btn-grid-radius-pressed);
   }
 
   :host([data-state='expanded']) .cell {
@@ -248,72 +313,20 @@ export const buttonGridStyles = css`
     opacity: 1;
     transition:
       transform 0.5s var(--k3-btn-grid-spring),
-      opacity 0.35s var(--k3-btn-grid-effects);
+      opacity 0.35s var(--k3-btn-grid-effects),
+      ${radiusMorph},
+      box-shadow var(--k3-btn-grid-state-ms) var(--k3-btn-grid-decelerate);
   }
 
-  /* Origins toward grid centre */
-  .cell--tl {
-    transform-origin: 100% 100%;
-  }
-  .cell--tc {
-    transform-origin: 50% 100%;
-  }
-  .cell--tr {
-    transform-origin: 0% 100%;
-  }
-  .cell--ml {
-    transform-origin: 100% 50%;
-  }
-  .cell--mc {
-    transform-origin: 50% 50%;
-  }
-  .cell--mr {
-    transform-origin: 0% 50%;
-  }
-  .cell--bl {
-    transform-origin: 100% 0%;
-  }
-  .cell--bc {
-    transform-origin: 50% 0%;
-  }
-  .cell--br {
-    transform-origin: 0% 0%;
-  }
-
-  /* Asymmetric M3 Expressive radii */
-  .cell--tl {
-    border-radius: var(--k3-btn-grid-outer-r) var(--k3-btn-grid-inner-r)
-      var(--k3-btn-grid-inner-r) var(--k3-btn-grid-inner-r);
-  }
-  .cell--tc,
-  .cell--ml,
-  .cell--mc,
-  .cell--mr,
-  .cell--bc {
-    border-radius: var(--k3-btn-grid-inner-r);
-  }
-  .cell--tr {
-    border-radius: var(--k3-btn-grid-inner-r) var(--k3-btn-grid-outer-r)
-      var(--k3-btn-grid-inner-r) var(--k3-btn-grid-inner-r);
-  }
-  .cell--bl {
-    border-radius: var(--k3-btn-grid-inner-r) var(--k3-btn-grid-inner-r)
-      var(--k3-btn-grid-inner-r) var(--k3-btn-grid-outer-r);
-  }
-  .cell--br {
-    border-radius: var(--k3-btn-grid-inner-r) var(--k3-btn-grid-inner-r)
-      var(--k3-btn-grid-outer-r) var(--k3-btn-grid-inner-r);
-  }
-
-  /* Stagger open: centre → edges → corners */
+  /* Stagger open only on transform/opacity — never delay radius morph */
   :host([data-state='expanded']) .cell[data-d='0'] {
-    transition-delay: ${stagger0};
+    transition-delay: ${stagger0}, ${stagger0}, 0s, 0s, 0s, 0s, 0s;
   }
   :host([data-state='expanded']) .cell[data-d='1'] {
-    transition-delay: ${stagger1};
+    transition-delay: ${stagger1}, ${stagger1}, 0s, 0s, 0s, 0s, 0s;
   }
   :host([data-state='expanded']) .cell[data-d='2'] {
-    transition-delay: ${stagger2};
+    transition-delay: ${stagger2}, ${stagger2}, 0s, 0s, 0s, 0s, 0s;
   }
 
   /* ── Pad mode (always expanded) ── */
@@ -334,7 +347,10 @@ export const buttonGridStyles = css`
   :host([data-trigger='pad']) .cell {
     transform: none;
     opacity: 1;
-    transition: none;
+    transition:
+      ${radiusMorph},
+      box-shadow var(--k3-btn-grid-state-ms) var(--k3-btn-grid-decelerate);
+    transition-delay: 0s;
   }
 
   :host([data-trigger='pad']) .cell::before {

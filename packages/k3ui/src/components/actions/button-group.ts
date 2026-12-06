@@ -197,10 +197,15 @@ export class K3ButtonGroup extends K3Element {
 
   private setChildWidth(el: HTMLElement, w: number): void {
     const px = `${Math.max(0, w)}px`;
+    /*
+     * Animate width only — min/max lock instantly. Transitioning all three
+     * desyncs for a frame and the centered host visibly slides L/R.
+     */
     const apply = (node: HTMLElement) => {
-      node.style.width = px;
       node.style.minWidth = px;
       node.style.maxWidth = px;
+      node.style.width = px;
+      node.style.flex = `0 0 ${px}`;
     };
     apply(el);
     /* Tip wrapper is the flex item — keep it in sync with the morphing child. */
@@ -217,6 +222,7 @@ export class K3ButtonGroup extends K3Element {
       node.style.removeProperty('width');
       node.style.removeProperty('min-width');
       node.style.removeProperty('max-width');
+      node.style.removeProperty('flex');
     };
     clear(el);
     const root = this.slotRootOf(el as GroupChild);
@@ -261,19 +267,38 @@ export class K3ButtonGroup extends K3Element {
     this.setAttribute('data-press-snap', '');
     for (const el of list) this.clearChildWidth(el);
     group?.style.removeProperty('width');
+    this.style.removeProperty('width');
+    this.style.removeProperty('min-width');
+    this.style.removeProperty('max-width');
+    this.removeAttribute('data-pressing');
     void this.offsetWidth;
     this.removeAttribute('data-press-snap');
     this.restWidths = null;
     this.pressTouched = [];
   }
 
+  private readGroupGapPx(group: HTMLElement): number {
+    const cs = getComputedStyle(group);
+    const gap = parseFloat(cs.gap);
+    if (Number.isFinite(gap) && gap >= 0) return gap;
+    const col = parseFloat(cs.columnGap);
+    if (Number.isFinite(col) && col >= 0) return col;
+    return ButtonGroupSpecs.standardGapDefaultDp;
+  }
+
   private pinGroupWidth(rest: readonly number[]): void {
     const group = this.groupEl();
     if (!group) return;
-    const gap =
-      parseFloat(getComputedStyle(group).columnGap || getComputedStyle(group).gap) ||
-      ButtonGroupSpecs.standardGapDefaultDp;
-    group.style.width = `${measureGroupPinnedWidthPx(rest, gap)}px`;
+    const pinned = `${measureGroupPinnedWidthPx(rest, this.readGroupGapPx(group))}px`;
+    /*
+     * Pin both .group and the host. Demo stages center the host — if only
+     * .group is fixed while host width wobbles, the whole block slides L/R.
+     */
+    group.style.width = pinned;
+    this.style.width = pinned;
+    this.style.minWidth = pinned;
+    this.style.maxWidth = pinned;
+    this.setAttribute('data-pressing', '');
   }
 
   /**
@@ -310,7 +335,10 @@ export class K3ButtonGroup extends K3Element {
     const capturingRest =
       !this.restWidths || this.restWidths.length !== list.length;
     if (capturingRest) {
-      this.restWidths = list.map((el) => el.getBoundingClientRect().width);
+      /* Measure the flex item (tip wrap or button) — not only the inner CE. */
+      this.restWidths = list.map((el) =>
+        this.slotRootOf(el).getBoundingClientRect().width,
+      );
       this.pinGroupWidth(this.restWidths);
       list.forEach((el, i) => {
         if (isButtonGroupWidthMorphable(el)) {

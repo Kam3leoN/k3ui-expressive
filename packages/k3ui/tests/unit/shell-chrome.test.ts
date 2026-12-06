@@ -33,12 +33,12 @@ describe('shell chrome (hero accent)', () => {
   it('mountShellChrome leaves static accent alone (no word cycle)', () => {
     document.body.innerHTML = `
       <h1 id="home-hero-title">
-        <span class="home-hero-wordmark__accent">Expressive</span>
+        <span class="hero-title__accent">expressive</span>
       </h1>
     `;
     expect(() => mountShellChrome()).not.toThrow();
-    expect(document.querySelector('#home-hero-title .home-hero-wordmark__accent')?.textContent).toBe(
-      'Expressive',
+    expect(document.querySelector('#home-hero-title .hero-title__accent')?.textContent).toBe(
+      'expressive',
     );
     expect(document.querySelector('.word-cycle__word')).toBeNull();
   });

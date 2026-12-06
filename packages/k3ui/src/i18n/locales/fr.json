@@ -132,7 +132,11 @@
   "toast.dismiss": "Fermer",
   "toast.region": "Notifications",
   "toc.ariaLabel": "Table des matières",
+  "toc.current": "Section actuelle : {name}",
   "toc.empty": "Aucune section",
   "toc.label": "Sur cette page",
-  "tooltip": "Info-bulle"
+  "tooltip": "Info-bulle",
+  "tree.loadError": "Impossible de charger {label}",
+  "tree.loading": "Chargement…",
+  "tree.select": "Sélectionner {label}"
 }

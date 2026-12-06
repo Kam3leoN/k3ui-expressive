@@ -80,7 +80,7 @@ export const buttonGroupStyles = css`
   }
 
   .group {
-    /* Stacking context so :focus-within z-index on children paints above neighbors */
+    /* Stacking context so focused children paint above neighbors */
     position: relative;
     isolation: isolate;
     display: flex;
@@ -90,8 +90,12 @@ export const buttonGroupStyles = css`
     max-width: 100%;
     width: max-content;
     gap: var(--k3-btn-group-gap);
-    /* Clip press-morph overshoot so shells never paint past the pinned row */
-    overflow: hidden;
+    /*
+     * Visible — overflow:hidden clipped end pills when max-width constrained
+     * (live opts, FR labels) and rested morph corners. Width morph already
+     * uses effects easing (no overshoot). Focus ring: .k3-focus-escape pad.
+     */
+    overflow: visible;
   }
 
   :host([orientation='vertical']) .group {
@@ -104,22 +108,18 @@ export const buttonGroupStyles = css`
     gap: var(--k3-btn-group-gap);
   }
 
-  :host([variant='standard']) ::slotted(k3-button) {
+  :host([variant='standard']) ::slotted(k3-button),
+  :host([variant='standard']) ::slotted(k3-tooltip) {
     flex: 0 0 auto;
     min-width: 0;
     overflow: visible;
     /*
      * Width morph — FastSpatial *duration* (350ms) + effects easing (no overshoot).
+     * Animate width only (min/max lock in JS) so a centered host never slides L/R.
      * Spatial-fast bounce would briefly exceed the pinned .group width (Meet glitch).
-     * Shape morph on the button itself still uses spatial-fast bounce.
      */
-    transition:
-      width var(--k3-sys-motion-duration-spatial-fast, 350ms)
-        var(--k3-sys-motion-easing-effects, cubic-bezier(0.2, 0, 0, 1)),
-      min-width var(--k3-sys-motion-duration-spatial-fast, 350ms)
-        var(--k3-sys-motion-easing-effects, cubic-bezier(0.2, 0, 0, 1)),
-      max-width var(--k3-sys-motion-duration-spatial-fast, 350ms)
-        var(--k3-sys-motion-easing-effects, cubic-bezier(0.2, 0, 0, 1));
+    transition: width var(--k3-sys-motion-duration-spatial-fast, 350ms)
+      var(--k3-sys-motion-easing-effects, cubic-bezier(0.2, 0, 0, 1));
   }
 
   /* Icon buttons — default square stays fixed; narrow/wide morph like k3-button */
@@ -130,18 +130,22 @@ export const buttonGroupStyles = css`
     transition:
       width var(--k3-sys-motion-duration-spatial-fast, 350ms)
         var(--k3-sys-motion-easing-effects, cubic-bezier(0.2, 0, 0, 1)),
-      min-width var(--k3-sys-motion-duration-spatial-fast, 350ms)
-        var(--k3-sys-motion-easing-effects, cubic-bezier(0.2, 0, 0, 1)),
-      max-width var(--k3-sys-motion-duration-spatial-fast, 350ms)
-        var(--k3-sys-motion-easing-effects, cubic-bezier(0.2, 0, 0, 1)),
       --k3-ib-w var(--k3-sys-motion-duration-spatial-fast, 350ms)
         var(--k3-sys-motion-easing-effects, cubic-bezier(0.2, 0, 0, 1));
   }
 
   /* Snap-clear press widths without a one-frame flash */
   :host([data-press-snap]) ::slotted(k3-button),
-  :host([data-press-snap]) ::slotted(k3-icon-button) {
+  :host([data-press-snap]) ::slotted(k3-icon-button),
+  :host([data-press-snap]) ::slotted(k3-tooltip) {
     transition: none !important;
+  }
+
+  /* Press cycle — host box is pinned; avoid shrink-to-fit jitter in parents */
+  :host([variant='standard'][data-pressing]) {
+    display: inline-flex;
+    vertical-align: middle;
+    box-sizing: border-box;
   }
 
   :host([equal-width][variant='standard']) ::slotted(k3-button),

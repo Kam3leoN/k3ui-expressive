@@ -247,13 +247,21 @@ describe('k3-button-group', () => {
     expect(parseFloat(mid.style.width)).toBeCloseTo(80 + perSide * 2, 1);
     expect(parseFloat(items[0]!.style.width)).toBeCloseTo(80 - perSide, 1);
     expect(parseFloat(items[2]!.style.width)).toBeCloseTo(80 - perSide, 1);
+    /* Host + .group stay pinned so a centered parent cannot slide the block L/R. */
+    expect(el.hasAttribute('data-pressing')).toBe(true);
+    expect(el.style.width).toMatch(/px$/);
+    expect(el.style.minWidth).toBe(el.style.width);
+    expect(el.style.maxWidth).toBe(el.style.width);
 
     mid.removeAttribute('data-pressed');
     await Promise.resolve();
     expect(parseFloat(mid.style.width)).toBeCloseTo(80, 1);
+    expect(el.hasAttribute('data-pressing')).toBe(true);
 
     await new Promise((r) => setTimeout(r, 600));
     expect(mid.style.width).toBe('');
+    expect(el.style.width).toBe('');
+    expect(el.hasAttribute('data-pressing')).toBe(false);
 
     const first = items[0]!;
     first.setAttribute('data-pressed', '');
@@ -263,6 +271,23 @@ describe('k3-button-group', () => {
     expect(parseFloat(items[1]!.style.width)).toBeCloseTo(80 - edgeGrowth, 1);
     /* Untouched morphable shells stay pinned at rest (px→px enter transition). */
     expect(parseFloat(items[2]!.style.width)).toBeCloseTo(80, 1);
+  });
+
+  it('standard press CSS animates width only (no min/max transition slide)', () => {
+    const fs = require('node:fs') as typeof import('node:fs');
+    const path = require('node:path') as typeof import('node:path');
+    const css = fs.readFileSync(
+      path.resolve(__dirname, '../../src/components/actions/button-group.styles.ts'),
+      'utf8',
+    );
+    /* Width-only transition — min/max lock in JS so centered hosts do not slide. */
+    expect(css).toContain(
+      "transition: width var(--k3-sys-motion-duration-spatial-fast, 350ms)",
+    );
+    expect(css).toContain("Animate width only");
+    expect(css).not.toContain(
+      "min-width var(--k3-sys-motion-duration-spatial-fast",
+    );
   });
 
   it('uses shared k3-focus-escape so the ring is not clipped by morph overflow', async () => {

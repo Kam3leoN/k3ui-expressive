@@ -62,10 +62,12 @@ function heading(id: DocSectionId): HTMLHeadingElement {
 function proseSection(
   id: 'focus' | 'a11y' | 'versions',
   value: DocSections[typeof id],
+  anchorId?: string,
 ): HTMLElement | null {
   if (isDocNa(value)) return null;
   const section = document.createElement('section');
   section.className = `doc-narrative doc-narrative--${id}`;
+  if (anchorId) section.id = anchorId;
   section.append(heading(id));
   const p = document.createElement('p');
   if (value.startsWith('doc.')) {
@@ -83,35 +85,81 @@ function tableSection(
   rows: DocSections[typeof id],
   columns: string,
   title: string,
+  anchorId?: string,
 ): HTMLElement | null {
   if (isDocNa(rows) || !rows.length) return null;
   const sec: DocTableSection = { id, title, columns, rows };
-  return createDocTable(sec);
+  const el = createDocTable(sec);
+  if (anchorId && el) el.id = anchorId;
+  return el;
 }
+
+const API_TABLE_IDS = new Set([
+  'specs',
+  'properties',
+  'methods',
+  'events',
+  'slots',
+  'css-parts',
+  'options',
+  'init',
+]);
 
 /**
  * Mount Usage + DOC_SECTIONS narrative + API tables for a component page.
- * Replaces prior `mountDocTables` + `mountUsageIfNeeded` pair.
+ * When `[data-doc-mount="specs"|"develop"]` / `[data-doc-mount="a11y"]` exist (Buttons shell),
+ * split chrome into those panes instead of appending after demos.
  */
 export function mountDocPage(page: HTMLElement, pageId: string): void {
-  page.querySelector('.doc-tables')?.remove();
-  page.querySelectorAll('.doc-narrative, .doc-usage[data-auto-mount]').forEach((n) => n.remove());
+  /* Clear every prior mount — querySelector('.doc-tables') only hits the first
+   * (specs), so a11y keyboard/motion were re-appended on every ensureDocTables. */
+  page.querySelectorAll('.doc-tables, .doc-narrative, .doc-usage[data-auto-mount]').forEach((n) => {
+    n.remove();
+  });
+  page.querySelectorAll<HTMLElement>('[data-doc-mount]').forEach((mount) => {
+    mount.replaceChildren();
+  });
+
+  const developMount = page.querySelector<HTMLElement>(
+    '[data-doc-mount="specs"], [data-doc-mount="develop"]',
+  );
+  const a11yMount = page.querySelector<HTMLElement>('[data-doc-mount="a11y"]');
+  const split = !!(developMount && a11yMount);
+  /** Anchor prefix — Buttons `btn`, Buttons Grid `bg`, … */
+  const idPrefix = page.getAttribute('data-doc-mount-prefix') || 'btn';
+  /* Static HTML sections — skip auto chrome for those ids */
+  const hasStaticKeyboard = !!page.querySelector(
+    `#${idPrefix}-a11y-keyboard, #btn-a11y-keyboard`,
+  );
+  const hasStaticMotion = !!page.querySelector(
+    `#${idPrefix}-a11y-motion, #btn-a11y-motion`,
+  );
+  const hasStaticFocus = !!page.querySelector(
+    `#${idPrefix}-a11y-focus, #btn-a11y-focus`,
+  );
+  const hasStaticA11y = !!page.querySelector(`#${idPrefix}-a11y-a11y, #btn-a11y-a11y`);
 
   const sections = DOC_SECTIONS[pageId];
-  const frag = document.createDocumentFragment();
+  const developFrag = document.createDocumentFragment();
+  const legacyFrag = document.createDocumentFragment();
 
-  /* Usage — after demos, before Specs (template order) */
+  /* Usage — Specs pane when split; else after demos */
   if (!page.querySelector('.doc-usage')) {
     const snip = USAGE_BY_PAGE[pageId];
     if (snip) {
       const usage = createUsageSection(snip);
       usage.dataset.autoMount = '';
-      frag.append(usage);
+      if (split) usage.id = `${idPrefix}-develop-usage`;
+      (split ? developFrag : legacyFrag).append(usage);
     }
   }
 
   const host = document.createElement('div');
   host.className = 'doc-tables';
+  if (split) host.id = `${idPrefix}-develop-api`;
+
+  const a11yHost = document.createElement('div');
+  a11yHost.className = 'doc-tables doc-tables--a11y';
 
   if (sections) {
     const theming = tableSection(
@@ -119,37 +167,78 @@ export function mountDocPage(page: HTMLElement, pageId: string): void {
       sections.theming,
       'Token, Default, Description',
       'Theming',
+      split ? `${idPrefix}-develop-theming` : undefined,
     );
-    const keyboard = tableSection('keyboard', sections.keyboard, 'Key, Action', 'Keyboard');
-    const focus = proseSection('focus', sections.focus);
-    const motion = tableSection(
-      'motion',
-      sections.motion,
-      'Interaction, Effect, Reduced motion',
-      'Motion',
-    );
-    const a11y = proseSection('a11y', sections.a11y);
+    const keyboard =
+      hasStaticKeyboard
+        ? null
+        : tableSection(
+            'keyboard',
+            sections.keyboard,
+            'Key, Action',
+            'Keyboard',
+            split ? `${idPrefix}-a11y-keyboard` : undefined,
+          );
+    const focus = hasStaticFocus
+      ? null
+      : proseSection('focus', sections.focus, split ? `${idPrefix}-a11y-focus` : undefined);
+    const motion =
+      hasStaticMotion
+        ? null
+        : tableSection(
+            'motion',
+            sections.motion,
+            'Interaction, Effect, Reduced motion',
+            'Motion',
+            split ? `${idPrefix}-a11y-motion` : undefined,
+          );
+    const a11y = hasStaticA11y
+      ? null
+      : proseSection('a11y', sections.a11y, split ? `${idPrefix}-a11y-a11y` : undefined);
     const versions = proseSection('versions', sections.versions);
-    for (const el of [theming, keyboard, focus, motion, a11y, versions]) {
-      if (el) host.append(el);
+
+    if (split) {
+      for (const el of [theming, versions]) {
+        if (el) host.append(el);
+      }
+      for (const el of [keyboard, focus, motion, a11y]) {
+        if (el) a11yHost.append(el);
+      }
+    } else {
+      for (const el of [theming, keyboard, focus, motion, a11y, versions]) {
+        if (el) host.append(el);
+      }
     }
   }
 
   /* Styles token pages already render Specs inside `.token-scale` */
-  const skipSpecs = !!page.querySelector(
-    '.token-scale k3-table, .token-scale .doc-table-title',
-  );
+  const skipSpecs = !!page.querySelector('.token-scale k3-table, .token-scale .doc-table-title');
 
   for (const s of docTablesForPage(pageId)) {
     if (s.id === 'specs' && skipSpecs) continue;
+    if (s.id === 'keyboard' && hasStaticKeyboard) continue;
+    if (s.id === 'motion' && hasStaticMotion) continue;
     if (s.id === 'theming' || s.id === 'keyboard' || s.id === 'motion') {
       if (host.querySelector(`[data-doc-table="${s.id}"]`)) continue;
+      if (a11yHost.querySelector(`[data-doc-table="${s.id}"]`)) continue;
     }
-    host.append(createDocTable(s));
+    const table = createDocTable(s);
+    if (split && !API_TABLE_IDS.has(s.id) && (s.id === 'keyboard' || s.id === 'motion')) {
+      a11yHost.append(table);
+    } else {
+      host.append(table);
+    }
   }
 
-  if (host.childElementCount) frag.append(host);
-  if (frag.childNodes.length) page.appendChild(frag);
+  if (split) {
+    if (developFrag.childNodes.length) developMount!.append(developFrag);
+    if (host.childElementCount) developMount!.append(host);
+    if (a11yHost.childElementCount) a11yMount!.append(a11yHost);
+    return;
+  }
+
+  if (host.childElementCount) legacyFrag.append(host);
+  if (legacyFrag.childNodes.length) page.appendChild(legacyFrag);
 }
 
 export { isDocTableNa };

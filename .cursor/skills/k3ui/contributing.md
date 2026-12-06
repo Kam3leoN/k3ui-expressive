@@ -22,6 +22,8 @@ npm run check            # lint + test + build (CI parity)
 | `src/components/*` | Component families |
 | `src/tokens/*.scss` | Color, type, shape, spacing, layout, elevation, icons, motion |
 | `playground/` | Docs site — demos, i18n, usage snippets |
+| `playground/doc-m3-shell.ts` | Shared M3 doc shell primitives (Buttons reference) |
+| skill `k3ui-doc-m3-page` | Recipe to duplicate the Buttons tabbed doc page |
 | `tests/unit` · `tests/e2e` | Vitest · Playwright |
 | `.cursor/rules/*.mdc` | Hard UI conventions (always apply) |
 
@@ -53,7 +55,12 @@ Follow `.cursor/rules/demo-cases-m3.mdc` + `demo-layout-columns.mdc` +
     </div>
     <!-- … -->
   </div>
-  <div class="variant-guide">…</div>
+  <ol class="variant-guide" aria-hidden="true">
+    <li>
+      <span class="pill-num">1</span>
+      <span class="variant-label" data-i18n="…">Label</span>
+    </li>
+  </ol>
 </div>
 ```
 
@@ -61,6 +68,15 @@ Follow `.cursor/rules/demo-cases-m3.mdc` + `demo-layout-columns.mdc` +
 - `overflow: visible` so menus/tooltips are not clipped
 - Doc blurbs full-width (no invented `max-width: 40rem`)
 - Page template order: `.cursor/rules/doc-page-template.mdc`
+- **Legend** — always `<ol class="variant-guide">` + `<li>` + `.pill-num` +
+  `.variant-label` (never loose `<div>` / bare `<span>` siblings — pills break)
+- **Focus** — `focusRingStyles` + class `k3-focus-ring` (3px / 2px,
+  secondary). Clip containers (`overflow: hidden|auto`, `k3-scroll`): also
+  `focusRingEscapeStyles` + class `k3-focus-escape` on the clip ancestor
+  (pad + `:focus-within { overflow: visible }` — z-index alone cannot escape).
+  Pill / inset tracks: `k3-focus-ring--inset`. Live demos: real Tab targets;
+  optional still `data-focus-demo` → `[data-k3-focus]`. **Never** fake a host
+  `outline` in playground CSS.
 
 ## Icons subset (blocking)
 

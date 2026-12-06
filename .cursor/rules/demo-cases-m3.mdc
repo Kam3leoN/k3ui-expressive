@@ -15,7 +15,7 @@ alwaysApply: true
             ├─ .demo-case-stage      ← contrôle(s)
             └─ .demo-case-num        ← pill horizontale 1…N (sous la colonne)
        └─ (--stack) .demo-case       ← rangée : pill horizontale À GAUCHE du stage
-  └─ .variant-guide                  ← pills verticales + labels
+  └─ ol.variant-guide > li           ← .pill-num + .variant-label (jamais spans lâches)
   └─ (.variant-guides--split)        ← numbers + alpha côte à côte (matrices)
 ```
 

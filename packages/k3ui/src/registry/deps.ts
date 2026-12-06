@@ -7,7 +7,7 @@
 export const COMPONENT_DEPS: Readonly<Record<string, readonly string[]>> = {
   'k3-autocomplete': ['k3-chip', 'k3-text-field'],
   'k3-bubble': ['k3-avatar'],
-  'k3-button': ['k3-ripple'],
+  'k3-button': ['k3-ripple', 'k3-progress'],
   'k3-button-menu': ['k3-button'],
   'k3-card': ['k3-chip'],
   'k3-card-set': ['k3-card', 'k3-menu', 'k3-menu-item'],
@@ -55,6 +55,6 @@ export const COMPONENT_DEPS: Readonly<Record<string, readonly string[]>> = {
     'k3-stepper-reset',
   ],
   'k3-accordion': ['k3-expansion-panel'],
-  'k3-tree': ['k3-tree-item', 'k3-checkbox'],
-  'k3-tree-item': ['k3-checkbox'],
+  'k3-tree': ['k3-tree-item', 'k3-checkbox', 'k3-loading-indicator'],
+  'k3-tree-item': ['k3-checkbox', 'k3-loading-indicator'],
 };

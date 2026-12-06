@@ -50,6 +50,35 @@ function closePopoverLayer(el: HTMLElement): void {
   }
 }
 
+/**
+ * Last focus-moving input: keyboard Tab/arrows vs pointer.
+ * Lets tips open on keyboard focus while ignoring mouse dialog focus restore.
+ */
+type TooltipNavInput = 'keyboard' | 'pointer';
+let tooltipNavInput: TooltipNavInput = 'pointer';
+let tooltipNavInputBound = false;
+
+function ensureTooltipInputModality(): void {
+  if (tooltipNavInputBound || typeof document === 'undefined') return;
+  tooltipNavInputBound = true;
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Tab' || e.key.startsWith('Arrow')) {
+        tooltipNavInput = 'keyboard';
+      }
+    },
+    true,
+  );
+  document.addEventListener(
+    'pointerdown',
+    () => {
+      tooltipNavInput = 'pointer';
+    },
+    true,
+  );
+}
+
 /** Plain (inverse, one-line) · rich (surface, subhead + body + actions). */
 export type TooltipVariant = 'plain' | 'rich';
 
@@ -649,6 +678,57 @@ export class K3Tooltip extends K3Element {
     void this.show();
   };
 
+  /**
+   * Show tip on focus when:
+   * - pointer is still over the host (:hover), or
+   * - last navigation was keyboard (Tab / arrows) — keeps tips for a11y, or
+   * - the focused control matches :focus-visible (deep / composed path).
+   * Skips mouse-driven dialog focus restore while the cursor is elsewhere.
+   */
+  private shouldShowOnFocus(e?: FocusEvent): boolean {
+    ensureTooltipInputModality();
+    if (this.matches(':hover')) return true;
+    /* Tab / arrow navigation — tip must open for keyboard users */
+    if (tooltipNavInput === 'keyboard') return true;
+    if (this.matches(':focus-visible')) return true;
+    if (e) {
+      for (const n of e.composedPath()) {
+        if (n === this) break;
+        if (!(n instanceof HTMLElement)) continue;
+        try {
+          if (n.matches(':focus-visible')) return true;
+        } catch {
+          /* older engines */
+        }
+      }
+    }
+    /* Deep activeElement through shadow (k3-icon-button → inner <button>) */
+    let el: Element | null = document.activeElement;
+    while (el) {
+      if (el instanceof HTMLElement && (el === this || this.contains(el))) {
+        try {
+          if (el.matches(':focus-visible')) return true;
+        } catch {
+          /* */
+        }
+      }
+      const next = el.shadowRoot?.activeElement ?? null;
+      if (!next) break;
+      el = next;
+      try {
+        if (el instanceof HTMLElement && el.matches(':focus-visible')) return true;
+      } catch {
+        /* */
+      }
+    }
+    return false;
+  }
+
+  private onHostFocusIn = (e: FocusEvent): void => {
+    if (!this.shouldShowOnFocus(e)) return;
+    void this.show();
+  };
+
   private _outsideDismiss: OutsideDismissController | null = null;
 
   private onKeydown = (e: KeyboardEvent): void => {
@@ -672,6 +752,7 @@ export class K3Tooltip extends K3Element {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    ensureTooltipInputModality();
     this.addEventListener('pointerenter', this.onHostPointerEnter);
     this.addEventListener('pointerleave', this.onHostPointerLeave);
     this.addEventListener('focusin', this.onHostPointerEnter);

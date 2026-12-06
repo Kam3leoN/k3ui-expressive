@@ -1,21 +1,46 @@
 import { html } from 'lit';
 import { property } from 'lit/decorators.js';
 import type { PropertyValues } from 'lit';
-import { K3Element } from '../../core/index.js';
+import { K3Element, isRtl } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { treeStyles } from './tree.styles.js';
-import { K3TreeItem } from './tree-item.js';
+import {
+  K3TreeItem,
+  createTreeItems,
+  readTreeMetrics,
+  type K3TreeNode,
+  type TreeMetrics,
+} from './tree-item.js';
+
+export type { K3TreeNode, TreeMetrics } from './tree-item.js';
+export { createTreeItems } from './tree-item.js';
+export {
+  configureTreeIcons,
+  resolveTreeIconName,
+  type TreeIconContext,
+  type TreeIconOptions,
+} from './tree-icons.js';
 
 if (!customElements.get('k3-tree-item')) {
   customElements.define('k3-tree-item', K3TreeItem);
 }
 
 /**
- * Hierarchical tree — API aligned with Material 3 Expressive 'Material 3'
- * (@see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/tree.html).
+ * Hierarchical tree — file-explorer look (VS Code / Cursor) on Material 3 Expressive.
  *
- * - 'multi' — multi-select (+ checkboxes on items)
+ * - 'multi' — multi-select with 'k3-checkbox' on every item
  * - 'cascade' — with 'multi', selection propagates to descendants / ancestors
+ *   (lazy children loaded later inherit a checked folder)
+ * - 'icons' — Material Icon Theme file / folder icons, loaded on demand
+ *   (override per item with 'icon' / 'open-icon', globally with 'configureTreeIcons')
+ * - 'loader' / 'data' — lazy children fetched on first expand / plain-data trees
+ * - SVG elbow connectors, spring expand / collapse, RTL-aware keyboard and drawing
+ *
+ * @example
+ * ```ts
+ * tree.data = [{ label: 'src', lazy: true }, { label: 'package.json' }];
+ * tree.loader = async (item) => (await fetch(`/api/ls?path=${item.value}`)).json();
+ * ```
  */
 export class K3Tree extends K3Element {
   static override styles = [hostReset, ...treeStyles];
@@ -40,10 +65,29 @@ export class K3Tree extends K3Element {
   @property() label = '';
 
   /**
-   * Row height density — '0' (48) · '-1'/'compact' (40) · '-2' (36) · '-3' (32).
-   * Applied via CSS vars on the tree host (inherited by items).
+   * Row height — 'default' explorer rows (26) · M3 list scale '0' (48) · '-1'/'compact' (40)
+   * · '-2' (36) · '-3' (32). Applied via CSS vars on the tree host (inherited by items).
    */
-  @property({ reflect: true }) density: '0' | '-1' | '-2' | '-3' | 'compact' = '0';
+  @property({ reflect: true }) override density: 'default' | '0' | '-1' | '-2' | '-3' | 'compact' =
+    'default';
+
+  /** Default item icons — Material Icon Theme ('material') or none. Item overrides still apply. */
+  @property({ reflect: true }) icons: 'material' | 'none' = 'material';
+
+  /** Hide the SVG elbow connectors. */
+  @property({ type: Boolean, reflect: true, attribute: 'hide-connectors' }) hideConnectors = false;
+
+  /** Fetches the children of a 'lazy' item on its first expand. */
+  @property({ attribute: false }) loader: ((item: K3TreeItem) => Promise<K3TreeNode[]>) | null =
+    null;
+
+  /** Plain-data tree — replaces the light-DOM items when set. */
+  @property({ attribute: false }) data: K3TreeNode[] | null = null;
+
+  private metricsCache: TreeMetrics | null = null;
+  private mutations: MutationObserver | null = null;
+  private refreshQueued = false;
+  private readonly onThemeChange = () => this.invalidateLayout();
 
   private itemsCache: K3TreeItem[] = [];
   private active: K3TreeItem | null = null;
@@ -64,6 +108,19 @@ export class K3Tree extends K3Element {
     return [...this.selectedSet];
   }
 
+  /** Connector geometry (px) from the host tokens — cached, reset on density / theme change. */
+  get metrics(): TreeMetrics {
+    return (this.metricsCache ??= readTreeMetrics(this));
+  }
+
+  /** Resolved color mode is light → theme '*_light' icon variants. */
+  get lightIcons(): boolean {
+    const host = this.closest<HTMLElement>('[data-k3-color-mode]');
+    const mode = host?.dataset.k3ColorMode ?? document.documentElement.dataset.k3ColorMode;
+    if (mode) return mode === 'light';
+    return typeof matchMedia === 'function' && !matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
   /** All items in document order. */
   get items(): readonly K3TreeItem[] {
     return this.itemsCache;
@@ -76,13 +133,15 @@ export class K3Tree extends K3Element {
 
   expand(itemsOrDescendants?: K3TreeItem[] | boolean, maybeDescendants = false): void {
     const items = Array.isArray(itemsOrDescendants) ? itemsOrDescendants : this.itemsCache;
-    const descendants = typeof itemsOrDescendants === 'boolean' ? itemsOrDescendants : maybeDescendants;
+    const descendants =
+      typeof itemsOrDescendants === 'boolean' ? itemsOrDescendants : maybeDescendants;
     items.forEach((x) => x.expand(descendants));
   }
 
   collapse(itemsOrDescendants?: K3TreeItem[] | boolean, maybeDescendants = false): void {
     const items = Array.isArray(itemsOrDescendants) ? itemsOrDescendants : this.itemsCache;
-    const descendants = typeof itemsOrDescendants === 'boolean' ? itemsOrDescendants : maybeDescendants;
+    const descendants =
+      typeof itemsOrDescendants === 'boolean' ? itemsOrDescendants : maybeDescendants;
     items.forEach((x) => x.collapse(descendants));
     if (this.active && !this.active.visible) {
       for (let p = this.active.parentItem; p; p = p.parentItem) {
@@ -184,10 +243,7 @@ export class K3Tree extends K3Element {
     this.selectedSet = new Set(this.itemsCache.filter((i) => i.selected));
     /* Material 3 Expressive: show toggle column for every row when any node is expandable */
     const anyExpandable = this.itemsCache.some((i) => i.hasChildItems);
-    this.style.setProperty(
-      '--k3-tree-toggle-display',
-      anyExpandable ? 'inline-flex' : 'none',
-    );
+    this.style.setProperty('--k3-tree-toggle-display', anyExpandable ? 'inline-flex' : 'none');
     if (this.active && !this.itemsCache.includes(this.active)) {
       this.setActiveItem(this.itemsCache.find((i) => i.visible) ?? null);
     } else if (!this.active) {
@@ -200,9 +256,7 @@ export class K3Tree extends K3Element {
   private syncFocusVisual(): void {
     const focused = this.matches(':focus-within') || this.matches(':focus');
     const focusVisible =
-      focused &&
-      !this.ignoreFocusVisible &&
-      (this.matches(':focus-visible') || focused);
+      focused && !this.ignoreFocusVisible && (this.matches(':focus-visible') || focused);
     for (const item of this.itemsCache) {
       const active = item === this.active;
       item.setActiveVisual(active && focused, active && focusVisible);
@@ -214,7 +268,7 @@ export class K3Tree extends K3Element {
     this.syncFocusVisual();
     const item = this.active;
     if (e.defaultPrevented || !item || item.disabled) return;
-    const rtl = getComputedStyle(this).direction === 'rtl';
+    const rtl = isRtl(this);
 
     if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== ' ') {
       e.preventDefault();
@@ -329,6 +383,11 @@ export class K3Tree extends K3Element {
     this.addEventListener('pointerdown', this.onPointerDown);
     this.addEventListener('focusin', this.onFocusIn);
     this.addEventListener('focusout', this.onFocusOut);
+    document.addEventListener('k3-theme-change', this.onThemeChange);
+    document.addEventListener('k3-tree-icons-change', this.onThemeChange);
+    /* Lazy loads / app edits add items deep inside items — keep the cache in sync. */
+    this.mutations ??= new MutationObserver(() => this.queueRefresh());
+    this.mutations.observe(this, { childList: true, subtree: true });
   }
 
   override disconnectedCallback(): void {
@@ -336,6 +395,10 @@ export class K3Tree extends K3Element {
     this.removeEventListener('pointerdown', this.onPointerDown);
     this.removeEventListener('focusin', this.onFocusIn);
     this.removeEventListener('focusout', this.onFocusOut);
+    document.removeEventListener('k3-theme-change', this.onThemeChange);
+    document.removeEventListener('k3-tree-icons-change', this.onThemeChange);
+    this.mutations?.disconnect();
+    this.mutations = null;
     window.clearTimeout(this.typeaheadTimer);
     super.disconnectedCallback();
   }
@@ -350,6 +413,31 @@ export class K3Tree extends K3Element {
       if (this.label) this.setAttribute('aria-label', this.label);
       else this.removeAttribute('aria-label');
     }
+    if (changed.has('data') && this.data) {
+      this.replaceChildren(...createTreeItems(this.data, this.ownerDocument));
+    }
+  }
+
+  override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    if (changed.has('density') || changed.has('icons') || changed.has('hideConnectors')) {
+      this.invalidateLayout();
+    }
+  }
+
+  /** Re-read connector geometry / icon mode and repaint every item. */
+  private invalidateLayout(): void {
+    this.metricsCache = null;
+    this.itemsCache.forEach((i) => i.requestUpdate());
+  }
+
+  private queueRefresh(): void {
+    if (this.refreshQueued) return;
+    this.refreshQueued = true;
+    queueMicrotask(() => {
+      this.refreshQueued = false;
+      if (this.isConnected) this.refreshItems();
+    });
   }
 
   override firstUpdated(): void {

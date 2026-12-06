@@ -14,7 +14,9 @@ article#page-{id}[data-page][data-doc-m3-shell]
      │   ├─ [data-*-tab=specs]      tables + data-doc-mount=specs + measurements
      │   ├─ [data-*-tab=guidelines] prose + do/don’t + lives
      │   └─ [data-*-tab=accessibility] data-doc-mount=a11y + labs
-     └─ aside > k3-toc#…-doc-toc  items="[]"  ← shell fills TOC_SPECS
+     └─ aside > k3-toc#…-doc-toc
+         scroll-root=".shell-scroll"  ← OBLIGATOIRE (même scrollport que sticky)
+         items="[]"                   ← shell fills TOC_SPECS
 ```
 
 ## `DOC_BUTTONS_CONTRACT` (stable)

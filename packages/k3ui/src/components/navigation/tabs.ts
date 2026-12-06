@@ -2,21 +2,38 @@ import { html, css, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
-import { K3Element, emitLifecycle, waitForMotion, isRtl } from '../../core/index.js';
+import {
+  K3Element,
+  emitLifecycle,
+  focusRingEscapeStyles,
+  focusRingStyles,
+  waitForMotion,
+  isRtl,
+  allowsExpressiveMotion,
+} from '../../core/index.js';
 import { sanitizeSVG } from '../../core/sanitize.js';
 import { hostReset } from '../_shared.js';
 import { i18n } from '../../i18n/index.js';
+import {
+  buildTabsPillKeyframes,
+  tabsPillEdgeRole,
+  TABS_PILL_SPATIAL_BEZIER,
+  type TabsPillBox,
+} from './tabs-pill-motion.js';
 
-export type TabsVariant = 'primary' | 'secondary';
+export type TabsVariant = 'primary' | 'secondary' | 'pill';
 
 /**
  * Material 3 tabs — [overview](https://m3.material.io/components/tabs/overview)
- * - **primary**: icon + label, short centered pill indicator
+ * - **primary**: icon + label stacked, short centered pill indicator
  * - **secondary**: label only, indicator = full tab cell width
+ * - **pill**: md3.io doc nav — icon+label in a row, track + active secondary-container pill
  */
 export class K3Tabs extends K3Element {
   static override styles = [
     hostReset,
+    focusRingStyles,
+    focusRingEscapeStyles,
     css`
       :host {
         display: block;
@@ -45,6 +62,14 @@ export class K3Tabs extends K3Element {
         border: 0;
         cursor: pointer;
         font-family: inherit;
+        z-index: 0;
+      }
+      .tab:focus-visible {
+        z-index: 2;
+      }
+      /* Pill capsule radius — inset ring via .k3-focus-ring--inset */
+      :host([variant='pill']) .tab {
+        border-radius: 2.5rem;
       }
       .tab[active] {
         color: var(--k3-sys-color-primary);
@@ -123,9 +148,14 @@ export class K3Tabs extends K3Element {
         pointer-events: none;
         transition:
           inset-inline-start var(--k3-sys-motion-duration-spatial-fast)
-            var(--k3-sys-motion-easing-expressive-spatial),
+            var(--k3-sys-motion-easing-spatial-fast),
           width var(--k3-sys-motion-duration-spatial-fast)
-            var(--k3-sys-motion-easing-expressive-spatial);
+            var(--k3-sys-motion-easing-spatial-fast);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .indicator {
+          transition: none;
+        }
       }
       /*
        * Primary active indicator shape token: 3, 3, 0, 0 (dp)
@@ -142,13 +172,119 @@ export class K3Tabs extends K3Element {
         height: 0.125rem; /* 2dp */
         border-radius: var(--k3-sys-shape-corner-indicator);
       }
+
+      /*
+       * Pill — m3.material.io .tabbed-navigation (article tabs):
+       * ~80dp track · equal flex columns · pad 0 24 · radius 40 ·
+       * surface-container-low track · secondary-container active capsule ·
+       * on-surface-variant / on-secondary-container · title-medium · icons 24.
+       */
+      :host([variant='pill']) {
+        /* Kill host strut so sticky chrome stays track-tall (not +panels pad) */
+        line-height: 0;
+      }
+      :host([variant='pill']) .tabs {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 0;
+        border-block-end: 0;
+        border-radius: 2.5rem; /* 40dp — m3 .tabbed-navigation */
+        background: var(--k3-sys-color-surface-container-low);
+        padding: 0;
+        overflow: hidden;
+        min-height: 5rem; /* ~80dp — m3 track */
+        height: 5rem;
+        box-sizing: border-box;
+      }
+      :host([variant='pill']) .tab {
+        flex: initial;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        min-height: 5rem;
+        height: 5rem;
+        padding: 0 1.5rem; /* 0 24px */
+        gap: 0;
+        border-radius: 2.5rem;
+        color: var(--k3-sys-color-on-surface-variant);
+        font-family: var(
+          --k3-sys-typescale-title-medium-font,
+          var(--k3-sys-typescale-brand-font, inherit)
+        );
+        font-size: var(--k3-sys-typescale-title-medium-size, 1rem);
+        font-weight: var(--k3-sys-typescale-title-medium-weight, 500);
+        letter-spacing: var(--k3-sys-typescale-title-medium-tracking, 0.009375rem);
+        line-height: var(--k3-sys-typescale-title-medium-line-height, 1.5rem);
+        white-space: nowrap;
+        z-index: 1;
+      }
+      :host([variant='pill']) .tab[active] {
+        color: var(--k3-sys-color-on-secondary-container);
+        font-weight: var(--k3-sys-typescale-title-medium-weight, 500);
+      }
+      :host([variant='pill']) .content {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem; /* 8dp — m3 icon margin-right */
+        min-width: 0;
+      }
+      :host([variant='pill']) .label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      :host([variant='pill']) .icon,
+      :host([variant='pill']) .icon--svg {
+        display: block;
+        width: 1.5rem; /* 24dp — m3 google-symbols */
+        height: 1.5rem;
+        font-size: 1.5rem;
+        line-height: 1;
+        flex: none;
+        color: inherit;
+      }
+      :host([variant='pill']) .indicator {
+        /* Stretch full track height (base rule sets bottom+fixed height) */
+        top: 0;
+        bottom: 0;
+        height: auto;
+        border-radius: 2.5rem;
+        background: var(--k3-sys-color-secondary-container);
+        z-index: 0;
+        /*
+         * No CSS left/width transition — independent eases swing the pill when
+         * the track springs (stuck expand/collapse). Resize → snap-follow layout
+         * (inherits parent spring). Selection → WAAPI edge-anchored morph.
+         */
+        transition: none;
+      }
+      @media (max-width: 599px) {
+        :host([variant='pill']) .icon,
+        :host([variant='pill']) .icon--svg {
+          display: none;
+        }
+      }
+
       .panels {
         padding-block-start: 1rem;
+        line-height: normal;
+      }
+      /*
+       * Slot is always in shadow → :empty / :has(*) never hide panels.
+       * Hide when the host has no light-DOM panel children (doc nav).
+       */
+      :host([variant='pill']:not(:has(> *))) .panels {
+        display: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        block-size: 0 !important;
+        overflow: hidden;
       }
     `,
   ];
 
-  /** primary = icon+label + short pill; secondary = label + full-cell underline */
+  /** primary · secondary · pill (md3.io doc nav) */
   @property({ reflect: true }) variant: TabsVariant = 'secondary';
   @property({ type: Number }) index = 0;
   /** Comma-separated labels */
@@ -169,6 +305,11 @@ export class K3Tabs extends K3Element {
   private ro?: ResizeObserver;
   /** Sanitized SVG per tab slot — stable nodes, so re-renders do not re-parse. */
   private svgIcons = new Map<number, { raw: string; node: SVGSVGElement | null }>();
+  /** Last index the indicator settled on — detects selection vs resize sync. */
+  private indicatorIndex: number | null = null;
+  private pillAnim?: Animation;
+  /** True after a user/API selection until the morph is scheduled. */
+  private pillSelectionPending = false;
 
   override firstUpdated(): void {
     const list = this.renderRoot.querySelector('.tabs');
@@ -182,14 +323,21 @@ export class K3Tabs extends K3Element {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.ro?.disconnect();
+    this.cancelPillAnim();
   }
 
   override updated(changed: Map<string, unknown>): void {
     if (changed.has('index') && this.index !== this.current) {
+      this.pillSelectionPending = true;
       this.current = this.index;
     }
     // Defer measure — avoid Lit “change-in-update” when setting indicator state
     queueMicrotask(() => this.syncIndicator());
+  }
+
+  private cancelPillAnim(): void {
+    this.pillAnim?.cancel();
+    this.pillAnim = undefined;
   }
 
   private parseList(value: string): string[] {
@@ -202,8 +350,9 @@ export class K3Tabs extends K3Element {
   private syncIndicator(): void {
     const row = this.renderRoot.querySelector<HTMLElement>('.tabs');
     const tabs = this.renderRoot.querySelectorAll<HTMLElement>('.tab');
+    const count = tabs.length;
     const active = tabs[this.current];
-    if (!active || !row) return;
+    if (!active || !row || count === 0) return;
 
     let nextWidth: number;
     let physicalLeft: number;
@@ -216,7 +365,7 @@ export class K3Tabs extends K3Element {
       nextWidth = Math.max(24, Math.min(contentW, active.offsetWidth - 16));
       physicalLeft = active.offsetLeft + (active.offsetWidth - nextWidth) / 2;
     } else {
-      // Secondary: full tab cell
+      // Secondary + pill: full tab cell (pill paints a secondary-container capsule)
       physicalLeft = active.offsetLeft;
       nextWidth = active.offsetWidth;
     }
@@ -227,19 +376,90 @@ export class K3Tabs extends K3Element {
       ? row.clientWidth - physicalLeft - nextWidth
       : physicalLeft;
 
-    if (nextLeft === this.indLeft && nextWidth === this.indWidth) return;
-    this.indLeft = nextLeft;
-    this.indWidth = nextWidth;
+    const to: TabsPillBox = { left: nextLeft, width: nextWidth };
+    const from: TabsPillBox = { left: this.indLeft, width: this.indWidth };
+    const indexChanged =
+      this.pillSelectionPending || this.indicatorIndex !== this.current;
+    this.pillSelectionPending = false;
+
+    if (to.left === from.left && to.width === from.width) {
+      this.indicatorIndex = this.current;
+      return;
+    }
+
+    /*
+     * Pill + expressive + selection: edge-anchored spring morph.
+     * Resize / stuck spring: snap-follow layout each frame (no CSS left/width
+     * lag) so equal columns keep start→left, center→symmetric, end→right.
+     * Standard / reduce: always snap.
+     */
+    const animatePill =
+      this.variant === 'pill' &&
+      indexChanged &&
+      allowsExpressiveMotion() &&
+      from.width > 1 &&
+      to.width > 1;
+
+    if (animatePill) {
+      this.indicatorIndex = this.current;
+      this.indLeft = to.left;
+      this.indWidth = to.width;
+      const role = tabsPillEdgeRole(this.current, count);
+      void this.updateComplete.then(() => this.playPillMorph(from, to, role));
+      return;
+    }
+
+    /* Mid selection morph — ignore resize ticks until it finishes */
+    if (this.pillAnim && this.pillAnim.playState === 'running' && !indexChanged) {
+      return;
+    }
+
+    this.cancelPillAnim();
+    this.indicatorIndex = this.current;
+    this.indLeft = to.left;
+    this.indWidth = to.width;
+  }
+
+  private playPillMorph(
+    from: TabsPillBox,
+    to: TabsPillBox,
+    role: ReturnType<typeof tabsPillEdgeRole>,
+  ): void {
+    const el = this.renderRoot.querySelector<HTMLElement>('.indicator');
+    if (!el || typeof el.animate !== 'function') return;
+    this.cancelPillAnim();
+    const frames = buildTabsPillKeyframes(from, to, role);
+    this.pillAnim = el.animate(frames, {
+      duration: TABS_PILL_SPATIAL_BEZIER.durationMs,
+      easing: 'linear',
+      fill: 'none',
+    });
+    const done = () => {
+      this.pillAnim = undefined;
+      /* Re-measure in case the track resized during the morph */
+      queueMicrotask(() => this.syncIndicator());
+    };
+    this.pillAnim.addEventListener('finish', done, { once: true });
+    this.pillAnim.addEventListener('cancel', done, { once: true });
   }
 
   private async select(i: number): Promise<void> {
     if (i === this.current) return;
     if (!emitLifecycle(this, 'change-start', { source: 'user' })) return;
+    this.pillSelectionPending = true;
     this.current = i;
     this.index = i;
     await this.updateComplete;
     this.syncIndicator();
-    await waitForMotion(this);
+    if (this.pillAnim) {
+      try {
+        await this.pillAnim.finished;
+      } catch {
+        /* cancelled */
+      }
+    } else {
+      await waitForMotion(this);
+    }
     emitLifecycle(this, 'change-end', { source: 'user', index: i });
     this.emit('k3-change', { index: i });
   }
@@ -292,11 +512,16 @@ export class K3Tabs extends K3Element {
   override render() {
     const labels = this.parseList(this.labels || this.getAttribute('labels') || 'Tab 1,Tab 2');
     const icons = this.parseList(this.icons || this.getAttribute('icons') || '');
-    const primary = this.variant === 'primary';
+    const showIcons = this.variant === 'primary' || this.variant === 'pill';
 
     return html`
       <div
-        class=${classMap({ tabs: true, primary, secondary: !primary })}
+        class=${classMap({
+          tabs: true,
+          primary: this.variant === 'primary',
+          secondary: this.variant === 'secondary',
+          pill: this.variant === 'pill',
+        })}
         part="tablist"
         role="tablist"
         aria-label=${i18n.t('tabs.list')}
@@ -306,7 +531,11 @@ export class K3Tabs extends K3Element {
           return html`
             <button
               type="button"
-              class="tab"
+              class=${classMap({
+                tab: true,
+                'k3-focus-ring': true,
+                'k3-focus-ring--inset': this.variant === 'pill',
+              })}
               part="tab"
               role="tab"
               ?active=${i === this.current}
@@ -316,7 +545,7 @@ export class K3Tabs extends K3Element {
               @keydown=${(e: KeyboardEvent) => this.onTabKeydown(e, i, labels.length)}
             >
               <span class="content" part="content">
-                ${primary ? this.renderIcon(icon, i) : nothing}
+                ${showIcons ? this.renderIcon(icon, i) : nothing}
                 <span class="label" part="label">${label}</span>
               </span>
             </button>

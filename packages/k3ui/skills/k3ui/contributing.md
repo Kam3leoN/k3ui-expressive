@@ -22,6 +22,8 @@ npm run check            # lint + test + build (CI parity)
 | `src/components/*` | Component families |
 | `src/tokens/*.scss` | Color, type, shape, spacing, layout, elevation, icons, motion |
 | `playground/` | Docs site — demos, i18n, usage snippets |
+| `playground/doc-m3-shell.ts` | Shared M3 doc shell primitives (Buttons reference) |
+| skill `k3ui-doc-m3-page` | Recipe to duplicate the Buttons tabbed doc page |
 | `tests/unit` · `tests/e2e` | Vitest · Playwright |
 | `.cursor/rules/*.mdc` | Hard UI conventions (always apply) |
 

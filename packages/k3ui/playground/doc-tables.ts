@@ -1406,6 +1406,12 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['items', 'TocItem[]', '[]', 'Section links JSON'],
       ['sticky', 'boolean', 'true', 'Pin to scrollport top'],
       ['scroll-root', 'string', "''", 'Scrollport selector'],
+      [
+        'scroll-offset',
+        'number',
+        '0',
+        'Anchor scroll clearance (px); or CSS --k3-toc-scroll-offset',
+      ],
       ['label', 'string', "''", 'Eyebrow (i18n toc.label)'],
       ['aria-label', 'string', "''", 'Nav landmark name'],
     ],
@@ -2359,10 +2365,15 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
   },
   tabs: {
     properties: [
-      ['variant', "'primary'|'secondary'", 'secondary', 'Indicator style'],
+      [
+        'variant',
+        "'primary'|'secondary'|'pill'",
+        'secondary',
+        'Indicator — primary stack · secondary underline · pill (md3.io 56dp doc nav)',
+      ],
       ['index', 'number', '0', 'Active tab'],
       ['labels', 'string', 'Tab 1,Tab 2', 'CSV labels'],
-      ['icons', 'string', "''", 'CSV icon names'],
+      ['icons', 'string', "''", 'CSV icon names (primary + pill)'],
     ],
     events: [['k3-change', '{ index }', 'Tab changed']],
   },
@@ -2482,10 +2493,14 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
   },
   tree: {
     properties: [
-      ['multi', 'boolean', 'false', 'Allow multiple selection (checkboxes)'],
-      ['cascade', 'boolean', 'false', 'With multi — cascade to children / ancestors'],
+      ['multi', 'boolean', 'false', 'Multiple selection with `k3-checkbox` on every item'],
+      ['cascade', 'boolean', 'false', 'With multi — cascade to children / ancestors (lazy children inherit)'],
       ['label', 'string', "''", 'aria-label on tree'],
-      ['density', "'0'|'-1'|'-2'|'-3'|'compact'", '0', 'Row height (48→32)'],
+      ['density', "'default'|'0'|'-1'|'-2'|'-3'|'compact'", 'default', 'Explorer rows (26) · M3 scale 48→32'],
+      ['icons', "'material'|'none'", 'material', 'Material Icon Theme file / folder icons (on demand)'],
+      ['hide-connectors', 'boolean', 'false', 'Hide the SVG elbow connectors'],
+      ['loader', '(item) => Promise<K3TreeNode[]>', 'null', 'Fetch lazy children on first expand'],
+      ['data', 'K3TreeNode[]', 'null', 'Plain-data tree (replaces light-DOM items)'],
     ],
     methods: [
       ['expand(items?, descendants?)', 'void', 'Expand items (all if omitted)'],
@@ -2493,15 +2508,20 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['select(item, activate?)', 'void', 'Select item (+ cascade)'],
       ['deselect(item)', 'void', 'Deselect item (+ cascade)'],
       ['expandAll()', 'void', 'Expand every node'],
+      ['item · loadChildren()', 'Promise<boolean>', 'Load lazy children now'],
+      ['configureTreeIcons(options)', 'void', 'Icon CDN base · global resolve(ctx) override'],
     ],
     events: [
       ['change', '—', 'Selection changed (Material 3 Expressive)'],
       ['k3-change', '{ values, item, selected }', 'Selection changed'],
+      ['k3-load', '{ item, waitUntil(promise) }', 'Lazy children requested (no loader)'],
+      ['k3-load-end', '{ item, children }', 'Lazy children appended'],
+      ['k3-load-error', '{ item, error }', 'Load failed — item stays lazy'],
     ],
     slots: [
       ['(default)', '`k3-tree-item` roots'],
       ['item · label', 'Item label'],
-      ['item · icon', 'Leading icon'],
+      ['item · icon', 'Leading icon (replaces the theme icon)'],
       ['item · selected-icon', 'Icon when selected (leaf)'],
       ['item · toggle-icon', 'Expand chevron'],
       ['item · open-toggle-icon', 'Collapse icon override'],
@@ -2513,6 +2533,11 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['item · disabled', 'boolean', 'false', 'Disabled'],
       ['item · indeterminate', 'boolean', 'false', 'Mixed (cascade)'],
       ['item · label', 'string', "''", 'Convenience label text'],
+      ['item · kind', "'file'|'folder'", "''", 'Icon kind (default: folder when expandable)'],
+      ['item · icon', 'string', "''", 'Theme icon name or image URL (file or folder)'],
+      ['item · open-icon', 'string', "''", 'Open-folder icon (default `<icon>-open`)'],
+      ['item · lazy', 'boolean', 'false', 'Children load on first expand'],
+      ['item · loading', 'boolean', 'false', 'Lazy load in progress (reflected)'],
       ['item · opening/opened', 'event', '—', 'Expand start / end'],
       ['item · closing/closed', 'event', '—', 'Collapse start / end'],
     ],
@@ -2762,6 +2787,21 @@ export const INIT_SECTION: DocTableSection = {
   ],
 };
 
+/** i18n keys for mounted API / theming table headings (`createDocTable`). */
+export const DOC_TABLE_TITLE_I18N: Record<string, string> = {
+  specs: 'doc.section.specs',
+  properties: 'doc.section.properties',
+  methods: 'doc.section.methods',
+  events: 'doc.section.events',
+  slots: 'doc.section.slots',
+  'css-parts': 'doc.section.cssParts',
+  options: 'doc.section.options',
+  init: 'doc.section.init',
+  theming: 'doc.section.theming',
+  keyboard: 'doc.section.keyboard',
+  motion: 'doc.section.motion',
+};
+
 const SECTION_META: { id: DocTableId; title: string; columns: string }[] = [
   { id: 'specs', title: 'Specs', columns: SPEC_COLS },
   { id: 'properties', title: 'Properties', columns: PROP_COLS },
@@ -2801,13 +2841,89 @@ export function docTablesForPage(pageId: string): DocTableSection[] {
   return out;
 }
 
+/**
+ * Parse a pure string-literal union (`'a'|'b'|…`) into bare values.
+ * Empty `''` stays the two-quote glyph as one chip label.
+ * Returns null if the cell is not that shape (mixed types, …).
+ */
+export function parseStringLiteralUnion(raw: string): string[] | null {
+  const t = raw.trim();
+  if (!t) return null;
+  const parts = t.split(/\s*\|\s*/);
+  if (!parts.length) return null;
+  const out: string[] = [];
+  for (const part of parts) {
+    const m = part.match(/^(['"])(.*)\1$/);
+    if (!m) return null;
+    /* Keep visual '' for empty string — never emit a blank chip */
+    out.push(m[2].length ? m[2] : "''");
+  }
+  return out.length ? out : null;
+}
+
+/** Strip a single quoted literal → chip text (`''` stays visible). */
+export function formatChipLabel(raw: string): string {
+  const t = raw.trim();
+  if (t === "''" || t === '""') return "''";
+  const m = t.match(/^(['"])(.*)\1$/);
+  if (m) return m[2].length ? m[2] : "''";
+  return t;
+}
+
+/**
+ * material-web.dev API tables: every technical cell is chip(s).
+ * Unions → one chip per literal; otherwise one chip for the whole value.
+ */
+export function chipLabelsForCell(raw: string): string[] {
+  const t = raw.trim();
+  if (!t) return [];
+  return parseStringLiteralUnion(t) ?? [formatChipLabel(t)];
+}
+
+/** Prose columns — not chipped (material-web Properties has no Description col). */
+const PROSE_COL = /^(description|notes?|effect|action|reduced motion)$/i;
+
+function appendCodeChip(host: HTMLElement, text: string): void {
+  const code = document.createElement('code');
+  code.textContent = text;
+  host.append(code);
+}
+
+/**
+ * Never set display:flex on td/th — it breaks table row/column geometry.
+ * Chips live in an inner wrap instead (material-web.dev style).
+ */
+function fillDocTableCell(cell: HTMLElement, raw: string, prose: boolean): void {
+  if (!raw) {
+    cell.textContent = '';
+    return;
+  }
+  if (prose) {
+    cell.textContent = raw;
+    return;
+  }
+  const labels = chipLabelsForCell(raw);
+  if (!labels.length) {
+    cell.textContent = '';
+    return;
+  }
+  const wrap = document.createElement('div');
+  wrap.className = 'doc-m3-table__chips';
+  for (const lit of labels) appendCodeChip(wrap, lit);
+  cell.append(wrap);
+}
+
 /** Build native <table> for light-DOM pierce styles (`_table.scss` = material.io). */
-function buildSlottedTable(section: DocTableSection): HTMLTableElement {
+function buildM3Table(section: DocTableSection): HTMLElement {
   const cols = section.columns
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
+  const wrap = document.createElement('div');
+  wrap.className = 'doc-m3-table-wrap k3-scroll k3-scroll--x';
+
   const table = document.createElement('table');
+  table.className = 'doc-m3-table';
   const thead = document.createElement('thead');
   const hr = document.createElement('tr');
   for (const c of cols) {
@@ -2821,27 +2937,21 @@ function buildSlottedTable(section: DocTableSection): HTMLTableElement {
   for (const row of section.rows) {
     const tr = document.createElement('tr');
     for (let i = 0; i < cols.length; i++) {
-      const td = document.createElement('td');
+      const cell = document.createElement(i === 0 ? 'th' : 'td');
+      if (i === 0) (cell as HTMLTableCellElement).scope = 'row';
       const raw = row[i] ?? '';
-      /* Token / Name column — monospace like material.io type labels */
-      if (i === 0 && raw && (section.id === 'specs' || section.id === 'properties')) {
-        const code = document.createElement('code');
-        code.textContent = raw;
-        td.append(code);
-      } else {
-        td.textContent = raw;
-      }
-      tr.append(td);
+      fillDocTableCell(cell, raw, PROSE_COL.test(cols[i] ?? ''));
+      tr.append(cell);
     }
     tbody.append(tr);
   }
   table.append(thead, tbody);
-  return table;
+  wrap.append(table);
+  return wrap;
 }
 
 /**
- * Build a k3-table section — slotted native <table> so `_table.scss`
- * applies (same path as the Tables demo / material.io Resources).
+ * Build an m3.material.io Specs-style table section (native table + doc-m3-table).
  */
 export function createDocTable(section: DocTableSection): HTMLElement {
   const wrap = document.createElement('section');
@@ -2850,13 +2960,11 @@ export function createDocTable(section: DocTableSection): HTMLElement {
 
   const title = document.createElement('h2');
   title.className = 'doc-table-title';
+  const i18nKey = DOC_TABLE_TITLE_I18N[section.id];
+  if (i18nKey) title.dataset.i18n = i18nKey;
   title.textContent = section.title;
 
-  const host = document.createElement('k3-table');
-  host.setAttribute('variant', 'outlined');
-  host.append(buildSlottedTable(section));
-
-  wrap.append(title, host);
+  wrap.append(title, buildM3Table(section));
   return wrap;
 }
 

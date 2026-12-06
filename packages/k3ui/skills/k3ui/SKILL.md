@@ -18,8 +18,8 @@ Companion package **`k3ux`** = decorative UX (confetti, holo cards, charts…).
 Keep UI in `k3ui`; effects in `k3ux`.
 
 For Material 3 system design / review, also load **`material-design-3-ui`**
-(`skills/material-design-3-ui/`) and **`k3ui-playground.md`** when editing
-playground layout (overlay grid tracks).
+(`.cursor/skills/material-design-3-ui/`) and **`k3ui-playground.md`** when
+editing playground layout (overlay grid tracks).
 
 ## Quick start (consumer app)
 
@@ -142,6 +142,8 @@ Read only what the task needs:
 - [components.md](components.md) — tag catalog by family + common deps
 - [patterns.md](patterns.md) — init variants, lazy, forms, overlays, snackbar/toast
 - [contributing.md](contributing.md) — monorepo layout, playground demos, icons subset, tests
+- Skill **`k3ui-doc-m3-page`** (+ `reference.md`) — clone the Buttons M3 tabbed doc
+  (hero, sticky tabs, live connected opts ≤3-word chips, display-large titles, mounts)
 
 Repo rules (always-on in this workspace): `.cursor/rules/*.mdc`
 (layout, demos, icons, scrollbar, sizes, M3 styles, tests).
@@ -156,3 +158,5 @@ Repo rules (always-on in this workspace): `.cursor/rules/*.mdc`
 | `k3-scroll` on overflow | Native `overflow: auto` alone |
 | Register deps via registry / lazy | Assume a pack contains every tag |
 | Put effects in `k3ux` | Stuff confetti/holo into `k3ui` |
+| `k3-focus-ring` (+ `k3-focus-escape` / `--inset`) | Fake host `outline` / ignore overflow clip |
+| `<ol class="variant-guide"><li>…` | Loose spans as a “bullet list” under demos |

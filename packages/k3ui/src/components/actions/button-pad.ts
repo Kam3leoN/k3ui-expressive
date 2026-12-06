@@ -34,6 +34,15 @@ export {
   ButtonPadCardinalCells,
   buttonPadCellsFor,
 } from './button-pad.specs.js';
+export {
+  ExpressiveClusterCellDp,
+  ExpressiveClusterGapDp,
+  ExpressiveClusterOuterRadiusDp,
+  ExpressiveClusterInnerRadiusDp,
+  ExpressiveClusterIconDp,
+  ExpressiveCluster2x2Dp,
+  expressiveClusterTrackPx,
+} from './expressive-cluster.geometry.js';
 
 /**
  * Pad 4 directions — diagonal (↖↗↙↘) ou cardinal roté 45° (↑→↓←).

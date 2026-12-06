@@ -32,6 +32,7 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     motion: [
       ['Press', 'Corner radius morphs to pressed token', 'Instant / no spring'],
       ['Select', 'Round ↔ square soft morph', 'Reduced motion skips'],
+      ['Rapid clicks', 'Effects curve avoids resonant overlap (web)', 'Honors reduced motion'],
     ],
     a11y: 'doc.button.a11y',
     versions: { na: 'Single CE — no alternate layouts' },

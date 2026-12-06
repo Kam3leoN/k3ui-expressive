@@ -17,6 +17,7 @@ export const TocSpecs = {
   accessibility: {
     defaultLabel: 'On this page',
     defaultAriaLabel: 'Table of contents',
+    currentTemplate: 'Current section: {name}',
   },
 } as const;
 

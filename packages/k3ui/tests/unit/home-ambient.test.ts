@@ -13,7 +13,8 @@ function mountHomeAmbient(): void {
       return blob;
     }),
   );
-  host.hidden = false;
+  /* Flat surface pages — mesh stays mounted but hidden. */
+  host.hidden = true;
 }
 
 describe('home-ambient Material mesh wall', () => {
@@ -21,11 +22,11 @@ describe('home-ambient Material mesh wall', () => {
     document.body.innerHTML = '';
   });
 
-  it('injects four color-mix blobs', () => {
+  it('injects four color-mix blobs (kept hidden for flat surface pages)', () => {
     document.body.innerHTML = '<div id="home-ambient" hidden></div>';
     mountHomeAmbient();
     const host = document.getElementById('home-ambient')!;
-    expect(host.hidden).toBe(false);
+    expect(host.hidden).toBe(true);
     expect(host.querySelectorAll('.home-ambient__blob')).toHaveLength(4);
     expect(host.querySelector('.home-ambient__blob--a')).toBeTruthy();
     expect(host.querySelector('.home-ambient__blob--d')).toBeTruthy();

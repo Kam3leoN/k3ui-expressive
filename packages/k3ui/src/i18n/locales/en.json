@@ -132,7 +132,11 @@
   "toast.dismiss": "Dismiss",
   "toast.region": "Notifications",
   "toc.ariaLabel": "Table of contents",
+  "toc.current": "Current section: {name}",
   "toc.empty": "No sections",
   "toc.label": "On this page",
-  "tooltip": "Tooltip"
+  "tooltip": "Tooltip",
+  "tree.loadError": "Couldn’t load {label}",
+  "tree.loading": "Loading…",
+  "tree.select": "Select {label}"
 }

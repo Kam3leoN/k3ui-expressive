@@ -46,7 +46,9 @@ export const USAGE_BY_PAGE: Record<string, UsageSnippet> = {
     components: ['k3-button'],
     html: `<k3-button variant="filled">${MS('favorite')}Filled</k3-button>
 <k3-button variant="tonal" shape="square">Square</k3-button>
-<k3-button variant="outlined">${MS('add')}Outlined</k3-button>`,
+<k3-button variant="outlined">${MS('add')}Outlined</k3-button>
+<k3-button variant="filled" loading>${MS('upload')}Saving</k3-button>
+<k3-button variant="tonal" loading progress="0.62">${MS('upload')}Uploading</k3-button>`,
     css: defaultCss,
   },
   'buttons-icon': {
@@ -102,7 +104,8 @@ fav?.addEventListener("k3-change", (e) => {
   'buttons-grid': {
     components: ['k3-button-grid'],
     html: `<k3-button-grid variant="filled" trigger-fab></k3-button-grid>
-<k3-button-grid variant="tonal" trigger-fab="false"></k3-button-grid>`,
+<k3-button-grid count="4" variant="tonal" trigger-fab="false"></k3-button-grid>
+<k3-button-grid count="10" order="shuffle" trigger-fab="false"></k3-button-grid>`,
     css: defaultCss,
   },
   'buttons-pad': {
@@ -865,7 +868,12 @@ tags.addEventListener('k3-change', () => console.log(tags.value));`,
   },
   tabs: {
     components: ['k3-tabs'],
-    html: `<k3-tabs variant="secondary" labels="One,Two,Three"></k3-tabs>`,
+    html: `<k3-tabs variant="secondary" labels="One,Two,Three"></k3-tabs>
+<k3-tabs
+  variant="pill"
+  labels="Overview,Develop,Accessibility"
+  icons="explore,code,accessibility"
+></k3-tabs>`,
   },
   'navigation-bar': {
     components: ['k3-nav-bar', 'k3-nav-item'],
@@ -943,17 +951,19 @@ tags.addEventListener('k3-change', () => console.log(tags.value));`,
   },
   tree: {
     components: ['k3-tree', 'k3-tree-item'],
-    html: `<k3-tree label="Docs">
-  <k3-tree-item open>
-    <span slot="label">Getting Started</span>
-    <k3-tree-item selected>
-      <span slot="label">Overview</span>
-    </k3-tree-item>
-    <k3-tree-item>
-      <span slot="label">Installation</span>
-    </k3-tree-item>
+    html: `<k3-tree label="Explorer" multi cascade>
+  <k3-tree-item label="src" open>
+    <k3-tree-item label="components" icon="folder-react-components" lazy></k3-tree-item>
+    <k3-tree-item label="index.ts"></k3-tree-item>
   </k3-tree-item>
+  <k3-tree-item label="package.json"></k3-tree-item>
 </k3-tree>`,
+    jsExtra: `
+// Lazy children: called on first expand of an item with \`lazy\`
+document.querySelector("k3-tree").loader = async (item) => [
+  { label: "Button.tsx" },
+  { label: "hooks", lazy: true, icon: "folder-hook" },
+];`,
   },
   'content-pane': {
     components: ['k3-content-pane'],

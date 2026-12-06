@@ -93,6 +93,23 @@ describe('k3-button', () => {
     });
   });
 
+  describe('block (adaptive width)', () => {
+    it('reflects block and ships full-width host + container styles', async () => {
+      const el = await mount(`<k3-button block>Send invite</k3-button>`);
+      expect(el.block).toBe(true);
+      expect(el.hasAttribute('block')).toBe(true);
+      const css = (
+        (customElements.get('k3-button') as CustomElementConstructor & {
+          styles?: Array<{ cssText?: string }>;
+        }).styles ?? []
+      )
+        .map((s) => s.cssText ?? '')
+        .join('');
+      expect(css).toMatch(/:host\(\[block\]\)\s*\{[^}]*width:\s*100%/);
+      expect(css).toMatch(/:host\(\[block\]\)\s*\.container\s*\{[^}]*width:\s*100%/);
+    });
+  });
+
   describe('forwarded ARIA', () => {
     it('mirrors labelledby / describedby / current / busy onto the surface', async () => {
       const el = await mount(
@@ -103,6 +120,154 @@ describe('k3-button', () => {
       expect(btn.getAttribute('aria-describedby')).toBe('d');
       expect(btn.getAttribute('aria-current')).toBe('page');
       expect(btn.getAttribute('aria-busy')).toBe('true');
+    });
+  });
+
+  describe('illustrated focus demo', () => {
+    it('forwards host data-focus-demo to surface data-k3-focus (real k3-focus-ring)', async () => {
+      const el = await mount(`<k3-button data-focus-demo>Save</k3-button>`);
+      const btn = surface(el);
+      expect(btn.classList.contains('k3-focus-ring')).toBe(true);
+      expect(btn.hasAttribute('data-k3-focus')).toBe(true);
+      const plain = await mount(`<k3-button>Save</k3-button>`);
+      expect(surface(plain).hasAttribute('data-k3-focus')).toBe(false);
+    });
+  });
+
+  describe('loading / progress', () => {
+    it('shows indeterminate progress in the icon slot and blocks activation', async () => {
+      const el = await mount(
+        `<k3-button loading><span slot="icon">★</span>Save</k3-button>`,
+      );
+      await el.updateComplete;
+      const btn = surface(el);
+      expect(btn.getAttribute('aria-busy')).toBe('true');
+      expect(el.shadowRoot!.querySelector('.icon.loading')).toBeTruthy();
+      const progress = el.shadowRoot!.querySelector('k3-progress');
+      expect(progress).toBeTruthy();
+      expect(progress!.hasAttribute('indeterminate')).toBe(true);
+
+      const clicks: string[] = [];
+      el.addEventListener('k3-click', () => clicks.push('click'));
+      btn.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      expect(el.hasAttribute('data-pressed')).toBe(false);
+      btn.click();
+      expect(clicks).toEqual([]);
+    });
+
+    it('shows determinate progress when progress is set', async () => {
+      const el = await mount(`<k3-button loading progress="0.4">Upload</k3-button>`);
+      await el.updateComplete;
+      const progress = el.shadowRoot!.querySelector('k3-progress') as HTMLElement & {
+        value: number;
+        indeterminate: boolean;
+      };
+      expect(progress).toBeTruthy();
+      expect(progress.indeterminate).toBe(false);
+      expect(progress.value).toBeCloseTo(0.4);
+      expect(surface(el).getAttribute('aria-busy')).toBe('true');
+    });
+
+    it('progress alone implies busy without loading attr', async () => {
+      const el = await mount(`<k3-button progress="62">Upload</k3-button>`);
+      await el.updateComplete;
+      const progress = el.shadowRoot!.querySelector('k3-progress') as HTMLElement & {
+        value: number;
+        indeterminate: boolean;
+      };
+      expect(el.loading).toBe(false);
+      expect(progress.indeterminate).toBe(false);
+      /* percent > 1 → treat as percent */
+      expect(progress.value).toBeCloseTo(0.62);
+      expect(surface(el).getAttribute('aria-busy')).toBe('true');
+    });
+  });
+
+  describe('elevated (M3)', () => {
+    it('paints surface-container-low (not transparent / primary fill)', async () => {
+      const el = await mount(`<k3-button variant="elevated">Share</k3-button>`);
+      const btn = surface(el);
+      const cs = getComputedStyle(btn);
+      expect(btn.classList.contains('elevated')).toBe(true);
+      expect(cs.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+      /* Label uses primary — not on-primary (filled). */
+      expect(cs.color).not.toBe(cs.backgroundColor);
+    });
+
+    it('drops elevation shadow when disabled', async () => {
+      const css = (
+        (customElements.get('k3-button') as CustomElementConstructor & {
+          styles?: Array<{ cssText?: string }>;
+        }).styles ?? []
+      )
+        .map((s) => s.cssText ?? '')
+        .join('');
+      expect(css).toMatch(/:host\(\[disabled\]\)\s*\.elevated\s*\{[^}]*box-shadow:\s*none/);
+      const el = await mount(`<k3-button variant="elevated" disabled>Share</k3-button>`);
+      const shadow = getComputedStyle(surface(el)).boxShadow;
+      /* jsdom may report '' for none — reject the resting dual-layer elevation */
+      expect(shadow === 'none' || shadow === '' || shadow === 'rgba(0, 0, 0, 0) 0px 0px 0px 0px').toBe(
+        true,
+      );
+    });
+  });
+
+  describe('M3 Expressive parity', () => {
+    const stylesCss = () =>
+      (
+        (customElements.get('k3-button') as CustomElementConstructor & {
+          styles?: Array<{ cssText?: string }>;
+        }).styles ?? []
+      )
+        .map((s) => s.cssText ?? '')
+        .join('');
+
+    it('uses outline stroke scale 1 / 1 / 1 / 2 / 3 dp by size', () => {
+      const css = stylesCss();
+      expect(css).toContain('--k3-btn-outline-width: 0.0625rem');
+      expect(css).toMatch(/size='lg'[\s\S]*?--k3-btn-outline-width:\s*0\.125rem/);
+      expect(css).toMatch(/size='xl'[\s\S]*?--k3-btn-outline-width:\s*0\.1875rem/);
+      expect(css).toContain('var(--k3-btn-outline-width)');
+    });
+
+    it('applies standalone toggle color matrix (filled off · tonal on · outlined on)', () => {
+      const css = stylesCss();
+      expect(css).toContain('surface-container');
+      expect(css).toContain('on-surface-variant');
+      expect(css).toContain('--k3-sys-color-secondary');
+      expect(css).toContain('on-secondary');
+      expect(css).toContain('inverse-surface');
+      expect(css).toContain('inverse-on-surface');
+      expect(css).toContain(':host([toggle]:not([selected]):not([data-bg])) .filled');
+      expect(css).toContain(':host([selected]:not([data-group-select])) .tonal');
+      expect(css).toContain(':host([selected]:not([data-group-select])) .outlined');
+    });
+
+    it('keeps host hit area ≥48dp while paint stays at size height (XS/SM)', () => {
+      const css = stylesCss();
+      expect(css).toContain('--k3-btn-hit: var(--k3-sys-touch-target, 3rem)');
+      expect(css).toContain('min-height: max(var(--k3-btn-height), var(--k3-btn-hit))');
+      expect(css).toContain('min-width: max(var(--k3-btn-height), var(--k3-btn-hit))');
+      expect(css).toContain(":host([size='xs'])");
+      expect(css).toContain('--k3-btn-height: 2rem');
+      expect(css).toMatch(/:host\(\[data-bg\]\)\s*\{[^}]*min-height:\s*var\(--k3-btn-height\)/);
+    });
+
+    it('reflects data-has-icon and tightens leading pad (SM optical)', async () => {
+      const css = stylesCss();
+      expect(css).toContain('--k3-btn-pad-inline-start: var(--k3-btn-pad-inline)');
+      expect(css).toContain(":host([data-has-icon][size='sm'])");
+      expect(css).toContain('--k3-btn-pad-inline-start: 0.75rem');
+      expect(css).toContain(":host([data-has-icon][size='md'])");
+      expect(css).toContain('--k3-btn-pad-inline-start: 1rem');
+      const el = document.createElement('k3-button') as K3Button;
+      el.innerHTML = `<span slot="icon">★</span>Like`;
+      host.appendChild(el);
+      await el.updateComplete;
+      await Promise.resolve();
+      await el.updateComplete;
+      expect(el.hasAttribute('data-has-icon')).toBe(true);
+      expect(el.hasAttribute('data-has-trailing')).toBe(false);
     });
   });
 
