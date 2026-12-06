@@ -33,7 +33,7 @@ jobs:
       # Component coverage (src/components) — soft aim ≥90%; artifact only (no hard fail).
       - name: k3ui component coverage
         continue-on-error: true
-        run: npm run test:coverage -w k3ui
+        run: npm run test:coverage -w @kam3leon/k3ui
       - uses: actions/upload-artifact@v4
         if: always()
         with:

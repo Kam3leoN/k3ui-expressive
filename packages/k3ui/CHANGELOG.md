@@ -13,6 +13,7 @@
 - Standard `k3-button-group` press: pin host width + width-only transition (no L/R slide when centered)
 - Doc TOC anchors: require `scroll-root=".shell-scroll"` on shell `k3-toc` (Buttons Group / Grid)
 - Button hero badges under blurb; Grid hero FAB + tonal pad side-by-side
+- Root scripts / CI: workspace flag `-w @kam3leon/k3ui` (Vercel `build:playground`)
 
 ### Changed
 
