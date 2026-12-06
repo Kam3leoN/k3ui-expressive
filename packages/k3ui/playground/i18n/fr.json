@@ -679,7 +679,7 @@
   "doc.button.hero.sample.tonal": "Follow",
   "doc.button.hero.theme.dark": "Afficher ce bloc en mode sombre",
   "doc.button.hero.theme.light": "Show this block in light mode",
-  "doc.button.intro": "Les boutons communiquent les actions possibles. Préférez filled pour l’action primaire, tonal pour une emphase secondaire, elevated sur une surface chargée, outlined pour les alternatives discrètes, et text pour la plus faible emphase. Material 3 Expressive morph le rayon au press sans changer la taille — labels courts, icône claire si utile, et un seul bouton filled par vue.",
+  "doc.button.intro": "Les boutons déclenchent la plupart des actions d’une UI.",
   "doc.button.measurements.blurb": "Échelle de hauteur pour `k3-button` (badges convention A).",
   "doc.button.measurements.corners.blurb": "Rayons de coin au repos et pressés, par taille.",
   "doc.button.measurements.corners.pressed": "Pressé",

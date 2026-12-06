@@ -679,7 +679,7 @@
   "doc.button.hero.sample.tonal": "Follow",
   "doc.button.hero.theme.dark": "Show this block in dark mode",
   "doc.button.hero.theme.light": "Show this block in light mode",
-  "doc.button.intro": "Buttons communicate actions a user can take. Prefer filled for the primary action on a screen, tonal for secondary emphasis, elevated when the button sits on a busy surface, outlined for quiet alternatives, and text for the lowest emphasis. Material 3 Expressive morphs corner radius on press without changing the layout size — keep labels short, pair with a clear icon when helpful, and reserve one filled button per view.",
+  "doc.button.intro": "Buttons prompt most actions in a UI.",
   "doc.button.measurements.blurb": "Height ladder for `k3-button` (convention A badges).",
   "doc.button.measurements.corners.blurb": "Resting and pressed corner radii per size.",
   "doc.button.measurements.corners.pressed": "Pressed",
