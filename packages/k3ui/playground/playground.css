@@ -8272,8 +8272,6 @@ html[data-k3-reduce-motion].a11y-preview {
   justify-content: center;
   gap: var(--k3-sys-spacing-space200, 0.75rem);
   padding: var(--btn-hero-pad);
-  /* Keep H1 / blurb clear of absolute badge stack (top-end) */
-  padding-inline-end: max(var(--btn-hero-pad), 11rem);
 }
 
 /* Blurb — m3 hero description ~22/30 (title-large, slightly airier LH) */
@@ -9357,25 +9355,25 @@ k3-button[selected] [slot='trailing-icon'][data-k3-icon] {
 }
 
 /*
- * Hero status chips — top-end of title card (Official / Expressive / Custom).
+ * Hero status chips — under blurb, row, start-aligned
+ * (Official / Expressive / Custom).
  */
-:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__copy.special {
-  position: relative;
-}
-
-.doc-hero__badges {
-  position: absolute;
-  z-index: 2;
-  inset-block-start: var(--k3-sys-spacing-space300, 1rem);
-  inset-inline-end: var(--k3-sys-spacing-space300, 1rem);
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__badges {
+  position: static;
+  inset: auto;
+  z-index: auto;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  align-self: stretch;
   gap: var(--k3-sys-spacing-space100, 0.5rem);
+  margin-block-start: var(--k3-sys-spacing-space100, 0.5rem);
   pointer-events: none;
 }
 
-.doc-hero__badges k3-chip {
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__badges k3-chip {
   pointer-events: none;
 }
 
