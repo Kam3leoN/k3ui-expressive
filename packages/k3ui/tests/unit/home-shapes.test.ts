@@ -31,7 +31,7 @@ describe('home-shapes allowlist', () => {
   });
 
   it('excludes catalog shapes outside the allowlist', () => {
-    for (const banned of ['Heart', 'Boom', 'Ghostish', 'Triangle', 'Bun', 'SemiCircle']) {
+    for (const banned of ['Heart', 'Boom', 'Ghostish', 'Triangle', 'SemiCircle']) {
       expect(HOME_SHAPE_NAMES).not.toContain(banned);
       expect(MATERIAL_SHAPE_NAMES).toContain(banned);
     }

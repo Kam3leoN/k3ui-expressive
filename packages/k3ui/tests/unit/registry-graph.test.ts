@@ -73,10 +73,11 @@ describe('custom pack builder', () => {
       'k3-menu',
       'k3-menu-group',
       'k3-menu-item',
+      'k3-progress',
       'k3-ripple',
       'k3-text-field',
     ]);
-    expect(pack.tags).toHaveLength(8);
+    expect(pack.tags).toHaveLength(9);
   });
 
   it('filterCatalog keeps every tag but only the selected loaders', () => {

@@ -63,7 +63,7 @@ describe('doc sticky tabs — stuck chrome contract', () => {
     expect(css).toContain('--doc-tabs-stuck-band');
     expect(css).toMatch(/--doc-toc-sticky-top:\s*var\(--doc-tabs-stuck-band\)/);
     expect(css).toMatch(
-      /#page-buttons\s*\{[^}]*--doc-sticky-chrome:\s*calc\(var\(--doc-appbar-h[^)]*\)\s*\+\s*var\(--doc-tabs-stuck-band\)\)/s,
+      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group\)\s*\{[^}]*--doc-sticky-chrome:\s*calc\(var\(--doc-appbar-h[^)]*\)\s*\+\s*var\(--doc-tabs-stuck-band\)\)/s,
     );
   });
 

@@ -371,6 +371,7 @@ export const DOC_COMPONENTS: DocComponent[] = [
     title: 'Buttons Grid',
     titleKey: 'doc.button-grid.title',
     blurbKey: 'doc.button-grid.blurb',
+    custom: true,
   },
   {
     id: 'buttons-group',

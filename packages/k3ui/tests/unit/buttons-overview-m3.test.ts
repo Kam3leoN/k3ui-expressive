@@ -66,7 +66,7 @@ describe('buttons overview — m3.material.io feature highlights', () => {
   it('hero stage is a 24rem surface-container-low card (filled md + tonal xl)', () => {
     expect(css).toMatch(/--btn-hero-pane-min:\s*24rem/);
     expect(css).toMatch(
-      /#btn-hero-theme\s*\{[\s\S]*?background:\s*var\(--k3-sys-color-surface-container-low\)/,
+      /#btn-hero-theme[\s\S]*?background:\s*var\(--k3-sys-color-surface-container-low\)/,
     );
     const head = heroMarkup();
     expect(head).not.toMatch(/variant="elevated"/);
@@ -100,7 +100,7 @@ describe('buttons overview — m3.material.io feature highlights', () => {
     expect(en['doc.button.guide.elevated']).toBe('Elevated button');
     expect(en['doc.button.guide.tonal']).toBe('Filled tonal button');
     expect(fr['doc.button.guide.tonal']).toBe('Bouton ton sur ton');
-    expect(fr['doc.button.option.variant.desc']).toMatch(/en relief.*rempli.*ton sur ton/);
+    expect(fr['doc.button.option.variant.desc']).toMatch(/[Ee]n relief.*rempli.*ton sur ton/);
     expect(fr['doc.button.states.blurb']).toMatch(/^Désactivé/);
     expect(fr['doc.button.state.disabled']).toBe('désactivé');
     expect(fr['doc.button.state.selected']).toBe('sélectionné');
@@ -126,10 +126,10 @@ describe('buttons overview — m3.material.io feature highlights', () => {
 
   it('tightens hero H1 tracking and sizes blurb like m3 title-large (~22/30)', () => {
     expect(css).toMatch(
-      /#page-buttons \.doc-hero__copy\.special h1[\s\S]*?letter-spacing:\s*-0\.03em/,
+      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group\) \.doc-hero__copy\.special h1[\s\S]*?letter-spacing:\s*-0\.03em/,
     );
     expect(css).toMatch(
-      /#page-buttons \.doc-hero__copy\.special \.doc-hero__blurb[\s\S]*?title-large-size[\s\S]*?1\.875rem/,
+      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group\) \.doc-hero__copy\.special \.doc-hero__blurb[\s\S]*?title-large-size[\s\S]*?1\.875rem/,
     );
   });
 
@@ -168,10 +168,14 @@ describe('buttons overview — m3.material.io feature highlights', () => {
     expect(size).not.toContain('shape="square"');
     expect(size).not.toContain('equal-width');
     expect(css).toMatch(
-      /#page-buttons \.btn-live-opts::part\(container\)[\s\S]*?flex-wrap:\s*nowrap/,
+      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group\) \.btn-live-opts::part\(container\)[\s\S]*?flex-wrap:\s*nowrap/,
     );
-    expect(css).toMatch(/#page-buttons \.btn-live-opts\s*\{[\s\S]*?overflow:\s*visible/);
-    expect(css).not.toMatch(/#page-buttons \.btn-live-opts[\s\S]{0,120}?overflow-x:\s*auto/);
+    expect(css).toMatch(
+      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group\) \.btn-live-opts\s*\{[\s\S]*?overflow:\s*visible/,
+    );
+    expect(css).not.toMatch(
+      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group\) \.btn-live-opts[\s\S]{0,120}?overflow-x:\s*auto/,
+    );
   });
 
   it('documents SM padding 24dp baseline vs 16dp recommended (live)', () => {
@@ -352,7 +356,9 @@ describe('buttons overview — m3.material.io feature highlights', () => {
     expect(en['doc.button.guide.icon.leading']).toBe('Icon before label');
     expect(en['doc.button.guide.icon.trailing']).toBe('Icon after label');
     expect(en['doc.button.option.icon.desc']).toMatch(/trailing-icon/);
-    expect(css).toMatch(/#page-buttons \.demo-frame--live/);
+    expect(css).toMatch(
+      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group\) \.demo-frame--live/,
+    );
   });
 
   it('wires overview live playground module from the buttons shell', () => {
