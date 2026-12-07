@@ -348,8 +348,14 @@ export class K3ButtonGroup extends K3Element {
       void this.offsetWidth;
     }
 
+    const rest = this.restWidths;
+    if (!rest) {
+      this.clearPressWidths(true);
+      return;
+    }
+
     const plan = planPressWidths({
-      restWidths: this.restWidths,
+      restWidths: rest,
       pressedIdx,
       compressionLimits: list.map((el) =>
         isButtonGroupWidthMorphable(el) ? readCompressionLimitPx(el) : 0,
@@ -360,7 +366,7 @@ export class K3ButtonGroup extends K3Element {
       return;
     }
 
-    this.pinGroupWidth(this.restWidths);
+    this.pinGroupWidth(rest);
 
     const touchSet = new Set(plan.touched);
     list.forEach((el, i) => {

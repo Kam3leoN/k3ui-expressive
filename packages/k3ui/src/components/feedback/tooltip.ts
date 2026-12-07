@@ -755,7 +755,7 @@ export class K3Tooltip extends K3Element {
     ensureTooltipInputModality();
     this.addEventListener('pointerenter', this.onHostPointerEnter);
     this.addEventListener('pointerleave', this.onHostPointerLeave);
-    this.addEventListener('focusin', this.onHostPointerEnter);
+    this.addEventListener('focusin', this.onHostFocusIn);
     this.addEventListener('focusout', this.onHostFocusOut);
     this._outsideDismiss = attachOutsideDismiss(this, {
       isActive: () => this.open || this._wantOpen,
@@ -791,7 +791,7 @@ export class K3Tooltip extends K3Element {
     this.disarmFloatingTip();
     this.removeEventListener('pointerenter', this.onHostPointerEnter);
     this.removeEventListener('pointerleave', this.onHostPointerLeave);
-    this.removeEventListener('focusin', this.onHostPointerEnter);
+    this.removeEventListener('focusin', this.onHostFocusIn);
     this.removeEventListener('focusout', this.onHostFocusOut);
     this._outsideDismiss?.detach();
     this._outsideDismiss = null;
