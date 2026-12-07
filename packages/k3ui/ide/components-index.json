@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T10:27:25.741Z",
+  "generatedAt": "2026-12-07T10:51:03.878Z",
   "count": 118,
   "components": [
     {
@@ -265,7 +265,7 @@
     {
       "tag": "k3-button",
       "className": "K3Button",
-      "description": "Material 3 Expressive button.\r\nMorph: round ↔ square (select) ↔ pressed — always soft corners (never 0°).\r\nRound radius = height/2 so CSS can interpolate smoothly (no 9999px jump).\r\n\r\nForm-associated (native form submitter): 'type=\"submit\"|\"reset\"' drives the\r\nowning '<form>' via ElementInternals — the shadow '<button>' alone cannot.\r\nWith 'href', renders as a link ('target' · 'rel' · 'download').",
+      "description": "Material 3 Expressive button.\nMorph: round ↔ square (select) ↔ pressed — always soft corners (never 0°).\nRound radius = height/2 so CSS can interpolate smoothly (no 9999px jump).\n\nForm-associated (native form submitter): 'type=\"submit\"|\"reset\"' drives the\nowning '<form>' via ElementInternals — the shadow '<button>' alone cannot.\nWith 'href', renders as a link ('target' · 'rel' · 'download').",
       "module": "src/components/actions/button.js",
       "attributes": [
         "formAssociated",
@@ -275,8 +275,11 @@
         "shape",
         "disabled",
         "disabled-interactive",
+        "loading",
+        "progress",
         "toggle",
         "selected",
+        "block",
         "data-radio",
         "type",
         "name",
@@ -294,6 +297,9 @@
         "ownsToggle",
         "inGroup",
         "isLink",
+        "hasProgressValue",
+        "showIconProgress",
+        "isBusy",
         "onSlotChange",
         "onPointerDown",
         "onPointerUp",
@@ -304,18 +310,28 @@
     {
       "tag": "k3-button-grid",
       "className": "K3ButtonGrid",
-      "description": "Material 3 Expressive 3×3 button grid — FAB reveal or always-open pad.\r\n\r\n- Variants: 'filled' · 'tonal' · 'outlined'\r\n- 'trigger-fab' (default true) — also accepts 'data-trigger=\"fab|pad\"'\r\n- 'labels' CSV attribute → 9 strings (default '\"1,2,3,4,5,6,7,8,9\"')\r\n- Reduced motion forces pad mode",
+      "description": "Material 3 Expressive button grid — FAB reveal or always-open pad.\n\n- Counts: 4 · 6 · 8 · 9 (default) · 10 (duo → k3-button-group)\n- orientation: horizontal (default) · vertical\n- order: sequential (default) · shuffle\n- Variants: filled · tonal · outlined\n- trigger-fab (default true) — also data-trigger=\"fab|pad\"\n- labels CSV — length follows count (10 → …,0 for PIN)\n- Selected cell morphs to a circle (Expressive); shuffle waits for the morph",
       "module": "src/components/actions/button-grid.js",
       "attributes": [
         "variant",
+        "count",
+        "orientation",
+        "order",
         "trigger-fab",
         "labels",
         "expanded",
+        "displayLabels",
+        "selectedIndex",
         "_unwatchDpr",
-        "applyGapToken",
-        "onKeyDown",
+        "_afterSelectTimer",
+        "_outsideDismiss",
+        "resolvedCount",
+        "resolvedOrientation",
+        "resolvedOrder",
         "useFabTrigger",
         "isExpanded",
+        "applyGapToken",
+        "onKeyDown",
         "onFabClick",
         "onCellClick"
       ]
@@ -2572,7 +2588,7 @@
     {
       "tag": "k3-tabs",
       "className": "K3Tabs",
-      "description": "Material 3 tabs — [overview](https://m3.material.io/components/tabs/overview)\r\n- **primary**: icon + label, short centered pill indicator\r\n- **secondary**: label only, indicator = full tab cell width",
+      "description": "Material 3 tabs — [overview](https://m3.material.io/components/tabs/overview)\n- **primary**: icon + label stacked, short centered pill indicator\n- **secondary**: label only, indicator = full tab cell width\n- **pill**: md3.io doc nav — icon+label in a row, track + active secondary-container pill",
       "module": "src/components/navigation/tabs.js",
       "attributes": [
         "variant",
@@ -2584,7 +2600,10 @@
         "indLeft",
         "indWidth",
         "ro",
-        "svgIcons"
+        "svgIcons",
+        "indicatorIndex",
+        "pillAnim",
+        "pillSelectionPending"
       ]
     },
     {
@@ -2876,12 +2895,19 @@
         "items",
         "sticky",
         "scroll-root",
+        "scroll-offset",
         "label",
         "aria-label",
         "activeHref",
         "observer",
         "visibleIds",
-        "onLocale"
+        "clickLockHref",
+        "clickLockTimer",
+        "scrollRaf",
+        "boundScrollRoot",
+        "onLocale",
+        "onScroll",
+        "onScrollEnd"
       ]
     },
     {
@@ -2930,6 +2956,7 @@
         "scheduleHide",
         "onHostPointerLeave",
         "onHostPointerEnter",
+        "onHostFocusIn",
         "_outsideDismiss",
         "onKeydown",
         "onActionClick",
@@ -2960,7 +2987,7 @@
     {
       "tag": "k3-tree",
       "className": "K3Tree",
-      "description": "Hierarchical tree — API aligned with Material 3 Expressive 'Material 3'\r\n(@see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/tree.html).\r\n\r\n- 'multi' — multi-select (+ checkboxes on items)\r\n- 'cascade' — with 'multi', selection propagates to descendants / ancestors",
+      "description": "Hierarchical tree — file-explorer look (VS Code / Cursor) on Material 3 Expressive.\r\n\r\n- 'multi' — multi-select with 'k3-checkbox' on every item\r\n- 'cascade' — with 'multi', selection propagates to descendants / ancestors\r\n  (lazy children loaded later inherit a checked folder)\r\n- 'icons' — Material Icon Theme file / folder icons, loaded on demand\r\n  (override per item with 'icon' / 'open-icon', globally with 'configureTreeIcons')\r\n- 'loader' / 'data' — lazy children fetched on first expand / plain-data trees\r\n- SVG elbow connectors, spring expand / collapse, RTL-aware keyboard and drawing",
       "module": "src/components/containment/tree.js",
       "attributes": [
         "multi",
@@ -2968,6 +2995,14 @@
         "selection",
         "label",
         "density",
+        "icons",
+        "hide-connectors",
+        "loader",
+        "data",
+        "metricsCache",
+        "mutations",
+        "refreshQueued",
+        "onThemeChange",
         "itemsCache",
         "active",
         "selectedSet",
@@ -2979,6 +3014,8 @@
         "onFocusIn",
         "onFocusOut",
         "selected",
+        "metrics",
+        "lightIcons",
         "items",
         "onSlotChange"
       ]
@@ -2986,7 +3023,7 @@
     {
       "tag": "k3-tree-item",
       "className": "K3TreeItem",
-      "description": "Expandable item in a 'k3-tree' — API aligned with Material 3 Expressive 'Material 3'\r\n(@see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/tree.html).\r\n\r\nSlots: 'label' · 'icon' · 'selected-icon' · 'toggle-icon' · 'open-toggle-icon' · default children.",
+      "description": "Expandable item in a 'k3-tree' — file-explorer look:\r\nSVG elbow connectors, Material Icon Theme icons (on demand, overridable),\r\nlazy children, Material 3 Expressive spring motion. RTL-aware.\r\n\r\nSlots: 'label' · 'icon' · 'selected-icon' · 'toggle-icon' · 'open-toggle-icon' · default children.",
       "module": "src/components/containment/tree-item.js",
       "attributes": [
         "open",
@@ -2996,15 +3033,25 @@
         "indeterminate",
         "label",
         "value",
+        "kind",
+        "icon",
+        "open-icon",
+        "lazy",
+        "loading",
         "withItems",
         "withIcon",
         "withOpenToggle",
         "multi",
+        "loadFailed",
         "tree",
         "pathItems",
         "kids",
         "labelText",
         "linkEl",
+        "loadPromise",
+        "groupAnim",
+        "rtl",
+        "failedIcons",
         "nextId",
         "labelEl",
         "focusRow",
@@ -3016,13 +3063,16 @@
         "childItems",
         "level",
         "typeaheadLabel",
+        "isFolder",
+        "needsLoad",
         "onItemsSlot",
         "onLabelSlot",
         "onIconSlot",
         "onOpenToggleSlot",
         "onRowClick",
         "onCheckboxClick",
-        "onToggleClick"
+        "onToggleClick",
+        "onIconError"
       ]
     },
     {

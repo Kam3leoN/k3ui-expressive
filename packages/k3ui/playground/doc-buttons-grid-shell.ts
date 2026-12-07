@@ -6,6 +6,7 @@ import type { K3Tabs } from '../src/components/navigation/tabs.js';
 import type { K3Toc } from '../src/components/navigation/toc.js';
 import type { ColorMode } from '../src/theme/apply.js';
 import { wireButtonsGridOverviewLive } from './doc-buttons-grid-overview-live.js';
+import { revealActiveDocTab } from './doc-tabs-reveal.js';
 import {
   DOC_BUTTONS_GRID_CONTRACT,
   applyScopedDocTheme,
@@ -170,6 +171,7 @@ export function applyButtonsGridDocTab(tab: DocPageTab): void {
   const tabs = tabsEl();
   const idx = TAB_INDEX[tab] ?? 0;
   if (tabs) tabs.index = idx;
+  revealActiveDocTab(tabs);
   setTabPanels(tab);
   scrollButtonsGridTabPaneToTop();
 }

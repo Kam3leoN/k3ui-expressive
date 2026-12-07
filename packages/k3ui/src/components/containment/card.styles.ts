@@ -478,9 +478,11 @@ export const cardStyles = css`
       flex-direction: column;
       min-height: 0;
     }
+    /* Stacked like a vertical card — drop the 12rem / 11rem side-media caps */
     .card.horizontal .media.has.bleed {
       width: 100%;
       min-width: 0;
+      max-width: none;
       min-height: 8rem;
       max-height: 12rem;
       aspect-ratio: 16 / 9;
@@ -488,6 +490,7 @@ export const cardStyles = css`
     .card.horizontal .media.has.inset {
       width: auto;
       min-width: 0;
+      max-width: none;
       margin-block: 1rem 0;
       margin-inline: 1rem;
       min-height: 7rem;

@@ -9478,3 +9478,147 @@ k3-button[selected] [slot='trailing-icon'][data-k3-icon] {
     line-height: var(--k3-sys-typescale-display-small-line-height, 2.75rem);
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * Compact + medium (< 905dp) — M3 window size classes
+ * One pane below expanded: stacked split heroes, fluid demo stages, an edge
+ * gap after the rail. Expanded / large (≥ 905dp) render exactly as before,
+ * except the hero title cap (§2b), which only engages while the word would
+ * overflow its pane (≈ 905–1080dp).
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* 1 · Shell — content starts one edge gap after the modal rail.
+ *     max(gap, rail) left the text flush against the rail on tablets. */
+@media (max-width: 904.98px) {
+  .app[data-nav='rail']:has(#nav-rail[layout='modal']) .shell-scroll > .main.k3-container-none {
+    padding-inline-start: calc(
+      var(--k3-shell-rail-inline-size, 6rem) + var(--k3-layout-full-gap, 1.25rem)
+    );
+  }
+}
+
+/* 2a · Split hero (Buttons · Buttons grid · Buttons group) — one pane:
+ *      copy card over the stage card, both full width, content-sized copy. */
+@media (max-width: 904.98px) {
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero--split.special {
+    grid-auto-rows: auto;
+  }
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group)
+    .doc-hero--split.special
+    > :is(.doc-hero__copy, .doc-hero__stage) {
+    grid-column: 1 / -1;
+  }
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero--split.special > .doc-hero__copy {
+    min-height: 0;
+    min-block-size: 0;
+  }
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero--split.special > .doc-hero__stage {
+    min-height: 18rem;
+    min-block-size: 18rem;
+  }
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__copy.special {
+    padding: var(--k3-sys-spacing-space500, 2.5rem); /* 40dp */
+  }
+}
+@media (max-width: 599.98px) {
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__copy.special {
+    padding: var(--k3-sys-spacing-space300, 1.5rem); /* 24dp */
+  }
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__copy.special .doc-hero__blurb {
+    font-size: var(--k3-sys-typescale-title-medium-size, 1rem);
+    line-height: var(--k3-sys-typescale-title-medium-line-height, 1.5rem);
+    font-weight: 400;
+  }
+  /* Stage theme toggle → top-end (same corner as the demo frames' toggle):
+   * at the bottom-start it would sit under the floating home FAB on short phones. */
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__stage {
+    padding-block: calc(var(--k3-sys-spacing-space300, 1.5rem) + 2.75rem)
+      var(--k3-sys-spacing-space300, 1.5rem);
+  }
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__theme-toggle {
+    inset-block-start: var(--k3-sys-spacing-space200, 0.75rem);
+    inset-block-end: auto;
+    inset-inline-start: auto;
+    inset-inline-end: var(--k3-sys-spacing-space200, 0.75rem);
+  }
+}
+
+/* 2b · Hero title never wider than its pane — the display word scales with
+ *      the copy card (cqi) and keeps 6rem as soon as it fits. */
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__copy.special {
+  container-type: inline-size;
+}
+:is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__copy.special h1 {
+  font-size: min(6rem, 27cqi);
+  line-height: 1;
+}
+@media (max-width: 599.98px) {
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .doc-hero__copy.special h1 {
+    font-size: min(clamp(2.75rem, 14vw, 4.5rem), 27cqi);
+  }
+}
+
+/* 3 · Demo stages — fluid components (cards, card sets, lists, tables…)
+ *     shrink to their case column. The intended shrink rules
+ *     ('.demo-frame--cases.k3-layout-grid.demo-case-stage',
+ *     '.demo-frame--cases.demo-frame--stack.demo-case-stage', …) are compound
+ *     selectors (no descendant space) and match nothing, so every stage kept
+ *     'min-width: max-content' (= the longest line on one row) and the frame
+ *     clipped it. Overflow now starts at the inline-start edge (safe center). */
+@media (max-width: 904.98px) {
+  :is(.demo-frame--cases, .demo-frame--demo, .demo-frame--icon-button, .demo-frame--fab) > *,
+  .demo-case,
+  .demo-case-stage {
+    min-width: 0;
+  }
+  .demo-case-stage {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: safe center;
+  }
+  /* Code samples take the stage width and scroll inside (.code.k3-scroll) */
+  .demo-case-stage > k3-codeblock {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}
+
+/* 4 · Live option rows (Buttons pages) — a connected row wider than the
+ *     phone keeps its start reachable (safe center) instead of being clipped
+ *     on both ends. Rows stay nowrap + overflow visible (connected corners,
+ *     no scrollbars — see tests/unit/buttons-overview-m3.test.ts). */
+@media (max-width: 599.98px) {
+  :is(#page-buttons, #page-buttons-grid, #page-buttons-group) .btn-live-opts {
+    align-self: safe center;
+  }
+}
+
+/* 5 · Doc pill tabs — M3 scrollable tabs below expanded: each tab is at
+ *     least its label wide (no 'Sp…' / 'Accessi…'), still equal while they fit.
+ *     The selected tab is kept in view by doc-tabs-reveal.ts. LTR only: the
+ *     k3-tabs pill indicator maps RTL offsets with clientWidth, which drifts
+ *     once the row scrolls — RTL keeps the previous fixed row. */
+@media (max-width: 904.98px) {
+  .doc-page-tabs-sticky k3-tabs.doc-page-tabs:dir(ltr)::part(tablist) {
+    grid-auto-columns: minmax(max-content, 1fr);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .doc-page-tabs-sticky k3-tabs.doc-page-tabs:dir(ltr)::part(tab) {
+    padding-inline: var(--k3-sys-spacing-space200, 1rem);
+  }
+}
+
+/* 6 · Home — about band gets an inner gap once the copy spans the band;
+ *     stats go 2 × 2 on medium (4-up was ~150dp per card). */
+@media (max-width: 904.98px) {
+  .home-about {
+    padding-inline: var(--k3-layout-full-gap, 1.25rem);
+  }
+}
+@media (min-width: 600px) and (max-width: 904.98px) {
+  .home-stats__set k3-card.home-stat-card {
+    grid-column: span 4;
+  }
+}

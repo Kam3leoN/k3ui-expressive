@@ -83,5 +83,31 @@ export const cardSetStyles: CSSResultGroup = [
       ::slotted(k3-card[col-span='12']) {
       grid-column: 1 / -1;
     }
+
+    /*
+     * Fixed 'columns' bentos reflow by M3 window size class (≥905 unchanged):
+     *   compact < 600 → 1 column (connected stack look) · medium 600–904 → ≤ 2.
+     * Any col-span wider than the reflowed track count fills the row, so no
+     * implicit track can appear. Corner radii follow: connected corners are
+     * measured from the laid-out rects (ResizeObserver → syncConnectedCorners).
+     */
+    @media (max-width: 599.98px) {
+      :host([variant='connected'][layout='grid'][columns]) .set {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      :host([variant='connected'][layout='grid'][columns]) ::slotted(k3-card),
+      :host([variant='connected'][layout='grid'][columns]) ::slotted(k3-card[col-span]) {
+        grid-column: 1 / -1;
+      }
+    }
+    @media (min-width: 600px) and (max-width: 904.98px) {
+      :host([variant='connected'][layout='grid'][columns]:not([columns='1'])) .set {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      :host([variant='connected'][layout='grid'][columns])
+        ::slotted(k3-card[col-span]:not([col-span='1'])) {
+        grid-column: 1 / -1;
+      }
+    }
   `,
 ];

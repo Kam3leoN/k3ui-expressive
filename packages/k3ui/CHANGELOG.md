@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.2.12] — 2026-12-07
+
+### Added
+
+- M3 window-size reflow for compact (&lt;600) / medium (600–904): demo packs, spans/offsets, connected card-sets
+- Doc pill tabs: horizontal scroll below expanded + `revealActiveDocTab` (Buttons / Grid / Group)
+- Systematic playground i18n key scan (`playground-i18n-keys` test)
+
+### Fixed
+
+- Missing Buttons live labels / TOC `doc.toc.onThisPage` (raw keys on first paint)
+- Playground `applyPlaygroundI18n` no longer paints unresolved keys over HTML fallbacks
+- Demo stages / split heroes / rail gap under 905dp (M3 single-pane layout)
+
+### Changed
+
+- Grid doc blurbs: packs reflow + `.k3-demo-cols-fixed` opt-out; offsets from 905dp
+
 ## [1.2.11] — 2026-12-06
 
 ### Added

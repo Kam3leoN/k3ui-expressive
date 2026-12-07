@@ -1,6 +1,6 @@
 {
   "name": "@kam3leon/k3ui",
-  "version": "1.2.11",
+  "version": "1.2.12",
   "description": "K3ui — Material 3 Expressive web components (Lit + TypeScript + SCSS + Tailwind)",
   "author": "Kam3leoN",
   "license": "MIT",

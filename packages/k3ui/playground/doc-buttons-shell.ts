@@ -6,6 +6,7 @@ import type { K3Tabs } from '../src/components/navigation/tabs.js';
 import type { K3Toc } from '../src/components/navigation/toc.js';
 import type { ColorMode } from '../src/theme/apply.js';
 import { wireButtonsDocLabs } from './doc-buttons-labs.js';
+import { revealActiveDocTab } from './doc-tabs-reveal.js';
 import { wireButtonsGuidelinesLive } from './doc-buttons-guidelines-live.js';
 import { wireButtonsOverviewLive } from './doc-buttons-overview-live.js';
 import {
@@ -233,6 +234,7 @@ export function scrollButtonsTabPaneToTop(): void {
 export function applyButtonsDocTab(tab: DocPageTab): void {
   const tabs = tabsEl();
   if (tabs) tabs.index = TAB_INDEX[tab];
+  revealActiveDocTab(tabs);
   setTabPanels(tab);
   scrollButtonsTabPaneToTop();
 }

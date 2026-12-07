@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/JetBrains/web-types/master/schema/web-types.json",
   "name": "k3ui",
-  "version": "1.2.10",
+  "version": "1.2.11",
   "description": "K3ui Material 3 Expressive custom elements",
   "default-icon": "module",
   "contributions": {
@@ -1155,7 +1155,7 @@
         },
         {
           "name": "k3-button",
-          "description": "Material 3 Expressive button.\r\nMorph: round ↔ square (select) ↔ pressed — always soft corners (never 0°).\r\nRound radius = height/2 so CSS can interpolate smoothly (no 9999px jump).\r\n\r\nForm-associated (native form submitter): 'type=\"submit\"|\"reset\"' drives the\r\nowning '<form>' via ElementInternals — the shadow '<button>' alone cannot.\r\nWith 'href', renders as a link ('target' · 'rel' · 'download').",
+          "description": "Material 3 Expressive button.\nMorph: round ↔ square (select) ↔ pressed — always soft corners (never 0°).\nRound radius = height/2 so CSS can interpolate smoothly (no 9999px jump).\n\nForm-associated (native form submitter): 'type=\"submit\"|\"reset\"' drives the\nowning '<form>' via ElementInternals — the shadow '<button>' alone cannot.\nWith 'href', renders as a link ('target' · 'rel' · 'download').",
           "attributes": [
             {
               "name": "formAssociated",
@@ -1200,9 +1200,23 @@
             },
             {
               "name": "disabled-interactive",
-              "description": "With 'disabled': stay focusable (tabindex 0) + 'aria-disabled' so tooltips\r\ncan explain why — activation is still blocked. Without this attr, native\r\ndisabled (not focusable).",
+              "description": "With 'disabled': stay focusable (tabindex 0) + 'aria-disabled' so tooltips\ncan explain why — activation is still blocked. Without this attr, native\ndisabled (not focusable).",
               "value": {
                 "type": "boolean"
+              }
+            },
+            {
+              "name": "loading",
+              "description": "Busy — circular progress replaces the leading icon slot; blocks activation\n(keeps focus / paint; not the same as 'disabled' opacity).\nOmit 'progress' for indeterminate; set 'progress' 0–1 for determinate.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "progress",
+              "description": "Determinate progress 0–1 in the icon slot. Presence also implies busy\n(even without 'loading'). Omit for indeterminate when 'loading'.",
+              "value": {
+                "type": "string"
               }
             },
             {
@@ -1215,6 +1229,13 @@
             {
               "name": "selected",
               "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "block",
+              "description": "Full-width (adaptive) — host + painted surface stretch to the container;\nicon + label stay grouped and centered (M3 width guideline).",
               "value": {
                 "type": "boolean"
               }
@@ -1277,7 +1298,7 @@
             },
             {
               "name": "command",
-              "description": "Invoker Commands — forwarded to the inner '<button>' so\r\n'<k3-button commandfor=\"dlg\" command=\"--show\">' opens overlays without JS.",
+              "description": "Invoker Commands — forwarded to the inner '<button>' so\n'<k3-button commandfor=\"dlg\" command=\"--show\">' opens overlays without JS.",
               "value": {
                 "type": "string"
               }
@@ -1319,7 +1340,7 @@
             },
             {
               "name": "ownsToggle",
-              "description": "Group ('data-bg') owns selection — do not self-toggle.\r\nStandalone 'toggle' flips 'selected' on click.",
+              "description": "Group ('data-bg') owns selection — do not self-toggle.\nStandalone 'toggle' flips 'selected' on click.",
               "value": {
                 "type": "boolean"
               }
@@ -1334,6 +1355,27 @@
             {
               "name": "isLink",
               "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "hasProgressValue",
+              "description": "Determinate 'progress' attribute is set to a finite 0–1 (or percent) value.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "showIconProgress",
+              "description": "Show circular progress in the leading icon slot.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "isBusy",
+              "description": "Activation blocked while busy (loading / determinate progress).",
               "value": {
                 "type": "boolean"
               }
@@ -1373,7 +1415,7 @@
         },
         {
           "name": "k3-button-grid",
-          "description": "Material 3 Expressive 3×3 button grid — FAB reveal or always-open pad.\r\n\r\n- Variants: 'filled' · 'tonal' · 'outlined'\r\n- 'trigger-fab' (default true) — also accepts 'data-trigger=\"fab|pad\"'\r\n- 'labels' CSV attribute → 9 strings (default '\"1,2,3,4,5,6,7,8,9\"')\r\n- Reduced motion forces pad mode",
+          "description": "Material 3 Expressive button grid — FAB reveal or always-open pad.\n\n- Counts: 4 · 6 · 8 · 9 (default) · 10 (duo → k3-button-group)\n- orientation: horizontal (default) · vertical\n- order: sequential (default) · shuffle\n- Variants: filled · tonal · outlined\n- trigger-fab (default true) — also data-trigger=\"fab|pad\"\n- labels CSV — length follows count (10 → …,0 for PIN)\n- Selected cell morphs to a circle (Expressive); shuffle waits for the morph",
           "attributes": [
             {
               "name": "variant",
@@ -1383,15 +1425,36 @@
               }
             },
             {
+              "name": "count",
+              "description": "Cell count: 4 · 6 · 8 · 9 · 10. Invalid / 2 → 9.\nTwo actions belong on k3-button-group.",
+              "value": {
+                "type": "ButtonGridCount"
+              }
+            },
+            {
+              "name": "orientation",
+              "description": "horizontal (default) packs wider; vertical swaps cols/rows.",
+              "value": {
+                "type": "ButtonGridOrientation"
+              }
+            },
+            {
+              "name": "order",
+              "description": "sequential (default) or shuffle (PIN pad).",
+              "value": {
+                "type": "ButtonGridOrder"
+              }
+            },
+            {
               "name": "trigger-fab",
-              "description": "When true, show a centred FAB that expands into the 3×3 grid.\r\nForced off when 'prefers-reduced-motion' or 'data-trigger=\"pad\"'.",
+              "description": "When true, show a centred FAB that expands into the grid.\nForced off when 'prefers-reduced-motion' or 'data-trigger=\"pad\"'.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "labels",
-              "description": "Nine cell labels (default 1–9). Attribute: comma-separated CSV.",
+              "description": "Cell labels (default 1–9 / 1–n / PIN 1–9,0). CSV attribute.",
               "value": {
                 "type": "string[]"
               }
@@ -1404,6 +1467,20 @@
               }
             },
             {
+              "name": "displayLabels",
+              "description": "Shuffled display labels when order=shuffle.",
+              "value": {
+                "type": "string[] | null"
+              }
+            },
+            {
+              "name": "selectedIndex",
+              "description": "Display index of the cell morphing to a circle (Expressive select).",
+              "value": {
+                "type": "number | null"
+              }
+            },
+            {
               "name": "_unwatchDpr",
               "description": "(() => void) | null",
               "value": {
@@ -1411,16 +1488,38 @@
               }
             },
             {
-              "name": "applyGapToken",
-              "description": "Snap the 2dp cell gap (and total 3×3 size) to integer device pixels.\r\nAt Windows 125% DPI, raw '2px' → 2.5 physical and CSS grid-gap rounds\r\nunevenly — same helper as split-button / segmented lists.",
+              "name": "_afterSelectTimer",
+              "description": "ReturnType<typeof setTimeout> | null",
               "value": {
-                "type": "string"
+                "type": "ReturnType<typeof setTimeout> | null"
               }
             },
             {
-              "name": "onKeyDown",
+              "name": "_outsideDismiss",
+              "description": "OutsideDismissController | null",
               "value": {
-                "type": "string"
+                "type": "OutsideDismissController | null"
+              }
+            },
+            {
+              "name": "resolvedCount",
+              "description": "ButtonGridCount",
+              "value": {
+                "type": "ButtonGridCount"
+              }
+            },
+            {
+              "name": "resolvedOrientation",
+              "description": "ButtonGridOrientation",
+              "value": {
+                "type": "ButtonGridOrientation"
+              }
+            },
+            {
+              "name": "resolvedOrder",
+              "description": "ButtonGridOrder",
+              "value": {
+                "type": "ButtonGridOrder"
               }
             },
             {
@@ -1435,6 +1534,18 @@
               "description": "Whether the FAB grid is currently expanded.",
               "value": {
                 "type": "boolean"
+              }
+            },
+            {
+              "name": "applyGapToken",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onKeyDown",
+              "value": {
+                "type": "string"
               }
             },
             {
@@ -1703,7 +1814,7 @@
             },
             {
               "name": "applyGapToken",
-              "description": "Snap the 2dp cell gap (+ total 2×2 size) to integer device pixels.\r\nSame helper as button-grid / split-button (Windows 125% hairline).",
+              "description": "Snap the 2dp cell gap (+ total 2×2 size) to integer device pixels.\nSame helper as button-grid / split-button (Windows 125% hairline).",
               "value": {
                 "type": "string"
               }
@@ -12548,11 +12659,11 @@
         },
         {
           "name": "k3-tabs",
-          "description": "Material 3 tabs — [overview](https://m3.material.io/components/tabs/overview)\r\n- **primary**: icon + label, short centered pill indicator\r\n- **secondary**: label only, indicator = full tab cell width",
+          "description": "Material 3 tabs — [overview](https://m3.material.io/components/tabs/overview)\n- **primary**: icon + label stacked, short centered pill indicator\n- **secondary**: label only, indicator = full tab cell width\n- **pill**: md3.io doc nav — icon+label in a row, track + active secondary-container pill",
           "attributes": [
             {
               "name": "variant",
-              "description": "primary = icon+label + short pill; secondary = label + full-cell underline",
+              "description": "primary · secondary · pill (md3.io doc nav)",
               "value": {
                 "type": "TabsVariant"
               }
@@ -12580,7 +12691,7 @@
             },
             {
               "name": "customIcons",
-              "description": "Per-tab icons for primary variant (JS only — SVGs contain commas).\r\nEach entry is either inline '<svg>…</svg>' ('fill=\"currentColor\"') or an MS ligature.\r\nSVG markup goes through 'sanitizeSVG' (shapes + presentation attributes only).",
+              "description": "Per-tab icons for primary variant (JS only — SVGs contain commas).\nEach entry is either inline '<svg>…</svg>' ('fill=\"currentColor\"') or an MS ligature.\nSVG markup goes through 'sanitizeSVG' (shapes + presentation attributes only).",
               "value": {
                 "type": "readonly string[]"
               }
@@ -12618,6 +12729,27 @@
               "description": "Sanitized SVG per tab slot — stable nodes, so re-renders do not re-parse.",
               "value": {
                 "type": "string"
+              }
+            },
+            {
+              "name": "indicatorIndex",
+              "description": "Last index the indicator settled on — detects selection vs resize sync.",
+              "value": {
+                "type": "number | null"
+              }
+            },
+            {
+              "name": "pillAnim",
+              "description": "Animation | undefined",
+              "value": {
+                "type": "Animation | undefined"
+              }
+            },
+            {
+              "name": "pillSelectionPending",
+              "description": "True after a user/API selection until the morph is scheduled.",
+              "value": {
+                "type": "boolean"
               }
             }
           ]
@@ -14228,6 +14360,13 @@
               }
             },
             {
+              "name": "scroll-offset",
+              "description": "Extra top offset (px) when scrolling to an anchor — clears sticky chrome.\nAlso reads CSS `--k3-toc-scroll-offset` when this is 0.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
               "name": "label",
               "description": "Eyebrow above the list; empty → i18n 'toc.label'.",
               "value": {
@@ -14262,7 +14401,47 @@
               }
             },
             {
+              "name": "clickLockHref",
+              "description": "Clicked href — spy must not steal selection until scroll settles.",
+              "value": {
+                "type": "string | null"
+              }
+            },
+            {
+              "name": "clickLockTimer",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "scrollRaf",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "boundScrollRoot",
+              "description": "EventTarget | null",
+              "value": {
+                "type": "EventTarget | null"
+              }
+            },
+            {
               "name": "onLocale",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onScroll",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onScrollEnd",
               "value": {
                 "type": "string"
               }
@@ -14399,7 +14578,7 @@
             },
             {
               "name": "position",
-              "description": "Side of the anchor — physical ('top'/'bottom'/'left'/'right'),\r\nlogical ('start'/'end'), or corners ('top-start'…).",
+              "description": "Side of the anchor — physical ('top'/'bottom'/'left'/'right'),\nlogical ('start'/'end'), or corners ('top-start'…).",
               "value": {
                 "type": "TooltipPosition"
               }
@@ -14448,7 +14627,7 @@
             },
             {
               "name": "_wantOpen",
-              "description": "Pointer/focus intent — separate from painted 'open'.\r\nFixes sticky tip when mouseleave races an in-flight show() (nav-rail).",
+              "description": "Pointer/focus intent — separate from painted 'open'.\nFixes sticky tip when mouseleave races an in-flight show() (nav-rail).",
               "value": {
                 "type": "boolean"
               }
@@ -14469,7 +14648,7 @@
             },
             {
               "name": "syncFloatingTip",
-              "description": "Anchor tip in viewport coords so overflow ancestors cannot clip it.\r\nPrefer Popover top-layer; fall back to position:fixed alone.\r\n\r\nCorner placements follow Floating UI / Popper: preferred side + alignment\r\n(edge flush), not a diagonal exterior. Enter motion stays axial via\r\ntransform-origin on the attachment corner (NE mirrors NW, SE mirrors SW).",
+              "description": "Anchor tip in viewport coords so overflow ancestors cannot clip it.\nPrefer Popover top-layer; fall back to position:fixed alone.\n\nCorner placements follow Floating UI / Popper: preferred side + alignment\n(edge flush), not a diagonal exterior. Enter motion stays axial via\ntransform-origin on the attachment corner (NE mirrors NW, SE mirrors SW).",
               "value": {
                 "type": "string"
               }
@@ -14496,6 +14675,12 @@
             },
             {
               "name": "onHostPointerEnter",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onHostFocusIn",
               "value": {
                 "type": "string"
               }
@@ -14624,7 +14809,7 @@
         },
         {
           "name": "k3-tree",
-          "description": "Hierarchical tree — API aligned with Material 3 Expressive 'Material 3'\r\n(@see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/tree.html).\r\n\r\n- 'multi' — multi-select (+ checkboxes on items)\r\n- 'cascade' — with 'multi', selection propagates to descendants / ancestors",
+          "description": "Hierarchical tree — file-explorer look (VS Code / Cursor) on Material 3 Expressive.\r\n\r\n- 'multi' — multi-select with 'k3-checkbox' on every item\r\n- 'cascade' — with 'multi', selection propagates to descendants / ancestors\r\n  (lazy children loaded later inherit a checked folder)\r\n- 'icons' — Material Icon Theme file / folder icons, loaded on demand\r\n  (override per item with 'icon' / 'open-icon', globally with 'configureTreeIcons')\r\n- 'loader' / 'data' — lazy children fetched on first expand / plain-data trees\r\n- SVG elbow connectors, spring expand / collapse, RTL-aware keyboard and drawing",
           "attributes": [
             {
               "name": "multi",
@@ -14656,9 +14841,64 @@
             },
             {
               "name": "density",
-              "description": "Row height density — '0' (48) · '-1'/'compact' (40) · '-2' (36) · '-3' (32).\r\nApplied via CSS vars on the tree host (inherited by items).",
+              "description": "Row height — 'default' explorer rows (26) · M3 list scale '0' (48) · '-1'/'compact' (40)\r\n· '-2' (36) · '-3' (32). Applied via CSS vars on the tree host (inherited by items).",
               "value": {
-                "type": "'0' | '-1' | '-2' | '-3' | 'compact'"
+                "type": "'default' | '0' | '-1' | '-2' | '-3' | 'compact'"
+              }
+            },
+            {
+              "name": "icons",
+              "description": "Default item icons — Material Icon Theme ('material') or none. Item overrides still apply.",
+              "value": {
+                "type": "'material' | 'none'"
+              }
+            },
+            {
+              "name": "hide-connectors",
+              "description": "Hide the SVG elbow connectors.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "loader",
+              "description": "Fetches the children of a 'lazy' item on its first expand.",
+              "value": {
+                "type": "((item: K3TreeItem) => Promise<K3TreeNode[]>) | null"
+              }
+            },
+            {
+              "name": "data",
+              "description": "Plain-data tree — replaces the light-DOM items when set.",
+              "value": {
+                "type": "K3TreeNode[] | null"
+              }
+            },
+            {
+              "name": "metricsCache",
+              "description": "TreeMetrics | null",
+              "value": {
+                "type": "TreeMetrics | null"
+              }
+            },
+            {
+              "name": "mutations",
+              "description": "MutationObserver | null",
+              "value": {
+                "type": "MutationObserver | null"
+              }
+            },
+            {
+              "name": "refreshQueued",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "onThemeChange",
+              "value": {
+                "type": "string"
               }
             },
             {
@@ -14734,6 +14974,20 @@
               }
             },
             {
+              "name": "metrics",
+              "description": "Connector geometry (px) from the host tokens — cached, reset on density / theme change.",
+              "value": {
+                "type": "TreeMetrics"
+              }
+            },
+            {
+              "name": "lightIcons",
+              "description": "Resolved color mode is light → theme '*_light' icon variants.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
               "name": "items",
               "description": "All items in document order.",
               "value": {
@@ -14750,7 +15004,7 @@
         },
         {
           "name": "k3-tree-item",
-          "description": "Expandable item in a 'k3-tree' — API aligned with Material 3 Expressive 'Material 3'\r\n(@see https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/tree.html).\r\n\r\nSlots: 'label' · 'icon' · 'selected-icon' · 'toggle-icon' · 'open-toggle-icon' · default children.",
+          "description": "Expandable item in a 'k3-tree' — file-explorer look:\r\nSVG elbow connectors, Material Icon Theme icons (on demand, overridable),\r\nlazy children, Material 3 Expressive spring motion. RTL-aware.\r\n\r\nSlots: 'label' · 'icon' · 'selected-icon' · 'toggle-icon' · 'open-toggle-icon' · default children.",
           "attributes": [
             {
               "name": "open",
@@ -14796,9 +15050,44 @@
             },
             {
               "name": "value",
-              "description": "Optional app value (not in kept for selection payloads).",
+              "description": "Optional app value (selection payloads).",
               "value": {
                 "type": "string"
+              }
+            },
+            {
+              "name": "kind",
+              "description": "'file' / 'folder' — drives the default icon. Empty: folder when expandable.",
+              "value": {
+                "type": "'' | TreeIconKind"
+              }
+            },
+            {
+              "name": "icon",
+              "description": "Icon override — Material Icon Theme name or image URL (file or folder).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "open-icon",
+              "description": "Open-folder icon override (default: '<icon>-open' when the theme has it, else 'icon').",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "lazy",
+              "description": "Children load on first expand (tree 'loader' or 'k3-load' listener).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "loading",
+              "description": "Lazy children are being fetched.",
+              "value": {
+                "type": "boolean"
               }
             },
             {
@@ -14824,6 +15113,13 @@
             },
             {
               "name": "multi",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "loadFailed",
               "description": "boolean",
               "value": {
                 "type": "boolean"
@@ -14862,6 +15158,34 @@
               "description": "HTMLAnchorElement | null",
               "value": {
                 "type": "HTMLAnchorElement | null"
+              }
+            },
+            {
+              "name": "loadPromise",
+              "description": "Promise<boolean> | null",
+              "value": {
+                "type": "Promise<boolean> | null"
+              }
+            },
+            {
+              "name": "groupAnim",
+              "description": "Animation | null",
+              "value": {
+                "type": "Animation | null"
+              }
+            },
+            {
+              "name": "rtl",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "failedIcons",
+              "description": "Icon URLs that failed to load (fallback to the next candidate).",
+              "value": {
+                "type": "string"
               }
             },
             {
@@ -14908,7 +15232,7 @@
             },
             {
               "name": "hasChildItems",
-              "description": "boolean",
+              "description": "Has children — or will have them once lazy children load.",
               "value": {
                 "type": "boolean"
               }
@@ -14939,6 +15263,20 @@
               "description": "string",
               "value": {
                 "type": "string"
+              }
+            },
+            {
+              "name": "isFolder",
+              "description": "Folder for icon purposes ('kind', else expandable).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "needsLoad",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
               }
             },
             {
@@ -14979,6 +15317,12 @@
             },
             {
               "name": "onToggleClick",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onIconError",
               "value": {
                 "type": "string"
               }

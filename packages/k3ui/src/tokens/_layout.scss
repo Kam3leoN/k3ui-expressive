@@ -277,6 +277,85 @@
   .k3-col-start-12 {
     grid-column-start: 12;
   }
+
+  /*
+   * M3 window size classes — reflow below 905 (k3 md). Expanded and up are
+   * untouched (packs stay N-up, spans/offsets as authored on 12 tracks).
+   *
+   *   compact  < 600 · 4 tracks — one pane, single-column feed:
+   *     cols-2 / cols-3 → 1 per row · cols-4 → 2 per row
+   *   medium 600–904 · 8 tracks — still one pane (M3 recommends 1 pane):
+   *     cols-2 → 2 per row (unchanged) · cols-3 / cols-4 → 2 per row,
+   *     an odd last item of cols-3 fills the row (no orphan half + dead tracks)
+   *
+   * Before: 'span calc(columns / N)' gave 3-packs 1 of 4 tracks on compact
+   * (+ an empty 4th track) and 3 of 8 on medium (2 per row + 2 empty tracks).
+   * Integer spans only (no calc() in grid lines) — same result in every engine.
+   * Opt out per grid with '.k3-demo-cols-fixed' (keeps N-up at every size).
+   */
+  @media (max-width: 599.98px) {
+    .k3-demo-cols-2:not(.k3-demo-cols-fixed) > *,
+    .k3-demo-cols-3:not(.k3-demo-cols-fixed) > * {
+      grid-column: 1 / -1;
+    }
+    .k3-demo-cols-4:not(.k3-demo-cols-fixed) > * {
+      grid-column: auto / span 2;
+    }
+  }
+
+  @media (min-width: 600px) and (max-width: 904.98px) {
+    .k3-demo-cols-3:not(.k3-demo-cols-fixed) > *,
+    .k3-demo-cols-4:not(.k3-demo-cols-fixed) > * {
+      grid-column: auto / span 4;
+    }
+    .k3-demo-cols-3:not(.k3-demo-cols-fixed) > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /*
+   * Spans / offsets authored on 12 tracks must never create implicit tracks
+   * on 4 / 8 (an implicit 'auto' track sizes to content → horizontal overflow).
+   *   span > tracks → full row · offsets flow in reading order below 905
+   *   (single pane — M3 reflows content instead of keeping desktop offsets).
+   */
+  @media (max-width: 599.98px) {
+    .k3-col-span-5,
+    .k3-col-span-6,
+    .k3-col-span-7,
+    .k3-col-span-8,
+    .k3-col-span-9,
+    .k3-col-span-10,
+    .k3-col-span-11,
+    .k3-col-span-12 {
+      grid-column-end: span 4;
+    }
+  }
+
+  @media (min-width: 600px) and (max-width: 904.98px) {
+    .k3-col-span-9,
+    .k3-col-span-10,
+    .k3-col-span-11,
+    .k3-col-span-12 {
+      grid-column-end: span 8;
+    }
+  }
+
+  @media (max-width: 904.98px) {
+    .k3-col-start-2,
+    .k3-col-start-3,
+    .k3-col-start-4,
+    .k3-col-start-5,
+    .k3-col-start-6,
+    .k3-col-start-7,
+    .k3-col-start-8,
+    .k3-col-start-9,
+    .k3-col-start-10,
+    .k3-col-start-11,
+    .k3-col-start-12 {
+      grid-column-start: auto;
+    }
+  }
 }
 
 /* Overlay visualization */

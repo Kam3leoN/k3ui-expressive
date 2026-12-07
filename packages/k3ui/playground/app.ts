@@ -550,6 +550,12 @@ function wirePinSuccessDemo(): void {
   });
 }
 
+/** Resolved playground string, or undefined when the catalog lacks the key. */
+function resolvedT(key: string): string | undefined {
+  const text = t(key);
+  return text && text !== key ? text : undefined;
+}
+
 function applyPlaygroundI18n(): void {
   /* Ensure sponsors DOM exists before translating data-i18n nodes */
   mountSponsors();
@@ -557,65 +563,88 @@ function applyPlaygroundI18n(): void {
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
     if (!key || el.children.length > 0) return;
-    const text = t(key);
+    const text = resolvedT(key);
+    /* Missing key → keep HTML / live fallback (never paint raw keys). */
+    if (text === undefined) return;
     if (el.textContent !== text) el.textContent = text;
   });
   /* Trusted catalog HTML only (e.g. <strong> option names in feature lists). */
   document.querySelectorAll<HTMLElement>('[data-i18n-html]').forEach((el) => {
     const key = el.getAttribute('data-i18n-html');
     if (!key) return;
-    const html = t(key);
+    const html = resolvedT(key);
+    if (html === undefined) return;
     if (el.innerHTML !== html) el.innerHTML = html;
   });
   document.querySelectorAll<HTMLElement>('[data-i18n-placeholder]').forEach((el) => {
     const key = el.getAttribute('data-i18n-placeholder');
     if (!key) return;
-    setCeProp(el, 'placeholder', 'placeholder', t(key));
+    const text = resolvedT(key);
+    if (text === undefined) return;
+    setCeProp(el, 'placeholder', 'placeholder', text);
   });
   document.querySelectorAll<HTMLElement>('[data-i18n-label]').forEach((el) => {
     const key = el.getAttribute('data-i18n-label');
     if (!key) return;
-    setCeProp(el, 'label', 'label', t(key));
+    const text = resolvedT(key);
+    if (text === undefined) return;
+    setCeProp(el, 'label', 'label', text);
   });
   document.querySelectorAll<HTMLElement>('[data-i18n-alt]').forEach((el) => {
     const key = el.getAttribute('data-i18n-alt');
     if (!key) return;
-    el.setAttribute('alt', t(key));
+    const text = resolvedT(key);
+    if (text === undefined) return;
+    el.setAttribute('alt', text);
   });
   document.querySelectorAll<HTMLElement>('[data-i18n-aria-label]').forEach((el) => {
     const key = el.getAttribute('data-i18n-aria-label');
     if (!key) return;
-    el.setAttribute('aria-label', t(key));
+    const text = resolvedT(key);
+    if (text === undefined) return;
+    el.setAttribute('aria-label', text);
   });
   document.querySelectorAll<HTMLElement>('[data-i18n-content]').forEach((el) => {
     const key = el.getAttribute('data-i18n-content');
     if (!key) return;
-    setCeProp(el, 'content', 'content', t(key));
+    const text = resolvedT(key);
+    if (text === undefined) return;
+    setCeProp(el, 'content', 'content', text);
   });
   document.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((el) => {
     const key = el.getAttribute('data-i18n-title');
     if (!key) return;
-    el.setAttribute('title', t(key));
+    const text = resolvedT(key);
+    if (text === undefined) return;
+    el.setAttribute('title', text);
   });
   document.querySelectorAll<HTMLElement>('[data-i18n-supporting-text]').forEach((el) => {
     const key = el.getAttribute('data-i18n-supporting-text');
     if (!key) return;
-    setCeProp(el, 'supportingText', 'supporting-text', t(key));
+    const text = resolvedT(key);
+    if (text === undefined) return;
+    setCeProp(el, 'supportingText', 'supporting-text', text);
   });
   document.querySelectorAll<HTMLElement>('[data-i18n-error]').forEach((el) => {
     const key = el.getAttribute('data-i18n-error');
     if (!key) return;
-    setCeProp(el, 'error', 'error', t(key));
+    const text = resolvedT(key);
+    if (text === undefined) return;
+    setCeProp(el, 'error', 'error', text);
   });
   document.querySelectorAll<HTMLElement>('[data-i18n-success-text]').forEach((el) => {
     const key = el.getAttribute('data-i18n-success-text');
     if (!key) return;
-    setCeProp(el, 'successText', 'success-text', t(key));
+    const text = resolvedT(key);
+    if (text === undefined) return;
+    setCeProp(el, 'successText', 'success-text', text);
   });
   document.querySelectorAll<HTMLElement>('[data-i18n-value]').forEach((el) => {
     const key = el.getAttribute('data-i18n-value');
     if (!key) return;
-    setCeProp(el, 'value', 'value', t(key));
+    const text = resolvedT(key);
+    if (text === undefined) return;
+    setCeProp(el, 'value', 'value', text);
   });
   syncLocaleMenu();
   syncThemeControls();
