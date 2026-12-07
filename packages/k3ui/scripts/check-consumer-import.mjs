@@ -25,10 +25,12 @@ const pkgName = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).nam
 const components = Object.entries(manifest.components ?? {});
 
 const app = mkdtempSync(join(tmpdir(), 'k3ui-consumer-'));
-mkdirSync(join(app, 'node_modules'), { recursive: true });
+const linkPath = join(app, 'node_modules', pkgName);
+mkdirSync(join(linkPath, '..'), { recursive: true });
 /* 'junction' — no admin rights needed on Windows; ignored elsewhere.
-   rmSync below removes the link itself, never the package behind it. */
-symlinkSync(root, join(app, 'node_modules', pkgName), 'junction');
+   rmSync below removes the link itself, never the package behind it.
+   Scoped names (@scope/pkg) need node_modules/@scope/ created first. */
+symlinkSync(root, linkPath, 'junction');
 
 let failures = [];
 let noDefine = false;
