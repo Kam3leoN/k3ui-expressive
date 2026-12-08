@@ -38,11 +38,7 @@ await K3UI.init({
 });
 ```
 
-Effets décoratifs (optionnel, même monorepo) :
-
-```bash
-npm i k3ux
-```
+**`k3ux` n’est pas requis.** Boutons, dialogs, navigation, formulaires, thème… tout ça fonctionne avec `@kam3leon/k3ui` seul. N’installe `k3ux` que si tu veux des effets décoratifs (confetti, parallax, cartes holo, etc.).
 
 Guide complet : [`packages/k3ui/README.md`](packages/k3ui/README.md).
 
@@ -53,7 +49,7 @@ npm ci                 # un seul install pour tout le monorepo
 npm run dev            # playground
 npm run lint
 npm run format:check
-npm run build          # k3ui puis k3ux
+npm run build
 npm test
 npm run test:e2e
 npm run check          # lint + test + build (comme la CI)
@@ -63,17 +59,19 @@ Scripts ciblés : `npm run <script> -w @kam3leon/k3ui`.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) · [docs/BROWSERS.md](docs/BROWSERS.md) · [llms.txt](llms.txt)
 
-## Releases
+## Releases (mainteneurs)
 
-Publication npm depuis **ce** dépôt. Bump `packages/<dossier>/package.json`, puis tag :
+Toujours **le même dépôt**. Les tags `k3ui@…` / `k3ux@…` ne créent pas un second repo : ce sont des déclencheurs CI pour publier le bon workspace sur npm (versions indépendantes).
 
 ```bash
+# publier la lib UI
 git tag k3ui@1.2.13 && git push origin k3ui@1.2.13
-# optionnel — package UX du même monorepo
+
+# publier les effets UX — seulement quand packages/k3ux change
 git tag k3ux@0.3.0 && git push origin k3ux@0.3.0
 ```
 
-`.github/workflows/release.yml` vérifie le tag, lance lint / build / tests, puis `npm publish`.
+`.github/workflows/release.yml` vérifie le tag, lance lint / build / tests, puis `npm publish` du workspace concerné.
 
 ## License
 
