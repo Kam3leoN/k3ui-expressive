@@ -6,6 +6,7 @@
 | --- | --- |
 | **npm** | [`@kam3leon/k3ui@1.2.13`](https://www.npmjs.com/package/@kam3leon/k3ui) |
 | **Docs** | [k3ui-expressive.vercel.app](https://k3ui-expressive.vercel.app) |
+| **Pack** | [Voir le Pack Builder](https://k3ui-expressive.vercel.app/#/pack) — bundle custom avec seulement les composants choisis |
 | **Code** | [`packages/k3ui`](packages/k3ui) |
 
 Ce n’est **pas** plusieurs repos. Tout vit ici (npm workspaces) :
@@ -53,7 +54,7 @@ import 'k3ux';
 // import 'k3ux/holo-effects.css'; // optionnel — foils GPL pour k3-holo-card
 ```
 
-Guide complet : [`packages/k3ui/README.md`](packages/k3ui/README.md) · UX : [`packages/k3ux/README.md`](packages/k3ux/README.md).
+Guide complet : [`packages/k3ui/README.md`](packages/k3ui/README.md) · UX : [`packages/k3ux/README.md`](packages/k3ux/README.md) · [Voir le Pack Builder](https://k3ui-expressive.vercel.app/#/pack).
 
 ## Development
 
