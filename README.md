@@ -24,6 +24,8 @@ k3ui-expressive/          ← ce dépôt
 
 ## Install
 
+UI seule (suffisant pour boutons, dialogs, navigation, formulaires, thème…) :
+
 ```bash
 npm i @kam3leon/k3ui
 ```
@@ -38,9 +40,20 @@ await K3UI.init({
 });
 ```
 
-**`k3ux` n’est pas requis.** Boutons, dialogs, navigation, formulaires, thème… tout ça fonctionne avec `@kam3leon/k3ui` seul. N’installe `k3ux` que si tu veux des effets décoratifs (confetti, parallax, cartes holo, etc.).
+### Option — effets UX (`k3ux`)
 
-Guide complet : [`packages/k3ui/README.md`](packages/k3ui/README.md).
+**Pas inclus dans k3ui.** Pour confetti, parallax, text bounce/scramble, cartes holo / scratch / lenticular, etc. :
+
+```bash
+npm i k3ux
+```
+
+```ts
+import 'k3ux';
+// import 'k3ux/holo-effects.css'; // optionnel — foils GPL pour k3-holo-card
+```
+
+Guide complet : [`packages/k3ui/README.md`](packages/k3ui/README.md) · UX : [`packages/k3ux/README.md`](packages/k3ux/README.md).
 
 ## Development
 
