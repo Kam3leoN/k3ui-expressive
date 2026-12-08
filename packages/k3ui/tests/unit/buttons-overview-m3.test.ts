@@ -252,6 +252,10 @@ describe('buttons overview — m3.material.io feature highlights', () => {
       /\.doc-m3-table tbody th[\s\S]*?padding-block:\s*var\(--k3-sys-spacing-space100/,
     );
     expect(css).toMatch(/\.doc-m3-table th[\s\S]*?overflow-wrap:\s*anywhere/);
+    /* Narrow table frames: break-word so columns don't squash to 1 glyph */
+    expect(css).toMatch(
+      /@container doc-m3-table-wrap \(max-width:\s*900px\)[\s\S]*?overflow-wrap:\s*break-word/,
+    );
     expect(css).toMatch(
       /\.doc-m3-table tfoot th[\s\S]*?surface-container-low/,
     );

@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.13] — 2026-12-08
+
+### Fixed
+
+- Doc tables: stop “D·e·s·c·r·i·p·t·i·o·n” squash on phones — `@container` ≤ 900px sets table to `width: max-content` (so cell floors force horizontal scroll) and cells to `break-word`
+- Table cells: readable min-widths + 16dp pad; last prose column floor 12rem; headers nowrap; drop cell `max-width: 100%` in narrow frames
+
+### Changed
+
+- `.doc-m3-table-wrap` / `.doc-table-wrap` are named inline-size containers so reflow keys on frame width (rail + side panel), not viewport
+
 ## [1.2.12] — 2026-12-07
 
 ### Added

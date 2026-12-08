@@ -8865,6 +8865,8 @@ html[data-k3-reduce-motion].a11y-preview {
   border-radius: var(--k3-sys-shape-corner-extra-large, 1.75rem);
   --k3-scroll-track-inset: var(--k3-sys-shape-corner-extra-large, 1.75rem);
   background: var(--k3-sys-color-surface);
+  /* Named container — narrow-frame table rules key off FRAME width (not viewport). */
+  container: doc-m3-table-wrap / inline-size;
 }
 
 .doc-m3-table,
@@ -9620,5 +9622,44 @@ k3-button[selected] [slot='trailing-icon'][data-k3-icon] {
 @media (min-width: 600px) and (max-width: 904.98px) {
   .home-stats__set k3-card.home-stat-card {
     grid-column: span 4;
+  }
+}
+
+/* 7 · Doc tables — scroll inside the frame, never squash.
+ *     Root cause of “D·e·s·c·r·i·p·t·i·o·n” on phones: cells used
+ *     `overflow-wrap: anywhere` + `min-width: 0` while the TABLE stayed at
+ *     `width/max-width: 100%`, so the layout algorithm crushed columns to one
+ *     glyph instead of overflowing the wrap. Fix (≤ 900px frame width):
+ *       • table → max-content (min 100%) so cell floors can force overflow
+ *       • cells → break-word / normal break, drop max-width:100%, floors
+ *       • last prose column → 12rem floor; thead → nowrap
+ *     Wider frames keep the original anywhere wrap (no horizontal scroll). */
+@container doc-m3-table-wrap (max-width: 900px) {
+  .doc-m3-table,
+  .doc-simple-table {
+    width: max-content;
+    max-width: none;
+    min-width: 100%;
+  }
+  .doc-m3-table th,
+  .doc-m3-table td,
+  .doc-simple-table th,
+  .doc-simple-table td {
+    overflow-wrap: break-word;
+    word-break: normal;
+    min-width: 5.5rem;
+    max-width: none;
+    padding-inline: var(--k3-sys-spacing-space200, 1rem);
+  }
+  .doc-m3-table:not(.btn-color-matrix) th:last-child:not(:first-child),
+  .doc-m3-table:not(.btn-color-matrix) td:last-child:not(:first-child),
+  .doc-simple-table th:last-child:not(:first-child),
+  .doc-simple-table td:last-child:not(:first-child) {
+    min-width: 12rem;
+  }
+  /* Header labels are short: keep them on one line; body text wraps. */
+  .doc-m3-table thead th,
+  .doc-simple-table thead th {
+    white-space: nowrap;
   }
 }
