@@ -1,7 +1,7 @@
 import { html, nothing, svg } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { keyed } from 'lit/directives/keyed.js';
-import { K3Element, prefersReducedMotion } from 'k3ui';
+import { K3Element, MATERIAL_SHAPE_SVG, prefersReducedMotion } from 'k3ui';
 import { hostReset } from '../_shared.js';
 import {
   ORB_FACE_CUE_ICON,
@@ -31,7 +31,7 @@ const SPEECH_FPS = 30;
 const SPEECH_SAMPLES = 512;
 
 /**
- * Animated agent face — Material-coloured orb, expressive eyes, pointer gaze
+ * Animated agent face — flat Cookie9Sided body, expressive eyes, pointer gaze
  * and a speech-waveform cue. Purely decorative; drive `pose` from your chat /
  * tool loop.
  *
@@ -279,12 +279,17 @@ export class K3OrbFace extends K3Element {
           html`
             <span class="acting" part="acting" data-pose=${this.pose}>
               <span class="orb" part="orb" data-motion=${motion}>
-                <span class="body" part="body">
-                  <span class="layer layer-1"></span>
-                  <span class="layer layer-2"></span>
-                  <span class="layer layer-3"></span>
-                  <span class="sheen"></span>
-                </span>
+                <svg class="shape-defs" aria-hidden="true" focusable="false">
+                  <defs>
+                    <clipPath
+                      id="k3-orb-face-cookie"
+                      clipPathUnits="objectBoundingBox"
+                    >
+                      <path d=${MATERIAL_SHAPE_SVG.Cookie9Sided}></path>
+                    </clipPath>
+                  </defs>
+                </svg>
+                <span class="body" part="body"></span>
               </span>
               ${this.renderEyes()}
             </span>

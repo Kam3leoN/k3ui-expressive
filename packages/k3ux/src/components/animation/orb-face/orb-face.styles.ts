@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
 /**
- * Material 3 orb face — body / layers / eyes / cue use `--k3-sys-color-*`
+ * Material 3 orb face — flat Cookie9Sided body + eyes / cue use `--k3-sys-color-*`
  * so light and dark themes (and dynamic seed) recolour automatically.
  */
 export const orbFaceStyles = css`
@@ -11,41 +11,17 @@ export const orbFaceStyles = css`
     line-height: 0;
     isolation: isolate;
     --k3-orb-face-size: 168px;
-    --k3-orb-face-speed: 16s;
     --k3-orb-face-body: var(--k3-sys-color-primary);
-    --k3-orb-face-layer-a: var(--k3-sys-color-primary);
-    --k3-orb-face-layer-b: var(--k3-sys-color-tertiary);
-    --k3-orb-face-layer-c: var(--k3-sys-color-secondary);
     --k3-orb-face-halo: color-mix(
       in srgb,
       var(--k3-sys-color-primary) 38%,
       transparent
     );
-    --k3-orb-face-rim: color-mix(
-      in srgb,
-      var(--k3-sys-color-on-primary) 18%,
-      transparent
-    );
-    --k3-orb-face-shade: color-mix(
-      in srgb,
-      var(--k3-sys-color-on-primary) 32%,
-      transparent
-    );
-    --k3-orb-face-sheen: color-mix(
-      in srgb,
-      var(--k3-sys-color-on-primary) 48%,
-      transparent
-    );
     --k3-orb-face-eyes: var(--k3-sys-color-on-primary);
     --k3-orb-face-eye-glow: color-mix(
       in srgb,
-      var(--k3-sys-color-on-primary) 30%,
+      var(--k3-sys-color-on-primary) 22%,
       transparent
-    );
-    --k3-orb-face-eye-depth: color-mix(
-      in srgb,
-      var(--k3-sys-color-primary) 55%,
-      #000
     );
     --k3-orb-face-cue-bg: var(--k3-sys-color-surface-container-high);
     --k3-orb-face-cue-fg: var(--k3-sys-color-on-surface);
@@ -73,19 +49,28 @@ export const orbFaceStyles = css`
     width: fit-content;
   }
 
+  .shape-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
   .orb {
     position: relative;
     display: block;
     width: var(--k3-orb-face-size);
     height: var(--k3-orb-face-size);
-    border-radius: 9999px;
-    box-shadow: 0 0 calc(var(--k3-orb-face-size) * 0.22) var(--k3-orb-face-halo);
-    transition: box-shadow var(--k3-sys-motion-duration-medium2, 400ms)
+    filter: drop-shadow(
+      0 calc(var(--k3-orb-face-size) * 0.04)
+        calc(var(--k3-orb-face-size) * 0.18) var(--k3-orb-face-halo)
+    );
+    transition: filter var(--k3-sys-motion-duration-medium2, 400ms)
       var(--k3-sys-motion-easing-standard, ease-out);
   }
 
   .orb[data-motion='speaking'] {
-    --k3-orb-face-speed: 7s;
     --k3-orb-face-halo: color-mix(
       in srgb,
       var(--k3-sys-color-primary) 52%,
@@ -94,7 +79,6 @@ export const orbFaceStyles = css`
   }
 
   .orb[data-motion='thinking'] {
-    --k3-orb-face-speed: 2.8s;
     --k3-orb-face-halo: color-mix(
       in srgb,
       var(--k3-sys-color-tertiary) 48%,
@@ -105,65 +89,9 @@ export const orbFaceStyles = css`
   .body {
     position: absolute;
     inset: 0;
-    overflow: hidden;
     background: var(--k3-orb-face-body);
-    border-radius: 9999px;
-    box-shadow:
-      inset 0 0 0 1px var(--k3-orb-face-rim),
-      inset 0 calc(var(--k3-orb-face-size) * -0.06)
-        calc(var(--k3-orb-face-size) * 0.12) var(--k3-orb-face-shade);
-    isolation: isolate;
-    clip-path: circle(50% at 50% 50%);
+    clip-path: url(#k3-orb-face-cookie);
     transform: translateZ(0);
-  }
-
-  .layer {
-    position: absolute;
-    inset: -30%;
-    border-radius: 9999px;
-    filter: blur(calc(var(--k3-orb-face-size) * 0.09));
-  }
-
-  .layer-1 {
-    background: conic-gradient(
-      from 20deg,
-      var(--k3-orb-face-layer-a),
-      transparent 28%,
-      color-mix(in srgb, var(--k3-orb-face-layer-a) 85%, white) 48%,
-      transparent 72%,
-      var(--k3-orb-face-layer-a)
-    );
-  }
-
-  .layer-2 {
-    background: conic-gradient(
-      from 200deg,
-      color-mix(in srgb, var(--k3-orb-face-layer-b) 85%, transparent),
-      transparent 30%,
-      var(--k3-orb-face-layer-a) 55%,
-      transparent 80%
-    );
-    mix-blend-mode: soft-light;
-  }
-
-  .layer-3 {
-    inset: 10%;
-    background: radial-gradient(
-      circle at 45% 60%,
-      color-mix(in srgb, var(--k3-orb-face-layer-c) 90%, transparent),
-      transparent 60%
-    );
-  }
-
-  .sheen {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      circle at 32% 24%,
-      var(--k3-orb-face-sheen),
-      transparent 42%
-    );
-    border-radius: 9999px;
   }
 
   .eyes {
@@ -173,8 +101,7 @@ export const orbFaceStyles = css`
     height: 100%;
     color: var(--k3-orb-face-eyes);
     pointer-events: none;
-    filter: drop-shadow(0 1px 2px var(--k3-orb-face-eye-depth))
-      drop-shadow(0 0 3px var(--k3-orb-face-eye-glow));
+    filter: drop-shadow(0 0 2px var(--k3-orb-face-eye-glow));
   }
 
   :host([pose='listening']) .eyes {
@@ -270,13 +197,6 @@ export const orbFaceStyles = css`
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .layer-1 {
-      animation: k3-orb-face-spin var(--k3-orb-face-speed) linear infinite;
-    }
-    .layer-2 {
-      animation: k3-orb-face-spin calc(var(--k3-orb-face-speed) * 1.4) linear
-        infinite reverse;
-    }
     .orb[data-motion='thinking'] {
       animation: k3-orb-face-breathe 1.4s ease-in-out infinite;
     }
@@ -302,7 +222,6 @@ export const orbFaceStyles = css`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .layer,
     .orb,
     .acting,
     .gaze,
@@ -312,11 +231,6 @@ export const orbFaceStyles = css`
     }
   }
 
-  @keyframes k3-orb-face-spin {
-    to {
-      rotate: 360deg;
-    }
-  }
   @keyframes k3-orb-face-breathe {
     50% {
       scale: 1.035;

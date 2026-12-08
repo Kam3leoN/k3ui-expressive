@@ -1432,14 +1432,47 @@ function shellModalRailCompactInlineSize(rail: Element | null): string {
 }
 
 /**
+ * Distance from viewport inline-start to the painted rail's inline-end edge.
+ * Tracks modal/XR overlay expand (host may stay compact while `.rail` widens).
+ */
+function shellRailPaintedInlineSizePx(rail: Element | null): number {
+  if (!rail) return 0;
+  const surface = shellNavRailSurface(rail) ?? (rail as HTMLElement);
+  const rect = surface.getBoundingClientRect();
+  if (!rect.width && !rect.height) return 0;
+  const rtl =
+    document.documentElement.getAttribute('dir') === 'rtl' ||
+    getComputedStyle(document.documentElement).direction === 'rtl';
+  const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+  return Math.max(0, Math.round(rtl ? vw - rect.left : rect.right));
+}
+
+/** Publish live painted rail span for start-edge chrome (assistant orb). */
+function syncShellRailPaintedInlineSize(
+  rail: Element | null = document.getElementById('nav-rail'),
+): void {
+  const root = document.documentElement;
+  if (navMode() === 'bar' || !rail) {
+    root.style.setProperty('--k3-shell-rail-painted-inline-size', '0px');
+    return;
+  }
+  root.style.setProperty(
+    '--k3-shell-rail-painted-inline-size',
+    `${shellRailPaintedInlineSizePx(rail)}px`,
+  );
+}
+
+/**
  * Publish rail width on <html> so fixed sticky players stay in the content band
  * (compact 96dp · expanded 280dp) — never over the navigation-rail.
  * Modal / XR report the in-flow footprint only (overlay expand must not push).
+ * `--k3-shell-rail-painted-inline-size` follows the painted overlay (expand OK).
  */
 function syncShellRailInlineSize(): void {
   const root = document.documentElement;
   if (navMode() === 'bar') {
     root.style.setProperty('--k3-shell-rail-inline-size', '0px');
+    syncShellRailPaintedInlineSize(null);
     syncBreakoutMetrics();
     return;
   }
@@ -1454,16 +1487,19 @@ function syncShellRailInlineSize(): void {
       '--k3-shell-rail-inline-size',
       gutter || 'calc(1.5rem + 6rem + 0.75rem)',
     );
+    syncShellRailPaintedInlineSize(rail);
     syncBreakoutMetrics();
     return;
   }
   if (layout === 'modal') {
     root.style.setProperty('--k3-shell-rail-inline-size', shellModalRailCompactInlineSize(rail));
+    syncShellRailPaintedInlineSize(rail);
     syncBreakoutMetrics();
     return;
   }
   const w = rail?.getBoundingClientRect().width ?? 0;
   root.style.setProperty('--k3-shell-rail-inline-size', `${Math.round(w)}px`);
+  syncShellRailPaintedInlineSize(rail);
   syncBreakoutMetrics();
 }
 

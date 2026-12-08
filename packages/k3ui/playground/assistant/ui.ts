@@ -1,5 +1,5 @@
 /**
- * Playground doc assistant UI — side sheet + orb trigger + Gemini/Groq chat.
+ * Playground doc assistant UI — rail-foot orb + hub dialog + Gemini/Groq chat.
  */
 import {
   getAssistantConfig,
@@ -27,7 +27,7 @@ type OrbFacePose =
   | 'review'
   | 'done'
   | 'blocked';
-type SheetHost = HTMLElement & {
+type DialogHost = HTMLElement & {
   show?: () => Promise<boolean>;
   hide?: (source?: string) => Promise<boolean>;
   open?: boolean;
@@ -38,6 +38,21 @@ export interface AssistantUiOptions {
   t: TranslateFn;
   ensureK3ux: () => Promise<void>;
   registerTags: (tags: string[]) => Promise<void>;
+}
+
+/** Mount trigger at end of rail trailing, just above the version divider. */
+function mountTriggerInRailFoot(trigger: HTMLElement): void {
+  const foot = document.querySelector('#nav-rail .rail-foot');
+  const divider = foot?.querySelector('.rail-foot-divider');
+  if (foot && divider) {
+    foot.insertBefore(trigger, divider);
+    return;
+  }
+  if (foot) {
+    foot.prepend(trigger);
+    return;
+  }
+  document.body.append(trigger);
 }
 
 export function mountAssistantUi(opts: AssistantUiOptions): () => void {
@@ -53,34 +68,37 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
   );
   trigger.innerHTML = `<k3-orb-face id="shell-assistant-orb" size="56" pose="idle"></k3-orb-face>`;
 
-  const sheet = document.createElement('k3-sheet') as SheetHost;
-  sheet.id = 'shell-assistant-sheet';
-  sheet.className = 'shell-assistant-sheet';
-  sheet.setAttribute('placement', 'side');
-  sheet.setAttribute('side', 'end');
-  sheet.setAttribute('width', 'standard');
-  sheet.innerHTML = `
+  const dialog = document.createElement('k3-dialog') as DialogHost;
+  dialog.id = 'shell-assistant-dialog';
+  dialog.className = 'shell-assistant-dialog';
+  dialog.setAttribute('size', 'hub');
+  dialog.setAttribute(
+    'aria-label',
+    t('playground.assistant.title', 'Doc assistant'),
+  );
+  dialog.innerHTML = `
     <div slot="headline" class="assistant-headline" data-i18n-skip>
       <span class="assistant-headline-title">${t('playground.assistant.title', 'Doc assistant')}</span>
-      <k3-icon-button
-        id="assistant-refresh"
-        variant="standard"
-        size="sm"
-        label="${t('playground.assistant.refresh', 'Refresh chat')}"
-      >
-        <span
-          class="ms notranslate"
-          translate="no"
-          lang="zxx"
-          data-k3-icon="restart_alt"
-          aria-hidden="true"
-        ></span>
-      </k3-icon-button>
     </div>
-    <div class="assistant-panel k3-scroll" part="body">
+    <k3-icon-button
+      slot="header-actions"
+      id="assistant-refresh"
+      variant="standard"
+      size="sm"
+      label="${t('playground.assistant.refresh', 'Refresh chat')}"
+    >
+      <span
+        class="ms notranslate"
+        translate="no"
+        lang="zxx"
+        data-k3-icon="restart_alt"
+        aria-hidden="true"
+      ></span>
+    </k3-icon-button>
+    <div class="assistant-panel">
       <div class="assistant-panel-inner">
         <div class="assistant-orb-stage">
-          <k3-orb-face id="assistant-panel-orb" size="128" pose="idle" aria-hidden="true"></k3-orb-face>
+          <k3-orb-face id="assistant-panel-orb" size="96" pose="idle" aria-hidden="true"></k3-orb-face>
         </div>
         <div id="assistant-settings" class="assistant-settings" hidden>
           <label class="assistant-model-label" for="assistant-provider">${t(
@@ -149,30 +167,31 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
     </div>
   `;
 
-  document.body.append(trigger, sheet);
+  mountTriggerInRailFoot(trigger);
+  document.body.append(dialog);
 
   let history: ChatMsg[] = [];
   let busy = false;
   let abort: AbortController | null = null;
-  const log = () => sheet.querySelector('#assistant-log') as HTMLElement;
-  const errEl = () => sheet.querySelector('#assistant-err') as HTMLElement;
+  const log = () => dialog.querySelector('#assistant-log') as HTMLElement;
+  const errEl = () => dialog.querySelector('#assistant-err') as HTMLElement;
   const settings = () =>
-    sheet.querySelector('#assistant-settings') as HTMLElement;
+    dialog.querySelector('#assistant-settings') as HTMLElement;
   const settingsMsg = () =>
-    sheet.querySelector('#assistant-settings-msg') as HTMLElement;
+    dialog.querySelector('#assistant-settings-msg') as HTMLElement;
   const input = () =>
-    sheet.querySelector('#assistant-input') as HTMLElement & { value?: string };
+    dialog.querySelector('#assistant-input') as HTMLElement & { value?: string };
   const keyField = () =>
-    sheet.querySelector('#assistant-key') as HTMLElement & { value?: string };
+    dialog.querySelector('#assistant-key') as HTMLElement & { value?: string };
   const providerSel = () =>
-    sheet.querySelector('#assistant-provider') as HTMLSelectElement;
+    dialog.querySelector('#assistant-provider') as HTMLSelectElement;
   const modelSel = () =>
-    sheet.querySelector('#assistant-model') as HTMLSelectElement;
-  const hintEl = () => sheet.querySelector('#assistant-hint') as HTMLElement;
+    dialog.querySelector('#assistant-model') as HTMLSelectElement;
+  const hintEl = () => dialog.querySelector('#assistant-hint') as HTMLElement;
   const orbShell = () =>
     document.getElementById('shell-assistant-orb') as OrbHost | null;
   const orbPanel = () =>
-    sheet.querySelector('#assistant-panel-orb') as OrbHost | null;
+    dialog.querySelector('#assistant-panel-orb') as OrbHost | null;
 
   const setPose = (pose: OrbFacePose) => {
     const a = orbShell();
@@ -232,12 +251,12 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
   };
 
   const cloudFields = () =>
-    sheet.querySelector('#assistant-cloud-fields') as HTMLElement | null;
+    dialog.querySelector('#assistant-cloud-fields') as HTMLElement | null;
 
   const syncProviderUi = (provider: LlmProvider, selectedModel?: string) => {
     const cloud = cloudFields();
     if (cloud) cloud.hidden = provider === 'local';
-    const testBtn = sheet.querySelector('#assistant-test') as HTMLElement | null;
+    const testBtn = dialog.querySelector('#assistant-test') as HTMLElement | null;
     if (testBtn) testBtn.hidden = provider === 'local';
 
     const ms = modelSel();
@@ -299,10 +318,10 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
     if (kf) kf.value = cfg.key;
   };
 
-  const openSheet = async () => {
+  const openDialog = async () => {
     await ensureK3ux();
     await registerTags([
-      'k3-sheet',
+      'k3-dialog',
       'k3-bubble',
       'k3-button',
       'k3-icon-button',
@@ -315,7 +334,7 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
       settings().hidden = false;
     }
     setPose('idle');
-    await sheet.show?.();
+    await dialog.show?.();
     queueMicrotask(() => input()?.focus?.());
   };
 
@@ -399,11 +418,11 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
   };
 
   const onTrigger = () => {
-    void openSheet();
+    void openDialog();
   };
   trigger.addEventListener('click', onTrigger);
 
-  sheet
+  dialog
     .querySelector('#assistant-refresh')
     ?.addEventListener('k3-click', () => {
       refreshChat();
@@ -443,14 +462,14 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
     return { provider, key, model };
   };
 
-  sheet
+  dialog
     .querySelector('#assistant-provider')
     ?.addEventListener('change', () => {
       const provider = (providerSel()?.value || 'local') as LlmProvider;
       syncProviderUi(provider);
     });
 
-  sheet.querySelector('#assistant-save')?.addEventListener('k3-click', () => {
+  dialog.querySelector('#assistant-save')?.addEventListener('k3-click', () => {
     const { provider, key, model } = readSettings();
     saveAssistantConfig({ provider, key, model });
     const kf = keyField();
@@ -461,7 +480,7 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
     showErr(null);
   });
 
-  sheet.querySelector('#assistant-test')?.addEventListener('k3-click', () => {
+  dialog.querySelector('#assistant-test')?.addEventListener('k3-click', () => {
     void (async () => {
       const msg = settingsMsg();
       msg.hidden = false;
@@ -491,7 +510,7 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
     })();
   });
 
-  sheet.querySelector('#assistant-form')?.addEventListener('submit', (e) => {
+  dialog.querySelector('#assistant-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     void send();
   });
@@ -502,7 +521,7 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
       await ensureK3ux();
       await registerTags([
         'k3-orb-face',
-        'k3-sheet',
+        'k3-dialog',
         'k3-button',
         'k3-icon-button',
         'k3-text-field',
@@ -525,7 +544,7 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
     abort?.abort();
     trigger.removeEventListener('click', onTrigger);
     trigger.remove();
-    sheet.remove();
+    dialog.remove();
   };
 }
 

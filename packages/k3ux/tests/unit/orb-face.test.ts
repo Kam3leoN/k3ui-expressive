@@ -34,6 +34,16 @@ describe('k3-orb-face', () => {
     expect(el.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('uses a flat Cookie9Sided body without sheen layers', async () => {
+    const root = el.shadowRoot;
+    const clip = root?.querySelector('#k3-orb-face-cookie path');
+    expect(clip).toBeTruthy();
+    expect(clip?.getAttribute('d') ?? '').toContain('M0.5');
+    expect(root?.querySelector('.sheen')).toBeNull();
+    expect(root?.querySelector('.layer')).toBeNull();
+    expect(root?.querySelector('.eyes')).toBeTruthy();
+  });
+
   it('reflects pose and emits k3-orb-face-pose', async () => {
     const onPose = vi.fn();
     el.addEventListener('k3-orb-face-pose', onPose);

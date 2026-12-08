@@ -1,37 +1,24 @@
-/* Doc assistant — floating orb trigger + side-sheet chat
+/* Doc assistant — rail-foot orb trigger + hub dialog chat
  *
- * Same size (56) and gaps (16) as shell fab-menu:
- *   inset-inline-end = edge 16 (aligned with fab-menu)
- *   inset-block-end  = edge 16 + FAB 56 + gap 16 + nav lift
- * z-index under fab-menu (1100) so the open menu paints over the orb.
+ * Trigger lives in k3-nav-rail trailing (above version divider).
+ * Phone / tablet: rail hidden — Actions sheet still clicks #shell-assistant-trigger.
  */
+
 .shell-assistant-trigger {
-  --shell-assistant-size: 3.5rem; /* 56 — fab-menu default */
-  position: fixed;
-  inset-inline-end: 1rem; /* 16 — same edge as fab-menu */
-  inset-block-end: calc(
-    1rem + 3.5rem + 1rem + var(--k3-nav-chrome-inset-block-end, 0px)
-  ); /* 16 + 56 + 16 + nav */
-  z-index: 1095; /* above scroll-to-top (1090), under fab-menu (1100) */
+  --shell-assistant-size: 3.5rem; /* 56 — same as rail FAB */
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
   width: var(--shell-assistant-size);
   height: var(--shell-assistant-size);
   padding: 0;
   margin: 0;
   border: none;
-  border-radius: 9999px;
+  border-radius: 0;
   background: transparent;
   cursor: pointer;
   line-height: 0;
   -webkit-tap-highlight-color: transparent;
-  transition: inset-block-end var(--k3-sys-motion-duration-medium2, 300ms)
-    var(--k3-sys-motion-easing-expressive-spatial, cubic-bezier(0.2, 0, 0, 1));
-}
-
-/* Phone + tablet — Actions item in nav-bar owns AI; hide floating orb. */
-@media (max-width: 904.98px) {
-  .shell-assistant-trigger {
-    display: none !important;
-  }
 }
 
 .shell-assistant-trigger:focus-visible {
@@ -50,7 +37,8 @@
   place-items: center;
   background: var(--k3-sys-color-primary-container);
   color: var(--k3-sys-color-on-primary-container);
-  box-shadow: var(--k3-sys-elevation-level3);
+  border-radius: var(--k3-sys-shape-corner-full, 9999px);
+  box-shadow: var(--k3-sys-elevation-level1);
 }
 
 .shell-assistant-trigger--icon .ms {
@@ -60,7 +48,7 @@
     'Material Symbols Outlined',
     sans-serif
   );
-  font-size: 24px;
+  font-size: 20px;
   font-variation-settings:
     'FILL' 0,
     'wght' 400,
@@ -73,18 +61,25 @@
   content: attr(data-k3-icon);
 }
 
-.shell-assistant-sheet .assistant-panel {
-  max-block-size: min(100dvh, 100%);
-  overflow: auto;
-  --k3-scroll-track-inset: var(--k3-sys-shape-corner-extra-large, 1.75rem);
+.shell-assistant-dialog {
+  --k3-dialog-hub-max-width: min(40rem, calc(100vw - 3rem));
+  --k3-dialog-hub-max-height: min(88vh, calc(100vh - 3rem));
 }
 
-.shell-assistant-sheet .assistant-panel-inner {
+.shell-assistant-dialog .assistant-panel {
   display: flex;
   flex-direction: column;
   gap: var(--k3-sys-spacing-space300);
-  padding: var(--k3-sys-spacing-space300);
-  min-block-size: 100%;
+  min-block-size: 0;
+  /* Dialog body already scrolls — avoid nested Windows scrollbar. */
+  overflow: visible;
+}
+
+.shell-assistant-dialog .assistant-panel-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k3-sys-spacing-space300);
+  min-block-size: 0;
 }
 
 .assistant-orb-stage {
@@ -97,8 +92,8 @@
 
 .assistant-orb-stage k3-orb-face {
   display: block;
-  inline-size: 128px;
-  block-size: 128px;
+  inline-size: 96px;
+  block-size: 96px;
 }
 
 .assistant-settings {
@@ -153,7 +148,7 @@
   flex-direction: column;
   gap: var(--k3-sys-spacing-space200);
   flex: 1 1 auto;
-  min-block-size: 0;
+  min-block-size: 8rem;
 }
 
 .assistant-tool {
@@ -219,4 +214,3 @@
 .assistant-err[hidden] {
   display: none !important;
 }
-

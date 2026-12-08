@@ -3,21 +3,41 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 describe('shell nav — Actions + compact sheet labels', () => {
-  it('hides floating AI / GitHub FABs on phone and tablet', () => {
+  it('hides floating GitHub FAB on phone and tablet', () => {
     const css = fs.readFileSync(
       path.resolve(__dirname, '../../playground/playground.css'),
-      'utf8',
-    );
-    const assistant = fs.readFileSync(
-      path.resolve(__dirname, '../../playground/assistant/assistant.css'),
       'utf8',
     );
     expect(css).toMatch(
       /@media\s*\(max-width:\s*904\.98px\)\s*\{[\s\S]*?k3-fab-menu\.shell-github-menu/,
     );
-    expect(assistant).toMatch(
-      /@media\s*\(max-width:\s*904\.98px\)\s*\{[\s\S]*?\.shell-assistant-trigger/,
+  });
+
+  it('hosts the AI orb in the rail foot and opens a dialog', () => {
+    const assistantCss = fs.readFileSync(
+      path.resolve(__dirname, '../../playground/assistant/assistant.css'),
+      'utf8',
     );
+    const ui = fs.readFileSync(
+      path.resolve(__dirname, '../../playground/assistant/ui.ts'),
+      'utf8',
+    );
+    const html = fs.readFileSync(
+      path.resolve(__dirname, '../../playground/index.html'),
+      'utf8',
+    );
+    const css = fs.readFileSync(
+      path.resolve(__dirname, '../../playground/playground.css'),
+      'utf8',
+    );
+    expect(html).toMatch(/rail-foot-divider/);
+    expect(css).toMatch(/k3-nav-rail\.shell-rail::part\(trailing\)/);
+    expect(ui).toMatch(/mountTriggerInRailFoot/);
+    expect(ui).toMatch(/k3-dialog/);
+    expect(ui).toMatch(/shell-assistant-dialog/);
+    expect(ui).not.toMatch(/k3-sheet/);
+    expect(assistantCss).toMatch(/\.shell-assistant-dialog/);
+    expect(assistantCss).not.toMatch(/position:\s*fixed/);
   });
 
   it('styles sheet labels as nested descendants (no FR+EN concatenation)', () => {
