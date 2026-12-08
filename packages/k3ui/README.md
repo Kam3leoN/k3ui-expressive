@@ -2,7 +2,7 @@
 
 **Material 3 Expressive** for the web — by **Kam3leoN**.
 
-Complete product rewrite of the legacy class-based K3ui (same product name, new architecture — **not** a semver reset). Published on npm in the **1.2.x** line today. Lit custom elements, TypeScript, SCSS design tokens, Tailwind CSS with purge. One JS + one CSS drop-in.
+Complete product rewrite of the legacy class-based K3ui (same product name, new architecture — **not** a semver reset). Published on npm as **`@kam3leon/k3ui@1.2.13`** (1.2.x line). Lit custom elements, TypeScript, SCSS design tokens, Tailwind CSS with purge. One JS + one CSS drop-in. Source of truth: this monorepo ([k3ui-expressive](https://github.com/Kam3leoN/k3ui-expressive)).
 
 > Not affiliated with Google. “Material Design” and “Material 3” are trademarks of Google LLC.
 
@@ -227,15 +227,17 @@ Decorative UX effects (confetti, text bounce/scramble, heart burst, halftone, ho
 lenticular cards) live in the companion package **`k3ux`** so `k3ui` stays UI-only.
 
 ```bash
-npm i k3ui k3ux
+npm i @kam3leon/k3ui k3ux
 ```
 
 ```js
-import 'k3ui';
-import 'k3ui/k3ui.css';
+import '@kam3leon/k3ui';
+import '@kam3leon/k3ui/k3ui.css';
 import 'k3ux';
 import 'k3ux/holo-effects.css'; // optional GPL-3.0 foils for k3-holo-card
 ```
+
+`k3ux` is **not** a separate GitHub repo — it ships from the same monorepo (`packages/k3ux`).
 
 ## Cover flow
 

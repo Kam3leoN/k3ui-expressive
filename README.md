@@ -1,47 +1,71 @@
-# k3-expressive
+# k3ui-expressive
 
-Monorepo for **Material 3 Expressive** web components by Kam3leoN. It uses npm workspaces,
-and each package is versioned and published on its own:
+Monorepo **Material 3 Expressive** by Kam3leoN — one repository for the UI library and its optional companions.
 
-| Package | Folder | npm | Description |
-| --- | --- | --- | --- |
-| **k3ui** | [`packages/k3ui`](packages/k3ui) | `npm i k3ui` | Material 3 Expressive web components (Lit + TypeScript) |
-| **k3ux** | [`packages/k3ux`](packages/k3ux) | `npm i k3ux` | Optional UX companion: animations, media, charts. Peer: `k3ui` |
+| Package | Folder | npm | Version | Role |
+| --- | --- | --- | --- | --- |
+| **k3ui** | [`packages/k3ui`](packages/k3ui) | [`@kam3leon/k3ui`](https://www.npmjs.com/package/@kam3leon/k3ui) | **1.2.13** | Material 3 Expressive web components (Lit + TypeScript) |
+| **k3ux** | [`packages/k3ux`](packages/k3ux) | [`k3ux`](https://www.npmjs.com/package/k3ux) | 0.3.0 | Optional UX companion (animations, media, charts) — same repo, peer `@kam3leon/k3ui` |
+| **k3ui-react** | [`packages/k3ui-react`](packages/k3ui-react) | — | — | React wrappers (workspace) |
+| **k3ui-mcp** | [`packages/k3ui-mcp`](packages/k3ui-mcp) | — | — | MCP / agent catalog stub |
+
+> There is **no separate k3ux repository**. `k3ux` lives here as an npm workspace and is published from this monorepo.
+
+Playground / docs: [https://k3ui-expressive.vercel.app](https://k3ui-expressive.vercel.app)
 
 > Not affiliated with Google. “Material Design” and “Material 3” are trademarks of Google LLC.
+
+## Install
+
+```bash
+npm i @kam3leon/k3ui
+# optional UX effects
+npm i k3ux
+```
+
+```ts
+import { K3UI } from '@kam3leon/k3ui';
+import '@kam3leon/k3ui/k3ui.css';
+
+await K3UI.init({
+  locale: 'fr-FR',
+  theme: { seed: '#00639B', mode: 'system', variant: 'expressive' },
+});
+```
+
+Details: [`packages/k3ui/README.md`](packages/k3ui/README.md) · UX companion: [`packages/k3ux/README.md`](packages/k3ux/README.md).
 
 ## Development
 
 ```bash
-npm ci                 # one install for both packages (k3ui ↔ k3ux linked)
-npm run dev            # k3ui playground (k3ux docs included)
-npm run dev:k3ux       # k3ux standalone playground
-npm run lint           # tsc --noEmit + ESLint in each package
-npm run format:check   # Prettier (optional locally)
-npm run build          # k3ui then k3ux
-npm test               # Vitest in each package (run after build: some tests read dist/lazy)
-npm run test:e2e       # Playwright (k3ui playground)
+npm ci                 # one install for all workspaces
+npm run dev            # playground (k3ui + k3ux docs)
+npm run lint           # tsc --noEmit + ESLint
+npm run format:check   # Prettier
+npm run build          # @kam3leon/k3ui then k3ux
+npm test               # Vitest (run after build: some tests read dist/lazy)
+npm run test:e2e       # Playwright (playground)
 npm run check          # lint + test + build — same as CI
 ```
 
-Package-specific scripts: `npm run <script> -w k3ui` or `-w k3ux`.
+Package-specific scripts: `npm run <script> -w @kam3leon/k3ui` or `-w k3ux`.
+
+Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Browser support: [docs/BROWSERS.md](docs/BROWSERS.md). Agents: [llms.txt](llms.txt) → `packages/k3ui/llms.txt`.
 
 ## Releases
 
-Each package is released separately. Bump the version in `packages/<name>/package.json`,
-then push a tag named `<name>@<version>`:
+Each workspace is published on its own. Bump `packages/<name>/package.json`, then push a tag `<name>@<version>`:
 
 ```bash
-git tag k3ui@1.2.8 && git push origin k3ui@1.2.8
-git tag k3ux@0.2.3 && git push origin k3ux@0.2.3
+git tag k3ui@1.2.13 && git push origin k3ui@1.2.13
+git tag k3ux@0.3.0 && git push origin k3ux@0.3.0
 ```
 
-`.github/workflows/release.yml` checks that the tag matches the version, runs lint, build
-and tests, then runs `npm publish -w <name>` (secret `NPM_TOKEN`).
-
-Browser support: [docs/BROWSERS.md](docs/BROWSERS.md). Agent summary: [llms.txt](llms.txt) → `packages/k3ui/llms.txt`.
+`.github/workflows/release.yml` checks that the tag matches the package version, runs lint / build / tests, then `npm publish -w <name>` (`NPM_TOKEN`).
 
 ## License
 
-k3ui: MIT. k3ux: MIT, except `addons/holo-effects` (GPL-3.0-only), which ships as a separate
-optional CSS file. See each package's `LICENSE`.
+- `@kam3leon/k3ui` — MIT  
+- `k3ux` — MIT, except `addons/holo-effects` (GPL-3.0-only), shipped as an optional CSS file  
+
+See each package’s `LICENSE`.

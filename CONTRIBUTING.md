@@ -30,13 +30,13 @@ From the repository root:
 | `npm run build` | Production builds (k3ui + k3ux) |
 | `npm run check` | lint + test + build |
 
-Package-specific scripts: `npm run <script> -w k3ui`.
+Package-specific scripts: `npm run <script> -w @kam3leon/k3ui` or `-w k3ux`.
 
 k3ui-only extras:
 
-- `npm run manifest -w k3ui` — regenerate `custom-elements.json` (CEM)
-- `npm run gen:ide -w k3ui` — IDE artifacts (`ide/vscode.html-custom-data.json`, `web-types.json`, `jsx.d.ts`, `global-tags.d.ts`)
-- After component JSDoc changes: `npm run manifest -w k3ui && npm run gen:ide -w k3ui` (documents `@slot` / `@csspart` / `@cssproperty` / `@fires`)
+- `npm run manifest -w @kam3leon/k3ui` — regenerate `custom-elements.json` (CEM)
+- `npm run gen:ide -w @kam3leon/k3ui` — IDE artifacts (`ide/vscode.html-custom-data.json`, `web-types.json`, `jsx.d.ts`, `global-tags.d.ts`)
+- After component JSDoc changes: `npm run manifest -w @kam3leon/k3ui && npm run gen:ide -w @kam3leon/k3ui` (documents `@slot` / `@csspart` / `@cssproperty` / `@fires`)
 
 ## Pull requests
 

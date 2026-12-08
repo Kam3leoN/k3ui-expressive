@@ -1,18 +1,18 @@
 # K3ux
 
-Optional **UX / animation** companion to [k3ui](https://github.com/Kam3leoN/k3ui-expressive).
+Optional **UX / animation** companion to [`@kam3leon/k3ui`](https://www.npmjs.com/package/@kam3leon/k3ui) (**v0.3.0**).
 
-Source: [`packages/k3ux`](https://github.com/Kam3leoN/k3ui-expressive/tree/main/packages/k3ux) of the k3-expressive monorepo (published on its own as `k3ux`) · docs switch on the shared k3ui Vercel playground (home → **K3ui / K3ux**).
+Source: [`packages/k3ux`](https://github.com/Kam3leoN/k3ui-expressive/tree/main/packages/k3ux) inside the **k3ui-expressive** monorepo — there is no separate k3ux repository. Docs share the playground ([k3ui-expressive.vercel.app](https://k3ui-expressive.vercel.app), home → **K3ui / K3ux**).
 
-Install `k3ui` for Material 3 Expressive UI. Add `k3ux` only when you need decorative effects (confetti, text bounce/scramble, holo/scratch/lenticular cards, etc.).
+Install `@kam3leon/k3ui` for Material 3 Expressive UI. Add `k3ux` only when you need decorative effects (confetti, text bounce/scramble, holo/scratch/lenticular cards, etc.).
 
 ```bash
-npm i k3ui k3ux
+npm i @kam3leon/k3ui k3ux
 ```
 
 ```ts
-import 'k3ui';
-import 'k3ui/k3ui.css';
+import '@kam3leon/k3ui';
+import '@kam3leon/k3ui/k3ui.css';
 import 'k3ux'; // registers k3-confetti, k3-parallax, k3-text-bounce, k3-holo-card, …
 ```
 

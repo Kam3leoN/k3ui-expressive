@@ -1,9 +1,14 @@
-# k3-expressive monorepo
+# k3ui-expressive monorepo
 
 LLM-oriented summary for agents lives in the published package:
 
 → packages/k3ui/llms.txt
 
-Packages: k3ui (components), k3ux (optional UX animations), k3ui-react (React wrappers), @k3ui/mcp (component catalog stub).
+Packages (same repo — no separate k3ux GitHub project):
+- `@kam3leon/k3ui` **1.2.13** — Material 3 Expressive web components
+- `k3ux` 0.3.0 — optional UX animations / media / charts
+- `k3ui-react` — React wrappers
+- `k3ui-mcp` — MCP / agent catalog stub
 
-Quick start: see CONTRIBUTING.md and packages/k3ui/README.md.
+Quick start: see README.md, CONTRIBUTING.md, and packages/k3ui/README.md.
+Playground: https://k3ui-expressive.vercel.app
