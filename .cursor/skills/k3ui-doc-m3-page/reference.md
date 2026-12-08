@@ -114,7 +114,9 @@ Place empty:
 
 1. Hero split + scoped stage (`letter-spacing` / blurb 22/30)
 2. Overview airy frames: `.demo-frame--cases|--demo|--live`
-3. `.demo-frame__theme-toggle`
+3. `.demo-frame__theme-toggle` — **bottom-start** only
+   (`inset-block-end` + `inset-inline-start` under `[data-doc-m3-shell]`;
+   never top / inline-end). Hero `.doc-hero__theme-toggle` is separate.
 4. Section titles display-large (all tabs + `.doc-table-title`)
 5. `.btn-live-opts` nowrap + overflow visible
 6. Sticky: `.doc-page-tabs-*` (often global already)

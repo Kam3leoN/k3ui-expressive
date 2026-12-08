@@ -1,0 +1,54 @@
+---
+description: Position du toggle dark/light sur les demos scoped des pages doc M3
+globs: packages/k3ui/playground/**/*.{css,ts,html}
+alwaysApply: true
+---
+
+# Doc M3 — toggle thème des demos scoped
+
+## Règle dure
+
+Sur **toutes** les pages shell M3 (`[data-doc-m3-shell]`), le bouton
+`.demo-frame__theme-toggle` (light/dark local à la frame) est ancré en
+**bas · start** (LTR = bas-gauche · RTL = bas-droite).
+
+```css
+/* ✅ GOOD */
+[data-doc-m3-shell] .demo-frame__theme-toggle {
+  position: absolute;
+  inset-block-end: var(--k3-sys-spacing-space200, 0.75rem);
+  inset-inline-start: var(--k3-sys-spacing-space200, 0.75rem);
+  inset-block-start: auto;
+  inset-inline-end: auto;
+  z-index: 2;
+  /* Beat `.grid-2 > *` / `.k3-demo-cols-* > *` width:100% — sinon host plein cadre → lune centrée */
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  grid-column: auto;
+}
+
+/* ❌ BAD — haut / coin end (couvre les contrôles, hors convention) */
+.demo-frame__theme-toggle {
+  inset-block-start: …;
+  inset-inline-end: …;
+}
+
+/* ❌ BAD — width:100% hérité de la grille → bouton étiré / visuellement centré */
+```
+
+## Portée
+
+- Frames overview themed (`.demo-frame--themed` / `--cases` / `--live`) injectées
+  par les shells (`wireDemoFrameThemes`).
+- **Pas** le toggle hero (`.doc-hero__theme-toggle`) — placement hero inchangé.
+- Nouvelle page M3 → **ne pas** re-lister `#page-*` : le sélecteur
+  `[data-doc-m3-shell]` suffit.
+
+## Checklist
+
+- [ ] Toggle visible en bas-start, hors du chrome des contrôles
+- [ ] `width: auto` (pas étiré par la grille → lune centrée)
+- [ ] Buttons · buttons-grid · buttons-group · navigation-drawer · toolbar OK
+- [ ] Test CSS : `inset-block-end` + `inset-inline-start` + `width: auto`
+---

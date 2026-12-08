@@ -15917,319 +15917,319 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
 
 </article>
 
-        <!-- TOOLBAR — Material 3 Expressive docked / floating -->
-        <article class="comp-page" data-page="toolbar" id="page-toolbar" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.navigation">Navigation</p>
-            <h1 data-i18n="doc.toolbar.title">Toolbar</h1>
-            <p data-i18n="doc.toolbar.blurb">
-              Material 3 Expressive — docked or floating · standard / vibrant · pair with FAB.
-            </p>
-            <p class="doc-intro" data-i18n="doc.toolbar.intro">
-              Material 3 Expressive toolbars replace the bottom app bar with two variants: docked
-              (full-width strip) and floating (elevated pill, horizontal or vertical). Use vibrant
-              color for emphasis. Slots hold icon buttons, buttons, or text fields; pair a FAB with
-              an 8 dp gap. Do not show a toolbar at the same time as a navigation bar.
-            </p>
-          </header>
+        <!-- TOOLBAR — M3 doc shell -->
+        <article
+          class="comp-page"
+          data-page="toolbar"
+          id="page-toolbar"
+          data-doc-m3-shell="toolbar"
+          data-doc-mount-prefix="tb"
+          hidden
+        >
+          <div
+            class="doc-hero doc-hero--split special k3-container-breakout k3-layout-grid k3-demo-cols-2"
+            id="tb-overview-intro"
+            data-demo-enhance="off"
+          >
+            <div class="doc-hero__copy special">
+              <h1 data-i18n="doc.toolbar.title">Toolbar</h1>
+              <p class="doc-hero__blurb" data-i18n="doc.toolbar.intro">
+                Material 3 Expressive toolbars replace the bottom app bar with docked and floating variants.
+              </p>
+              <div class="doc-hero__badges" role="list" aria-label="Badges" data-i18n-aria-label="doc.toolbar.badges.label">
+                <k3-chip class="doc-hero-badge doc-hero-badge--filled" role="listitem" variant="suggestion">
+                  <span data-i18n="doc.badge.official">Official M3 component</span>
+                </k3-chip>
+                <k3-chip class="doc-hero-badge doc-hero-badge--tonal" role="listitem" variant="suggestion">
+                  <span data-i18n="doc.badge.expressive">Expressive</span>
+                </k3-chip>
+              </div>
+            </div>
+            <div class="doc-hero__stage" id="tb-hero-theme" data-hero-color-mode="light">
+              <div class="doc-hero__actions" role="group" aria-label="Toolbar example" data-i18n-aria-label="doc.toolbar.hero.actions.label">
+                <k3-toolbar variant="floating" color="vibrant" fab-position="end" label="Format">
+                  <k3-icon-button variant="tonal" toggle selected label="Bold"
+                    ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_bold" aria-hidden="true"></span
+                  ></k3-icon-button>
+                  <k3-icon-button variant="standard" label="Italic"
+                    ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_italic" aria-hidden="true"></span
+                  ></k3-icon-button>
+                  <k3-fab slot="fab" size="default" aria-label="Add"
+                    ><span slot="icon" class="ms notranslate" translate="no" lang="zxx" data-k3-icon="add" aria-hidden="true"></span
+                  ></k3-fab>
+                </k3-toolbar>
+              </div>
+              <k3-icon-button
+                id="tb-hero-theme-toggle"
+                class="doc-hero__theme-toggle"
+                variant="tonal"
+                size="sm"
+                shape="round"
+                aria-label="Show this block in dark mode"
+                data-i18n-aria-label="doc.button.hero.theme.dark"
+              >
+                <span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="dark_mode" aria-hidden="true"></span>
+              </k3-icon-button>
+            </div>
+          </div>
 
-          <div class="surface surface-flush stack gap-lg" data-doc-examples>
+          <div class="doc-page-tabs-sentinel" id="toolbar-tabs-sentinel" aria-hidden="true"></div>
+          <div class="doc-page-tabs-sticky k3-container-breakout" id="toolbar-tabs-sticky">
+            <div class="doc-page-tabs-inner">
+              <k3-tabs
+                id="toolbar-doc-tabs"
+                class="doc-page-tabs"
+                variant="pill"
+                labels="Overview,Specs,Guidelines,Accessibility"
+                icons="info,style,design_services,accessibility_new"
+                data-i18n-labels="doc.toolbar.tab.overview,doc.toolbar.tab.specs,doc.toolbar.tab.guidelines,doc.toolbar.tab.a11y"
+                aria-label="Toolbar pages"
+                data-i18n-aria-label="doc.toolbar.tabs.label"
+              ></k3-tabs>
+            </div>
+          </div>
+
+          <div class="doc-tab-shell k3-toc-layout">
+            <div class="k3-toc-layout__content">
+              <div data-tb-tab="overview" data-active>
+                <section class="surface surface-flush stack gap-lg" aria-label="Overview">
+                  <div class="surface surface-flush stack gap-lg" data-doc-examples>
+                    <header class="section-head sub">
+                      <h2 data-i18n="doc.section.examples">Examples</h2>
+                    </header>
             <header class="section-head sub">
-              <h2 data-i18n="doc.section.examples">Examples</h2>
+              <h3 id="tb-overview-variant" data-i18n="doc.toolbar.option.variant">Variant</h3>
+              <p data-i18n="doc.toolbar.option.variant.desc">Docked full-width strip · floating elevated pill.</p>
             </header>
+            <div class="demo-block" data-tb-live="variant">
+              <div class="demo-frame demo-frame--cases demo-frame--live k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-toolbar data-tb-live-target variant="floating" color="vibrant" label="Format">
+                    <k3-icon-button variant="standard" label="Bold"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_bold" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Italic"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_italic" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Underline"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_underlined" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="More"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="more_vert" aria-hidden="true"></span></k3-icon-button>
+                    </k3-toolbar>
+                  </div>
+                </div>
+              </div>
+              <k3-button-group class="btn-live-opts" variant="connected" size="sm" selection="single" required aria-label="Variant" data-i18n-aria-label="doc.toolbar.option.variant">
+                      <k3-button data-tb-live-opt data-variant="docked" size="sm">
+                        <span data-i18n="doc.toolbar.demo.docked">Docked</span>
+                      </k3-button>
+                      <k3-button data-tb-live-opt data-variant="floating" size="sm" selected>
+                        <span data-i18n="doc.toolbar.demo.floating">Floating</span>
+                      </k3-button>
+              </k3-button-group>
+            </div>
             <header class="section-head sub">
-              <h3 data-i18n="doc.toolbar.option.variant">variant / color / orientation</h3>
-              <p data-i18n="doc.toolbar.option.variant.desc">docked|floating · standard|vibrant · horizontal|vertical.</p>
+              <h3 id="tb-overview-color" data-i18n="doc.toolbar.option.color">Color</h3>
+              <p data-i18n="doc.toolbar.option.color.desc">Standard or vibrant emphasis.</p>
             </header>
-<div class="demo-block">
-            <div class="demo-frame demo-frame--cases grid-2" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-toolbar variant="docked" color="standard" label="Mail actions">
-                    <k3-icon-button variant="standard" label="Archive"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="archive"></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Delete"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="delete"></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Alarm"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="alarm"></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Star"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="star"></span
-                    ></k3-icon-button>
-            </k3-toolbar>
+            <div class="demo-block" data-tb-live="color">
+              <div class="demo-frame demo-frame--cases demo-frame--live k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-toolbar data-tb-live-target variant="floating" color="standard" label="Format">
+                    <k3-icon-button variant="standard" label="Bold"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_bold" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Italic"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_italic" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Underline"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_underlined" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="More"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="more_vert" aria-hidden="true"></span></k3-icon-button>
+                    </k3-toolbar>
+                  </div>
                 </div>
-                <span class="demo-case-num">1</span>
               </div>
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-toolbar variant="floating" color="vibrant" label="Format">
-                    <k3-icon-button variant="tonal" toggle selected label="Bold"
-                      ><span
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="format_bold"
-                      ></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Italic"
-                      ><span
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="format_italic"
-                      ></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Underline"
-                      ><span
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="format_underlined"
-                      ></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Color"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="palette"></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="More"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="more_vert"></span
-                    ></k3-icon-button>
-                  </k3-toolbar>
-                </div>
-                <span class="demo-case-num">2</span>
-              </div>
+              <k3-button-group class="btn-live-opts" variant="connected" size="sm" selection="single" required aria-label="Color" data-i18n-aria-label="doc.toolbar.option.color">
+                      <k3-button data-tb-live-opt data-color="standard" size="sm" selected>
+                        <span data-i18n="doc.toolbar.demo.standard">Standard</span>
+                      </k3-button>
+                      <k3-button data-tb-live-opt data-color="vibrant" size="sm">
+                        <span data-i18n="doc.toolbar.demo.vibrant">Vibrant</span>
+                      </k3-button>
+              </k3-button-group>
             </div>
-            <ol class="variant-guide">
-              <li>
-                <span class="pill-num">1</span
-                ><span class="variant-label" data-i18n="doc.toolbar.demo.docked">Docked</span>
-              </li>
-              <li>
-                <span class="pill-num">2</span
-                ><span class="variant-label" data-i18n="doc.toolbar.demo.floating">Floating</span>
-              </li>
-            </ol>
-          </div>
-
-          <div class="demo-block">
-            <div class="demo-frame demo-frame--cases grid-2" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-toolbar variant="floating" color="standard" label="Format standard">
-                    <k3-icon-button variant="tonal" toggle selected label="Bold"
-                      ><span
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="format_bold"
-                      ></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Italic"
-                      ><span
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="format_italic"
-                      ></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Underline"
-                      ><span
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="format_underlined"
-                      ></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="More"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="more_vert"></span
-                    ></k3-icon-button>
-                  </k3-toolbar>
+            <header class="section-head sub">
+              <h3 id="tb-overview-orientation" data-i18n="doc.toolbar.option.orientation">Orientation</h3>
+              <p data-i18n="doc.toolbar.option.orientation.desc">Floating only — horizontal or vertical.</p>
+            </header>
+            <div class="demo-block" data-tb-live="orientation">
+              <div class="demo-frame demo-frame--cases demo-frame--live k3-layout-grid k3-demo-cols-1 items-end" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-toolbar data-tb-live-target variant="floating" color="vibrant" orientation="horizontal" label="Actions">
+                    <k3-icon-button variant="standard" label="Undo"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="undo" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Redo"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="redo" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Add"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="add" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="More"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="more_vert" aria-hidden="true"></span></k3-icon-button>
+                    </k3-toolbar>
+                  </div>
                 </div>
-                <span class="demo-case-num">1</span>
               </div>
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-toolbar variant="floating" color="vibrant" label="Format vibrant">
-                    <k3-icon-button variant="tonal" toggle selected label="Bold"
-                      ><span
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="format_bold"
-                      ></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Italic"
-                      ><span
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="format_italic"
-                      ></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Underline"
-                      ><span
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="format_underlined"
-                      ></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="More"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="more_vert"></span
-                    ></k3-icon-button>
-                  </k3-toolbar>
-                </div>
-                <span class="demo-case-num">2</span>
-              </div>
+              <k3-button-group class="btn-live-opts" variant="connected" size="sm" selection="single" required aria-label="Orientation" data-i18n-aria-label="doc.toolbar.option.orientation">
+                      <k3-button data-tb-live-opt data-orientation="horizontal" size="sm" selected>
+                        <span data-i18n="doc.toolbar.demo.horizontal">Horizontal</span>
+                      </k3-button>
+                      <k3-button data-tb-live-opt data-orientation="vertical" size="sm">
+                        <span data-i18n="doc.toolbar.demo.vertical">Vertical</span>
+                      </k3-button>
+              </k3-button-group>
             </div>
-            <ol class="variant-guide">
-              <li>
-                <span class="pill-num">1</span
-                ><span class="variant-label" data-i18n="doc.toolbar.demo.standard">Standard</span>
-              </li>
-              <li>
-                <span class="pill-num">2</span
-                ><span class="variant-label" data-i18n="doc.toolbar.demo.vibrant">Vibrant</span>
-              </li>
-            </ol>
-          </div>
-
-          <div class="demo-block">
-            <div class="demo-frame demo-frame--cases grid-2 items-end" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-toolbar variant="floating" color="vibrant" orientation="horizontal" label="H">
-                    <k3-icon-button variant="standard" label="Undo"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="undo"></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Redo"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="redo"></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="filled" label="Add"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="add"></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="More"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="more_vert"></span
-                    ></k3-icon-button>
-                  </k3-toolbar>
+            <header class="section-head sub">
+              <h3 id="tb-overview-fab" data-i18n="doc.toolbar.option.fab">FAB position</h3>
+              <p data-i18n="doc.toolbar.option.fab.desc">Start or end of the bar · flat removes the floating shadow.</p>
+            </header>
+            <div class="demo-block" data-tb-live="fab">
+              <div class="demo-frame demo-frame--cases demo-frame--live k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-toolbar data-tb-live-target variant="floating" color="standard" fab-position="end" label="Actions + FAB">
+                    <k3-icon-button variant="standard" label="Search"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="search" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Delete"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="delete" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Archive"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="archive" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Reply"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="reply" aria-hidden="true"></span></k3-icon-button>
+                    <k3-fab slot="fab" size="default" aria-label="Add"
+                      ><span slot="icon" class="ms notranslate" translate="no" lang="zxx" data-k3-icon="add" aria-hidden="true"></span
+                    ></k3-fab>
+                    </k3-toolbar>
+                  </div>
                 </div>
-                <span class="demo-case-num">1</span>
               </div>
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-toolbar variant="floating" color="vibrant" orientation="vertical" label="V">
-                    <k3-icon-button variant="standard" label="Undo"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="undo"></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Redo"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="redo"></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="filled" label="Add"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="add"></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="More"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="more_vert"></span
-                    ></k3-icon-button>
-                  </k3-toolbar>
-                </div>
-                <span class="demo-case-num">2</span>
-              </div>
+              <k3-button-group class="btn-live-opts" variant="connected" size="sm" selection="single" required aria-label="FAB position" data-i18n-aria-label="doc.toolbar.option.fab">
+                      <k3-button data-tb-live-opt data-fab="start" size="sm">
+                        <span data-i18n="doc.toolbar.live.fab.start">Start</span>
+                      </k3-button>
+                      <k3-button data-tb-live-opt data-fab="end" size="sm" selected>
+                        <span data-i18n="doc.toolbar.live.fab.end">End</span>
+                      </k3-button>
+                      <k3-button data-tb-live-opt data-fab="flat" size="sm">
+                        <span data-i18n="doc.toolbar.demo.flat">Flat</span>
+                      </k3-button>
+              </k3-button-group>
             </div>
-            <ol class="variant-guide">
-              <li>
-                <span class="pill-num">1</span
-                ><span class="variant-label" data-i18n="doc.toolbar.demo.horizontal">Horizontal</span>
-              </li>
-              <li>
-                <span class="pill-num">2</span
-                ><span class="variant-label" data-i18n="doc.toolbar.demo.vertical">Vertical</span>
-              </li>
-            </ol>
-          </div>
-
-          <div class="demo-block">
-            <div class="demo-frame demo-frame--cases grid-2 items-end" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-toolbar variant="floating" color="standard" label="Actions + FAB">
-                    <k3-icon-button variant="standard" label="Search"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="search"></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Delete"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="delete"></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Archive"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="archive"></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Reply"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="reply"></span
-                    ></k3-icon-button>
-                    <k3-fab slot="fab" size="default" aria-label="Add">
-                      <span
-                        slot="icon"
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="add"
-                      ></span>
-                    </k3-fab>
-                  </k3-toolbar>
+            <header class="section-head sub">
+              <h3 id="tb-overview-arrangement" data-i18n="doc.toolbar.option.arrangement">Arrangement</h3>
+              <p data-i18n="doc.toolbar.option.arrangement.desc">Docked only — center (32 dp) · spread across the width.</p>
+            </header>
+            <div class="demo-block" data-tb-live="arrangement">
+              <div class="demo-frame demo-frame--cases demo-frame--live k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-toolbar data-tb-live-target variant="docked" arrangement="center" label="Mail">
+                      <k3-icon-button slot="leading" variant="standard" label="Back"
+                        ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="arrow_back" aria-hidden="true"></span
+                      ></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Archive"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="archive" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Delete"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="delete" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Star"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="star" aria-hidden="true"></span></k3-icon-button>
+                      <k3-icon-button slot="trailing" variant="standard" label="Forward"
+                        ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="arrow_forward" aria-hidden="true"></span
+                      ></k3-icon-button>
+                    </k3-toolbar>
+                  </div>
                 </div>
-                <span class="demo-case-num">1</span>
               </div>
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-toolbar
-                    variant="docked"
-                    layout="spread"
-                    color="standard"
-                    label="Spread actions"
-                  >
-                    <k3-icon-button slot="leading" variant="standard" label="Back"
-                      ><span
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="arrow_back"
-                      ></span
-                    ></k3-icon-button>
-                    <k3-icon-button variant="filled" label="Add"
-                      ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="add"></span
-                    ></k3-icon-button>
-                    <k3-icon-button slot="trailing" variant="standard" label="Forward"
-                      ><span
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="arrow_forward"
-                      ></span
-                    ></k3-icon-button>
-                  </k3-toolbar>
-                </div>
-                <span class="demo-case-num">2</span>
-              </div>
+              <k3-button-group class="btn-live-opts" variant="connected" size="sm" selection="single" required aria-label="Arrangement" data-i18n-aria-label="doc.toolbar.option.arrangement">
+                      <k3-button data-tb-live-opt data-arrangement="center" size="sm" selected>
+                        <span data-i18n="doc.toolbar.live.arrangement.center">Center</span>
+                      </k3-button>
+                      <k3-button data-tb-live-opt data-arrangement="spread" size="sm">
+                        <span data-i18n="doc.toolbar.live.arrangement.spread">Spread</span>
+                      </k3-button>
+              </k3-button-group>
             </div>
-            <ol class="variant-guide">
-              <li>
-                <span class="pill-num">1</span
-                ><span class="variant-label" data-i18n="doc.toolbar.demo.fab">Floating + FAB</span>
-              </li>
-              <li>
-                <span class="pill-num">2</span
-                ><span class="variant-label" data-i18n="doc.toolbar.demo.spread"
-                  >Docked spread (leading · middle · trailing)</span
-                >
-              </li>
-            </ol>
-          </div>
+            <header class="section-head sub">
+              <h3 id="tb-overview-placement" data-i18n="doc.toolbar.option.placement">Placement</h3>
+              <p data-i18n="doc.toolbar.option.placement.desc">Pin inside a relative container — bottom or end.</p>
+            </header>
+            <div class="demo-block" data-tb-live="placement">
+              <div class="demo-frame demo-frame--cases demo-frame--live k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <div class="toolbar-place-demo">
+                      <k3-toolbar data-tb-live-target variant="floating" color="vibrant" placement="bottom" label="Placed">
+                    <k3-icon-button variant="standard" label="Bold"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_bold" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Italic"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_italic" aria-hidden="true"></span></k3-icon-button>
+                      </k3-toolbar>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <k3-button-group class="btn-live-opts" variant="connected" size="sm" selection="single" required aria-label="Placement" data-i18n-aria-label="doc.toolbar.option.placement">
+                      <k3-button data-tb-live-opt data-placement="bottom" size="sm" selected>
+                        <span data-i18n="doc.toolbar.live.placement.bottom">Bottom</span>
+                      </k3-button>
+                      <k3-button data-tb-live-opt data-placement="end" size="sm">
+                        <span data-i18n="doc.toolbar.live.placement.end">End</span>
+                      </k3-button>
+              </k3-button-group>
+            </div>
+            <header class="section-head sub">
+              <h3 id="tb-overview-scroll" data-i18n="doc.toolbar.option.scroll">Scroll behavior</h3>
+              <p data-i18n="doc.toolbar.option.scroll.desc">Exit hides on scroll down · collapse shrinks docked 64→48 dp.</p>
+            </header>
+            <div class="demo-block" data-tb-live="scroll">
+              <div class="demo-frame demo-frame--cases demo-frame--live k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <div class="toolbar-scroll-demo">
+                      <div class="toolbar-scroll-demo__scroller k3-scroll" tabindex="0" role="region" aria-label="Scrollable content">
+                        <p data-i18n="doc.toolbar.demo.scrollText">Scroll this panel down by more than 40 px, then back up.</p>
+                        <div class="toolbar-scroll-demo__filler"></div>
+                      </div>
+                      <k3-toolbar data-tb-live-target data-toolbar-scroll variant="floating" placement="bottom" scroll-behavior="exit" label="Scroll demo">
+                    <k3-icon-button variant="standard" label="Archive"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="archive" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Delete"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="delete" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Star"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="star" aria-hidden="true"></span></k3-icon-button>
+                      </k3-toolbar>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <k3-button-group class="btn-live-opts" variant="connected" size="sm" selection="single" required aria-label="Scroll behavior" data-i18n-aria-label="doc.toolbar.option.scroll">
+                      <k3-button data-tb-live-opt data-scroll="exit" size="sm" selected>
+                        <span data-i18n="doc.toolbar.live.scroll.exit">Exit</span>
+                      </k3-button>
+                      <k3-button data-tb-live-opt data-scroll="collapse" size="sm">
+                        <span data-i18n="doc.toolbar.live.scroll.collapse">Collapse</span>
+                      </k3-button>
+              </k3-button-group>
+            </div>
 
-          <header class="section-head sub">
-            <h3 data-i18n="doc.toolbar.demo.meet.title">Google Meet–style call bar</h3>
-            <p data-i18n="doc.toolbar.demo.meet.blurb">
-              Floating · rounded · reactions toggle (scaleY up) · FAB 56.
-            </p>
-          </header>
+            <header class="section-head sub">
+              <h3 id="tb-overview-overflow" data-i18n="doc.toolbar.option.overflow">Overflow</h3>
+              <p data-i18n="doc.toolbar.option.overflow.desc">A k3-menu in slot="overflow" opens from the more button.</p>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-toolbar variant="floating" color="standard" overflow-label="More options" label="With overflow">
+                    <k3-icon-button variant="standard" label="Bold"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_bold" aria-hidden="true"></span></k3-icon-button>
+                    <k3-icon-button variant="standard" label="Italic"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_italic" aria-hidden="true"></span></k3-icon-button>
+                      <k3-menu slot="overflow" position="bottom-end">
+                        <k3-menu-item value="strike"><span data-i18n="doc.toolbar.demo.strike">Strikethrough</span></k3-menu-item>
+                        <k3-menu-item value="code"><span data-i18n="doc.toolbar.demo.code">Code</span></k3-menu-item>
+                      </k3-menu>
+                    </k3-toolbar>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num">1</span
+                  ><span class="variant-label" data-i18n="doc.toolbar.demo.overflowBtn">slot="overflow"</span>
+                </li>
+              </ol>
+            </div>
+
+            <header class="section-head sub">
+              <h3 id="tb-overview-meet" data-i18n="doc.toolbar.demo.meet.title">Google Meet–style call bar</h3>
+              <p data-i18n="doc.toolbar.demo.meet.blurb">
+                Floating · rounded · reactions toggle (scaleY up) · FAB 56.
+              </p>
+            </header>
           <div class="demo-block">
             <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
               <div class="demo-case">
@@ -16428,23 +16428,318 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               </li>
             </ol>
           </div>
-          </div>
+                  </div>
+                </section>
+              </div>
 
-          <div class="surface stack gap-md">
+              <div data-tb-tab="specs" hidden>
+                <section class="surface stack gap-lg" aria-label="Specs">
+                  <header class="section-head sub" id="tb-specs-measurements">
+                    <h2 data-i18n="doc.toolbar.specs.measurements">Measurements</h2>
+                    <p data-i18n="doc.toolbar.specs.measurements.blurb">Docked 64 dp · floating hug content · FAB gap 8 dp.</p>
+                  </header>
+                  <div id="tb-develop-usage" data-doc-mount="specs"></div>
+                  <div id="tb-develop-api"></div>
+                  <div id="tb-develop-theming"></div>
+                </section>
+              </div>
+
+              <div data-tb-tab="guidelines" hidden>
+                <section class="surface stack gap-lg" aria-label="Guidelines">
+                  <header class="section-head sub" id="tb-guidelines-when">
+                    <h2 data-i18n="doc.toolbar.guidelines.when">When to use</h2>
+                    <p data-i18n="doc.toolbar.guidelines.when.blurb">Use a toolbar for contextual actions — not as a navigation bar.</p>
+                  </header>
+                  <header class="section-head sub" id="tb-guidelines-fab">
+                    <h2 data-i18n="doc.toolbar.guidelines.fab">FAB pairing</h2>
+                    <p data-i18n="doc.toolbar.guidelines.fab.blurb">Keep 8 dp between the toolbar and a paired FAB.</p>
+                  </header>
+                  <header class="section-head sub" id="tb-guidelines-scroll">
+                    <h2 data-i18n="doc.toolbar.guidelines.scroll">Scroll</h2>
+                    <p data-i18n="doc.toolbar.guidelines.scroll.blurb">Exit for floating · collapse for docked only.</p>
+                  </header>
+                </section>
+              </div>
+
+              <div data-tb-tab="accessibility" hidden>
+                <section class="surface stack gap-lg" aria-label="Accessibility">
+                  <header class="section-head sub" id="tb-a11y-intro">
+                    <h2 data-i18n="doc.toolbar.a11yIntro.title">Use cases</h2>
+                    <p data-i18n="doc.toolbar.a11yIntro.blurb">Label the toolbar and every action for assistive tech.</p>
+                  </header>
+                  <div id="tb-a11y-keyboard" data-doc-mount="a11y"></div>
+                  <div id="tb-a11y-focus"></div>
+                  <div id="tb-a11y-a11y"></div>
+                </section>
+              </div>
+            </div>
+            <aside class="k3-toc-layout__toc" aria-label="On this page">
+              <k3-toc id="toolbar-doc-toc" scroll-root=".shell-scroll" items="[]"></k3-toc>
+            </aside>
+          </div>
+        </article>
+
+        <!-- CONTENT-PANE (stub — catalog + route) -->
+        <article class="comp-page" data-page="content-pane" id="page-content-pane" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
+            <h1 data-i18n="doc.content-pane.title">Content pane</h1>
+            <p data-i18n="doc.content-pane.blurb">Scrollable surface for primary content — shape, elevation, optional pad.</p>
+            <p class="doc-intro" data-i18n="doc.content-pane.intro">k3-content-pane wraps primary body content with M3 shape tokens.</p>
+          </header>
+          <div class="surface surface-flush stack gap-lg" data-doc-examples>
             <header class="section-head sub">
-              <h2 data-i18n="doc.section.states">States</h2>
+              <h2 data-i18n="doc.section.examples">Examples</h2>
             </header>
-            <p data-i18n="doc.toolbar.states.blurb">expanded reveals slot=expand; sticky/elevated apply to docked.</p>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-content-pane shape="extra-large" scrollable elevated style="max-block-size:12rem;inline-size:min(100%,20rem)">
+                      <p>Scrollable body content for the primary pane.</p>
+                      <p>Edge scrollbar appears when content overflows.</p>
+                      <p>Shape · elevation · pad follow M3 tokens.</p>
+                    </k3-content-pane>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+              </div>
+            </div>
           </div>
+        </article>
 
-          <div class="surface stack gap-md">
+        <!-- ADAPTIVE-LAYOUT (stub — catalog + route) -->
+        <article class="comp-page" data-page="adaptive-layout" id="page-adaptive-layout" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
+            <h1 data-i18n="doc.adaptive-layout.title">Adaptive layout</h1>
+            <p data-i18n="doc.adaptive-layout.blurb">M3 adaptive layouts — list-detail, supporting pane, and feed columns by window size.</p>
+            <p class="doc-intro" data-i18n="doc.adaptive-layout.intro">Adaptive multi-pane layouts that respond to window size classes.</p>
+          </header>
+          <div class="surface surface-flush stack gap-lg" data-doc-examples>
             <header class="section-head sub">
-              <h2 data-i18n="doc.section.versions">Versions</h2>
+              <h2 data-i18n="doc.section.examples">Examples</h2>
             </header>
-            <p data-i18n="doc.toolbar.versions.blurb">Docked strip vs floating pill (and vertical floating).</p>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-adaptive-layout variant="list-detail" show="list" style="min-block-size:12rem;inline-size:min(100%,28rem)">
+                      <div slot="list"><strong>List</strong><p>Destinations</p></div>
+                      <div slot="detail"><strong>Detail</strong><p>Selected item</p></div>
+                    </k3-adaptive-layout>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+              </div>
+            </div>
           </div>
+        </article>
 
-</article>
+        <!-- NAV-MENU (stub — catalog + route) -->
+        <article class="comp-page" data-page="nav-menu" id="page-nav-menu" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.navigation">Navigation</p>
+            <h1 data-i18n="doc.nav-menu.title">Nav menu</h1>
+            <p data-i18n="doc.nav-menu.blurb">Vertical destination list for in-page or drawer navigation.</p>
+            <p class="doc-intro" data-i18n="doc.nav-menu.intro">k3-nav-menu groups k3-nav-menu-item rows.</p>
+          </header>
+          <div class="surface surface-flush stack gap-lg" data-doc-examples>
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.examples">Examples</h2>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-nav-menu label="Project" style="inline-size:min(100%,16rem)">
+                      <k3-nav-menu-item value="overview" selected>Overview</k3-nav-menu-item>
+                      <k3-nav-menu-item value="settings">Settings</k3-nav-menu-item>
+                      <k3-nav-menu-item value="team">Team</k3-nav-menu-item>
+                    </k3-nav-menu>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- NAVIGATION-DRAWER (stub — catalog + route) -->
+        <article class="comp-page" data-page="navigation-drawer" id="page-navigation-drawer" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.navigation">Navigation</p>
+            <h1 data-i18n="doc.navigation-drawer.title">Navigation Drawer</h1>
+            <p data-i18n="doc.navigation-drawer.blurb">Top-level destinations in a vertical edge list — dividers, sections, badges.</p>
+            <p class="doc-intro" data-i18n="doc.navigation-drawer.intro">Top-level destinations in a vertical edge list.</p>
+          </header>
+          <div class="surface surface-flush stack gap-lg" data-doc-examples>
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.examples">Examples</h2>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-navigation-drawer value="inbox" open headline="Mail" width="240" style="block-size:18rem">
+                      <k3-navigation-drawer-item value="inbox" icon="inbox" badge="3" label="Inbox"></k3-navigation-drawer-item>
+                      <k3-navigation-drawer-item value="outbox" icon="send" label="Outbox"></k3-navigation-drawer-item>
+                      <k3-navigation-drawer-item type="divider"></k3-navigation-drawer-item>
+                      <k3-navigation-drawer-item type="section" label="Labels"></k3-navigation-drawer-item>
+                      <k3-navigation-drawer-item value="work" icon="folder" label="Work"></k3-navigation-drawer-item>
+                    </k3-navigation-drawer>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- SLIDE-GROUP (stub — catalog + route) -->
+        <article class="comp-page" data-page="slide-group" id="page-slide-group" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.navigation">Navigation</p>
+            <h1 data-i18n="doc.slide-group.title">Slide group</h1>
+            <p data-i18n="doc.slide-group.blurb">Horizontal overflow pager for chips and sibling controls.</p>
+            <p class="doc-intro" data-i18n="doc.slide-group.intro">k3-slide-group scrolls slotted siblings with prev/next when overflowing.</p>
+          </header>
+          <div class="surface surface-flush stack gap-lg" data-doc-examples>
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.examples">Examples</h2>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-slide-group label="Filters" style="inline-size:min(100%,20rem)">
+                      <k3-chip>All</k3-chip>
+                      <k3-chip>Docs</k3-chip>
+                      <k3-chip>Media</k3-chip>
+                      <k3-chip>Images</k3-chip>
+                      <k3-chip>Video</k3-chip>
+                      <k3-chip>Audio</k3-chip>
+                      <k3-chip>Archive</k3-chip>
+                    </k3-slide-group>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- DRAWER-LAYOUT (stub — catalog + route) -->
+        <article class="comp-page" data-page="drawer-layout" id="page-drawer-layout" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.navigation">Navigation</p>
+            <h1 data-i18n="doc.drawer-layout.title">Drawer layout</h1>
+            <p data-i18n="doc.drawer-layout.blurb">App shell with start/end drawers — side, push, over, or auto by window size.</p>
+            <p class="doc-intro" data-i18n="doc.drawer-layout.intro">k3-drawer-layout hosts start/end drawers around a content slot.</p>
+          </header>
+          <div class="surface surface-flush stack gap-lg" data-doc-examples>
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.examples">Examples</h2>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-drawer-layout mode="side" start-opened style="block-size:14rem;inline-size:min(100%,28rem);border:1px solid var(--k3-sys-color-outline-variant);border-radius:1rem;overflow:hidden">
+                      <aside slot="start" style="padding:1rem;background:var(--k3-sys-color-surface-container)">Start</aside>
+                      <div slot="content" style="padding:1rem">Content</div>
+                    </k3-drawer-layout>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- HEADLINE (stub — catalog + route) -->
+        <article class="comp-page" data-page="headline" id="page-headline" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.feedback">Feedback</p>
+            <h1 data-i18n="doc.headline.title">Headline</h1>
+            <p data-i18n="doc.headline.blurb">Semantic titles on the M3 type scale.</p>
+            <p class="doc-intro" data-i18n="doc.headline.intro">Semantic title element on the Material 3 type scale.</p>
+          </header>
+          <div class="surface surface-flush stack gap-lg" data-doc-examples>
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.examples">Examples</h2>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <div class="stack gap-sm">
+                      <k3-headline level="display" size="small">Display small</k3-headline>
+                      <k3-headline level="headline" size="medium">Headline medium</k3-headline>
+                      <k3-headline level="title" size="large">Title large</k3-headline>
+                    </div>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- TRUNCATE (stub — catalog + route) -->
+        <article class="comp-page" data-page="truncate" id="page-truncate" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.feedback">Feedback</p>
+            <h1 data-i18n="doc.truncate.title">Truncate</h1>
+            <p data-i18n="doc.truncate.blurb">Single-line ellipsis with a tooltip only when the text is clipped.</p>
+            <p class="doc-intro" data-i18n="doc.truncate.intro">Single-line ellipsis that only shows a tooltip when text actually clips.</p>
+          </header>
+          <div class="surface surface-flush stack gap-lg" data-doc-examples>
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.examples">Examples</h2>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-truncate style="max-inline-size:12rem">Long product name that clips with an ellipsis</k3-truncate>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- SEARCH-VIEW (stub — catalog + route) -->
+        <article class="comp-page" data-page="search-view" id="page-search-view" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.inputs">Inputs</p>
+            <h1 data-i18n="doc.search-view.title">Search view</h1>
+            <p data-i18n="doc.search-view.blurb">Full-screen search with back navigation, embedded k3-search, and a results region.</p>
+            <p class="doc-intro" data-i18n="doc.search-view.intro">Full-screen search surface with back control, search field, and results region.</p>
+          </header>
+          <div class="surface surface-flush stack gap-lg" data-doc-examples>
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.examples">Examples</h2>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <div class="stack gap-sm" style="inline-size:min(100%,20rem)">
+                      <p data-i18n="doc.search-view.demo.hint">Call show() to open the full-screen search surface.</p>
+                      <k3-search-view id="demo-search-view" search-placeholder="Search…">
+                        <div slot="results"><p>Results appear here.</p></div>
+                      </k3-search-view>
+                    </div>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
 
         <!-- DOC NAV -->
         <article class="comp-page" data-page="prev-next" id="page-prev-next" hidden>

@@ -1,4 +1,4 @@
-import { html, unsafeCSS, type PropertyValues } from 'lit';
+import { html, nothing, unsafeCSS, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import {
@@ -14,10 +14,14 @@ import {
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { i18n } from '../../i18n/index.js';
+import '../containment/menu.js';
+import type { K3Menu } from '../containment/menu.js';
+import '../containment/menu-item.js';
 import './fab.js';
 import K3FabMenuItem from './fab-menu-item.js';
 import {
   FabMenuSpecs,
+  fabMenuBaselinePosition,
   fabMenuClipBounds,
   fabMenuEstimateHeightDp,
   fabMenuFindClipElement,
@@ -27,8 +31,10 @@ import {
   fabMenuResolvePhase,
   fabMenuResolveSide,
   fabMenuSlotRem,
+  parseFabMenuPresentation,
   type FabMenuPhase,
   type FabMenuPlacement,
+  type FabMenuPresentation,
   type FabMenuSide,
   type FabMenuSize,
   type FabMenuVariant,
@@ -45,11 +51,14 @@ import {
 export type {
   FabMenuPhase,
   FabMenuPlacement,
+  FabMenuPresentation,
   FabMenuSide,
   FabMenuSize,
   FabMenuVariant,
 } from './fab-menu.specs.js';
-export { FabMenuSpecs } from './fab-menu.specs.js';
+export { FabMenuSpecs, parseFabMenuPresentation, fabMenuBaselinePosition } from './fab-menu.specs.js';
+
+type FabMenuMirrorItem = { icon: string; label: string; disabled: boolean };
 
 /**
  * Material 3 Expressive FAB menu — labeled pills from the trailing edge.
@@ -58,6 +67,7 @@ export { FabMenuSpecs } from './fab-menu.specs.js';
  * - Collision flip on open / resize (natural height — never clamp into the FAB)
  * - Trigger retracts toward pills (pin top if menu above, pin bottom if below)
  * - Exclusive open; outside click / Escape dismiss
+ * - `presentation="menu"` → web desktop path via `k3-menu` (same item API)
  *
  * @see https://m3.material.io/components/fab-menu/overview
  * @see ./fab-menu.specs.ts
@@ -75,11 +85,24 @@ export class K3FabMenu extends K3Element {
   // ── Public API ──────────────────────────────────────────────────────────
 
   @property({ type: Boolean, reflect: true }) open = false;
+  /**
+   * Color set: primary · secondary · tertiary (M3).
+   * `'surface'` kept for BC — not an M3 FAB menu set; prefer primary.
+   */
   @property({ reflect: true }) variant: FabMenuVariant = 'primary';
   /** Closed trigger: 'default' 56 · 'medium' 80 · 'large' 96. */
   @property({ reflect: true }) size: FabMenuSize = 'default';
   /** Trailing = '*-end' (LTR right / RTL left). */
   @property({ reflect: true }) placement: FabMenuPlacement = 'bottom-end';
+  /**
+   * `'list'` = Expressive pills (default). `'menu'` = web desktop `k3-menu` panel.
+   * @see https://m3.material.io/components/fab-menu/guidelines
+   */
+  @property({
+    reflect: true,
+    converter: { fromAttribute: parseFabMenuPresentation },
+  })
+  presentation: FabMenuPresentation = 'list';
   @property({ type: Boolean, reflect: true }) fixed = false;
   @property({ type: Boolean, reflect: true }) contained = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
@@ -88,6 +111,7 @@ export class K3FabMenu extends K3Element {
 
   @state() private phase: FabMenuPhase = 'closed';
   @state() private menuSide: FabMenuSide = 'above';
+  @state() private mirrorItems: FabMenuMirrorItem[] = [];
 
   private bootstrapped = false;
   private motionGen = 0;
@@ -103,6 +127,9 @@ export class K3FabMenu extends K3Element {
   private focusIndex = -1;
   private restoreFocusEl: HTMLElement | null = null;
   private itemCountWarned = false;
+  private surfaceWarned = false;
+  /** Skip fab hide re-entry when we ourselves closed the baseline menu. */
+  private suppressBaselineClose = false;
   /** Floating peers hidden while this menu’s expansion zone is open. */
   private concealedPeers: ConcealedPeer[] = [];
 
@@ -151,6 +178,14 @@ export class K3FabMenu extends K3Element {
     return this.renderRoot.querySelector('k3-fab');
   }
 
+  private get baselineMenuEl(): K3Menu | null {
+    return this.renderRoot.querySelector('k3-menu.baseline-menu') as K3Menu | null;
+  }
+
+  private get isMenuPresentation(): boolean {
+    return this.presentation === 'menu';
+  }
+
   /** Items + close FAB (trigger at end) — shared focus-nav loop. */
   private focusLoop() {
     const fab = this.fabEl;
@@ -159,6 +194,14 @@ export class K3FabMenu extends K3Element {
       fab,
       'end',
     );
+  }
+
+  private refreshMirrors(): void {
+    this.mirrorItems = this.items.map((el) => ({
+      icon: el.icon || '',
+      label: (el.textContent || '').trim(),
+      disabled: Boolean(el.disabled),
+    }));
   }
 
   // ── Lifecycle ───────────────────────────────────────────────────────────
@@ -183,11 +226,15 @@ export class K3FabMenu extends K3Element {
   override updated(changed: PropertyValues): void {
     super.updated(changed);
     if (!this.bootstrapped) return;
+    this.warnSurfaceIfNeeded();
     if (changed.has('open') && this.open !== this.menuOpen) {
       void (this.open ? this.show() : this.hide('api'));
     }
-    if (changed.has('placement') || changed.has('size')) {
-      queueMicrotask(() => this.resync());
+    if (changed.has('placement') || changed.has('size') || changed.has('presentation')) {
+      queueMicrotask(() => {
+        this.refreshMirrors();
+        this.resync();
+      });
     }
   }
 
@@ -221,25 +268,31 @@ export class K3FabMenu extends K3Element {
          * then morph — avoids first-paint jump and retracts toward the pills.
          */
         this.applyMenuSide(this.computeMenuSide());
+        this.refreshMirrors();
         this.refreshConcealedPeers();
         await this.updateComplete;
         if (gen !== this.motionGen) return;
         await K3FabMenu.nextFrame();
         if (gen !== this.motionGen) return;
         this.open = true;
-        await this.playEnterMotion(() => gen === this.motionGen);
-        if (gen !== this.motionGen) return;
-        /* Re-measure after pills laid out — flip if estimate was short */
-        const settled = this.computeMenuSide();
-        if (settled !== this.menuSide) {
-          this.applyMenuSide(settled);
-          this.refreshConcealedPeers();
+        if (this.isMenuPresentation) {
+          await this.playMenuPresentationOpen(() => gen === this.motionGen);
+        } else {
           await this.playEnterMotion(() => gen === this.motionGen);
           if (gen !== this.motionGen) return;
-        } else {
-          /* Pills now measured — tighten peer zone */
-          this.refreshConcealedPeers();
+          /* Re-measure after pills laid out — flip if estimate was short */
+          const settled = this.computeMenuSide();
+          if (settled !== this.menuSide) {
+            this.applyMenuSide(settled);
+            this.refreshConcealedPeers();
+            await this.playEnterMotion(() => gen === this.motionGen);
+            if (gen !== this.motionGen) return;
+          } else {
+            /* Pills now measured — tighten peer zone */
+            this.refreshConcealedPeers();
+          }
         }
+        if (gen !== this.motionGen) return;
         this.attachLayoutWatch();
       },
       { source: 'user' },
@@ -259,11 +312,19 @@ export class K3FabMenu extends K3Element {
       this,
       'close',
       async () => {
+        if (this.isMenuPresentation) {
+          await this.closeBaselineMenu(source);
+          if (gen !== this.motionGen) return;
+        }
         this.syncItems('closing');
         await this.updateComplete;
         if (gen !== this.motionGen) return;
         this.pulseSpring('close');
-        await this.waitPhase(fabMenuMaxDurationMs('closing', this.items.length));
+        await this.waitPhase(
+          this.isMenuPresentation
+            ? FabMenuSpecs.closeTriggerMs + 16
+            : fabMenuMaxDurationMs('closing', this.items.length),
+        );
         if (gen !== this.motionGen) return;
         await K3FabMenu.nextFrame();
         if (gen !== this.motionGen) return;
@@ -271,6 +332,54 @@ export class K3FabMenu extends K3Element {
       },
       { source },
     );
+  }
+
+  /** Open path when `presentation="menu"` — FAB morph + `k3-menu` panel. */
+  private async playMenuPresentationOpen(alive: () => boolean): Promise<void> {
+    this.syncItems('opening');
+    await this.updateComplete;
+    if (!alive()) return;
+    this.pulseSpring('open');
+    const menu = this.baselineMenuEl;
+    if (menu) {
+      this.suppressBaselineClose = true;
+      try {
+        menu.position = fabMenuBaselinePosition(this.placement, this.menuSide);
+        menu.positioningAnchor = this.fabEl;
+        menu.armDismissGuard();
+        await menu.show('menu');
+      } finally {
+        this.suppressBaselineClose = false;
+      }
+    }
+    if (!alive()) return;
+    /* Flip if panel needs more room than the estimate */
+    const settled = this.computeMenuSide();
+    if (settled !== this.menuSide && menu) {
+      this.applyMenuSide(settled);
+      menu.position = fabMenuBaselinePosition(this.placement, settled);
+      menu.refit();
+    }
+    this.syncItems('open');
+    this.clearSpring();
+    this.refreshConcealedPeers();
+  }
+
+  private async closeBaselineMenu(
+    source: 'user' | 'api' | 'escape' | 'auto',
+  ): Promise<void> {
+    const menu = this.baselineMenuEl;
+    if (!menu) return;
+    const open = Boolean(menu.open) || menu.hasAttribute('open');
+    if (!open) return;
+    this.suppressBaselineClose = true;
+    try {
+      const menuSource =
+        source === 'escape' ? 'escape' : source === 'user' ? 'user' : 'api';
+      await menu.hide(menuSource, { fast: source === 'auto' });
+    } finally {
+      this.suppressBaselineClose = false;
+    }
   }
 
   // ── Enter motion (shared by show + live flip) ───────────────────────────
@@ -310,6 +419,14 @@ export class K3FabMenu extends K3Element {
   }
 
   private menuHeightPx(): number {
+    if (this.isMenuPresentation) {
+      const panel = this.baselineMenuEl?.shadowRoot?.querySelector('.panel');
+      if (panel instanceof HTMLElement && this.menuOpen) {
+        const h = panel.getBoundingClientRect().height;
+        if (h > 1) return h;
+      }
+      return fabMenuEstimateHeightDp(this.items.length);
+    }
     const menu = this.renderRoot.querySelector('.menu');
     if (menu instanceof HTMLElement && this.menuOpen) {
       const h = menu.scrollHeight;
@@ -368,10 +485,26 @@ export class K3FabMenu extends K3Element {
     /* Flip side only — natural height, no max-height clamp into the FAB. */
     this.applyMenuSide(next);
     this.refreshConcealedPeers();
+    if (this.isMenuPresentation) {
+      const menu = this.baselineMenuEl;
+      if (menu) {
+        menu.position = fabMenuBaselinePosition(this.placement, next);
+        menu.refit();
+      }
+      return;
+    }
     void this.replayOpenAfterFlip();
   }
 
   private menuWidthPx(): number {
+    if (this.isMenuPresentation) {
+      const panel = this.baselineMenuEl?.shadowRoot?.querySelector('.panel');
+      if (panel instanceof HTMLElement) {
+        const w = panel.getBoundingClientRect().width;
+        if (w > 1) return w;
+      }
+      return FabMenuSpecs.itemMaxWidthDp;
+    }
     const menu = this.renderRoot.querySelector('.menu');
     if (menu instanceof HTMLElement) {
       const w = menu.getBoundingClientRect().width;
@@ -463,6 +596,15 @@ export class K3FabMenu extends K3Element {
         `[k3-fab-menu] M3 recommends ${FabMenuSpecs.minItems}–${FabMenuSpecs.maxItems} items (got ${n}).`,
       );
     }
+  }
+
+  private warnSurfaceIfNeeded(): void {
+    if (this.variant !== 'surface' || this.surfaceWarned) return;
+    this.surfaceWarned = true;
+    console.warn(
+      '[k3-fab-menu] variant="surface" is outside M3 FAB menu color sets ' +
+        '(primary|secondary|tertiary). Prefer primary; surface is kept for compatibility only.',
+    );
   }
 
   private clearPhaseTimer(): void {
@@ -578,6 +720,8 @@ export class K3FabMenu extends K3Element {
     const mark = e as KeyboardEvent & { __k3FocusNav?: boolean };
     if (mark.__k3FocusNav) return;
     if (!this.menuOpen || this.disabled) return;
+    /* presentation=menu → k3-menu owns keyboard navigation */
+    if (this.isMenuPresentation) return;
     const loop = this.focusLoop();
     if (!loop.length) return;
     if (!isFocusWithinHost(this, deepActiveElement())) return;
@@ -640,6 +784,7 @@ export class K3FabMenu extends K3Element {
   };
 
   private onMenuClick = (e: Event): void => {
+    if (this.isMenuPresentation) return;
     if ((e.target as HTMLElement).closest('k3-fab-menu-item')) void this.hide('user');
   };
 
@@ -647,25 +792,89 @@ export class K3FabMenu extends K3Element {
     this.handleArrowNav(e);
   };
 
+  private onBaselineSelect = (e: Event): void => {
+    if (!this.isMenuPresentation) return;
+    const target = e.target as HTMLElement | null;
+    if (!target || target.localName !== 'k3-menu-item') return;
+    const menu = this.baselineMenuEl;
+    if (!menu) return;
+    const idx = [...menu.querySelectorAll(':scope > k3-menu-item')].indexOf(
+      target as HTMLElement,
+    );
+    if (idx < 0) return;
+    const src = this.items[idx];
+    if (src && !src.disabled) {
+      src.dispatchEvent(
+        new CustomEvent('k3-click', { bubbles: true, composed: true, detail: {} }),
+      );
+    }
+    /* k3-menu close-on-select → onBaselineCloseEnd settles the FAB */
+  };
+
+  private onBaselineCloseEnd = (): void => {
+    if (this.suppressBaselineClose) return;
+    if (!this.isMenuPresentation) return;
+    if (this.phase === 'closed' || this.phase === 'closing') return;
+    void this.hide('user');
+  };
+
+  private onSlotChange = (): void => {
+    queueMicrotask(() => {
+      this.refreshMirrors();
+      this.resync();
+    });
+  };
+
   // ── Render ──────────────────────────────────────────────────────────────
 
   override render() {
     const { menuOpen, triggerExpanded, triggerSize, phase } = this;
+    const baselinePos = fabMenuBaselinePosition(this.placement, this.menuSide);
     return html`
       <div
         class=${classMap({
-      menu: true,
-      open: menuOpen,
-      closing: phase === 'closing',
-    })}
+          menu: true,
+          open: menuOpen && !this.isMenuPresentation,
+          closing: phase === 'closing' && !this.isMenuPresentation,
+        })}
         part="menu"
-        role="menu"
+        role=${this.isMenuPresentation ? 'none' : 'menu'}
         aria-orientation="vertical"
+        aria-hidden=${String(this.isMenuPresentation)}
         @click=${this.onMenuClick}
         @keydown=${this.onMenuKeydown}
       >
-        <slot @slotchange=${() => queueMicrotask(() => this.resync())}></slot>
+        <slot @slotchange=${this.onSlotChange}></slot>
       </div>
+      <k3-menu
+        class="baseline-menu"
+        part="baseline-menu"
+        ?hidden=${!this.isMenuPresentation}
+        position=${baselinePos}
+        close-on-select
+        @k3-select=${this.onBaselineSelect}
+        @k3-close-end=${this.onBaselineCloseEnd}
+      >
+        ${this.isMenuPresentation
+          ? this.mirrorItems.map(
+              (it) => html`
+                <k3-menu-item ?disabled=${it.disabled}>
+                  ${it.icon
+                    ? html`<span
+                        slot="icon"
+                        class="notranslate"
+                        translate="no"
+                        lang="zxx"
+                        data-k3-icon=${it.icon}
+                        aria-hidden="true"
+                      ></span>`
+                    : nothing}
+                  ${it.label}
+                </k3-menu-item>
+              `,
+            )
+          : nothing}
+      </k3-menu>
       <div class="fab-slot" part="fab-slot">
         <k3-fab
           part="fab"
@@ -681,11 +890,11 @@ export class K3FabMenu extends K3Element {
           <span class="trigger-icon" slot="icon" part="trigger-icon">
             <span
               class=${classMap({
-      'icon-rotator': true,
-      expanded: triggerExpanded,
-      opening: phase === 'opening',
-      closing: phase === 'closing',
-    })}
+                'icon-rotator': true,
+                expanded: triggerExpanded,
+                opening: phase === 'opening',
+                closing: phase === 'closing',
+              })}
               part="icon-rotator"
             >
               <span class="icon-face plus" aria-hidden=${String(triggerExpanded)}>
@@ -709,7 +918,7 @@ export class K3FabMenu extends K3Element {
             </span>
           </span>
           <span class="sr-only">${i18n.t('fab.menu')}</span>
-      </k3-fab>
+        </k3-fab>
       </div>
     `;
   }

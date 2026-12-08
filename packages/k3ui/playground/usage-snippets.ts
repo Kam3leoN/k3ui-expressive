@@ -171,11 +171,11 @@ document.querySelector("k3-button-pad")?.addEventListener("k3-navigate", (e) => 
     css: defaultCss,
   },
   'fab-menu': {
-    components: ['k3-fab-menu', 'k3-fab', 'k3-menu-item'],
-    html: `<k3-fab-menu size="default" variant="primary" placement="bottom-end">
-  <k3-menu-item>Copy</k3-menu-item>
-  <k3-menu-item>Cut</k3-menu-item>
-  <k3-menu-item>Paste</k3-menu-item>
+    components: ['k3-fab-menu', 'k3-fab-menu-item', 'k3-fab', 'k3-menu', 'k3-menu-item'],
+    html: `<k3-fab-menu size="default" variant="primary" presentation="list" placement="bottom-end">
+  <k3-fab-menu-item icon="reply">Reply</k3-fab-menu-item>
+  <k3-fab-menu-item icon="reply_all">Reply all</k3-fab-menu-item>
+  <k3-fab-menu-item icon="forward">Forward</k3-fab-menu-item>
 </k3-fab-menu>`,
   },
   'fab-dial': {
@@ -890,6 +890,22 @@ tags.addEventListener('k3-change', () => console.log(tags.value));`,
   <k3-nav-menu-item value="settings">Settings</k3-nav-menu-item>
 </k3-nav-menu>`,
     css: defaultCss,
+  },
+  'navigation-drawer': {
+    components: ['k3-navigation-drawer', 'k3-navigation-drawer-item'],
+    html: `<k3-navigation-drawer value="inbox" open headline="Mail" width="240">
+  <k3-navigation-drawer-item value="inbox" icon="inbox" badge="3" label="Inbox"></k3-navigation-drawer-item>
+  <k3-navigation-drawer-item value="outbox" icon="send" label="Outbox"></k3-navigation-drawer-item>
+  <k3-navigation-drawer-item type="divider"></k3-navigation-drawer-item>
+  <k3-navigation-drawer-item type="section" label="Labels"></k3-navigation-drawer-item>
+  <k3-navigation-drawer-item value="work" icon="folder" label="Work"></k3-navigation-drawer-item>
+</k3-navigation-drawer>`,
+    css: defaultCss,
+    jsExtra: `
+const drawer = document.querySelector("k3-navigation-drawer");
+drawer?.addEventListener("k3-change", (e) => {
+  console.log("active", e.detail.value);
+});`,
   },
   'navigation-rail': {
     components: ['k3-nav-rail', 'k3-nav-item', 'k3-extended-fab'],

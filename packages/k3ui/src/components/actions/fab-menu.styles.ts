@@ -61,6 +61,7 @@ export const fabMenuStyles = css`
     --k3-fab-bg: var(--k3-sys-color-tertiary);
     --k3-fab-fg: var(--k3-sys-color-on-tertiary);
   }
+  /* Deprecated — not an M3 FAB menu set; kept so variant=surface does not regress. */
   :host([variant='surface']) {
     --k3-fab-menu-item-container: var(--k3-sys-color-surface-container-highest);
     --k3-fab-menu-item-on-container: var(--k3-sys-color-primary);
@@ -343,5 +344,42 @@ export const fabMenuStyles = css`
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
+  }
+
+  /* presentation=menu: collapse pills; visible panel is k3-menu (web desktop). */
+  :host([presentation='menu']) .menu {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+  }
+  :host([presentation='menu']) ::slotted(k3-fab-menu-item) {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    pointer-events: none !important;
+  }
+  .baseline-menu {
+    position: absolute;
+    inset: 0;
+    width: 0;
+    height: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .baseline-menu[open] {
+    pointer-events: auto;
   }
 `;

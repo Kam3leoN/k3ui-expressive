@@ -21,11 +21,11 @@ describe('Démarrage hub — shell destinations', () => {
     expect(html).toMatch(/id=["']shell-home-fab["']/);
   });
 
-  it('drops .rail-sponsors chrome and styles compact home FAB', () => {
+  it('hides compact home FAB (Accueil lives under Démarrage; Actions on bar)', () => {
     const file = path.resolve(__dirname, '../../playground/playground.css');
     const text = fs.readFileSync(file, 'utf8');
     expect(text).not.toMatch(/\.rail-sponsors\s*\{/);
-    expect(text).toMatch(/k3-fab\.shell-home-fab/);
-    expect(text).toMatch(/data-nav='bar'[\s\S]*?shell-home-fab/);
+    expect(text).toMatch(/k3-fab\.shell-home-fab\s*\{[\s\S]*?display:\s*none\s*!important/);
+    expect(text).not.toMatch(/html:has\(\.app\[data-nav='bar'\]\)\s+k3-fab\.shell-home-fab/);
   });
 });

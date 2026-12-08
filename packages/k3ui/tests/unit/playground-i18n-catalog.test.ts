@@ -1,7 +1,15 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DOC_COMPONENTS } from '../../playground/catalog.js';
 import en from '../../playground/i18n/en.json';
 import fr from '../../playground/i18n/fr.json';
+
+const SKIP_PAGE_IDS = new Set([
+  /* Start / meta hubs — not .comp-page articles */
+  'home',
+  'showcase',
+]);
 
 describe('playground i18n catalogs', () => {
   it('owns doc.* and playground.* strings (EN)', () => {
@@ -9,6 +17,10 @@ describe('playground i18n catalogs', () => {
     expect(keys.some((k) => k.startsWith('doc.'))).toBe(true);
     expect(keys.some((k) => k.startsWith('playground.'))).toBe(true);
     expect(en['playground.nav.overview']).toBeTruthy();
+    expect(en['playground.nav.actions']).toBeTruthy();
+    expect(en['playground.nav.actions.ai']).toBeTruthy();
+    expect(en['playground.nav.actions.githubRepo']).toBeTruthy();
+    expect(en['playground.nav.actions.githubProfile']).toBeTruthy();
     expect(en['confetti.preset.basic']).toBeTruthy();
   });
 
@@ -17,6 +29,38 @@ describe('playground i18n catalogs', () => {
     for (const key of playgroundKeys) {
       expect(fr[key as keyof typeof fr], key).toBeTruthy();
     }
+  });
+
+  it('resolves every catalog titleKey + blurbKey in EN and FR (no raw keys in nav)', () => {
+    const missing: string[] = [];
+    for (const entry of DOC_COMPONENTS) {
+      for (const key of [entry.titleKey, entry.blurbKey]) {
+        if (!(key in en)) missing.push(`en:${key}`);
+        if (!(key in fr)) missing.push(`fr:${key}`);
+        else {
+          const enVal = en[key as keyof typeof en];
+          const frVal = fr[key as keyof typeof fr];
+          if (!enVal || enVal === key) missing.push(`en-empty:${key}`);
+          if (!frVal || frVal === key) missing.push(`fr-empty:${key}`);
+        }
+      }
+    }
+    expect(missing, missing.join('\n')).toEqual([]);
+  });
+
+  it('ships a .comp-page article for every catalog leaf (no silent home fallback)', () => {
+    const html = fs.readFileSync(
+      path.resolve(__dirname, '../../playground/index.html'),
+      'utf8',
+    );
+    const missing: string[] = [];
+    for (const entry of DOC_COMPONENTS) {
+      if (SKIP_PAGE_IDS.has(entry.id)) continue;
+      const hasId = html.includes(`id="page-${entry.id}"`);
+      const hasData = html.includes(`data-page="${entry.id}"`);
+      if (!hasId || !hasData) missing.push(entry.id);
+    }
+    expect(missing, `missing pages:\n${missing.join('\n')}`).toEqual([]);
   });
 
   it('form-field catalog keys resolve in EN and FR (nav must not show raw titleKey)', () => {

@@ -251,6 +251,7 @@ export const fabMenuItemStyles = css`
     background: var(--k3-sys-color-tertiary-container);
     color: var(--k3-sys-color-on-tertiary-container);
   }
+  /* Deprecated tone — kept for BC with parent variant="surface". */
   .item.surface {
     background: var(--k3-sys-color-surface-container-highest);
     color: var(--k3-sys-color-primary);

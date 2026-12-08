@@ -19,7 +19,8 @@ export {
 /**
  * Interaction sound FX host — wires `data-k3-sound-click|hover|enter|leave`
  * under the document (or a scoped root), auto-binds k3ui controls
- * (buttons, chips, nav-rail/bar, dialog/snackbar/tooltip/toast), and exposes
+ * (buttons, chips, nav-rail/bar, dialog/snackbar/toast;
+ * nav-rail expand/collapse uses the same enter/leave tones as dialog), and exposes
  * a mute toggle for SFX (independent of `k3-audio-player` music mute).
  *
  * ```html

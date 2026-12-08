@@ -65,6 +65,8 @@ components — do not invent a second layout language.
 4. **Layout** — `.k3-layout-grid` / gutters; demos `overflow: visible`; scroll → `.k3-scroll`.
 5. **Sizes** — API `xs|sm|md|lg|xl` badges SM·MD… (convention A).
 6. **Release** scoped themes when leaving the page (`release*DocShell`).
+   Scoped demo toggles (`.demo-frame__theme-toggle`) → **bottom-start** under
+   `[data-doc-m3-shell]` (never top / inline-end). See `doc-m3-demo-theme-toggle` rule.
 7. **Titles** — section `h2`/`h3` + mounted `.doc-table-title` = `display-large` (57/64, wght 475) on all tabs; i18n via `data-i18n` / `DOC_TABLE_TITLE_I18N`.
 8. **Live opts** — `k3-button-group` `variant="connected"` **horizontal** `nowrap`; labels **≤ ~3 words**; never `flex-wrap` on connected (breaks `data-bg` corners); never `overflow:auto` (scrollbars). Listen **`k3-change` only**.
 9. **No decorative shapes** behind section titles (not md3.io doc chrome).

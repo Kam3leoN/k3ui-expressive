@@ -164,6 +164,7 @@ export const COMPONENT_ITEM_ICONS: Record<string, string> = {
   stepper: 'linear_scale',
   'navigation-bar': 'menu',
   'navigation-rail': 'view_column',
+  'navigation-drawer': 'menu_open',
   'index-list': 'list',
   pagination: 'last_page',
   'pagination-alpha': 'match_case',
@@ -293,6 +294,7 @@ export function isStartHubPage(pageId: string): boolean {
 /**
  * Primary destinations — 5 max (M3 nav-bar).
  * Démarrage is a hub (empty href → secondary menu / sheet).
+ * Rail keeps Utilities; compact bar swaps it for Actions (AI + GitHub).
  */
 export const NAV_DESTINATIONS: NavDestination[] = [
   {
@@ -333,11 +335,34 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 ];
 
 /**
+ * Compact nav-bar destinations — Utilities → Actions overflow
+ * (AI · GitHub repo · GitHub profile). Desktop rail keeps {@link NAV_DESTINATIONS}.
+ */
+export const NAV_BAR_DESTINATIONS: NavDestination[] = [
+  NAV_DESTINATIONS[0]!, // quick-start
+  NAV_DESTINATIONS[1]!, // components
+  NAV_DESTINATIONS[3]!, // animations
+  NAV_DESTINATIONS[4]!, // styles
+  {
+    id: 'actions',
+    category: 'Actions',
+    icon: 'more_horiz',
+    labelKey: 'playground.nav.actions',
+    href: '',
+  },
+];
+
+/**
  * Rail destinations — unified doc (k3ui + k3ux in one catalog).
  * `product` kept for call-site compat; ignored.
  */
 export function navDestinationsForProduct(_product?: 'k3ui' | 'k3ux'): NavDestination[] {
   return [...NAV_DESTINATIONS];
+}
+
+/** Destinations for the live shell host (rail vs compact bar). */
+export function navDestinationsForShell(mode: 'bar' | 'rail'): NavDestination[] {
+  return mode === 'bar' ? [...NAV_BAR_DESTINATIONS] : [...NAV_DESTINATIONS];
 }
 
 export function isComponentCategory(category: string): boolean {

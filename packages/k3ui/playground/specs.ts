@@ -74,6 +74,7 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
   ],
   'fab-menu': [
     { token: 'pattern', value: 'M3 Expressive FAB menu (replaces speed dial)' },
+    { token: 'presentation', value: 'list (pills) · menu (web desktop k3-menu)' },
     { token: 'item.height', value: '56 dp · one size · icon 24 + label' },
     { token: 'item.pad', value: '18 / 26 dp inline · 12 dp icon↔label' },
     { token: 'layout', value: 'trailing edge · content-width · RTL mirrors' },
@@ -81,6 +82,7 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'gap', value: '4 dp (items + menu↔FAB)' },
     { token: 'close.size', value: 'always Default · 56 dp (any open size)' },
     { token: 'trigger.size', value: 'Default · 56 · Medium · 80 · Large · 96' },
+    { token: 'color', value: 'primary · secondary · tertiary (surface BC only)' },
     { token: 'color.item', value: '*-container / on-*-container' },
     { token: 'color.close', value: 'role / on-role (solid)' },
     { token: 'motion.expand', value: '±80 dp from trailing · FastSpatial 350ms' },
@@ -637,6 +639,14 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'indicator.vertical', value: '56×32 secondary-container' },
     { token: 'indicator', value: 'vertical 56×32 · horizontal 56dp icon+label' },
     { token: 'motion', value: 'scaleX spatial-default · state-layer hover' },
+  ],
+  'navigation-drawer': [
+    { token: 'width', value: '360 dp (modal max = viewport − 56)' },
+    { token: 'corners', value: '16 dp on free edge' },
+    { token: 'destination', value: '56 dp · dense 36 / hit 48 · pill ~28' },
+    { token: 'icon', value: '24 dp · 12 dp before label' },
+    { token: 'divider', value: '1 dp outline-variant · inset 28' },
+    { token: 'variants', value: 'standard · modal' },
   ],
   stepper: [
     { token: 'orientation', value: 'horizontal · vertical · auto' },

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   NAV_DESTINATIONS,
+  NAV_BAR_DESTINATIONS,
   START_HUB_PAGES,
   COMPONENTS_OVERVIEW_PAGE,
   destinationForPage,
   isStartHubPage,
   navDestinationsForProduct,
+  navDestinationsForShell,
 } from '../../playground/nav-destinations.js';
 
 describe('nav destinations — unified catalog', () => {
@@ -16,12 +18,23 @@ describe('nav destinations — unified catalog', () => {
     expect(navDestinationsForProduct('k3ux').map((d) => d.id)).not.toContain('pack');
   });
 
-  it('lists five primary destinations (M3 nav-bar max)', () => {
+  it('lists five primary destinations on the rail (Utilities kept)', () => {
     const ids = ['quick-start', 'components', 'utilities', 'animations', 'styles'];
     expect(navDestinationsForProduct('k3ui').map((d) => d.id)).toEqual(ids);
     expect(navDestinationsForProduct('k3ux').map((d) => d.id)).toEqual(ids);
     expect(navDestinationsForProduct().map((d) => d.id)).toEqual(ids);
+    expect(navDestinationsForShell('rail').map((d) => d.id)).toEqual(ids);
     expect(NAV_DESTINATIONS.find((d) => d.id === 'quick-start')?.href).toBe('');
+  });
+
+  it('replaces Utilities with Actions on the compact nav-bar', () => {
+    const ids = ['quick-start', 'components', 'animations', 'styles', 'actions'];
+    expect(NAV_BAR_DESTINATIONS.map((d) => d.id)).toEqual(ids);
+    expect(navDestinationsForShell('bar').map((d) => d.id)).toEqual(ids);
+    expect(NAV_BAR_DESTINATIONS.find((d) => d.id === 'actions')?.icon).toBe('more_horiz');
+    expect(NAV_BAR_DESTINATIONS.find((d) => d.id === 'actions')?.labelKey).toBe(
+      'playground.nav.actions',
+    );
   });
 
   it('exposes Démarrage hub leaves: Accueil · Quick Start · Pack · Showcase · Symbols · Sponsors', () => {

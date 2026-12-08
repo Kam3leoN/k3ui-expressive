@@ -99,6 +99,9 @@ export const PAGE_ID_ALIASES: Record<string, string> = {
   'k3-nav-rail': 'navigation-rail',
   'nav-drawer': 'drawer-layout',
   'k3-nav-drawer': 'drawer-layout',
+  'navigation-drawer': 'navigation-drawer',
+  'k3-navigation-drawer': 'navigation-drawer',
+  'k3-navigation-drawer-item': 'navigation-drawer',
   'top-app-bar': 'app-bar',
   'k3-top-app-bar': 'app-bar',
   'appbar': 'app-bar',
@@ -1172,6 +1175,13 @@ export const DOC_COMPONENTS: DocComponent[] = [
     title: 'Navigation Rail',
     titleKey: 'doc.nav-rail.title',
     blurbKey: 'doc.nav-rail.blurb',
+  },
+  {
+    id: 'navigation-drawer',
+    category: 'Navigation',
+    title: 'Navigation Drawer',
+    titleKey: 'doc.navigation-drawer.title',
+    blurbKey: 'doc.navigation-drawer.blurb',
   },
   {
     id: 'nav-menu',

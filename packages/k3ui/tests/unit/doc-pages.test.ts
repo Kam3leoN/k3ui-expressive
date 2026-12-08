@@ -91,6 +91,7 @@ const PAGE_TAGS: Record<string, string[]> = {
   'expansion-panel': ['k3-expansion-panel', 'k3-accordion'],
   'navigation-bar': ['k3-nav-bar', 'k3-nav-item'],
   'navigation-rail': ['k3-nav-rail', 'k3-nav-item'],
+  'navigation-drawer': ['k3-navigation-drawer', 'k3-navigation-drawer-item'],
   'nav-menu': ['k3-nav-menu', 'k3-nav-menu-item'],
   'index-list': ['k3-index-list'],
   'prev-next': ['k3-doc-nav'],

@@ -77,6 +77,8 @@ declare global {
     'k3-nav-menu': import('../src/components/navigation/nav-menu.js').default;
     'k3-nav-menu-item': import('../src/components/navigation/nav-menu-item.js').default;
     'k3-nav-rail': import('../src/components/navigation/nav-rail.js').default;
+    'k3-navigation-drawer': import('../src/components/navigation/navigation-drawer.js').default;
+    'k3-navigation-drawer-item': import('../src/components/navigation/navigation-drawer-item.js').default;
     'k3-pagination': import('../src/components/navigation/pagination.js').default;
     'k3-pagination-alpha': import('../src/components/navigation/pagination-alpha.js').default;
     'k3-pin-field': import('../src/components/inputs/pin-field.js').default;

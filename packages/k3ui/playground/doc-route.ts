@@ -16,6 +16,8 @@ export const DOC_TABBED_PAGE_TABS: Readonly<Record<string, readonly DocPageTab[]
   buttons: DOC_PAGE_TABS,
   'buttons-grid': DOC_PAGE_TABS,
   'buttons-group': DOC_PAGE_TABS,
+  'navigation-drawer': DOC_PAGE_TABS,
+  toolbar: DOC_PAGE_TABS,
 };
 
 /** Pages that expose Overview · Specs · (Guidelines) · Accessibility. */

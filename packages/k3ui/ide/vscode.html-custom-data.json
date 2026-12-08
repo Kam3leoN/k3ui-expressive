@@ -5280,6 +5280,155 @@
       ]
     },
     {
+      "name": "k3-navigation-drawer",
+      "description": "Navigation drawer — top-level destinations in a vertical edge list.\r\n\r\n- **variant** `standard` (inline width) · `modal` (scrim + slide)\r\n- **position** `start` · `end` (RTL-aware)\r\n- Slotted K3NavigationDrawerItem destinations, dividers, sections",
+      "attributes": [
+        {
+          "name": "variant",
+          "description": "Type: NavigationDrawerVariant — Inline in layout, or over the page with a scrim."
+        },
+        {
+          "name": "position",
+          "description": "Type: NavigationDrawerPosition — Which edge it anchors to."
+        },
+        {
+          "name": "open",
+          "description": "Type: boolean"
+        },
+        {
+          "name": "dismissible",
+          "description": "Type: boolean — Scrim / Escape close a modal drawer."
+        },
+        {
+          "name": "headline",
+          "description": "Type: string — Title above the destinations."
+        },
+        {
+          "name": "value",
+          "description": "Type: string — Active destination `value`."
+        },
+        {
+          "name": "width",
+          "description": "Type: string | number — Panel width — number = CSS px, or any CSS length.\r\nApplied as `--k3-navigation-drawer-width`.",
+          "valueSet": "v"
+        },
+        {
+          "name": "dense",
+          "description": "Type: boolean — 36dp rows with 48dp hit targets."
+        },
+        {
+          "name": "ripple",
+          "description": "Type: boolean — Reserved — press feedback uses state layers on items."
+        },
+        {
+          "name": "aria-label",
+          "description": "Type: string | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "sheetEl",
+          "description": "Type: HTMLElement | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "navEl",
+          "description": "Type: HTMLElement | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "trap"
+        },
+        {
+          "name": "modalActive",
+          "description": "Type: boolean"
+        },
+        {
+          "name": "boundSelect",
+          "description": "Type: boolean"
+        },
+        {
+          "name": "onItemSelect"
+        },
+        {
+          "name": "onItemExpand"
+        },
+        {
+          "name": "onScrimClick"
+        }
+      ]
+    },
+    {
+      "name": "k3-navigation-drawer-item",
+      "description": "Destination / divider / section label for K3NavigationDrawer.\r\n\r\nNested `k3-navigation-drawer-item` children make an expandable section.",
+      "attributes": [
+        {
+          "name": "type",
+          "description": "Type: NavigationDrawerItemType — What this entry is — destination, hairline, or section heading."
+        },
+        {
+          "name": "value",
+          "description": "Type: string — Destination id — used by drawer `value` / `k3-change`."
+        },
+        {
+          "name": "label",
+          "description": "Type: string — Visible label (also used when `type=\"section\"`)."
+        },
+        {
+          "name": "icon",
+          "description": "Type: string — Material Symbols ligature (idle)."
+        },
+        {
+          "name": "selected-icon",
+          "description": "Type: string — Ligature while selected — attribute `selected-icon`."
+        },
+        {
+          "name": "badge",
+          "description": "Type: string — Trailing badge text / count."
+        },
+        {
+          "name": "href",
+          "description": "Type: string — Native link — renders `<a>` with `aria-current=\"page\"` when active."
+        },
+        {
+          "name": "expanded",
+          "description": "Type: boolean — Section starts expanded (omit → open when a child is active)."
+        },
+        {
+          "name": "selectable",
+          "description": "Type: boolean — Section without `href` is also a destination; chevron toggles nest."
+        },
+        {
+          "name": "disabled",
+          "description": "Type: boolean"
+        },
+        {
+          "name": "active",
+          "description": "Type: boolean — Selected destination (synced by parent drawer)."
+        },
+        {
+          "name": "nested",
+          "description": "Type: boolean — Nested under an expandable section."
+        },
+        {
+          "name": "hasChildren",
+          "description": "Type: boolean"
+        },
+        {
+          "name": "onSlotChange"
+        },
+        {
+          "name": "badgeLabel",
+          "description": "Type: string"
+        },
+        {
+          "name": "onActivate"
+        },
+        {
+          "name": "onChevron"
+        }
+      ]
+    },
+    {
       "name": "k3-pagination",
       "description": "Numeric pagination — page buttons, ellipsis, first/prev/next/last.",
       "attributes": [

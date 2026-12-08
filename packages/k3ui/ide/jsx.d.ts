@@ -76,6 +76,8 @@ declare namespace JSX {
     'k3-nav-menu': any;
     'k3-nav-menu-item': any;
     'k3-nav-rail': any;
+    'k3-navigation-drawer': any;
+    'k3-navigation-drawer-item': any;
     'k3-pagination': any;
     'k3-pagination-alpha': any;
     'k3-pin-field': any;

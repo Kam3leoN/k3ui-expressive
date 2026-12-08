@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { init } from '../../src/index.js';
 import {
   FabMenuSpecs,
+  fabMenuBaselinePosition,
   fabMenuItemDelayMs,
   fabMenuMaxDurationMs,
   fabMenuSpatialMs,
@@ -12,11 +13,34 @@ import {
   fabMenuClipBounds,
   fabMenuFindClipElement,
   fabMenuViewportChromeBounds,
+  parseFabMenuPresentation,
 } from '../../src/components/actions/fab-menu.specs.js';
 import { fabMenuItemStyles } from '../../src/components/actions/fab-menu-item.styles.js';
+import { fabMenuStyles } from '../../src/components/actions/fab-menu.styles.js';
 import { springs } from '../../src/motion/springs.js';
 
 describe('fab-menu specs', () => {
+  it('parses presentation list|menu (default list)', () => {
+    expect(parseFabMenuPresentation(null)).toBe('list');
+    expect(parseFabMenuPresentation('')).toBe('list');
+    expect(parseFabMenuPresentation('list')).toBe('list');
+    expect(parseFabMenuPresentation('menu')).toBe('menu');
+    expect(parseFabMenuPresentation('other')).toBe('list');
+  });
+
+  it('maps placement + side to k3-menu baseline positions', () => {
+    expect(fabMenuBaselinePosition('bottom-end', 'above')).toBe('top-end');
+    expect(fabMenuBaselinePosition('bottom-end', 'below')).toBe('bottom-end');
+    expect(fabMenuBaselinePosition('top-start', 'above')).toBe('top-start');
+    expect(fabMenuBaselinePosition('top-start', 'below')).toBe('bottom-start');
+  });
+
+  it('keeps deprecated surface styles for BC while documenting M3 sets', () => {
+    const css = String(fabMenuStyles);
+    expect(css).toContain("variant='surface'");
+    expect(css).toContain("presentation='menu'");
+  });
+
   it('uses Compose stagger + FastSpatial / FastEffects durations', () => {
     expect(FabMenuSpecs.staggerEnterMs).toBe(35);
     expect(FabMenuSpecs.staggerExitMs).toBe(25);
@@ -161,7 +185,7 @@ describe('k3-fab-menu lifecycle', () => {
   beforeEach(async () => {
     window.K3UI_MANUAL = true;
     await init({
-      components: ['k3-fab-menu', 'k3-fab-menu-item', 'k3-fab'],
+      components: ['k3-fab-menu', 'k3-fab-menu-item', 'k3-fab', 'k3-menu', 'k3-menu-item'],
       theme: { mode: 'light' },
     });
     host = document.createElement('div');
@@ -313,4 +337,50 @@ describe('k3-fab-menu lifecycle', () => {
     el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
     expect(deepActive()).toBe(itemAt(1)?.shadowRoot?.querySelector('button'));
   }, 10_000);
+
+  it('defaults to presentation=list and still accepts deprecated variant=surface', async () => {
+    host.innerHTML = `
+      <k3-fab-menu variant="surface">
+        <k3-fab-menu-item>One</k3-fab-menu-item>
+        <k3-fab-menu-item>Two</k3-fab-menu-item>
+      </k3-fab-menu>
+    `;
+    const el = host.querySelector('k3-fab-menu') as HTMLElement & {
+      presentation: string;
+      variant: string;
+      updateComplete: Promise<unknown>;
+    };
+    await el.updateComplete;
+    expect(el.presentation).toBe('list');
+    expect(el.variant).toBe('surface');
+    expect(el.getAttribute('variant')).toBe('surface');
+  });
+
+  it('presentation=menu opens a k3-menu panel from the same items', async () => {
+    host.innerHTML = `
+      <k3-fab-menu presentation="menu">
+        <k3-fab-menu-item icon="reply">Reply</k3-fab-menu-item>
+        <k3-fab-menu-item icon="forward">Forward</k3-fab-menu-item>
+      </k3-fab-menu>
+    `;
+    const el = host.querySelector('k3-fab-menu') as HTMLElement & {
+      show: () => Promise<boolean>;
+      hide: () => Promise<boolean>;
+      presentation: string;
+      updateComplete: Promise<unknown>;
+    };
+    await el.updateComplete;
+    expect(el.presentation).toBe('menu');
+
+    expect(await el.show()).toBe(true);
+    const baseline = el.shadowRoot?.querySelector('k3-menu.baseline-menu') as
+      | (HTMLElement & { open: boolean })
+      | null;
+    expect(baseline).toBeTruthy();
+    expect(baseline!.open || baseline!.hasAttribute('open')).toBe(true);
+    expect(baseline!.querySelectorAll('k3-menu-item').length).toBe(2);
+
+    expect(await el.hide()).toBe(true);
+    expect(baseline!.open || baseline!.hasAttribute('open')).toBe(false);
+  }, 15_000);
 });

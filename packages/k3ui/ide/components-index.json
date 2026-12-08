@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-07T16:15:08.717Z",
-  "count": 118,
+  "generatedAt": "2026-12-08T09:44:34.252Z",
+  "count": 120,
   "components": [
     {
       "tag": "k3-accordion",
@@ -1806,6 +1806,57 @@
         "onToggle",
         "syncFabSlot",
         "syncTrailingSlot"
+      ]
+    },
+    {
+      "tag": "k3-navigation-drawer",
+      "className": "K3NavigationDrawer",
+      "description": "Navigation drawer — top-level destinations in a vertical edge list.\r\n\r\n- **variant** `standard` (inline width) · `modal` (scrim + slide)\r\n- **position** `start` · `end` (RTL-aware)\r\n- Slotted K3NavigationDrawerItem destinations, dividers, sections",
+      "module": "src/components/navigation/navigation-drawer.js",
+      "attributes": [
+        "variant",
+        "position",
+        "open",
+        "dismissible",
+        "headline",
+        "value",
+        "width",
+        "dense",
+        "ripple",
+        "aria-label",
+        "sheetEl",
+        "navEl",
+        "trap",
+        "modalActive",
+        "boundSelect",
+        "onItemSelect",
+        "onItemExpand",
+        "onScrimClick"
+      ]
+    },
+    {
+      "tag": "k3-navigation-drawer-item",
+      "className": "K3NavigationDrawerItem",
+      "description": "Destination / divider / section label for K3NavigationDrawer.\r\n\r\nNested `k3-navigation-drawer-item` children make an expandable section.",
+      "module": "src/components/navigation/navigation-drawer-item.js",
+      "attributes": [
+        "type",
+        "value",
+        "label",
+        "icon",
+        "selected-icon",
+        "badge",
+        "href",
+        "expanded",
+        "selectable",
+        "disabled",
+        "active",
+        "nested",
+        "hasChildren",
+        "onSlotChange",
+        "badgeLabel",
+        "onActivate",
+        "onChevron"
       ]
     },
     {

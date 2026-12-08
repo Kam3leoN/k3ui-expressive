@@ -88,6 +88,7 @@
 /#/nav-menu
 /#/navigation-bar
 /#/navigation-rail
+/#/navigation-drawer
 /#/number-animation
 /#/orb-face
 /#/overview

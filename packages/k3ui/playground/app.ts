@@ -56,6 +56,7 @@ import {
   type DocProduct,
 } from './catalog.js';
 import { docRouteHash, parseDocRoute } from './doc-route.js';
+import { initToolbarScrollDemos } from './doc-toolbar-demo.js';
 import {
   releaseButtonsDocShell,
   syncButtonsDocFromHash,
@@ -71,15 +72,27 @@ import {
   syncButtonsGroupDocFromHash,
   wireButtonsGroupDocShell,
 } from './doc-buttons-group-shell.js';
+import {
+  releaseNavigationDrawerDocShell,
+  syncNavigationDrawerDocFromHash,
+  wireNavigationDrawerDocShell,
+} from './doc-navigation-drawer-shell.js';
+import {
+  releaseToolbarDocShell,
+  syncToolbarDocFromHash,
+  wireToolbarDocShell,
+} from './doc-toolbar-shell.js';
 import { bindChords } from '../src/core/keyboard.js';
 import {
   NAV_DESTINATIONS,
-  navDestinationsForProduct,
+  NAV_BAR_DESTINATIONS,
+  navDestinationsForShell,
   COMPONENT_MENU_GROUPS,
   COMPONENTS_OVERVIEW_PAGE,
   START_HUB_PAGES,
   destinationForPage,
   iconForComponent,
+  type NavDestination,
 } from './nav-destinations.js';
 import { mountMaterialSymbols } from './material-symbols.js';
 import {
@@ -153,6 +166,8 @@ import { wireMotionDemos, refreshMotionSpringChart } from './motion-demo.js';
 import type { K3NavItem } from '../src/components/navigation/nav-item.js';
 import type { DocComponent } from './catalog.js';
 import { canHoverOpen } from '../src/components/containment/menu.types.js';
+
+initToolbarScrollDemos();
 
 const k3uxSibling = import.meta.env.VITE_K3UX_SIBLING === '1';
 
@@ -415,7 +430,8 @@ function appendEnSupporting(host: HTMLElement, key: string): void {
 }
 
 /**
- * Sheet label column — L1 localized + optional L2 en-US (M3 supporting text).
+ * Sheet label — localized only (no en-US gloss).
+ * The compact nav-bar sheet must not mirror the rail dual-line FR+EN labels.
  */
 function sheetLabel(key: string): HTMLElement {
   const wrap = document.createElement('span');
@@ -424,15 +440,6 @@ function sheetLabel(key: string): HTMLElement {
   primary.className = 'label-primary';
   primary.textContent = t(key);
   wrap.append(primary);
-  const gloss = enUs(key);
-  if (gloss) {
-    const secondary = document.createElement('span');
-    secondary.className = 'label-secondary notranslate';
-    secondary.lang = 'en';
-    secondary.translate = false;
-    secondary.textContent = gloss;
-    wrap.append(secondary);
-  }
   return wrap;
 }
 
@@ -1588,8 +1595,14 @@ function isShellPrimaryNavItem(el: Element, host: HTMLElement): boolean {
   return !isSlottedNavItem(el, host);
 }
 
+/** Destinations wired into this host (rail vs compact bar). */
+function destinationsForHost(host: HTMLElement): NavDestination[] {
+  return host.id === 'nav-bar' ? navDestinationsForShell('bar') : navDestinationsForShell('rail');
+}
+
 /** Keep rail/bar items in place so select pill can scaleX (no destroy/recreate). */
 function syncPrimaryItems(host: HTMLElement): ShellNavItem[] {
+  const dests = destinationsForHost(host);
   const primaryItems = (): ShellNavItem[] =>
     [...host.querySelectorAll('k3-nav-item')].filter((el) =>
       isShellPrimaryNavItem(el, host),
@@ -1597,11 +1610,11 @@ function syncPrimaryItems(host: HTMLElement): ShellNavItem[] {
   let items = primaryItems();
   const layout = layoutForNavHost(host);
 
-  while (items.length > NAV_DESTINATIONS.length) {
+  while (items.length > dests.length) {
     items.pop()?.remove();
     items = primaryItems();
   }
-  while (items.length < NAV_DESTINATIONS.length) {
+  while (items.length < dests.length) {
     const el = document.createElement('k3-nav-item') as ShellNavItem;
     el.layout = layout;
     el.active = false;
@@ -1609,10 +1622,9 @@ function syncPrimaryItems(host: HTMLElement): ShellNavItem[] {
     items.push(el);
   }
 
-  const visible = new Set(navDestinationsForProduct().map((d) => d.id));
-  NAV_DESTINATIONS.forEach((dest, i) => {
+  dests.forEach((dest, i) => {
     const el = items[i]!;
-    el.hidden = !visible.has(dest.id);
+    el.hidden = false;
     el.icon = dest.icon;
     el.label = t(dest.labelKey);
     el.hideLabel = false;
@@ -1636,8 +1648,14 @@ function buildPrimaryNav(): void {
 
   const pageId = currentPageId();
   const activeDest = destinationForPage(pageId, (id) => findComponent(id)?.category);
-  const activeIdx = activeDest
-    ? NAV_DESTINATIONS.findIndex((d) => d.id === activeDest.id)
+  const railDests = destinationsForHost(rail);
+  const barDests = destinationsForHost(bar);
+  const railActiveIdx = activeDest
+    ? railDests.findIndex((d) => d.id === activeDest.id)
+    : -1;
+  /* Utilities pages have no bar pill — leave unarmed rather than fake Actions. */
+  const barActiveIdx = activeDest
+    ? barDests.findIndex((d) => d.id === activeDest.id)
     : -1;
 
   const railItems = syncPrimaryItems(rail);
@@ -1645,17 +1663,10 @@ function buildPrimaryNav(): void {
 
   const railHost = rail as HTMLElement & { active: number };
   const barHost = bar as HTMLElement & { active: number };
-  const prevIdx = railHost.active;
-  const selectionChanged = prevIdx !== activeIdx;
-  const needsArm = railItems.some((el, i) => el.active !== (i === activeIdx));
-
-  railHost.active = activeIdx;
-  barHost.active = activeIdx;
-
-  if (!selectionChanged && needsArm) {
-    armPrimarySelection(railItems, activeIdx);
-    armPrimarySelection(barItems, activeIdx);
-  }
+  railHost.active = railActiveIdx;
+  barHost.active = barActiveIdx;
+  armPrimarySelection(railItems, railActiveIdx);
+  armPrimarySelection(barItems, barActiveIdx);
 }
 
 type ShellNavMenu = HTMLElement & {
@@ -1718,7 +1729,7 @@ function syncNavMenuOpenHighlight(): void {
     const items = [...host.querySelectorAll('k3-nav-item')].filter((el) =>
       isShellPrimaryNavItem(el, host),
     ) as ShellNavItem[];
-    NAV_DESTINATIONS.forEach((dest, i) => {
+    destinationsForHost(host).forEach((dest, i) => {
       const el = items[i];
       if (!el) return;
       el.menuOpen = openId === dest.id;
@@ -1843,16 +1854,21 @@ function leafMenuItem(
   return item;
 }
 
-function resolveSecondaryDest(destId?: string | null): (typeof NAV_DESTINATIONS)[number] {
+function allShellDestinations(): NavDestination[] {
+  /* Unique by id — rail + bar lists share most hubs. */
+  const map = new Map<string, NavDestination>();
+  for (const d of [...NAV_DESTINATIONS, ...NAV_BAR_DESTINATIONS]) map.set(d.id, d);
+  return [...map.values()];
+}
+
+function resolveSecondaryDest(destId?: string | null): NavDestination {
   const pageId = currentPageId();
   const pageDest = destinationForPage(pageId, (id) => findComponent(id)?.category);
   let id = destId ?? pageDest?.id ?? 'components';
-  const candidate = NAV_DESTINATIONS.find((d) => d.id === id);
+  const all = allShellDestinations();
+  const candidate = all.find((d) => d.id === id);
   if (!candidate || candidate.href) id = 'components';
-  return (
-    NAV_DESTINATIONS.find((d) => d.id === id) ??
-    NAV_DESTINATIONS.find((d) => d.id === 'components')!
-  );
+  return all.find((d) => d.id === id) ?? all.find((d) => d.id === 'components')!;
 }
 
 /**
@@ -2143,6 +2159,58 @@ function buildNavSheet(destId: string): void {
       ul.append(li);
     }
     if (ul.childElementCount) nav.append(ul);
+  } else if (openDest.id === 'actions') {
+    /* Compact bar Actions — AI + GitHub (replaces floating FABs on phone). */
+    const ul = document.createElement('ul');
+    ul.className = 'shell-sheet-nav';
+    const actions: Array<{
+      icon: string;
+      labelKey: string;
+      run: () => void;
+    }> = [
+      {
+        icon: 'chat',
+        labelKey: 'playground.nav.actions.ai',
+        run: () => {
+          closeShellNavMenu();
+          document.getElementById('shell-assistant-trigger')?.click();
+        },
+      },
+      {
+        icon: 'code',
+        labelKey: 'playground.nav.actions.githubRepo',
+        run: () => {
+          closeShellNavMenu();
+          window.open(
+            'https://github.com/Kam3leoN/k3ui-expressive',
+            '_blank',
+            'noopener,noreferrer',
+          );
+        },
+      },
+      {
+        icon: 'person',
+        labelKey: 'playground.nav.actions.githubProfile',
+        run: () => {
+          closeShellNavMenu();
+          window.open('https://github.com/Kam3leoN', '_blank', 'noopener,noreferrer');
+        },
+      },
+    ];
+    for (const action of actions) {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'shell-sheet-link';
+      const icon = document.createElement('span');
+      icon.className = 'ms';
+      setMsIcon(icon, action.icon);
+      btn.append(icon, sheetLabel(action.labelKey));
+      btn.addEventListener('click', action.run);
+      li.append(btn);
+      ul.append(li);
+    }
+    nav.append(ul);
   } else {
     /* Styles — Color expands to Roles / Palettes / Additional */
     const ul = document.createElement('ul');
@@ -2884,6 +2952,8 @@ function showPage(id: string): void {
   if (resolvedId !== 'buttons') releaseButtonsDocShell();
   if (resolvedId !== 'buttons-grid') releaseButtonsGridDocShell();
   if (resolvedId !== 'buttons-group') releaseButtonsGroupDocShell();
+  if (resolvedId !== 'navigation-drawer') releaseNavigationDrawerDocShell();
+  if (resolvedId !== 'toolbar') releaseToolbarDocShell();
   /* A11y showcase — restore document reduce-motion + release local theme target. */
   if (resolvedId !== 'a11y') restoreA11yShowcase();
   /* Demo snow only on Snow page; shell snow is suppressed there (settings switch ignored). */
@@ -4505,6 +4575,44 @@ async function boot(): Promise<void> {
         applyPlaygroundI18n();
         syncButtonsGroupDocFromHash();
       }
+      if (articleId === 'navigation-drawer') {
+        await wireNavigationDrawerDocShell({
+          resolvedIsDark,
+          register: (tags) => registry.registerAll(tags),
+        });
+        const tabs = document.getElementById('navigation-drawer-doc-tabs') as
+          | (HTMLElement & { labels?: string })
+          | null;
+        if (tabs) {
+          tabs.labels = [
+            t('doc.navigation-drawer.tab.overview'),
+            t('doc.navigation-drawer.tab.specs'),
+            t('doc.navigation-drawer.tab.guidelines'),
+            t('doc.navigation-drawer.tab.a11y'),
+          ].join(',');
+        }
+        applyPlaygroundI18n();
+        syncNavigationDrawerDocFromHash();
+      }
+      if (articleId === 'toolbar') {
+        await wireToolbarDocShell({
+          resolvedIsDark,
+          register: (tags) => registry.registerAll(tags),
+        });
+        const tabs = document.getElementById('toolbar-doc-tabs') as
+          | (HTMLElement & { labels?: string })
+          | null;
+        if (tabs) {
+          tabs.labels = [
+            t('doc.toolbar.tab.overview'),
+            t('doc.toolbar.tab.specs'),
+            t('doc.toolbar.tab.guidelines'),
+            t('doc.toolbar.tab.a11y'),
+          ].join(',');
+        }
+        applyPlaygroundI18n();
+        syncToolbarDocFromHash();
+      }
       /* Labs that need upgraded CEs — wire after registerAll for this page. */
       if (articleId === 'countdown') wireCountdownLab();
       if (articleId === 'carousel') wireCarouselLab();
@@ -4583,14 +4691,14 @@ async function boot(): Promise<void> {
     const resolvePrimaryDest = (
       host: HTMLElement,
       e: Event,
-    ): { item: Element; dest: (typeof NAV_DESTINATIONS)[number] } | null => {
+    ): { item: Element; dest: NavDestination } | null => {
       const item = navItemFromEvent(e, host);
       if (!item || !isShellPrimaryNavItem(item, host)) return null;
       const items = [...host.querySelectorAll('k3-nav-item')].filter((el) =>
         isShellPrimaryNavItem(el, host),
       );
       const idx = items.indexOf(item as (typeof items)[number]);
-      const dest = NAV_DESTINATIONS[idx];
+      const dest = destinationsForHost(host)[idx];
       if (idx < 0 || !dest) return null;
       return { item, dest };
     };

@@ -126,10 +126,10 @@ describe('buttons overview — m3.material.io feature highlights', () => {
 
   it('tightens hero H1 tracking and sizes blurb like m3 title-large (~22/30)', () => {
     expect(css).toMatch(
-      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group\) \.doc-hero__copy\.special h1[\s\S]*?letter-spacing:\s*-0\.03em/,
+      /:is\([^)]*#page-buttons[^)]*\) \.doc-hero__copy\.special h1[\s\S]*?letter-spacing:\s*-0\.03em/,
     );
     expect(css).toMatch(
-      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group\) \.doc-hero__copy\.special \.doc-hero__blurb[\s\S]*?title-large-size[\s\S]*?1\.875rem/,
+      /:is\([^)]*#page-buttons[^)]*\) \.doc-hero__copy\.special \.doc-hero__blurb[\s\S]*?title-large-size[\s\S]*?1\.875rem/,
     );
   });
 
@@ -141,7 +141,12 @@ describe('buttons overview — m3.material.io feature highlights', () => {
     expect(html).toContain('doc.button.tab.guidelines');
     expect(html).toContain('data-buttons-tab="specs"');
     expect(html).toContain('data-buttons-tab="guidelines"');
-    expect(css).toMatch(/\.demo-frame__theme-toggle/);
+    expect(css).toMatch(
+      /\[data-doc-m3-shell\]\s+\.demo-frame__theme-toggle[\s\S]*?inset-block-end:/,
+    );
+    expect(css).toMatch(
+      /\[data-doc-m3-shell\]\s+\.demo-frame__theme-toggle[\s\S]*?inset-inline-start:/,
+    );
     expect(css).toMatch(
       /#page-buttons \[data-buttons-tab='overview'\] \.demo-frame--cases[\s\S]*?min-height:\s*16rem/,
     );
@@ -168,13 +173,13 @@ describe('buttons overview — m3.material.io feature highlights', () => {
     expect(size).not.toContain('shape="square"');
     expect(size).not.toContain('equal-width');
     expect(css).toMatch(
-      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group\) \.btn-live-opts::part\(container\)[\s\S]*?flex-wrap:\s*nowrap/,
+      /:is\([^)]*#page-buttons[^)]*\) \.btn-live-opts::part\(container\)[\s\S]*?flex-wrap:\s*nowrap/,
     );
     expect(css).toMatch(
-      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group\) \.btn-live-opts\s*\{[\s\S]*?overflow:\s*visible/,
+      /:is\([^)]*#page-buttons[^)]*\) \.btn-live-opts\s*\{[\s\S]*?overflow:\s*visible/,
     );
     expect(css).not.toMatch(
-      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group\) \.btn-live-opts[\s\S]{0,120}?overflow-x:\s*auto/,
+      /:is\([^)]*#page-buttons[^)]*\) \.btn-live-opts[\s\S]{0,120}?overflow-x:\s*auto/,
     );
   });
 
@@ -360,9 +365,7 @@ describe('buttons overview — m3.material.io feature highlights', () => {
     expect(en['doc.button.guide.icon.leading']).toBe('Icon before label');
     expect(en['doc.button.guide.icon.trailing']).toBe('Icon after label');
     expect(en['doc.button.option.icon.desc']).toMatch(/trailing-icon/);
-    expect(css).toMatch(
-      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group\) \.demo-frame--live/,
-    );
+    expect(css).toMatch(/:is\([^)]*#page-buttons[^)]*\) \.demo-frame--live/);
   });
 
   it('wires overview live playground module from the buttons shell', () => {

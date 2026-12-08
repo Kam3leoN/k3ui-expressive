@@ -241,20 +241,21 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
   'fab-menu': {
     theming: [
       ['size', 'default·medium·large', 'Closed trigger 56·80·96; close FAB stays 56'],
-      ['variant', 'primary|…|surface', 'Trigger + pill role colors'],
+      ['variant', 'primary|secondary|tertiary', 'M3 color sets (surface deprecated)'],
+      ['presentation', 'list|menu', 'Expressive pills · web desktop k3-menu'],
       ['placement', 'bottom-end|…|top-start', 'Corner / edge dock'],
     ],
     keyboard: [
       ['Enter / Space', 'Open / activate item'],
       ['Escape', 'Close menu'],
-      ['Arrow keys', 'Roving focus items ↔ FAB'],
+      ['Arrow keys', 'Roving focus items ↔ FAB (list)'],
     ],
     focus: 'doc.fab-menu.focus',
     motion: [
       ['Open / close', 'Staggered pill reveal + FAB retract', 'Instant when reduced'],
     ],
     a11y: 'doc.fab-menu.a11y',
-    versions: { na: 'Single Expressive FAB menu layout' },
+    versions: { na: 'list = Expressive pills · menu = web desktop panel' },
   },
   'fab-rail': {
     theming: [
@@ -1387,6 +1388,27 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     ],
     a11y: 'doc.nav-rail.a11y',
     versions: 'doc.nav-rail.versions.blurb',
+  },
+  'navigation-drawer': {
+    theming: [
+      ['variant', 'standard|modal', 'Inline width · scrim slide'],
+      ['position', 'start|end', 'Anchor edge (RTL mirrors)'],
+      ['dense', 'boolean', '36dp rows · 48dp hit'],
+      ['width', 'number|length', 'Default 360dp'],
+      ['surface', 'surface-container-low', 'Sheet fill'],
+    ],
+    keyboard: [
+      ['Tab', 'Move through destinations'],
+      ['Enter / Space', 'Activate destination or toggle section'],
+      ['Escape', 'Close modal when dismissible'],
+    ],
+    focus: 'doc.navigation-drawer.focus',
+    motion: [
+      ['Standard open', 'Width 0 → width', 'Instant when reduced'],
+      ['Modal open', 'Translate from edge + scrim', 'Instant when reduced'],
+    ],
+    a11y: 'doc.navigation-drawer.a11y',
+    versions: 'doc.navigation-drawer.versions.blurb',
   },
   'index-list': {
     theming: [

@@ -269,3 +269,49 @@ export const DOC_BUTTONS_GROUP_CONTRACT = {
     'labels',
   ] as const,
 } as const;
+
+/**
+ * Navigation drawer contract — Overview · Specs · Guidelines · Accessibility.
+ */
+export const DOC_NAVIGATION_DRAWER_CONTRACT = {
+  pageId: 'navigation-drawer',
+  pageElId: 'page-navigation-drawer',
+  shellReadyAttr: 'data-navigation-drawer-shell',
+  tabAttr: 'data-nd-tab',
+  tabsId: 'navigation-drawer-doc-tabs',
+  tabsStickyId: 'navigation-drawer-tabs-sticky',
+  tabsSentinelId: 'navigation-drawer-tabs-sentinel',
+  tocId: 'navigation-drawer-doc-toc',
+  heroThemeId: 'nd-hero-theme',
+  heroToggleId: 'nd-hero-theme-toggle',
+  mounts: { specs: 'specs', a11y: 'a11y' } as const,
+  tabs: ['overview', 'specs', 'guidelines', 'accessibility'] as const,
+  overviewLiveKinds: ['density', 'icons', 'sections', 'variant', 'position'] as const,
+} as const;
+
+/**
+ * Toolbar contract — Overview · Specs · Guidelines · Accessibility.
+ */
+export const DOC_TOOLBAR_CONTRACT = {
+  pageId: 'toolbar',
+  pageElId: 'page-toolbar',
+  shellReadyAttr: 'data-toolbar-shell',
+  tabAttr: 'data-tb-tab',
+  tabsId: 'toolbar-doc-tabs',
+  tabsStickyId: 'toolbar-tabs-sticky',
+  tabsSentinelId: 'toolbar-tabs-sentinel',
+  tocId: 'toolbar-doc-toc',
+  heroThemeId: 'tb-hero-theme',
+  heroToggleId: 'tb-hero-theme-toggle',
+  mounts: { specs: 'specs', a11y: 'a11y' } as const,
+  tabs: ['overview', 'specs', 'guidelines', 'accessibility'] as const,
+  overviewLiveKinds: [
+    'variant',
+    'color',
+    'orientation',
+    'fab',
+    'arrangement',
+    'placement',
+    'scroll',
+  ] as const,
+} as const;

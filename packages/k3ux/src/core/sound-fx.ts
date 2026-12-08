@@ -309,7 +309,21 @@ export class SoundFxController {
 
     listen('k3-change-start', (e) => {
       if (!NAV_TAGS.has(tagOf(e))) return;
-      if (soundOff(e) || hasExplicit(e, ATTR.click)) return;
+      if (soundOff(e)) return;
+      const detail = (e as CustomEvent<{ expanded?: boolean }>).detail;
+      /*
+       * Nav-rail collapsible expand/collapse — same enter/leave tones as dialog
+       * open/close. Destination changes (no `expanded` in detail) keep click.
+       */
+      if (detail && typeof detail.expanded === 'boolean') {
+        const attr = detail.expanded ? ATTR.enter : ATTR.leave;
+        if (hasExplicit(e, attr)) return;
+        this.unlocked = true;
+        if (detail.expanded) this.play('enter', 'enter');
+        else this.play('leave', 'leave');
+        return;
+      }
+      if (hasExplicit(e, ATTR.click)) return;
       this.play('click', 'click');
     });
 

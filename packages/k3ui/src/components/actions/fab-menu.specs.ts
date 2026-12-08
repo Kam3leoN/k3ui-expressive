@@ -22,12 +22,40 @@
 import { springs } from '../../motion/springs.js';
 
 export type FabMenuPlacement = 'bottom-end' | 'bottom-start' | 'top-end' | 'top-start';
+/**
+ * M3 FAB menu color sets: primary · secondary · tertiary.
+ * `'surface'` is accepted for backward compat only (not in M3) — prefer primary.
+ */
 export type FabMenuVariant = 'primary' | 'secondary' | 'tertiary' | 'surface';
+/**
+ * `'list'` = Expressive labeled pills (default).
+ * `'menu'` = web desktop path — reuse the baseline / vertical `k3-menu` panel
+ * (@see https://m3.material.io/components/fab-menu/guidelines).
+ */
+export type FabMenuPresentation = 'list' | 'menu';
 /** Trigger: default 56 · medium 80 · large 96 ('small' 40 deprecated). */
 export type FabMenuSize = 'default' | 'small' | 'medium' | 'large';
 export type FabMenuPhase = 'closed' | 'opening' | 'open' | 'closing';
 /** Menu column side relative to the FAB (after collision flip). */
 export type FabMenuSide = 'above' | 'below';
+
+/** Attribute → presentation (unknown values → list). */
+export function parseFabMenuPresentation(value: string | null): FabMenuPresentation {
+  return value === 'menu' ? 'menu' : 'list';
+}
+
+/**
+ * Map placement + collision side → `k3-menu` position
+ * (panel grows away from the FAB, trailing-aligned).
+ */
+export function fabMenuBaselinePosition(
+  placement: FabMenuPlacement,
+  side: FabMenuSide,
+): 'top-end' | 'top-start' | 'bottom-end' | 'bottom-start' {
+  const end = placement.endsWith('end');
+  if (side === 'above') return end ? 'top-end' : 'top-start';
+  return end ? 'bottom-end' : 'bottom-start';
+}
 
 /** Trigger footprint (dp) — 'small' deprecated in Material 3 Expressive. */
 export const FabMenuFabDp = {

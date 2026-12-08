@@ -129,6 +129,14 @@ export const catalog: ComponentDef[] = [
   { tag: 'k3-nav-bar', load: () => import('../components/navigation/nav-bar.js') },
   { tag: 'k3-nav-rail', load: () => import('../components/navigation/nav-rail.js') },
   { tag: 'k3-nav-drawer', load: () => import('../components/navigation/nav-drawer.js') },
+  {
+    tag: 'k3-navigation-drawer-item',
+    load: () => import('../components/navigation/navigation-drawer-item.js'),
+  },
+  {
+    tag: 'k3-navigation-drawer',
+    load: () => import('../components/navigation/navigation-drawer.js'),
+  },
   { tag: 'k3-nav-menu', load: () => import('../components/navigation/nav-menu.js') },
   {
     tag: 'k3-nav-menu-item',

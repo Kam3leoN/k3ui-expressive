@@ -126,6 +126,42 @@ describe('sound-fx', () => {
     fx.stopAll();
   });
 
+  it('nav-rail expand/collapse uses dialog enter/leave; dest change stays click', () => {
+    const fx = getSoundFx({ enabled: true, soundsPath: '/sounds/' });
+    const playCalls: string[] = [];
+    const orig = fx.play.bind(fx);
+    fx.play = (name, type) => {
+      playCalls.push(`${name}:${String(type)}`);
+      return orig(name, type);
+    };
+    fx.attach(document);
+    const rail = document.createElement('k3-nav-rail');
+    document.body.appendChild(rail);
+    rail.dispatchEvent(
+      new CustomEvent('k3-change-start', {
+        bubbles: true,
+        composed: true,
+        detail: { source: 'user', expanded: true },
+      }),
+    );
+    rail.dispatchEvent(
+      new CustomEvent('k3-change-start', {
+        bubbles: true,
+        composed: true,
+        detail: { source: 'user', expanded: false },
+      }),
+    );
+    rail.dispatchEvent(
+      new CustomEvent('k3-change-start', {
+        bubbles: true,
+        composed: true,
+        detail: { source: 'user' },
+      }),
+    );
+    expect(playCalls).toEqual(['enter:enter', 'leave:leave', 'click:click']);
+    fx.stopAll();
+  });
+
   it('skips auto click when data-k3-sound-click is set', () => {
     const fx = getSoundFx({ enabled: true, soundsPath: '/sounds/' });
     const playCalls: string[] = [];
