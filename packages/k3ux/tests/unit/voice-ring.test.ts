@@ -77,6 +77,30 @@ describe('k3-voice-ring', () => {
     expect(typeof el.level).toBe('function');
   });
 
+  it('a first frame stamped before start() keeps every radius ≥ 0', () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      frames.push(cb);
+      return frames.length;
+    });
+    const ctx = (HTMLCanvasElement.prototype.getContext as unknown as {
+      mock: { results: { value: { createRadialGradient: { mock: { calls: number[][] } } } }[] };
+    }).mock.results[0]!.value;
+    el.state = 'listening';
+    el.start();
+    const t0 = performance.now();
+    /* Frame timestamps can be earlier than the start() call (negative dt). */
+    frames.shift()?.(t0 - 1000);
+    frames.shift()?.(t0 - 900);
+    const calls = ctx.createRadialGradient.mock.calls;
+    expect(calls.length).toBeGreaterThan(0);
+    for (const [, , r0, , , r1] of calls) {
+      expect(r0).toBeGreaterThanOrEqual(0);
+      expect(r1).toBeGreaterThanOrEqual(0);
+    }
+    expect(el.getEngine().level).toBeGreaterThanOrEqual(0);
+  });
+
   it('state and emotion update the engine', async () => {
     el.start();
     el.state = 'processing';

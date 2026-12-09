@@ -112,7 +112,7 @@ describe('Buttons Group — shell contract + markup', () => {
   it('CSS shares md3 hero chrome with buttons-group', () => {
     expect(css).toContain('#page-buttons-group');
     expect(css).toContain(
-      ':is(#page-buttons, #page-buttons-grid, #page-buttons-group, #page-navigation-drawer, #page-toolbar)',
+      ':is(#page-buttons, #page-buttons-grid, #page-buttons-group, #page-navigation-drawer, #page-toolbar, [data-doc-m3-auto])',
     );
   });
 });

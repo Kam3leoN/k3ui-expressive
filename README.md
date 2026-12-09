@@ -4,7 +4,7 @@
 
 | | |
 | --- | --- |
-| **npm** | [`@kam3leon/k3ui@2.0.0`](https://www.npmjs.com/package/@kam3leon/k3ui) |
+| **npm** | [`@kam3leon/k3ui@2.1.0`](https://www.npmjs.com/package/@kam3leon/k3ui) |
 | **Docs** | [k3ui-expressive.vercel.app](https://k3ui-expressive.vercel.app) |
 | **Pack** | [Voir le Pack Builder](https://k3ui-expressive.vercel.app/#/pack) — bundle custom avec seulement les composants choisis |
 | **Code** | [`packages/k3ui`](packages/k3ui) |
@@ -79,7 +79,7 @@ Toujours **le même dépôt**. Les tags `k3ui@…` / `k3ux@…` ne créent pas u
 
 ```bash
 # publier la lib UI
-git tag k3ui@2.0.0 && git push origin k3ui@2.0.0
+git tag k3ui@2.1.0 && git push origin k3ui@2.1.0
 
 # publier les effets UX — seulement quand packages/k3ux change
 git tag k3ux@0.3.0 && git push origin k3ux@0.3.0

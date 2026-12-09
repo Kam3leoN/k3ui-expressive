@@ -112,12 +112,16 @@ export class K3NavMenu extends K3Element {
     this.setActiveItem(item);
   }
 
-  private setActiveItem(item: K3NavMenuItem | null): void {
+  /**
+   * @param scroll Reveal the row (user / API moves). False for the implicit
+   *   first-item bookkeeping on connect — that must not scroll the page.
+   */
+  private setActiveItem(item: K3NavMenuItem | null, scroll = true): void {
     this.active = item;
     if (item) {
       this.setAttribute('aria-activedescendant', item.id);
       const row = item.labelEl;
-      if (row && typeof row.scrollIntoView === 'function') {
+      if (scroll && row && typeof row.scrollIntoView === 'function') {
         row.scrollIntoView({ block: 'nearest' });
       }
     } else {
@@ -129,11 +133,11 @@ export class K3NavMenu extends K3Element {
   private refreshItems(): void {
     this.itemsCache = [...this.querySelectorAll('k3-nav-menu-item')] as K3NavMenuItem[];
     if (this.active && !this.itemsCache.includes(this.active)) {
-      this.setActiveItem(this.itemsCache.find((i) => i.visible && !i.disabled) ?? null);
+      this.setActiveItem(this.itemsCache.find((i) => i.visible && !i.disabled) ?? null, false);
     } else if (!this.active) {
       const selected = this.itemsCache.find((i) => i.selected && i.visible && !i.disabled);
       const first = this.itemsCache.find((i) => i.visible && !i.disabled);
-      this.setActiveItem(selected ?? first ?? null);
+      this.setActiveItem(selected ?? first ?? null, false);
     }
     this.syncFocusVisual();
   }

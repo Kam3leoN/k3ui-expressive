@@ -84,6 +84,33 @@ describe('k3-nav-menu', () => {
     expect(spy.mock.calls[0]![0].detail).toEqual({ value: 'b' });
   });
 
+  it('implicit re-activation (items added / removed) never scrolls the page; keys still reveal', async () => {
+    const proto = Element.prototype as Element & { scrollIntoView?: unknown };
+    const original = proto.scrollIntoView;
+    const spy = vi.fn();
+    proto.scrollIntoView = spy;
+    try {
+      const el = await mount(`
+        <k3-nav-menu-item value="a">A</k3-nav-menu-item>
+        <k3-nav-menu-item value="b">B</k3-nav-menu-item>
+        <k3-nav-menu-item value="c">C</k3-nav-menu-item>
+      `);
+      const [a, b, c] = [...el.querySelectorAll('k3-nav-menu-item')] as HTMLElement[];
+      expect(el.getAttribute('aria-activedescendant')).toBe(a!.id);
+      spy.mockClear();
+      /* Active row removed → the host re-activates the first row by itself. */
+      a!.remove();
+      await new Promise((r) => setTimeout(r, 0));
+      await el.updateComplete;
+      expect(el.getAttribute('aria-activedescendant')).toBe(b!.id);
+      expect(spy).not.toHaveBeenCalled();
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      expect(el.getAttribute('aria-activedescendant')).toBe(c!.id);
+      expect(spy).toHaveBeenCalledTimes(1);
+    } finally {
+      proto.scrollIntoView = original;
+    }
+  });
   it('ArrowRight expands; ArrowLeft collapses', async () => {
     const el = await mount(`
       <k3-nav-menu-item value="mail" expandable>

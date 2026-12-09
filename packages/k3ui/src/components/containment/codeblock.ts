@@ -95,6 +95,8 @@ export class K3CodeBlock extends K3Element {
         i18n.t('codeblock.ariaLabel', CodeBlockSpecs.accessibility.ariaLabel),
       );
     }
+    /* Re-attached after a DOM move — the observer was dropped on disconnect. */
+    if (this.hasUpdated) this.observeCode();
   }
 
   override willUpdate(changed: PropertyValues): void {
@@ -120,7 +122,13 @@ export class K3CodeBlock extends K3Element {
   override firstUpdated(): void {
     this.rebuildSamples();
     this.applySample(Math.min(Math.max(0, this.index), Math.max(0, this.samples.length - 1)));
+    this.observeCode();
+  }
+
+  private observeCode(): void {
     const code = this.renderRoot?.querySelector('.code');
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
     if (code && typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => this.scheduleMeasureOverflow());
       this.resizeObserver.observe(code);

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T18:07:14.854Z",
+  "generatedAt": "2026-12-09T20:54:49.870Z",
   "count": 120,
   "components": [
     {
@@ -2654,7 +2654,7 @@
     {
       "tag": "k3-tabs",
       "className": "K3Tabs",
-      "description": "Material 3 tabs — [overview](https://m3.material.io/components/tabs/overview)\n- **primary**: icon + label stacked, short centered pill indicator\n- **secondary**: label only, indicator = full tab cell width\n- **pill**: md3.io doc nav — icon+label in a row, track + active secondary-container pill",
+      "description": "Material 3 tabs — [overview](https://m3.material.io/components/tabs/overview)\r\n- **primary**: icon + label stacked, short centered pill indicator\r\n- **secondary**: label only, indicator = full tab cell width\r\n- **pill**: md3.io doc nav — icon+label in a row, track + active secondary-container pill",
       "module": "src/components/navigation/tabs.js",
       "attributes": [
         "variant",

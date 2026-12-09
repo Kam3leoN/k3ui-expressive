@@ -95,6 +95,27 @@ describe('k3-chart', () => {
     expect(destroy).toHaveBeenCalled();
   });
 
+  it('recreates the chart after a DOM move (disconnect → reconnect)', async () => {
+    const el = document.createElement('k3-chart') as HTMLElement & {
+      updateComplete: Promise<unknown>;
+      getChart: () => unknown;
+    };
+    const a = document.createElement('div');
+    const b = document.createElement('div');
+    document.body.append(a, b);
+    a.append(el);
+    await el.updateComplete;
+    expect(ChartMock).toHaveBeenCalledTimes(1);
+    b.append(el);
+    await el.updateComplete;
+    await Promise.resolve();
+    expect(destroy).toHaveBeenCalledTimes(1);
+    expect(ChartMock).toHaveBeenCalledTimes(2);
+    expect(el.getChart()).toBeTruthy();
+    a.remove();
+    b.remove();
+  });
+
   it('follows --k3-chart-height unless a height is given', async () => {
     type El = HTMLElement & { updateComplete: Promise<unknown>; height?: number };
     const free = document.createElement('k3-chart') as El;

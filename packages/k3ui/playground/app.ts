@@ -82,6 +82,18 @@ import {
   syncToolbarDocFromHash,
   wireToolbarDocShell,
 } from './doc-toolbar-shell.js';
+import { isAutoDocM3Page } from './doc-m3-auto-pages.js';
+import {
+  DEMO_ENHANCED_ATTR,
+  completeAutoDocPage,
+  currentAutoDocPage,
+  prepareAutoDocPageBody,
+  releaseAutoDocShell,
+  syncAutoDocFromHash,
+  syncAutoDocTabLabels,
+  upgradeAutoDocPage,
+  wireAutoDocShell,
+} from './doc-m3-auto-shell.js';
 import { bindChords } from '../src/core/keyboard.js';
 import {
   NAV_DESTINATIONS,
@@ -1554,10 +1566,15 @@ function syncBreakoutMetrics(): void {
   /*
    * Stuck pill = article column only (not outboard TOC). Prefer toc-layout
    * content when present (Buttons md3 shell); else main content box.
+   * ≥1280 the outboard grid sizes that column FROM --doc-tabs-stuck-width,
+   * so measuring it there is circular (a stale narrow value sticks across
+   * pages) — use the container box, which is what the column mirrors.
    */
-  const tocContent =
-    main.querySelector('.comp-page.is-active .k3-toc-layout__content') ??
-    main.querySelector('.k3-toc-layout__content');
+  const outboardToc = window.matchMedia?.('(min-width: 1280px)').matches ?? false;
+  const tocContent = outboardToc
+    ? null
+    : (main.querySelector('.comp-page.is-active .k3-toc-layout__content') ??
+      main.querySelector('.k3-toc-layout__content'));
   let contentWidth: number;
   let contentLeft: number;
   if (tocContent instanceof HTMLElement && tocContent.getBoundingClientRect().width > 0) {
@@ -2753,6 +2770,8 @@ function syncPageProductBadge(pageId: string): void {
   const page = document.querySelector<HTMLElement>(
     `.comp-page[data-page="${CSS.escape(pageId)}"]`,
   );
+  /* M3 shell pages render "Requires k3ux" in the hero badges row. */
+  if (isAutoDocM3Page(pageId) || page?.hasAttribute('data-doc-m3-auto')) return;
   const head = page?.querySelector('.section-head');
   if (!head) return;
   head.querySelectorAll('[data-product-badge]').forEach((n) => n.remove());
@@ -3039,6 +3058,8 @@ function showPage(id: string): void {
   if (resolvedId !== 'buttons-group') releaseButtonsGroupDocShell();
   if (resolvedId !== 'navigation-drawer') releaseNavigationDrawerDocShell();
   if (resolvedId !== 'toolbar') releaseToolbarDocShell();
+  /* Generic M3 shell (every other component / utility / animation / style page). */
+  if (currentAutoDocPage() && resolvedId !== currentAutoDocPage()) releaseAutoDocShell();
   /* A11y showcase — restore document reduce-motion + release local theme target. */
   if (resolvedId !== 'a11y') restoreA11yShowcase();
   /* Demo snow only on Snow page; shell snow is suppressed there (settings switch ignored). */
@@ -3069,6 +3090,7 @@ function showPage(id: string): void {
   if (resolvedId === 'buttons') syncButtonsDocFromHash();
   if (resolvedId === 'buttons-grid') syncButtonsGridDocFromHash();
   if (resolvedId === 'buttons-group') syncButtonsGroupDocFromHash();
+  if (isAutoDocM3Page(resolvedId)) syncAutoDocFromHash();
   const scroll = document.querySelector('.shell-scroll');
   if (scroll) scroll.scrollTop = 0;
   else window.scrollTo(0, 0);
@@ -4371,7 +4393,9 @@ async function stampDocPages(firstPageId?: string): Promise<void> {
     if (article && !article.firstElementChild) {
       const tpl = document.createElement('template');
       tpl.innerHTML = pages[id]!;
-      await streamInto(article, [...tpl.content.childNodes], { upgrades: 0 });
+      /* Generic M3 shell pages are restructured before their nodes connect. */
+      const nodes = prepareAutoDocPageBody(article, tpl.content) ?? [...tpl.content.childNodes];
+      await streamInto(article, nodes, { upgrades: 0 });
     }
     await yieldToMain();
   }
@@ -4522,7 +4546,7 @@ async function boot(): Promise<void> {
     await yieldToMain();
     /* Demo frames → equal cases + horizontal nums (skip matrix / fab-menu) — page by page */
     for (const page of document.querySelectorAll<HTMLElement>('.comp-page')) {
-      enhanceAllDemos(page);
+      if (!page.hasAttribute(DEMO_ENHANCED_ATTR)) enhanceAllDemos(page);
       await yieldToMain();
     }
     /* Usage HTML/CSS/JS mounts with the page (ensureDocTables) — not 97 pages at boot */
@@ -4559,6 +4583,12 @@ async function boot(): Promise<void> {
            `?product=k3ux` from a previous Pack visit override K3ui. */
         await ensurePackPageMounted();
         return;
+      }
+      /* Legacy article → M3 shell (hero / tabs / panes / TOC) before tags + doc mounts. */
+      if (isAutoDocM3Page(articleId)) {
+        /* Usually done at stamp time; then add the components (first visit). */
+        upgradeAutoDocPage(page, articleId);
+        completeAutoDocPage(page, articleId);
       }
       const tags = collectPageK3Tags(page);
       /* k3ui + k3ux: only tags present on this page, so demos work without refresh. */
@@ -4704,6 +4734,18 @@ async function boot(): Promise<void> {
         }
         applyPlaygroundI18n();
         syncToolbarDocFromHash();
+      }
+      if (isAutoDocM3Page(articleId)) {
+        await wireAutoDocShell(articleId, {
+          resolvedIsDark,
+          register: (tags) => registry.registerAll(tags),
+        });
+        applyPlaygroundI18n();
+        /* After i18n — tab labels + hash tab must win over the static attrs. */
+        syncAutoDocTabLabels();
+        syncAutoDocFromHash();
+        /* Fresh article column for the sticky tabs (layout just changed). */
+        syncBreakoutMetrics();
       }
       /* Labs that need upgraded CEs — wire after registerAll for this page. */
       if (articleId === 'countdown') wireCountdownLab();

@@ -151,6 +151,8 @@ export class K3Quote extends K3Element {
     if (!this.cornerExplicit) this.applyDefaultCorner();
     this.addEventListener('slotchange', this.syncSlots, true);
     this.syncSlots();
+    /* Re-attached after a DOM move — the observer was dropped on disconnect. */
+    if (this.hasUpdated) this.observeName();
   }
 
   private applyDefaultCorner(): void {
@@ -172,7 +174,13 @@ export class K3Quote extends K3Element {
   }
 
   override firstUpdated(): void {
+    this.observeName();
+  }
+
+  private observeName(): void {
     this.fitAuthorWidth();
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = undefined;
     if (typeof ResizeObserver !== 'undefined' && this.nameEl) {
       this.resizeObserver = new ResizeObserver(() => this.fitAuthorWidth());
       this.resizeObserver.observe(this.nameEl);

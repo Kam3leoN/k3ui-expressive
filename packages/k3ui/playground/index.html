@@ -7664,6 +7664,70 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                 </li>
               </ol>
             </div>
+            <header class="section-head sub">
+              <h3 data-i18n="doc.button-split.option.actionable">actionable</h3>
+              <p data-i18n="doc.button-split.option.actionable.desc">
+                Leading segment as the primary-action button — own tab stop, state layer and press
+                morph; activating it emits k3-click.
+              </p>
+            </header>
+            <div class="demo-block">
+              <div
+                class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2"
+                data-demo-enhance="off"
+              >
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-split-button size="sm" variant="filled">
+                      <span
+                        slot="icon"
+                        class="ms notranslate"
+                        translate="no"
+                        lang="zxx"
+                        data-k3-icon="send"
+                        aria-hidden="true"
+                      ></span>
+                      Send
+                      <k3-menu-item slot="menu" value="a">Schedule send</k3-menu-item>
+                      <k3-menu-item slot="menu" value="b">Save draft</k3-menu-item>
+                    </k3-split-button>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-split-button size="sm" variant="filled" actionable>
+                      <span
+                        slot="icon"
+                        class="ms notranslate"
+                        translate="no"
+                        lang="zxx"
+                        data-k3-icon="send"
+                        aria-hidden="true"
+                      ></span>
+                      Send
+                      <k3-menu-item slot="menu" value="a">Schedule send</k3-menu-item>
+                      <k3-menu-item slot="menu" value="b">Save draft</k3-menu-item>
+                    </k3-split-button>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num">1</span
+                  ><span class="variant-label" data-i18n="doc.button-split.variant.surface"
+                    >Label surface (default)</span
+                  >
+                </li>
+                <li>
+                  <span class="pill-num">2</span
+                  ><span class="variant-label" data-i18n="doc.button-split.variant.actionable"
+                    >actionable</span
+                  >
+                </li>
+              </ol>
+            </div>
           </div>
 
           <div class="surface stack gap-lg">
@@ -11978,7 +12042,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             <h1 data-i18n="doc.loading.title">Loading indicator</h1>
             <p data-i18n="doc.loading.blurb">Shape morph + rotational transform.</p>
             <p class="doc-intro" data-i18n="doc.loading.intro">
-              Loading indicators show that the UI is busy without implying a known percentage. Use the morphing shape for brand moments and the contained variant inside buttons or tight slots. Prefer skeleton screens for longer waits where layout can be previewed.
+              Loading indicators show that the UI is busy — indeterminate by default, determinate with value (0 → max) when progress is known. Use the morphing shape for brand moments and the contained variant inside buttons or tight slots. Prefer skeleton screens for longer waits where layout can be previewed.
             </p>
           </header>
           <div class="surface surface-flush stack gap-lg" data-doc-examples>
@@ -12014,6 +12078,49 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                 <li>
                   <span class="pill-num">2</span>
                   <span class="variant-label" data-i18n="doc.loading.legend.contained">contained</span>
+                </li>
+              </ol>
+            </div>
+            <header class="section-head sub">
+              <h3 data-i18n="doc.loading.option.value">value / max</h3>
+              <p data-i18n="doc.loading.option.value.desc">
+                Determinate progress — circle → soft-burst morph that turns as value goes from 0 to
+                max (role=progressbar).
+              </p>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases items-end k3-layout-grid k3-demo-cols-3">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-loading-indicator value="0.1"></k3-loading-indicator>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-loading-indicator value="0.6"></k3-loading-indicator>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-loading-indicator value="72" max="80" contained></k3-loading-indicator>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">3</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num">1</span>
+                  <span class="variant-label" data-i18n="doc.loading.legend.low">10%</span>
+                </li>
+                <li>
+                  <span class="pill-num">2</span>
+                  <span class="variant-label" data-i18n="doc.loading.legend.mid">60%</span>
+                </li>
+                <li>
+                  <span class="pill-num">3</span>
+                  <span class="variant-label" data-i18n="doc.loading.legend.max">72 / 80 · contained</span>
                 </li>
               </ol>
             </div>

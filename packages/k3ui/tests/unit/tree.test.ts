@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { init } from '../../src/index.js';
 import type { K3Tree } from '../../src/components/containment/tree.js';
 import type { K3TreeItem } from '../../src/components/containment/tree-item.js';
@@ -124,6 +124,33 @@ describe('k3-tree (Material 3 Expressive parity)', () => {
     expect(second!.selected).toBe(true);
   });
 
+  it('implicit re-activation (items added / removed) never scrolls the page; keys still reveal', async () => {
+    const proto = Element.prototype as Element & { scrollIntoView?: unknown };
+    const original = proto.scrollIntoView;
+    const spy = vi.fn();
+    proto.scrollIntoView = spy;
+    try {
+      const el = await mount(`
+        <k3-tree-item label="A" value="a"></k3-tree-item>
+        <k3-tree-item label="B" value="b"></k3-tree-item>
+        <k3-tree-item label="C" value="c"></k3-tree-item>
+      `);
+      const [a, b, c] = [...el.querySelectorAll('k3-tree-item')] as HTMLElement[];
+      expect(el.getAttribute('aria-activedescendant')).toBe(a!.id);
+      spy.mockClear();
+      /* Active row removed → the host re-activates the first row by itself. */
+      a!.remove();
+      await new Promise((r) => setTimeout(r, 0));
+      await el.updateComplete;
+      expect(el.getAttribute('aria-activedescendant')).toBe(b!.id);
+      expect(spy).not.toHaveBeenCalled();
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      expect(el.getAttribute('aria-activedescendant')).toBe(c!.id);
+      expect(spy).toHaveBeenCalledTimes(1);
+    } finally {
+      proto.scrollIntoView = original;
+    }
+  });
   it('nests children in the group slot (not the label)', async () => {
     const el = await mount(`
       <k3-tree-item label="Projects" value="projects" open>

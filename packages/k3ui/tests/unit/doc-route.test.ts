@@ -34,7 +34,12 @@ describe('parseDocRoute', () => {
 
   it('leaves non-tabbed pages without a tab', () => {
     expect(parseDocRoute('home')).toEqual({ pageId: 'home', tab: null });
-    expect(parseDocRoute('ripple')).toEqual({ pageId: 'ripple', tab: null });
+    expect(parseDocRoute('material-symbols')).toEqual({ pageId: 'material-symbols', tab: null });
+  });
+
+  it('gives generated M3 shell pages (ripple…) an overview tab', () => {
+    expect(parseDocRoute('ripple')).toEqual({ pageId: 'ripple', tab: 'overview' });
+    expect(parseDocRoute('ripple/specs')).toEqual({ pageId: 'ripple', tab: 'specs' });
   });
 
   it('buttons-grid allows full md3 tabs including guidelines', () => {

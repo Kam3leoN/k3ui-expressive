@@ -7807,7 +7807,7 @@
     },
     {
       "name": "k3-tabs",
-      "description": "Material 3 tabs — [overview](https://m3.material.io/components/tabs/overview)\n- **primary**: icon + label stacked, short centered pill indicator\n- **secondary**: label only, indicator = full tab cell width\n- **pill**: md3.io doc nav — icon+label in a row, track + active secondary-container pill",
+      "description": "Material 3 tabs — [overview](https://m3.material.io/components/tabs/overview)\r\n- **primary**: icon + label stacked, short centered pill indicator\r\n- **secondary**: label only, indicator = full tab cell width\r\n- **pill**: md3.io doc nav — icon+label in a row, track + active secondary-container pill",
       "attributes": [
         {
           "name": "variant",
@@ -7827,7 +7827,7 @@
         },
         {
           "name": "customIcons",
-          "description": "Type: readonly string[] — Per-tab icons for primary variant (JS only — SVGs contain commas).\nEach entry is either inline '<svg>…</svg>' ('fill=\"currentColor\"') or an MS ligature.\nSVG markup goes through 'sanitizeSVG' (shapes + presentation attributes only)."
+          "description": "Type: readonly string[] — Per-tab icons for primary variant (JS only — SVGs contain commas).\r\nEach entry is either inline '<svg>…</svg>' ('fill=\"currentColor\"') or an MS ligature.\r\nSVG markup goes through 'sanitizeSVG' (shapes + presentation attributes only)."
         },
         {
           "name": "current",

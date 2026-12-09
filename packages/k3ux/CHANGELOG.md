@@ -8,6 +8,10 @@
 
 ## Unreleased
 
+- `k3-chart`: recreates its chart and resize observer after being moved in the DOM (disconnect →
+  reconnect left an empty canvas).
+- `k3-voice-ring`: a first frame stamped before `start()` no longer extrapolates the level
+  (negative radii → `IndexSizeError`, frozen ring).
 - Moved into the k3-expressive monorepo (`packages/k3ux`), next to k3ui. Still published on
   its own as `k3ux`; `k3ui` stays a peer dependency.
 - `k3-parallax`: `lockMs` is typed `number` (was the literal of its default).

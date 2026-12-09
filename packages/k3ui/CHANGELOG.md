@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.1.0] — 2026-12-09
+
+### Changed
+
+- Playground docs: every component, utility, animation and style page uses the Buttons doc shell — split hero (title · blurb · badges | sample or icon, light / dark), sticky Overview · Specs · Accessibility tabs, feature list, outboard TOC, light / dark toggle on every demo frame, and one live stage per multi-case demo driven by a connected `k3-button-group`. Built from the existing page markup (`playground/doc-m3-auto-shell.ts`); Buttons, Buttons Grid, Buttons Group, Navigation drawer and Toolbar keep their hand-made shells
+- Playground demos: split button `actionable`, loading indicator `value` / `max`
+
+### Fixed
+
+- `k3-tree`, `k3-nav-menu`: no longer scroll the page to their first row on connect or when rows are added / removed — keyboard moves still reveal the active row
+- `k3-tree-item`: no `TypeError` when nested items already in the document upgrade parent-first
+- `k3-tabs`, `k3-carousel`, `k3-quote`, `k3-codeblock`: resize observers come back after the element is moved in the DOM (disconnect → reconnect)
+
 ## [2.0.0] — 2026-12-09
 
 Material 3 Expressive fidelity pass (Compose Material 3 1.4 as the reference).

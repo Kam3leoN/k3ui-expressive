@@ -70,12 +70,23 @@ export class K3Chart extends K3Element {
     super.connectedCallback();
     this.setAttribute('role', 'img');
     this.syncAriaLabel();
+    /* Moved in the DOM (disconnect → reconnect): disconnectedCallback destroyed
+       the chart and its observer — firstUpdated will not run again. */
+    if (this.hasUpdated) {
+      this.observeSize();
+      if (!this.chart) void this.createChart();
+    }
   }
 
   override firstUpdated(): void {
+    this.observeSize();
+    void this.createChart();
+  }
+
+  private observeSize(): void {
+    this.ro?.disconnect();
     this.ro = new ResizeObserver(() => this.chart?.resize());
     this.ro.observe(this);
-    void this.createChart();
   }
 
   override disconnectedCallback(): void {

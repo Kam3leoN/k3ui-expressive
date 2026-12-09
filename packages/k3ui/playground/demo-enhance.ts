@@ -278,7 +278,10 @@ export function promoteGrid(grid: HTMLElement): boolean {
   if (!parent) return false;
   const leftovers: HTMLElement[] = [];
   for (const k of kids) {
-    if (!k.isConnected) continue;
+    /* Still in the grid (a column whose controls moved out) — not a unit that
+       moved into the frame. Same as isConnected in the page, but also right
+       on a detached page body (doc-m3-auto-shell stamps before connecting). */
+    if (k.parentNode !== grid) continue;
     leftovers.push(...([...k.querySelectorAll(':scope > .section-head')] as HTMLElement[]));
   }
   const marker = doc.createComment('k3-grid');

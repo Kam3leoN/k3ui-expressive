@@ -312,12 +312,27 @@ export class K3Tabs extends K3Element {
   private pillSelectionPending = false;
 
   override firstUpdated(): void {
+    this.observeList();
+    queueMicrotask(() => this.syncIndicator());
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    /* Re-attached after a DOM move — the observer was dropped on disconnect. */
+    if (this.hasUpdated) {
+      this.observeList();
+      queueMicrotask(() => this.syncIndicator());
+    }
+  }
+
+  private observeList(): void {
     const list = this.renderRoot.querySelector('.tabs');
+    this.ro?.disconnect();
+    this.ro = undefined;
     if (typeof ResizeObserver !== 'undefined' && list) {
       this.ro = new ResizeObserver(() => this.syncIndicator());
       this.ro.observe(list);
     }
-    queueMicrotask(() => this.syncIndicator());
   }
 
   override disconnectedCallback(): void {

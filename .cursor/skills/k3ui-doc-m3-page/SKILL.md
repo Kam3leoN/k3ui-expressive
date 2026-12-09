@@ -53,6 +53,33 @@ components — do not invent a second layout language.
 | Wire | `playground/app.ts` (`wire*DocShell` + `release*DocShell`) |
 | Detail checklist | [reference.md](reference.md) |
 
+## Generic shell — every other page
+
+Component / utility / animation / style pages that are **not** hand-made
+(`HAND_MADE_DOC_M3_PAGES`) get the same chrome at first visit, built from
+their legacy markup — no per-page code.
+
+| Layer | Path |
+| --- | --- |
+| Page set · badges | `playground/doc-m3-auto-pages.ts` (`AUTO_DOC_M3_PAGES`, `docM3BadgesFor`) |
+| Upgrade · wiring | `playground/doc-m3-auto-shell.ts` (`upgradeAutoDocPage` → `wireAutoDocShell` → `releaseAutoDocShell`) |
+| CSS | `[data-doc-m3-auto]` in the shared `:is(#page-buttons, …)` rules + the "Generic M3 doc shell" block |
+| Tests | `tests/unit/doc-m3-auto-shell.test.ts` (upgrades the real `index.html`) |
+
+What the upgrade reads from the legacy article:
+
+- `header.section-head` → hero copy (h1 + blurb + badges); `.doc-intro` → lead section.
+- `.section-head.sub` with title + blurb → feature list (≤ 6), display titles, TOC anchors `{page}-ov-*`.
+- `.demo-block > .demo-frame--cases` with 2–6 cases + its `ol.variant-guide` → one live stage +
+  connected `k3-button-group` (labels cut to ≤ 22 chars, full label as caption).
+- First self-contained demo → hero sample (≤ 3 pieces, ids stripped) — else the page icon
+  (`iconForComponent`, must be in `icons.json`).
+- Tabs: Overview always; Specs / Accessibility only when their `data-doc-mount` has content.
+
+Opt-outs: `data-doc-m3-live-off` on a block (keeps the numbered frame), `data-doc-theme="off"`
+on a frame (no light/dark toggle), `ICON_HERO_PAGES` for overlay / fixed-position demos.
+Needs Guidelines or labs → write a hand-made shell and add the page to `HAND_MADE_DOC_M3_PAGES`.
+
 ## Hard rules
 
 1. **Keep stable IDs** once shipped (`#btn-*`, `data-buttons-tab`, shell `ready` attr) — tests + deep links.

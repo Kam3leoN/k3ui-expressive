@@ -382,8 +382,12 @@ export class K3TreeItem extends K3Element {
     this.toggleAttribute('data-with-items', this.withItems);
     this.ariaExpanded = this.hasChildItems ? String(this.open) : null;
     if (this.disabled) this.kids.forEach((c) => (c.disabled = true));
-    /* Connectors depend on siblings and ancestors' siblings — repaint the subtree. */
-    this.querySelectorAll('k3-tree-item').forEach((c) => (c as K3TreeItem).requestUpdate());
+    /*
+     * Connectors depend on siblings and ancestors' siblings — repaint the subtree.
+     * On upgrade the parent connects before its children are upgraded (plain
+     * HTMLElements, no requestUpdate yet): they render on their own upgrade.
+     */
+    this.querySelectorAll('k3-tree-item').forEach((c) => (c as Partial<K3TreeItem>).requestUpdate?.());
   };
 
   private onLabelSlot = (e: Event): void => {

@@ -148,6 +148,11 @@ export class K3Carousel extends K3Element {
     super.connectedCallback();
     this.setAttribute('role', 'region');
     this.setAttribute('aria-roledescription', i18n.t('carousel.roledescription', 'carousel'));
+    /* Re-attached after a DOM move — the observer was dropped on disconnect. */
+    if (this.hasUpdated) {
+      this.observeScroller();
+      this.measure();
+    }
   }
 
   override disconnectedCallback(): void {
@@ -158,9 +163,14 @@ export class K3Carousel extends K3Element {
   }
 
   protected override firstUpdated(): void {
+    this.observeScroller();
+    this.measure();
+  }
+
+  private observeScroller(): void {
+    this.resizeObs?.disconnect();
     this.resizeObs = new ResizeObserver(() => this.measure());
     this.resizeObs.observe(this.scroller);
-    this.measure();
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {

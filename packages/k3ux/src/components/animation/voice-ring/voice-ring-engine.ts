@@ -260,7 +260,9 @@ export class VoiceRingEngine {
 
   private frame = (now: number): void => {
     if (!this.running) return;
-    const dt = Math.min(48, now - this.last);
+    /* rAF stamps the frame start — it can precede start()'s performance.now():
+       a negative dt would extrapolate the level (negative radii → IndexSizeError). */
+    const dt = Math.max(0, Math.min(48, now - this.last));
     this.last = now;
     const elapsed = (now - this.t0) * 0.001 * this.opts.speed;
 

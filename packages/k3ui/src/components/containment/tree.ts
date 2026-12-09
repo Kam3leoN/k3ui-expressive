@@ -193,12 +193,16 @@ export class K3Tree extends K3Element {
     this.setActiveItem(item);
   }
 
-  private setActiveItem(item: K3TreeItem | null): void {
+  /**
+   * @param scroll Reveal the row (user / API moves). False for the implicit
+   *   first-item bookkeeping on connect — that must not scroll the page.
+   */
+  private setActiveItem(item: K3TreeItem | null, scroll = true): void {
     this.active = item;
     if (item) {
       this.setAttribute('aria-activedescendant', item.id);
       const row = item.labelEl;
-      if (row && typeof row.scrollIntoView === 'function') {
+      if (scroll && row && typeof row.scrollIntoView === 'function') {
         row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
     } else {
@@ -245,10 +249,10 @@ export class K3Tree extends K3Element {
     const anyExpandable = this.itemsCache.some((i) => i.hasChildItems);
     this.style.setProperty('--k3-tree-toggle-display', anyExpandable ? 'inline-flex' : 'none');
     if (this.active && !this.itemsCache.includes(this.active)) {
-      this.setActiveItem(this.itemsCache.find((i) => i.visible) ?? null);
+      this.setActiveItem(this.itemsCache.find((i) => i.visible) ?? null, false);
     } else if (!this.active) {
       const first = this.itemsCache.find((i) => i.visible && !i.disabled);
-      if (first) this.setActiveItem(first);
+      if (first) this.setActiveItem(first, false);
     }
     this.syncFocusVisual();
   }

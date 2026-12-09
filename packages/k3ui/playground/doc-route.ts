@@ -1,4 +1,5 @@
 import { resolvePageId } from './catalog.js';
+import { AUTO_DOC_M3_TABS, isAutoDocM3Page } from './doc-m3-auto-pages.js';
 
 /** Sub-tabs on selected component doc pages (m3.material.io Overview / Specs / Guidelines / Accessibility). */
 export const DOC_PAGE_TABS = ['overview', 'specs', 'guidelines', 'accessibility'] as const;
@@ -20,8 +21,13 @@ export const DOC_TABBED_PAGE_TABS: Readonly<Record<string, readonly DocPageTab[]
   toolbar: DOC_PAGE_TABS,
 };
 
-/** Pages that expose Overview · Specs · (Guidelines) · Accessibility. */
+/** Hand-made shells that expose Overview · Specs · (Guidelines) · Accessibility. */
 export const DOC_TABBED_PAGES = new Set<string>(Object.keys(DOC_TABBED_PAGE_TABS));
+
+/** Hand-made shells + every page upgraded by the generic M3 shell (doc-m3-auto-shell). */
+export function isDocTabbedPage(pageId: string): boolean {
+  return DOC_TABBED_PAGES.has(pageId) || isAutoDocM3Page(pageId);
+}
 
 export function isDocPageTab(value: string | undefined | null): value is DocPageTab {
   return !!value && (DOC_PAGE_TABS as readonly string[]).includes(value);
@@ -29,7 +35,7 @@ export function isDocPageTab(value: string | undefined | null): value is DocPage
 
 /** Tabs enabled for a tabbed page (empty if the page is not tabbed). */
 export function docPageTabsFor(pageId: string): readonly DocPageTab[] {
-  return DOC_TABBED_PAGE_TABS[pageId] ?? [];
+  return DOC_TABBED_PAGE_TABS[pageId] ?? (isAutoDocM3Page(pageId) ? AUTO_DOC_M3_TABS : []);
 }
 
 function resolveTab(segment: string | undefined, pageId: string): DocPageTab | null {
@@ -57,7 +63,7 @@ export function parseDocRoute(hashPath: string): { pageId: string; tab: DocPageT
   const head = segments[0] || 'home';
   const pageId = resolvePageId(head === '' ? 'home' : head);
   const maybeTab = segments[1];
-  if (DOC_TABBED_PAGES.has(pageId)) {
+  if (isDocTabbedPage(pageId)) {
     const tab = resolveTab(maybeTab, pageId);
     if (tab) return { pageId, tab };
     return { pageId, tab: 'overview' };
@@ -67,7 +73,7 @@ export function parseDocRoute(hashPath: string): { pageId: string; tab: DocPageT
 
 /** Build `#/page` or `#/page/specs` (overview omits the segment). */
 export function docRouteHash(pageId: string, tab?: DocPageTab | null): string {
-  if (DOC_TABBED_PAGES.has(pageId) && tab && tab !== 'overview') {
+  if (isDocTabbedPage(pageId) && tab && tab !== 'overview') {
     const allowed = docPageTabsFor(pageId);
     if (allowed.includes(tab)) return `#/${pageId}/${tab}`;
   }
