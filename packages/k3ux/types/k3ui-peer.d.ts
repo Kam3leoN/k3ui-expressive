@@ -32,6 +32,8 @@ declare module 'k3ui' {
   export const stateLayerStyles: CSSResultGroup;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export function sysColorCssVars(...args: any[]): Record<string, string>;
+  /** Material 2 palette ladders (k3ui full bundle — 'theme/m2-palettes'). */
+  export function m2PaletteHex(name: string, tone: string): string | undefined;
   export const COLOR_ROLES: readonly string[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export const MATERIAL_SHAPE_SVG: any;

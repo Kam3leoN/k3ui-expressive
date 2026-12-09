@@ -2907,32 +2907,81 @@ function wireDocAssistant(): void {
 }
 
 /**
- * Warm every component once the visitor shows intent (first pointer, key or
- * scroll), on idle time and never with Save-Data — instead of downloading and
- * upgrading the whole catalog for every page view.
+ * Warm every component in the background so later pages open instantly —
+ * but never on top of what the visitor is doing.
+ *
+ * Each definition upgrades every instance across all stamped doc pages (one
+ * long task, 100–250 ms with ~13k nodes). Fired right on the first click it
+ * landed in the middle of confetti / firework demos, and on a CDN every chunk
+ * also waits a network round trip, so the window grew to several seconds —
+ * the "smooth on localhost, janky on Vercel" effect. Now it:
+ *  - starts only after the first intent (as before) and never with Save-Data;
+ *  - waits WARM_QUIET_MS without any input, any new input pauses it again;
+ *  - skips animation-heavy pages (k3ux demos, carousels, charts…) and hidden tabs;
+ *  - defines one component per idle callback.
  */
+const WARM_QUIET_MS = 2500;
+const WARM_HEAVY_PAGES = new Set(['carousel', 'coverflow', 'loading', 'progress', 'gestures']);
+
+function isAnimationHeavyPage(pageId: string): boolean {
+  return K3UX_PAGES.has(pageId) || WARM_HEAVY_PAGES.has(pageId);
+}
+
 function warmCatalogOnIntent(): void {
-  const events = ['pointerdown', 'keydown', 'scroll'] as const;
-  const warm = (): void => {
-    for (const type of events) window.removeEventListener(type, warm, true);
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (conn?.saveData) return;
-    const idle: (cb: () => void) => void =
-      typeof window.requestIdleCallback === 'function'
-        ? (cb) => window.requestIdleCallback(() => cb(), { timeout: 4000 })
-        : (cb) => window.setTimeout(cb, 200);
-    /* One component per task: each definition upgrades every instance on the site. */
-    idle(() => {
-      void (async () => {
-        for (const { tag } of COMPONENT_CATALOG) {
-          if (customElements.get(tag)) continue;
-          await registry.register(tag);
-          await yieldToMain();
-        }
-      })();
-    });
+  const events = ['pointerdown', 'keydown', 'scroll', 'wheel', 'touchstart'] as const;
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  const queue = COMPONENT_CATALOG.map(({ tag }) => tag);
+  let started = false;
+  let lastInput = 0;
+  let timer = 0;
+
+  const idle = (cb: () => void): void => {
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(() => cb(), { timeout: 4000 });
+    } else {
+      window.setTimeout(cb, 200);
+    }
   };
-  for (const type of events) window.addEventListener(type, warm, { capture: true, passive: true });
+
+  const stop = (): void => {
+    window.clearTimeout(timer);
+    for (const type of events) window.removeEventListener(type, onInput, true);
+  };
+
+  const step = async (): Promise<void> => {
+    const quietFor = performance.now() - lastInput;
+    if (
+      quietFor < WARM_QUIET_MS ||
+      document.hidden ||
+      isAnimationHeavyPage(articlePageId(currentPageId()))
+    ) {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(schedule, Math.max(500, WARM_QUIET_MS - quietFor));
+      return;
+    }
+    const tag = queue.shift();
+    if (!tag) {
+      stop();
+      return;
+    }
+    if (!customElements.get(tag)) await registry.register(tag);
+    schedule();
+  };
+
+  const schedule = (): void => idle(() => void step());
+
+  function onInput(): void {
+    lastInput = performance.now();
+    if (started) return;
+    started = true;
+    if (conn?.saveData) {
+      stop();
+      return;
+    }
+    schedule();
+  }
+
+  for (const type of events) window.addEventListener(type, onInput, { capture: true, passive: true });
 }
 
 function setDocPageLoading(on: boolean): void {
@@ -2998,6 +3047,13 @@ function showPage(id: string): void {
   /* Demo sparkle only on Sparkle mouse page; shell trail suppressed there. */
   if (resolvedId !== 'sparkle-mouse') pauseDemoSparkle();
   void applyShellSparkle(resolvedId);
+  /* Demo firework only on Firework page — its overlay lives on <body>, so it
+     kept simulating + painting full-screen canvases on every other page. */
+  syncDemoFireworkForPage(resolvedId);
+  /* Home hero shape morph: park its rAF loop while home is hidden. */
+  void import('./hero-morph/mount.js').then((m) =>
+    m.setHomeHeroMorphActive(resolvedId === 'home'),
+  );
   /* Flat surface pages — no mesh ambient (pairs with opaque appbar + sticky shelf). */
   const ambient = document.getElementById('home-ambient');
   if (ambient) ambient.hidden = true;
@@ -7446,6 +7502,39 @@ function wireSnowDemo(): void {
     }
     ensureRunning();
   })();
+}
+
+/** Firework demo paused by navigation (resumed when coming back). */
+let demoFireworkParked = false;
+
+/*
+ * `auto-start` (the component default) fires as soon as k3ux upgrades the
+ * demo — while its page is still a hidden article. Park it right away.
+ */
+document.addEventListener(
+  'k3-firework-start',
+  (e) => {
+    const host = e.target as FireworkHost | null;
+    if (host?.id !== 'demo-firework') return;
+    if (articlePageId(currentPageId()) === 'firework') return;
+    host.pause?.();
+    demoFireworkParked = true;
+  },
+  true,
+);
+
+function syncDemoFireworkForPage(pageId: string): void {
+  const host = document.getElementById('demo-firework') as FireworkHost | null;
+  if (!host || !customElements.get('k3-firework')) return;
+  if (pageId !== 'firework') {
+    if (host.isRunning) {
+      host.pause?.();
+      demoFireworkParked = true;
+    }
+  } else if (demoFireworkParked) {
+    demoFireworkParked = false;
+    host.start?.();
+  }
 }
 
 type FireworkHost = HTMLElement & {

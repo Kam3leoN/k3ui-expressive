@@ -670,6 +670,7 @@ export class K3TextField extends K3Element {
         class=${shared.class}
         part=${shared.part}
         type=${this.controlType}
+        size="1"
         inputmode=${ifDefined(maskCfg?.inputmode)}
         pattern=${ifDefined(maskCfg?.pattern ?? (this.pattern || undefined))}
         name=${ifDefined(shared.name)}

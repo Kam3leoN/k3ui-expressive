@@ -1,13 +1,23 @@
 :root {
-  --k3-ref-typeface-brand: 'Google Sans', system-ui, sans-serif;
-  --k3-ref-typeface-plain: 'Google Sans', system-ui, sans-serif;
+  /*
+   * Google Sans Flex (fonts-ui.css, variable wght) → static Google Sans when
+   * that is what the app loads (fonts-ui-google-sans.css or a local install)
+   * → metric-matched Arial while the web font is still loading.
+   */
+  --k3-ref-typeface-brand: 'Google Sans Flex', 'Google Sans', 'Google Sans Flex Fallback',
+    system-ui, sans-serif;
+  --k3-ref-typeface-plain: 'Google Sans Flex', 'Google Sans', 'Google Sans Flex Fallback',
+    system-ui, sans-serif;
+  --k3-ref-typeface-weight-regular: 400;
+  --k3-ref-typeface-weight-medium: 500;
+  --k3-ref-typeface-weight-bold: 700;
   --k3-ref-typeface-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
     monospace;
 
   --k3-sys-typescale-display-large-size: 3.5625rem;
   --k3-sys-typescale-display-large-line-height: 4rem;
   --k3-sys-typescale-display-large-weight: 400;
-  --k3-sys-typescale-display-large-tracking: -0.015625rem;
+  --k3-sys-typescale-display-large-tracking: -0.0125rem;
   --k3-sys-typescale-display-medium-size: 2.8125rem;
   --k3-sys-typescale-display-medium-line-height: 3.25rem;
   --k3-sys-typescale-display-medium-weight: 400;
@@ -37,7 +47,7 @@
   --k3-sys-typescale-title-medium-size: 1rem;
   --k3-sys-typescale-title-medium-line-height: 1.5rem;
   --k3-sys-typescale-title-medium-weight: 500;
-  --k3-sys-typescale-title-medium-tracking: 0.009375rem;
+  --k3-sys-typescale-title-medium-tracking: 0.0125rem;
   --k3-sys-typescale-title-small-size: 0.875rem;
   --k3-sys-typescale-title-small-line-height: 1.25rem;
   --k3-sys-typescale-title-small-weight: 500;
@@ -50,7 +60,7 @@
   --k3-sys-typescale-body-medium-size: 0.875rem;
   --k3-sys-typescale-body-medium-line-height: 1.25rem;
   --k3-sys-typescale-body-medium-weight: 400;
-  --k3-sys-typescale-body-medium-tracking: 0.015625rem;
+  --k3-sys-typescale-body-medium-tracking: 0.0125rem;
   --k3-sys-typescale-body-small-size: 0.75rem;
   --k3-sys-typescale-body-small-line-height: 1rem;
   --k3-sys-typescale-body-small-weight: 400;
@@ -69,8 +79,14 @@
   --k3-sys-typescale-label-small-weight: 500;
   --k3-sys-typescale-label-small-tracking: 0.03125rem;
 
-  /* Emphasized (Expressive) */
+  /*
+   * Emphasized (Expressive) — Compose TypeScaleTokens: medium (500) for
+   * display / headline / title-large / body, bold (700) for title-medium /
+   * title-small / labels. Size and line height match the base style.
+   */
   --k3-sys-typescale-display-large-emphasized-weight: 500;
+  --k3-sys-typescale-display-medium-emphasized-weight: 500;
+  --k3-sys-typescale-display-small-emphasized-weight: 500;
   --k3-sys-typescale-headline-large-emphasized-weight: 500;
   --k3-sys-typescale-headline-medium-emphasized-weight: 500;
   --k3-sys-typescale-headline-small-emphasized-weight: 500;
@@ -79,7 +95,24 @@
   --k3-sys-typescale-title-small-emphasized-weight: 700;
   --k3-sys-typescale-body-large-emphasized-weight: 500;
   --k3-sys-typescale-body-medium-emphasized-weight: 500;
-  --k3-sys-typescale-label-large-emphasized-weight: 600;
-  --k3-sys-typescale-label-medium-emphasized-weight: 600;
-  --k3-sys-typescale-label-small-emphasized-weight: 600;
+  --k3-sys-typescale-body-small-emphasized-weight: 500;
+  --k3-sys-typescale-label-large-emphasized-weight: 700;
+  --k3-sys-typescale-label-medium-emphasized-weight: 700;
+  --k3-sys-typescale-label-small-emphasized-weight: 700;
+
+  --k3-sys-typescale-display-large-emphasized-tracking: 0;
+  --k3-sys-typescale-display-medium-emphasized-tracking: 0;
+  --k3-sys-typescale-display-small-emphasized-tracking: 0;
+  --k3-sys-typescale-headline-large-emphasized-tracking: 0;
+  --k3-sys-typescale-headline-medium-emphasized-tracking: 0;
+  --k3-sys-typescale-headline-small-emphasized-tracking: 0;
+  --k3-sys-typescale-title-large-emphasized-tracking: 0;
+  --k3-sys-typescale-title-medium-emphasized-tracking: 0.009375rem;
+  --k3-sys-typescale-title-small-emphasized-tracking: 0.00625rem;
+  --k3-sys-typescale-body-large-emphasized-tracking: 0.009375rem;
+  --k3-sys-typescale-body-medium-emphasized-tracking: 0.015625rem;
+  --k3-sys-typescale-body-small-emphasized-tracking: 0.025rem;
+  --k3-sys-typescale-label-large-emphasized-tracking: 0.00625rem;
+  --k3-sys-typescale-label-medium-emphasized-tracking: 0.03125rem;
+  --k3-sys-typescale-label-small-emphasized-tracking: 0.03125rem;
 }

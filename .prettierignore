@@ -9,3 +9,4 @@ packages/k3ui/ide
 packages/k3ui/playground/dist
 **/*.woff2
 **/*.svg
+packages/k3ui/src/tokens/_motion-springs.scss

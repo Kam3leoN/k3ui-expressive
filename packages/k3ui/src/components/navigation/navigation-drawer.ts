@@ -70,7 +70,6 @@ export class K3NavigationDrawer extends K3Element {
   @property({ attribute: 'aria-label' }) override ariaLabel: string | null = null;
 
   @query('.sheet', true) private sheetEl!: HTMLElement | null;
-  @query('.nav', true) private navEl!: HTMLElement | null;
 
   private readonly trap = new FocusTrap();
   private modalActive = false;
@@ -315,6 +314,14 @@ export class K3NavigationDrawer extends K3Element {
     super.disconnectedCallback();
   }
 
+  /** Mirror dense onto items — shadow CSS cannot use :host-context. */
+  private syncItemDense(): void {
+    const on = this.dense;
+    this.querySelectorAll('k3-navigation-drawer-item').forEach((el) => {
+      el.toggleAttribute('data-dense', on);
+    });
+  }
+
   override willUpdate(changed: PropertyValues): void {
     super.willUpdate(changed);
     if (changed.has('width')) this.syncWidth();
@@ -337,10 +344,12 @@ export class K3NavigationDrawer extends K3Element {
     if (changed.has('value') || changed.has('open')) {
       this.syncActiveFromValue();
     }
+    if (changed.has('dense')) this.syncItemDense();
   }
 
   override firstUpdated(): void {
     this.syncActiveFromValue();
+    this.syncItemDense();
     /* Seed value from first active child if unset */
     if (!this.value) {
       const seeded = this.flatItems().find((i) => i.hasAttribute('active'));

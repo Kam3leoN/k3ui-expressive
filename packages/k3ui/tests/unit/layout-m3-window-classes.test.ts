@@ -52,7 +52,7 @@ describe('M3 window size classes — compact / medium (< 905)', () => {
 
   it('keeps connected button option rows nowrap (no phone scrollbar regression)', () => {
     expect(playgroundCss).toMatch(
-      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group\) \.btn-live-opts::part\(container\)[\s\S]*?flex-wrap:\s*nowrap/,
+      /:is\(#page-buttons,\s*#page-buttons-grid,\s*#page-buttons-group,\s*#page-navigation-drawer,\s*#page-toolbar\) \.btn-live-opts::part\(container\)[\s\S]*?flex-wrap:\s*nowrap/,
     );
     expect(playgroundCss).toMatch(
       /@media \(max-width:\s*599\.98px\)[\s\S]*?\.btn-live-opts[\s\S]*?align-self:\s*safe center/,

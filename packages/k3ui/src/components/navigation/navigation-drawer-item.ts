@@ -77,8 +77,8 @@ export class K3NavigationDrawerItem extends K3Element {
         outline: none;
         overflow: hidden;
       }
-      /* Dense — 36dp visual, 48dp hit (pad absorbs difference) */
-      :host-context([dense]) .row {
+      /* Dense — parent drawer sets data-dense (replaces :host-context). */
+      :host([data-dense]) .row {
         min-height: 2.25rem; /* 36dp */
         padding-block: 0.375rem; /* → ~48dp target */
       }

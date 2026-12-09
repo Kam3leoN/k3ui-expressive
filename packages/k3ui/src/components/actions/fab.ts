@@ -32,7 +32,12 @@ export class K3Fab extends K3Element {
         --k3-fab-size: 3.5rem;
         --k3-fab-icon: 1.5rem;
         --k3-fab-radius: 1rem; /* 16 */
-        --k3-fab-radius-pressed: 0.75rem; /* 12 */
+        /*
+         * Compose FAB has no press shape morph (FloatingActionButton.kt) —
+         * pressed = resting corner. Set --k3-fab-radius-pressed on the element
+         * to opt back into a morph.
+         */
+        --k3-fab-radius-pressed: var(--k3-fab-radius);
         display: inline-flex;
         vertical-align: middle;
         user-select: none;
@@ -54,34 +59,39 @@ export class K3Fab extends K3Element {
           visibility var(--k3-sys-motion-duration-short4, 200ms)
             var(--k3-sys-motion-easing-effects, cubic-bezier(0.2, 0, 0, 1));
       }
+      /*
+       * Elevation — FloatingActionButtonDefaults.elevation(): level 3 at rest,
+       * focused and pressed; level 4 on hover (pointer devices only).
+       */
+      @media (hover: hover) {
+        :host(:hover:not([data-pressed])) {
+          box-shadow: var(--k3-sys-elevation-level4);
+        }
+      }
       :host([data-pressed]) {
         border-radius: var(--k3-fab-radius-pressed);
-        box-shadow: var(--k3-sys-elevation-level4);
+        box-shadow: var(--k3-sys-elevation-level3);
       }
       :host([size='default']) {
         --k3-fab-size: 3.5rem;
         --k3-fab-icon: 1.5rem;
         --k3-fab-radius: 1rem;
-        --k3-fab-radius-pressed: 0.75rem;
       }
       /* @deprecated prefer default / medium / large */
       :host([size='small']) {
         --k3-fab-size: 2.5rem;
         --k3-fab-icon: 1.25rem;
         --k3-fab-radius: 0.75rem; /* 12 */
-        --k3-fab-radius-pressed: 0.5rem;
       }
       :host([size='medium']) {
         --k3-fab-size: 5rem;
         --k3-fab-icon: 1.75rem;
         --k3-fab-radius: 1.25rem; /* 20 */
-        --k3-fab-radius-pressed: 1rem;
       }
       :host([size='large']) {
         --k3-fab-size: 6rem;
         --k3-fab-icon: 2.25rem;
         --k3-fab-radius: 1.75rem; /* 28 */
-        --k3-fab-radius-pressed: 1.25rem;
       }
       :host([disabled]) {
         opacity: 0.38;

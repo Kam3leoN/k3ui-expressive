@@ -82,7 +82,7 @@ Prefer the imperative API for app chrome; declarative `<k3-snackbar>` for demos.
 Same markup as the library. Load Material Symbols (or the distributed font CSS):
 
 ```ts
-import 'k3ui/fonts.css'; // or fonts-ui.css
+import '@kam3leon/k3ui/fonts.css'; // or fonts-ui.css (Google Sans Flex only)
 ```
 
 Playground uses a **subset** font — product apps may load the full set; still use

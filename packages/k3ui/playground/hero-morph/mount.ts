@@ -112,6 +112,33 @@ function layerEl(layer: HeroShapeLayer): HTMLDivElement {
 
 let stopMorph: (() => void) | null = null;
 
+/*
+ * Home is hidden (display: none) while a doc page is open: the morph loop
+ * must not keep animating SVG paths there. Each morph lasts 13–21 s, so
+ * `setHomeHeroMorphActive(false)` aborts the in-flight morphs and parks every
+ * layer; `true` resumes them (the interrupted morph restarts).
+ */
+let morphActive = true;
+const morphWaiters = new Set<() => void>();
+/** In-flight morph controllers — aborted when home gets hidden. */
+const inFlight = new Set<AbortController>();
+
+function whenMorphActive(): Promise<void> {
+  if (morphActive) return Promise.resolve();
+  return new Promise((resolve) => morphWaiters.add(resolve));
+}
+
+/** Called on every route change (app.ts) — only the home page animates. */
+export function setHomeHeroMorphActive(active: boolean): void {
+  morphActive = active;
+  if (!active) {
+    for (const c of [...inFlight]) c.abort();
+    return;
+  }
+  for (const resume of [...morphWaiters]) resume();
+  morphWaiters.clear();
+}
+
 function wireMorph(host: HTMLElement): () => void {
   if (prefersReducedMotion()) return () => undefined;
 
@@ -130,12 +157,15 @@ function wireMorph(host: HTMLElement): () => void {
     const seq = layer.sequence;
     let idx = 0;
     while (!cancelled && !prefersReducedMotion()) {
+      await whenMorphActive();
+      if (cancelled) return;
       const path = el.querySelector<SVGPathElement>('.home-hero-morph__animated');
       if (!path) return;
       const from = seq[idx]!;
       const to = seq[(idx + 1) % seq.length]!;
       const go = new AbortController();
       controllers.push(go);
+      inFlight.add(go);
       await animateMaterialShapeMorph({
         from,
         to,
@@ -143,7 +173,11 @@ function wireMorph(host: HTMLElement): () => void {
         signal: go.signal,
         onFrame: (d) => path.setAttribute('d', d),
       });
-      if (cancelled || go.signal.aborted) return;
+      inFlight.delete(go);
+      controllers.splice(controllers.indexOf(go), 1);
+      if (cancelled) return;
+      /* Parked (home hidden): wait, then redo this morph — not the next one. */
+      if (go.signal.aborted) continue;
       idx = (idx + 1) % seq.length;
       el.dataset.shape = to;
       await wait(HOLD_MS);

@@ -3,7 +3,7 @@
  *
  * Schemes:
  * - 'expressive' — bouncy spatial (default)
- * - 'standard' — calmer, little / no overshoot
+ * - 'standard' — calmer, barely any overshoot
  * - 'fluid' — soft low-stiffness springs; liveliness lives in shape
  *   (stretch / squash / jelly — see 'fluid.ts')
  *
@@ -53,7 +53,20 @@ export const springPhysics = {
 
 export type MotionSchemeName = keyof typeof springPhysics;
 
-/** Duration + CSS easing for WAAPI / transitions. */
+/**
+ * Effects springs (ζ 1 — color / opacity / elevation) are the same in both
+ * Material schemes. Curves: m3.material.io › Motion › “Convert springs to curves”.
+ */
+const effectsCurves = {
+  fast: { durationMs: 150, easing: 'cubic-bezier(0.31, 0.94, 0.34, 1)' },
+  default: { durationMs: 200, easing: 'cubic-bezier(0.34, 0.8, 0.34, 1)' },
+  slow: { durationMs: 300, easing: 'cubic-bezier(0.34, 0.88, 0.34, 1)' },
+} as const;
+
+/**
+ * Duration + CSS easing for WAAPI / transitions — the published spring → curve
+ * conversions. Exact springs: 'springLinearEasing' / '--k3-sys-motion-spring-*'.
+ */
 export const springs = {
   expressive: {
     spatial: {
@@ -61,23 +74,15 @@ export const springs = {
       default: { durationMs: 500, easing: 'cubic-bezier(0.38, 1.21, 0.22, 1)' },
       slow: { durationMs: 650, easing: 'cubic-bezier(0.39, 1.29, 0.35, 0.98)' },
     },
-    effects: {
-      fast: { durationMs: 150, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
-      default: { durationMs: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
-      slow: { durationMs: 300, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
-    },
+    effects: effectsCurves,
   },
   standard: {
     spatial: {
-      fast: { durationMs: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
-      default: { durationMs: 300, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
-      slow: { durationMs: 400, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
+      fast: { durationMs: 350, easing: 'cubic-bezier(0.27, 1.06, 0.18, 1)' },
+      default: { durationMs: 500, easing: 'cubic-bezier(0.27, 1.06, 0.18, 1)' },
+      slow: { durationMs: 750, easing: 'cubic-bezier(0.27, 1.06, 0.18, 1)' },
     },
-    effects: {
-      fast: { durationMs: 100, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
-      default: { durationMs: 150, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
-      slow: { durationMs: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
-    },
+    effects: effectsCurves,
   },
   /**
    * Soft springs — 'linear()' sampled from fluid physics (40 samples).

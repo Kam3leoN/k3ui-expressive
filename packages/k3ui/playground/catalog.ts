@@ -1463,7 +1463,7 @@ export function stemCatalogQuery(value: string): string {
 }
 
 /** Extra keywords per family id prefix — nav labels + common aliases. */
-const CATALOG_KEYWORDS: Record<string, readonly string[]> = {
+export const CATALOG_KEYWORDS: Record<string, readonly string[]> = {
   card: ['cartes', 'carte', 'cards', 'card'],
   'card-holo': ['cartes', 'carte', 'cards', 'card', 'holo', 'holographique'],
   'card-lenticular': ['cartes', 'carte', 'cards', 'card', 'lenticular', 'lenticulaire'],

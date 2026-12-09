@@ -2,7 +2,7 @@
 
 **Material 3 Expressive** for the web — by **Kam3leoN**.
 
-Complete product rewrite of the legacy class-based K3ui (same product name, new architecture — **not** a semver reset). Published on npm as **`@kam3leon/k3ui@1.2.13`** (1.2.x line). Lit custom elements, TypeScript, SCSS design tokens, Tailwind CSS with purge. One JS + one CSS drop-in. Source of truth: this monorepo ([k3ui-expressive](https://github.com/Kam3leoN/k3ui-expressive)).
+Complete product rewrite of the legacy class-based K3ui (same product name, new architecture — **not** a semver reset). Published on npm as **`@kam3leon/k3ui@2.0.0`**. Lit custom elements, TypeScript, SCSS design tokens, Tailwind CSS with purge. One JS + one CSS drop-in. Source of truth: this monorepo ([k3ui-expressive](https://github.com/Kam3leoN/k3ui-expressive)).
 
 > Not affiliated with Google. “Material Design” and “Material 3” are trademarks of Google LLC.
 
@@ -22,6 +22,7 @@ npm i @kam3leon/k3ui
 ```ts
 import { K3UI } from '@kam3leon/k3ui';
 import '@kam3leon/k3ui/k3ui.css';
+import '@kam3leon/k3ui/fonts-ui.css'; // self-hosted Google Sans Flex (variable wght)
 
 await K3UI.init({
   locale: 'fr-FR',             // BCP 47 tag or 'fr' / 'en'
@@ -69,7 +70,24 @@ Manual bootstrap (skip auto-init):
 | `npm run test:e2e` | Playwright: smoke, dialog / sheet keyboard & ARIA, forms, perf budgets (`PW_CHROMIUM_PATH=…` to use a local Chromium, `K3UI_E2E_ALL_BROWSERS=1` for Firefox + WebKit) |
 | `npm run version:bump -- patch` | Bump version + CHANGELOG |
 | `npm run manifest` | Regenerate `custom-elements.json` (CEM) |
-| `npm run gen:ide` | VS Code / WebStorm IDE metadata → `ide/` + `src/global-tags.d.ts` |
+| `npm run build:types` | Per-module declarations → `dist/types/` (used by `ide/global-tags.d.ts` and the `./events` subpath; part of `build`) |
+| `npm run gen:ide` | VS Code / WebStorm IDE metadata → `ide/` (incl. `ide/global-tags.d.ts`) |
+
+## Fonts
+
+Self-hosted, never inlined in `k3ui.css` (files under `dist/fonts/`):
+
+| Import | Face |
+| --- | --- |
+| `@kam3leon/k3ui/fonts-ui.css` | **Google Sans Flex**, variable `wght` 1–1000, latin + latin-ext (~51 kB + 26 kB) |
+| `@kam3leon/k3ui/fonts-ui-opsz.css` | Same family with the optical-size axis (`opsz` 6–144) — for display / headline sizes |
+| `@kam3leon/k3ui/fonts-ui-google-sans.css` | Previous static Google Sans 400 / 500 |
+| `@kam3leon/k3ui/fonts-code.css` | JetBrains Mono (code) |
+| `@kam3leon/k3ui/fonts.css` | `fonts-ui.css` + `fonts-code.css` |
+
+`--k3-ref-typeface-plain` / `-brand` = `'Google Sans Flex', 'Google Sans', 'Google Sans Flex Fallback', system-ui, sans-serif`.
+The fallback face is local Arial scaled to Flex's metrics, so the swap does not shift layout.
+Google Sans Flex is licensed under the SIL Open Font License 1.1 (`dist/fonts/google-sans-flex/LICENSE`).
 
 ## Architecture
 

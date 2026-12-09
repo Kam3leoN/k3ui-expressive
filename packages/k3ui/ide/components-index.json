@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T09:44:34.252Z",
+  "generatedAt": "2026-12-09T18:07:14.854Z",
   "count": 120,
   "components": [
     {
@@ -1150,7 +1150,7 @@
     {
       "tag": "k3-fab-menu",
       "className": "K3FabMenu",
-      "description": "Material 3 Expressive FAB menu — labeled pills from the trailing edge.\r\n\r\n- Host footprint = FAB only; menu is absolute (trigger never layout-shifts)\r\n- Collision flip on open / resize (natural height — never clamp into the FAB)\r\n- Trigger retracts toward pills (pin top if menu above, pin bottom if below)\r\n- Exclusive open; outside click / Escape dismiss",
+      "description": "Material 3 Expressive FAB menu — labeled pills from the trailing edge.\n\n- Host footprint = FAB only; menu is absolute (trigger never layout-shifts)\n- Collision flip on open / resize (natural height — never clamp into the FAB)\n- Trigger retracts toward pills (pin top if menu above, pin bottom if below)\n- Exclusive open; outside click / Escape dismiss\n- `presentation=\"menu\"` → web desktop path via `k3-menu` (same item API)",
       "module": "src/components/actions/fab-menu.js",
       "attributes": [
         "activeMenu",
@@ -1158,11 +1158,13 @@
         "variant",
         "size",
         "placement",
+        "presentation",
         "fixed",
         "contained",
         "disabled",
         "phase",
         "menuSide",
+        "mirrorItems",
         "bootstrapped",
         "motionGen",
         "flipReplayGen",
@@ -1176,6 +1178,8 @@
         "focusIndex",
         "restoreFocusEl",
         "itemCountWarned",
+        "surfaceWarned",
+        "suppressBaselineClose",
         "concealedPeers",
         "onHostKeydown",
         "onFocusIn",
@@ -1187,9 +1191,14 @@
         "rtl",
         "bottomPlacement",
         "fabEl",
+        "baselineMenuEl",
+        "isMenuPresentation",
         "toggle",
         "onMenuClick",
-        "onMenuKeydown"
+        "onMenuKeydown",
+        "onBaselineSelect",
+        "onBaselineCloseEnd",
+        "onSlotChange"
       ]
     },
     {
@@ -1537,6 +1546,8 @@
       "module": "src/components/feedback/loading-indicator.js",
       "attributes": [
         "contained",
+        "value",
+        "max",
         "pathD",
         "kickDeg",
         "fromIdx",
@@ -1547,6 +1558,7 @@
         "reduced",
         "active",
         "unobserve",
+        "fraction",
         "onActiveChange"
       ]
     },
@@ -1811,7 +1823,7 @@
     {
       "tag": "k3-navigation-drawer",
       "className": "K3NavigationDrawer",
-      "description": "Navigation drawer — top-level destinations in a vertical edge list.\r\n\r\n- **variant** `standard` (inline width) · `modal` (scrim + slide)\r\n- **position** `start` · `end` (RTL-aware)\r\n- Slotted K3NavigationDrawerItem destinations, dividers, sections",
+      "description": "Navigation drawer — top-level destinations in a vertical edge list.\n\n- **variant** `standard` (inline width) · `modal` (scrim + slide)\n- **position** `start` · `end` (RTL-aware)\n- Slotted K3NavigationDrawerItem destinations, dividers, sections",
       "module": "src/components/navigation/navigation-drawer.js",
       "attributes": [
         "variant",
@@ -1825,7 +1837,6 @@
         "ripple",
         "aria-label",
         "sheetEl",
-        "navEl",
         "trap",
         "modalActive",
         "boundSelect",
@@ -1837,7 +1848,7 @@
     {
       "tag": "k3-navigation-drawer-item",
       "className": "K3NavigationDrawerItem",
-      "description": "Destination / divider / section label for K3NavigationDrawer.\r\n\r\nNested `k3-navigation-drawer-item` children make an expandable section.",
+      "description": "Destination / divider / section label for K3NavigationDrawer.\n\nNested `k3-navigation-drawer-item` children make an expandable section.",
       "module": "src/components/navigation/navigation-drawer-item.js",
       "attributes": [
         "type",
@@ -2415,13 +2426,14 @@
     {
       "tag": "k3-split-button",
       "className": "K3SplitButton",
-      "description": "Material 3 Expressive split button — leading label + trailing menu.\r\n\r\nLeading is not clickable (label surface). Trailing opens the menu, owns\r\nfocus, and drives the inner-corner morph on the leading segment.",
+      "description": "Material 3 Expressive split button — leading segment + trailing menu.\r\n\r\nBy default the leading segment is a label surface (not clickable,\r\naria-hidden) and the trailing button opens the menu, owns focus and drives\r\nthe inner-corner morph on the leading segment.\r\n\r\nWith 'actionable', the leading segment is the M3 primary-action button:\r\nfocusable, its own state layer / focus ring / inner-corner press morph, and\r\nactivating it emits 'k3-click' ({ source: 'user' }).",
       "module": "src/components/actions/split-button.js",
       "attributes": [
         "size",
         "variant",
         "disabled",
         "open",
+        "actionable",
         "label",
         "hasIcon",
         "hasLabel",
@@ -2433,6 +2445,9 @@
         "adoptMenuItems",
         "onTrailPointerDown",
         "onTrailPointerUp",
+        "onLeadPointerDown",
+        "onLeadPointerUp",
+        "onLeadClick",
         "syncOpenFromMenu",
         "onMenuOpenStart",
         "onMenuCloseStart"
@@ -2964,23 +2979,49 @@
     {
       "tag": "k3-toolbar",
       "className": "K3Toolbar",
-      "description": "Material 3 Expressive Toolbar — docked or floating action container.\r\n\r\nSlots are flexible: icon buttons, buttons, text fields, dividers.\r\nPair a FAB via 'slot=\"fab\"' (8dp gap · FAB 56dp · toolbar 64dp).\r\n\r\nMaterial 3 Expressive: prefer this over the legacy bottom app bar. Do **not** show a\r\ntoolbar together with a navigation bar.\r\n\r\n```html\r\n<k3-toolbar variant=\"floating\" color=\"vibrant\">\r\n  <k3-icon-button variant=\"standard\" label=\"Bold\">…</k3-icon-button>\r\n  <k3-fab slot=\"fab\" size=\"default\">…</k3-fab>\r\n</k3-toolbar>\r\n\r\n<k3-toolbar variant=\"floating\" shape=\"rounded\" expanded>\r\n  <div slot=\"expand\">…reactions…</div>\r\n  …actions…\r\n</k3-toolbar>\r\n```",
+      "description": "Material 3 Expressive Toolbar — docked or floating action container.\r\n\r\nSlots are flexible: icon buttons, buttons, text fields, dividers.\r\nPair a FAB via 'slot=\"fab\"' (8dp gap · FAB 56dp · toolbar 64dp).\r\n\r\nOptions\r\n- 'variant' docked | floating · 'color' standard | vibrant\r\n- 'orientation' horizontal | vertical (floating only)\r\n- 'arrangement' spread | center (docked only)\r\n- 'placement' none | bottom | top | start | end (inside a relative container)\r\n- 'fab-position' start | end · 'flat' removes the floating shadow\r\n- 'scroll-behavior' none | exit | collapse · 'scroll-threshold' (px)\r\n- 'overflow-label' / 'overflow-icon' + a 'slot=\"overflow\"' menu\r\n\r\nKeyboard: one tab stop (roving) — arrows, Home / End; the paired FAB is its\r\nown stop. A hidden toolbar and its FAB are inert.\r\n\r\nMaterial 3 Expressive: prefer this over the legacy bottom app bar. Do **not** show a\r\ntoolbar together with a navigation bar.\r\n\r\n```html\r\n<k3-toolbar variant=\"floating\" color=\"vibrant\" placement=\"bottom\">\r\n  <k3-icon-button variant=\"standard\" label=\"Bold\">…</k3-icon-button>\r\n  <k3-fab slot=\"fab\" size=\"default\">…</k3-fab>\r\n</k3-toolbar>\r\n\r\n<k3-toolbar variant=\"docked\" arrangement=\"spread\" scroll-behavior=\"collapse\">\r\n  <k3-icon-button label=\"Archive\">…</k3-icon-button>\r\n  <div slot=\"overflow\">…a menu element…</div>\r\n</k3-toolbar>\r\n```",
       "module": "src/components/navigation/toolbar.js",
       "attributes": [
         "variant",
         "color",
         "orientation",
+        "arrangement",
         "layout",
+        "placement",
+        "fab-position",
         "shape",
         "expanded",
         "sticky",
         "elevated",
+        "flat",
+        "scroll-behavior",
+        "scroll-threshold",
+        "scrollTarget",
+        "overflow-label",
+        "overflow-icon",
         "label",
+        "aria-label",
+        "collapsed",
         "hasLeading",
         "hasTrailing",
         "hasFab",
         "hasExpand",
-        "syncSlots"
+        "hasOverflow",
+        "offscreen",
+        "overflowOpen",
+        "lastScrollPos",
+        "scrollAccum",
+        "boundScrollTarget",
+        "activeItem",
+        "bar",
+        "overflowButton",
+        "effectiveScrollBehavior",
+        "accessibleName",
+        "syncSlots",
+        "onScroll",
+        "onFocusin",
+        "onKeydown",
+        "onOverflowClick"
       ]
     },
     {

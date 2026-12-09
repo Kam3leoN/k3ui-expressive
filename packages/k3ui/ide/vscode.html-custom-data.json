@@ -3344,7 +3344,7 @@
     },
     {
       "name": "k3-fab-menu",
-      "description": "Material 3 Expressive FAB menu — labeled pills from the trailing edge.\r\n\r\n- Host footprint = FAB only; menu is absolute (trigger never layout-shifts)\r\n- Collision flip on open / resize (natural height — never clamp into the FAB)\r\n- Trigger retracts toward pills (pin top if menu above, pin bottom if below)\r\n- Exclusive open; outside click / Escape dismiss",
+      "description": "Material 3 Expressive FAB menu — labeled pills from the trailing edge.\n\n- Host footprint = FAB only; menu is absolute (trigger never layout-shifts)\n- Collision flip on open / resize (natural height — never clamp into the FAB)\n- Trigger retracts toward pills (pin top if menu above, pin bottom if below)\n- Exclusive open; outside click / Escape dismiss\n- `presentation=\"menu\"` → web desktop path via `k3-menu` (same item API)",
       "attributes": [
         {
           "name": "activeMenu",
@@ -3357,7 +3357,7 @@
         },
         {
           "name": "variant",
-          "description": "Type: FabMenuVariant"
+          "description": "Type: FabMenuVariant — Color set: primary · secondary · tertiary (M3).\n`'surface'` kept for BC — not an M3 FAB menu set; prefer primary."
         },
         {
           "name": "size",
@@ -3366,6 +3366,10 @@
         {
           "name": "placement",
           "description": "Type: FabMenuPlacement — Trailing = '*-end' (LTR right / RTL left)."
+        },
+        {
+          "name": "presentation",
+          "description": "Type: FabMenuPresentation — `'list'` = Expressive pills (default). `'menu'` = web desktop `k3-menu` panel."
         },
         {
           "name": "fixed",
@@ -3386,6 +3390,10 @@
         {
           "name": "menuSide",
           "description": "Type: FabMenuSide"
+        },
+        {
+          "name": "mirrorItems",
+          "description": "Type: FabMenuMirrorItem[]"
         },
         {
           "name": "bootstrapped",
@@ -3448,6 +3456,14 @@
           "description": "Type: boolean"
         },
         {
+          "name": "surfaceWarned",
+          "description": "Type: boolean"
+        },
+        {
+          "name": "suppressBaselineClose",
+          "description": "Type: boolean — Skip fab hide re-entry when we ourselves closed the baseline menu."
+        },
+        {
           "name": "concealedPeers",
           "description": "Type: ConcealedPeer[] — Floating peers hidden while this menu’s expansion zone is open."
         },
@@ -3491,6 +3507,15 @@
           "valueSet": "v"
         },
         {
+          "name": "baselineMenuEl",
+          "description": "Type: K3Menu | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "isMenuPresentation",
+          "description": "Type: boolean"
+        },
+        {
           "name": "toggle"
         },
         {
@@ -3498,6 +3523,15 @@
         },
         {
           "name": "onMenuKeydown"
+        },
+        {
+          "name": "onBaselineSelect"
+        },
+        {
+          "name": "onBaselineCloseEnd"
+        },
+        {
+          "name": "onSlotChange"
         }
       ]
     },
@@ -4467,6 +4501,15 @@
           "description": "Type: boolean"
         },
         {
+          "name": "value",
+          "description": "Type: number | null | undefined — Determinate progress, 0 → 'max'. Unset (default) = indeterminate.\r\nDeterminate: Circle → SoftBurst morph, rotating −180° over the range\r\n(LoadingIndicatorDefaults.DeterminateIndicatorPolygons), role=progressbar.",
+          "valueSet": "v"
+        },
+        {
+          "name": "max",
+          "description": "Type: number — Upper bound for 'value' (default 1)."
+        },
+        {
           "name": "pathD"
         },
         {
@@ -4479,7 +4522,7 @@
         },
         {
           "name": "accumulatedKick",
-          "description": "Type: number"
+          "description": "Type: number — Compose morphRotationTargetAngle — starts at a quarter turn."
         },
         {
           "name": "raf",
@@ -4504,6 +4547,11 @@
         {
           "name": "unobserve",
           "description": "Type: (() => void) | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "fraction",
+          "description": "Type: number | null — Determinate fraction 0–1, or null when indeterminate.",
           "valueSet": "v"
         },
         {
@@ -5281,7 +5329,7 @@
     },
     {
       "name": "k3-navigation-drawer",
-      "description": "Navigation drawer — top-level destinations in a vertical edge list.\r\n\r\n- **variant** `standard` (inline width) · `modal` (scrim + slide)\r\n- **position** `start` · `end` (RTL-aware)\r\n- Slotted K3NavigationDrawerItem destinations, dividers, sections",
+      "description": "Navigation drawer — top-level destinations in a vertical edge list.\n\n- **variant** `standard` (inline width) · `modal` (scrim + slide)\n- **position** `start` · `end` (RTL-aware)\n- Slotted K3NavigationDrawerItem destinations, dividers, sections",
       "attributes": [
         {
           "name": "variant",
@@ -5309,7 +5357,7 @@
         },
         {
           "name": "width",
-          "description": "Type: string | number — Panel width — number = CSS px, or any CSS length.\r\nApplied as `--k3-navigation-drawer-width`.",
+          "description": "Type: string | number — Panel width — number = CSS px, or any CSS length.\nApplied as `--k3-navigation-drawer-width`.",
           "valueSet": "v"
         },
         {
@@ -5327,11 +5375,6 @@
         },
         {
           "name": "sheetEl",
-          "description": "Type: HTMLElement | null",
-          "valueSet": "v"
-        },
-        {
-          "name": "navEl",
           "description": "Type: HTMLElement | null",
           "valueSet": "v"
         },
@@ -5359,7 +5402,7 @@
     },
     {
       "name": "k3-navigation-drawer-item",
-      "description": "Destination / divider / section label for K3NavigationDrawer.\r\n\r\nNested `k3-navigation-drawer-item` children make an expandable section.",
+      "description": "Destination / divider / section label for K3NavigationDrawer.\n\nNested `k3-navigation-drawer-item` children make an expandable section.",
       "attributes": [
         {
           "name": "type",
@@ -7145,7 +7188,7 @@
     },
     {
       "name": "k3-split-button",
-      "description": "Material 3 Expressive split button — leading label + trailing menu.\r\n\r\nLeading is not clickable (label surface). Trailing opens the menu, owns\r\nfocus, and drives the inner-corner morph on the leading segment.",
+      "description": "Material 3 Expressive split button — leading segment + trailing menu.\r\n\r\nBy default the leading segment is a label surface (not clickable,\r\naria-hidden) and the trailing button opens the menu, owns focus and drives\r\nthe inner-corner morph on the leading segment.\r\n\r\nWith 'actionable', the leading segment is the M3 primary-action button:\r\nfocusable, its own state layer / focus ring / inner-corner press morph, and\r\nactivating it emits 'k3-click' ({ source: 'user' }).",
       "attributes": [
         {
           "name": "size",
@@ -7162,6 +7205,10 @@
         {
           "name": "open",
           "description": "Type: boolean"
+        },
+        {
+          "name": "actionable",
+          "description": "Type: boolean — Leading segment is a real button for the primary action (M3 split\r\nbutton). Off by default — existing label-surface usages (e.g. a language\r\npicker) keep a single tab stop."
         },
         {
           "name": "label",
@@ -7206,6 +7253,15 @@
         },
         {
           "name": "onTrailPointerUp"
+        },
+        {
+          "name": "onLeadPointerDown"
+        },
+        {
+          "name": "onLeadPointerUp"
+        },
+        {
+          "name": "onLeadClick"
         },
         {
           "name": "syncOpenFromMenu",
@@ -8831,7 +8887,7 @@
     },
     {
       "name": "k3-toolbar",
-      "description": "Material 3 Expressive Toolbar — docked or floating action container.\r\n\r\nSlots are flexible: icon buttons, buttons, text fields, dividers.\r\nPair a FAB via 'slot=\"fab\"' (8dp gap · FAB 56dp · toolbar 64dp).\r\n\r\nMaterial 3 Expressive: prefer this over the legacy bottom app bar. Do **not** show a\r\ntoolbar together with a navigation bar.\r\n\r\n```html\r\n<k3-toolbar variant=\"floating\" color=\"vibrant\">\r\n  <k3-icon-button variant=\"standard\" label=\"Bold\">…</k3-icon-button>\r\n  <k3-fab slot=\"fab\" size=\"default\">…</k3-fab>\r\n</k3-toolbar>\r\n\r\n<k3-toolbar variant=\"floating\" shape=\"rounded\" expanded>\r\n  <div slot=\"expand\">…reactions…</div>\r\n  …actions…\r\n</k3-toolbar>\r\n```",
+      "description": "Material 3 Expressive Toolbar — docked or floating action container.\r\n\r\nSlots are flexible: icon buttons, buttons, text fields, dividers.\r\nPair a FAB via 'slot=\"fab\"' (8dp gap · FAB 56dp · toolbar 64dp).\r\n\r\nOptions\r\n- 'variant' docked | floating · 'color' standard | vibrant\r\n- 'orientation' horizontal | vertical (floating only)\r\n- 'arrangement' spread | center (docked only)\r\n- 'placement' none | bottom | top | start | end (inside a relative container)\r\n- 'fab-position' start | end · 'flat' removes the floating shadow\r\n- 'scroll-behavior' none | exit | collapse · 'scroll-threshold' (px)\r\n- 'overflow-label' / 'overflow-icon' + a 'slot=\"overflow\"' menu\r\n\r\nKeyboard: one tab stop (roving) — arrows, Home / End; the paired FAB is its\r\nown stop. A hidden toolbar and its FAB are inert.\r\n\r\nMaterial 3 Expressive: prefer this over the legacy bottom app bar. Do **not** show a\r\ntoolbar together with a navigation bar.\r\n\r\n```html\r\n<k3-toolbar variant=\"floating\" color=\"vibrant\" placement=\"bottom\">\r\n  <k3-icon-button variant=\"standard\" label=\"Bold\">…</k3-icon-button>\r\n  <k3-fab slot=\"fab\" size=\"default\">…</k3-fab>\r\n</k3-toolbar>\r\n\r\n<k3-toolbar variant=\"docked\" arrangement=\"spread\" scroll-behavior=\"collapse\">\r\n  <k3-icon-button label=\"Archive\">…</k3-icon-button>\r\n  <div slot=\"overflow\">…a menu element…</div>\r\n</k3-toolbar>\r\n```",
       "attributes": [
         {
           "name": "variant",
@@ -8846,8 +8902,20 @@
           "description": "Type: ToolbarOrientation — Horizontal (default) or vertical — vertical is for floating only."
         },
         {
+          "name": "arrangement",
+          "description": "Type: ToolbarArrangement — Docked item arrangement:\r\n- 'center' — centred, fixed 32dp gaps\r\n- 'spread' — items spread across the width"
+        },
+        {
           "name": "layout",
-          "description": "Type: ToolbarLayout — Docked item distribution:\r\n- 'cluster' — fixed 32dp gaps\r\n- 'spread' — leading / middle / trailing with fill"
+          "description": "Type: ToolbarLayout — Legacy alias of 'arrangement' — 'cluster' = 'center'."
+        },
+        {
+          "name": "placement",
+          "description": "Type: ToolbarPlacement — Position inside a 'position: relative' container. 'none' keeps the toolbar\r\nin flow. A docked toolbar only accepts 'bottom'."
+        },
+        {
+          "name": "fab-position",
+          "description": "Type: ToolbarFabPosition — Which end of the toolbar the paired FAB sits at."
         },
         {
           "name": "shape",
@@ -8866,8 +8934,42 @@
           "description": "Type: boolean — Docked only — subtle top elevation shadow."
         },
         {
+          "name": "flat",
+          "description": "Type: boolean — Floating only — drop the level-1 shadow (equivalent to elevated: false)."
+        },
+        {
+          "name": "scroll-behavior",
+          "description": "Type: ToolbarScrollBehavior — 'none' · 'exit' (hide on scroll down) · 'collapse' (docked: 64 → 48dp)."
+        },
+        {
+          "name": "scroll-threshold",
+          "description": "Type: number — Scroll distance in px that triggers 'exit' / 'collapse' and the way back."
+        },
+        {
+          "name": "scrollTarget",
+          "description": "Type: ToolbarScrollTarget | null — Element that scrolls for 'exit' / 'collapse' — defaults to the window.",
+          "valueSet": "v"
+        },
+        {
+          "name": "overflow-label",
+          "description": "Type: string — Overflow button accessible name (when a 'slot=\"overflow\"' menu is given)."
+        },
+        {
+          "name": "overflow-icon",
+          "description": "Type: string — Overflow button Material Symbol."
+        },
+        {
           "name": "label",
-          "description": "Type: string — Accessible name for the toolbar landmark."
+          "description": "Type: string — Accessible name for the toolbar landmark ('aria-label' also works)."
+        },
+        {
+          "name": "aria-label",
+          "description": "Type: string | null — Observes the host 'aria-label' attribute so renames re-render.",
+          "valueSet": "v"
+        },
+        {
+          "name": "collapsed",
+          "description": "Type: boolean — Docked bar shrank on scroll (read-only state, reflected)."
         },
         {
           "name": "hasLeading",
@@ -8886,7 +8988,67 @@
           "description": "Type: boolean"
         },
         {
+          "name": "hasOverflow",
+          "description": "Type: boolean"
+        },
+        {
+          "name": "offscreen",
+          "description": "Type: boolean"
+        },
+        {
+          "name": "overflowOpen",
+          "description": "Type: boolean"
+        },
+        {
+          "name": "lastScrollPos",
+          "description": "Type: number"
+        },
+        {
+          "name": "scrollAccum",
+          "description": "Type: number"
+        },
+        {
+          "name": "boundScrollTarget",
+          "description": "Type: ToolbarScrollTarget | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "activeItem",
+          "description": "Type: HTMLElement | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "bar",
+          "description": "Type: HTMLElement | null — The element with role=\"toolbar\".",
+          "valueSet": "v"
+        },
+        {
+          "name": "overflowButton",
+          "description": "Type: HTMLElement | null — The overflow (\"more\") button, or null when there is no overflow menu.",
+          "valueSet": "v"
+        },
+        {
+          "name": "effectiveScrollBehavior",
+          "description": "Type: ToolbarScrollBehavior"
+        },
+        {
+          "name": "accessibleName",
+          "description": "Type: string"
+        },
+        {
           "name": "syncSlots"
+        },
+        {
+          "name": "onScroll"
+        },
+        {
+          "name": "onFocusin"
+        },
+        {
+          "name": "onKeydown"
+        },
+        {
+          "name": "onOverflowClick"
         }
       ]
     },

@@ -21,6 +21,16 @@ export const buttonStyles = css`
     --k3-btn-radius: var(--k3-btn-radius-round);
     /* Alias for connected button-group outer corners */
     --k3-btn-corner: var(--k3-btn-radius);
+    /*
+     * Shape morph spec. Compose Button: DefaultEffects spring, chosen upstream
+     * to prevent any bounce on press. Toggles / group selection (ToggleButton)
+     * switch to FastSpatial below.
+     */
+    --k3-btn-shape-duration: var(--k3-sys-motion-spring-default-effects-duration, 200ms);
+    --k3-btn-shape-easing: var(
+      --k3-sys-motion-spring-default-effects-easing,
+      cubic-bezier(0.34, 0.8, 0.34, 1)
+    );
     position: relative;
     z-index: 0;
     display: inline-flex;
@@ -156,6 +166,16 @@ export const buttonStyles = css`
   :host([data-pressed]:not([data-connected])) {
     --k3-btn-radius: var(--k3-btn-radius-pressed);
   }
+  /* ToggleButton (solo toggle, selectable / connected groups) — FastSpatial */
+  :host([toggle]),
+  :host([data-group-select]),
+  :host([data-connected]) {
+    --k3-btn-shape-duration: var(--k3-sys-motion-spring-fast-spatial-duration, 350ms);
+    --k3-btn-shape-easing: var(
+      --k3-sys-motion-spring-fast-spatial-easing,
+      var(--k3-sys-motion-easing-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.9))
+    );
+  }
 
   :host([disabled]) {
     pointer-events: none;
@@ -213,10 +233,9 @@ export const buttonStyles = css`
     overflow: visible;
     user-select: none;
     -webkit-user-select: none;
-    /* Shape morph — Material 3 Expressive FastSpatial (scheme-aware aliases) */
+    /* Shape morph — --k3-btn-shape-* (scheme-aware spring tokens) */
     transition:
-      border-radius var(--k3-sys-motion-duration-spatial-fast, 350ms)
-        var(--k3-sys-motion-easing-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.9)),
+      border-radius var(--k3-btn-shape-duration) var(--k3-btn-shape-easing),
       background-color var(--k3-sys-motion-duration-effects-default, 200ms)
         var(--k3-sys-motion-easing-effects, cubic-bezier(0.2, 0, 0, 1)),
       box-shadow var(--k3-sys-motion-duration-effects-default, 200ms)

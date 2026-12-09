@@ -28,10 +28,15 @@ export type { SplitButtonSize, SplitButtonVariant } from './split-button.specs.j
 export { SplitButtonSpecs, SplitButtonSizeDp, SplitButtonGapDp } from './split-button.specs.js';
 
 /**
- * Material 3 Expressive split button — leading label + trailing menu.
+ * Material 3 Expressive split button — leading segment + trailing menu.
  *
- * Leading is not clickable (label surface). Trailing opens the menu, owns
- * focus, and drives the inner-corner morph on the leading segment.
+ * By default the leading segment is a label surface (not clickable,
+ * aria-hidden) and the trailing button opens the menu, owns focus and drives
+ * the inner-corner morph on the leading segment.
+ *
+ * With 'actionable', the leading segment is the M3 primary-action button:
+ * focusable, its own state layer / focus ring / inner-corner press morph, and
+ * activating it emits 'k3-click' ({ source: 'user' }).
  *
  * @see ./split-button.specs.ts
  * @see https://m3.material.io/components/split-button/guidelines
@@ -50,6 +55,13 @@ export class K3SplitButton extends K3Element {
     SplitButtonSpecs.defaultVariant;
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true }) open = false;
+
+  /**
+   * Leading segment is a real button for the primary action (M3 split
+   * button). Off by default — existing label-surface usages (e.g. a language
+   * picker) keep a single tab stop.
+   */
+  @property({ type: Boolean, reflect: true }) actionable = false;
   /** Accessible name for the menu trigger (trailing). */
   @property() label = '';
 
@@ -123,6 +135,20 @@ export class K3SplitButton extends K3Element {
 
   private onTrailPointerUp = (): void => {
     this.trailEl()?.removeAttribute('data-pressed');
+  };
+
+  private onLeadPointerDown = (e: PointerEvent): void => {
+    if (this.disabled) return;
+    (e.currentTarget as HTMLElement).setAttribute('data-pressed', '');
+  };
+
+  private onLeadPointerUp = (e: PointerEvent): void => {
+    (e.currentTarget as HTMLElement).removeAttribute('data-pressed');
+  };
+
+  private onLeadClick = (): void => {
+    if (this.disabled || !this.actionable) return;
+    this.emit('k3-click', { source: 'user' });
   };
 
   private menuEl(): K3Menu | null {
@@ -221,22 +247,50 @@ export class K3SplitButton extends K3Element {
     super.disconnectedCallback();
   }
 
+  private renderLeading() {
+    const v = this.variant;
+    const content = html`
+      <span class="icon ${this.hasIcon ? 'has' : ''}" part="icon">
+        <slot name="icon" @slotchange=${this.syncLeadingContent}></slot>
+      </span>
+      <span class="label ${this.hasLabel ? 'has' : ''}" part="label"
+        ><slot @slotchange=${this.syncLeadingContent}></slot
+      ></span>
+    `;
+    if (!this.actionable) {
+      return html`<div
+        class=${classMap({ leading: true, [v]: true })}
+        part="action"
+        aria-hidden="true"
+      >
+        ${content}
+      </div>`;
+    }
+    return html`<button
+      type="button"
+      class=${classMap({
+        leading: true,
+        'k3-state-layer': true,
+        'k3-focus-ring': true,
+        [v]: true,
+      })}
+      part="action"
+      ?disabled=${this.disabled}
+      @pointerdown=${this.onLeadPointerDown}
+      @pointerup=${this.onLeadPointerUp}
+      @pointerleave=${this.onLeadPointerUp}
+      @pointercancel=${this.onLeadPointerUp}
+      @click=${this.onLeadClick}
+    >
+      ${content}
+    </button>`;
+  }
+
   override render() {
     const v = this.variant;
     return html`
       <div class="row" part="container">
-        <div
-          class=${classMap({ leading: true, [v]: true })}
-          part="action"
-          aria-hidden="true"
-        >
-          <span class="icon ${this.hasIcon ? 'has' : ''}" part="icon">
-            <slot name="icon" @slotchange=${this.syncLeadingContent}></slot>
-          </span>
-          <span class="label ${this.hasLabel ? 'has' : ''}" part="label"
-            ><slot @slotchange=${this.syncLeadingContent}></slot
-          ></span>
-        </div>
+        ${this.renderLeading()}
         <!--
           Menu items are adopted from slot=menu into this k3-menu's light DOM
           (see adoptMenuItems) so first/last edges + nav work with ≥2 items.

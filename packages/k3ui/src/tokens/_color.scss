@@ -114,9 +114,10 @@
   --md-sys-color-surface-tint: var(--k3-sys-color-surface-tint);
 
   /* State layer opacities */
+  /* Compose StateTokens (M3 2024+): focus / pressed 10 % */
   --k3-sys-state-hover-opacity: 0.08;
-  --k3-sys-state-focus-opacity: 0.12;
-  --k3-sys-state-pressed-opacity: 0.12;
+  --k3-sys-state-focus-opacity: 0.1;
+  --k3-sys-state-pressed-opacity: 0.1;
   --k3-sys-state-dragged-opacity: 0.16;
 
   /* Status chip tone defaults (light) — overridden by data-k3-color-mode */

@@ -35,8 +35,14 @@ describe('shell nav — Actions + compact sheet labels', () => {
     expect(ui).toMatch(/mountTriggerInRailFoot/);
     expect(ui).toMatch(/k3-dialog/);
     expect(ui).toMatch(/shell-assistant-dialog/);
+    expect(ui).toMatch(/mountGreeting/);
+    /* Composer in dialog footer (replaces Close); header × + scrim still close. */
+    expect(ui).toMatch(/slot="actions"/);
+    expect(ui).toMatch(/id="assistant-form"/);
+    expect(ui).toMatch(/\bpin\s*\(/);
     expect(ui).not.toMatch(/k3-sheet/);
     expect(assistantCss).toMatch(/\.shell-assistant-dialog/);
+    expect(assistantCss).toMatch(/--k3-text-field-max-width:\s*none/);
     expect(assistantCss).not.toMatch(/position:\s*fixed/);
   });
 

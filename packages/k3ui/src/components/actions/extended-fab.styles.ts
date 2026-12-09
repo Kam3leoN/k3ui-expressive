@@ -12,7 +12,8 @@ export const extendedFabStyles: CSSResultGroup = css`
     --k3-efab-icon: 1.5rem;
     /* M3 squircle — same 16dp as k3-fab (not a pill / 50%) */
     --k3-efab-radius: 1rem;
-    --k3-efab-radius-pressed: 0.75rem;
+    /* No press shape morph (Compose) — set on the element to opt back in */
+    --k3-efab-radius-pressed: var(--k3-efab-radius);
     /* Pad start centers icon in the square; gap pushes label past the clip edge */
     --k3-efab-pad-start: 1rem;
     --k3-efab-pad-end: 1.5rem;
@@ -59,20 +60,24 @@ export const extendedFabStyles: CSSResultGroup = css`
     --k3-efab-h: 2.5rem;
     --k3-efab-icon: 1.25rem;
     --k3-efab-radius: 0.75rem;
-    --k3-efab-radius-pressed: 0.5rem;
   }
   :host([size='large']) {
     --k3-efab-h: 6rem;
     --k3-efab-icon: 2.25rem;
     --k3-efab-radius: 1.75rem;
-    --k3-efab-radius-pressed: 1.25rem;
   }
   :host([disabled]) {
     opacity: 0.38;
     pointer-events: none;
   }
+  /* Elevation — level 3 at rest / focused / pressed, level 4 on hover */
+  @media (hover: hover) {
+    :host(:hover:not([data-pressed])) {
+      box-shadow: var(--k3-sys-elevation-level4);
+    }
+  }
   :host([data-pressed]) {
-    box-shadow: var(--k3-sys-elevation-level4);
+    box-shadow: var(--k3-sys-elevation-level3);
     border-radius: var(--k3-efab-radius-pressed);
   }
   .fab {

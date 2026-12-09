@@ -23,4 +23,29 @@ describe('gen:ide outputs', () => {
     expect(dts).toContain('interface HTMLElementTagNameMap');
     expect(dts).toContain("'k3-button'");
   });
+
+  it('global-tags.d.ts only points at published declarations (dist/types)', () => {
+    const dts = readFileSync(resolve(pkgRoot, 'ide/global-tags.d.ts'), 'utf8');
+    /* src/ is not in package.json "files" — consumers would get TS2307 per tag. */
+    expect(dts).not.toContain("import('../src/");
+    const targets = [...dts.matchAll(/import\('\.\.\/dist\/types\/([^']+)\.js'\)/g)].map(
+      (m) => m[1],
+    );
+    expect(targets.length).toBeGreaterThan(100);
+    for (const rel of targets) {
+      expect(existsSync(resolve(pkgRoot, 'src', `${rel}.ts`)), rel).toBe(true);
+    }
+  });
+
+  it('type-only subpaths resolve inside published files', () => {
+    const pkg = JSON.parse(readFileSync(resolve(pkgRoot, 'package.json'), 'utf8')) as {
+      files: string[];
+      exports: Record<string, unknown>;
+      scripts: Record<string, string>;
+    };
+    expect(pkg.exports['./events']).toBe('./dist/types/events.d.ts');
+    expect(pkg.files).toContain('dist');
+    expect(existsSync(resolve(pkgRoot, 'src/events.d.ts'))).toBe(true);
+    expect(pkg.scripts.build).toContain('npm run build:types');
+  });
 });

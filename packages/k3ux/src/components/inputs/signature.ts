@@ -282,11 +282,12 @@ export class K3Signature extends K3Element {
   private relayoutPad(): void {
     if (!this.pad) return;
     const surface = this.renderRoot.querySelector('.surface') as HTMLElement | null;
-    /* Hidden / zero-width hosts (doc page not yet shown) — retry next frame. */
-    if (surface && surface.clientWidth < 1) {
-      requestAnimationFrame(() => this.relayoutPad());
-      return;
-    }
+    /*
+     * Hidden / zero-width host (inactive doc page, closed dialog…): wait.
+     * The ResizeObserver from bindResize() calls us again once the surface
+     * gets a size — a per-frame retry here kept a rAF loop alive forever.
+     */
+    if (surface && surface.clientWidth < 1) return;
     const data = this.pad.toData();
     this.pad.resize();
     if (this.stampText) {

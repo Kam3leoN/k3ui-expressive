@@ -32,6 +32,7 @@ describe('computeSubmenuFlyoutPlace', () => {
     expect(place.top).toBe('200px');
     expect(place.zIndex).toBe(70);
     expect(place.maxHeight).toBe('');
+    expect(place.width).toBe('160px');
   });
 
   it('caps maxHeight and enables scroll when flyout taller than viewport', () => {
@@ -110,10 +111,12 @@ describe('applyFlyoutPlace / clearFlyoutPlace', () => {
       origin: 'start' as const,
       zIndex: 70,
       maxHeight: '',
+      width: '160px',
     };
     expect(applyFlyoutPlace(flyout, place, true)).toBe(true);
     expect(flyout.getAttribute('data-placed')).toBe('');
     expect(flyout.style.left).toBe('300px');
+    expect(flyout.style.width).toBe('160px');
     expect(flyout.dataset.origin).toBe('start');
     expect(flyout.classList.contains('k3-scroll')).toBe(false);
     expect(applyFlyoutPlace(flyout, place, true)).toBe(false);
@@ -129,16 +132,19 @@ describe('applyFlyoutPlace / clearFlyoutPlace', () => {
         origin: 'end',
         zIndex: 72,
         maxHeight: '400px',
+        width: '180px',
       },
       true,
     );
     expect(flyout.classList.contains('k3-scroll')).toBe(true);
+    expect(flyout.style.width).toBe('180px');
     clearFlyoutPlace(flyout);
     expect(flyout.hasAttribute('data-placed')).toBe(false);
     expect(flyout.hasAttribute('data-origin')).toBe(false);
     expect(flyout.style.left).toBe('');
     expect(flyout.style.zIndex).toBe('');
     expect(flyout.style.maxHeight).toBe('');
+    expect(flyout.style.width).toBe('');
     expect(flyout.classList.contains('k3-scroll')).toBe(false);
   });
 });

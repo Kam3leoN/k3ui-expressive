@@ -365,15 +365,24 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['label', 'string', "''", 'A11y name when leading is icon-only'],
       ['open', 'boolean', 'false', 'Trailing selected (circle morph)'],
       ['disabled', 'boolean', 'false', 'Disables both segments'],
+      [
+        'actionable',
+        'boolean',
+        'false',
+        'Leading = primary-action button (focusable, own press morph, k3-click)',
+      ],
     ],
-    events: [['k3-select', 'value', 'Menu item (bubbles)']],
+    events: [
+      ['k3-select', 'value', 'Menu item (bubbles)'],
+      ['k3-click', '{ source }', 'Leading activated (actionable only)'],
+    ],
     methods: [
       ['openMenu', '() => Promise<boolean>', 'Open trailing menu'],
       ['closeMenu', '(source?) => Promise<boolean>', 'Close menu'],
       ['toggleMenu', '() => Promise<void>', 'Toggle trailing menu'],
     ],
     slots: [
-      ['(default)', 'Leading label only (not clickable; omit for icon-only)'],
+      ['(default)', 'Leading label (clickable only with actionable; omit for icon-only)'],
       ['icon', 'Leading icon'],
       ['menu', 'k3-menu-item × ≥2 (first/last edges)'],
     ],
@@ -1943,7 +1952,16 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
     ],
   },
   loading: {
-    properties: [['contained', 'boolean', 'false', 'Primary-container disc + on-container fill']],
+    properties: [
+      ['contained', 'boolean', 'false', 'Primary-container disc + on-container fill'],
+      [
+        'value',
+        'number',
+        '—',
+        'Determinate 0 → max (Circle → SoftBurst, −180°, role=progressbar); unset = indeterminate',
+      ],
+      ['max', 'number', '1', 'Upper bound for value'],
+    ],
   },
   skeleton: {
     properties: [

@@ -46,6 +46,16 @@ export const splitButtonStyles = css`
     --k3-sb-font-weight: var(--k3-sys-typescale-label-large-weight);
     /* Trailing = square H×H (true circle when selected) */
     --k3-sb-trail-w: var(--k3-sb-h);
+    /*
+     * Corner / width / chevron morph — Compose SplitButton: inner corners on
+     * the DefaultEffects spring (rest → pressed → checked), chevron on
+     * spring(1, 1500) ≈ the same curve.
+     */
+    --k3-sb-shape-duration: var(--k3-sys-motion-spring-default-effects-duration, 200ms);
+    --k3-sb-shape-easing: var(
+      --k3-sys-motion-spring-default-effects-easing,
+      cubic-bezier(0.34, 0.8, 0.34, 1)
+    );
     display: inline-flex;
     vertical-align: middle;
     /* XS/S visual < 48 — expand host hit area (M3 a11y) */
@@ -169,8 +179,9 @@ export const splitButtonStyles = css`
   }
 
   /*
-   * Leading — label surface (not a control).
-   * Inner corners morph when trailing is hovered / focused / pressed.
+   * Leading — label surface (not a control) unless [actionable].
+   * Label surface: inner corners morph when trailing is hovered / focused /
+   * pressed. Actionable: its own hover / focus / press (below).
    */
   .leading {
     gap: var(--k3-sb-lead-icon-gap);
@@ -184,17 +195,34 @@ export const splitButtonStyles = css`
     pointer-events: none;
     cursor: default;
     user-select: none;
-    transition:
-      border-radius var(--k3-sys-motion-duration-short4)
-        var(--k3-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+    transition: border-radius var(--k3-sb-shape-duration) var(--k3-sb-shape-easing);
   }
-  .row:has(.trailing:hover) .leading,
-  .row:has(.trailing:focus-visible) .leading {
+  :host(:not([actionable])) .row:has(.trailing:hover) .leading,
+  :host(:not([actionable])) .row:has(.trailing:focus-visible) .leading {
     border-start-end-radius: var(--k3-sb-inner-r-hover);
     border-end-end-radius: var(--k3-sb-inner-r-hover);
   }
-  .row:has(.trailing[data-pressed]) .leading,
-  .row:has(.trailing:active) .leading {
+  :host(:not([actionable])) .row:has(.trailing[data-pressed]) .leading,
+  :host(:not([actionable])) .row:has(.trailing:active) .leading {
+    border-start-end-radius: var(--k3-sb-inner-r-pressed);
+    border-end-end-radius: var(--k3-sb-inner-r-pressed);
+  }
+
+  /* Actionable leading — primary-action button (k3-click) */
+  :host([actionable]) .leading {
+    position: relative;
+  }
+  :host([actionable]:not([disabled])) .leading {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  :host([actionable]) .leading:hover,
+  :host([actionable]) .leading:focus-visible {
+    border-start-end-radius: var(--k3-sb-inner-r-hover);
+    border-end-end-radius: var(--k3-sb-inner-r-hover);
+  }
+  :host([actionable]) .leading[data-pressed],
+  :host([actionable]) .leading:active {
     border-start-end-radius: var(--k3-sb-inner-r-pressed);
     border-end-end-radius: var(--k3-sb-inner-r-pressed);
   }
@@ -212,8 +240,8 @@ export const splitButtonStyles = css`
   }
 
   /*
-   * Trailing — guidelines: standard motion · shape morph + icon rotate
-   * when selected (menu open) · k3-focus-ring on keyboard focus.
+   * Trailing — shape morph + icon rotate when selected (menu open), both on
+   * --k3-sb-shape-* · k3-focus-ring on keyboard focus.
    */
   .trailing {
     position: relative;
@@ -230,14 +258,10 @@ export const splitButtonStyles = css`
     overflow: visible;
     cursor: pointer;
     transition:
-      border-radius var(--k3-sys-motion-duration-medium2, 300ms)
-        var(--k3-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-      width var(--k3-sys-motion-duration-medium2, 300ms)
-        var(--k3-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-      min-width var(--k3-sys-motion-duration-medium2, 300ms)
-        var(--k3-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
-      padding var(--k3-sys-motion-duration-medium2, 300ms)
-        var(--k3-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+      border-radius var(--k3-sb-shape-duration) var(--k3-sb-shape-easing),
+      width var(--k3-sb-shape-duration) var(--k3-sb-shape-easing),
+      min-width var(--k3-sb-shape-duration) var(--k3-sb-shape-easing),
+      padding var(--k3-sb-shape-duration) var(--k3-sb-shape-easing),
       background-color var(--k3-sys-motion-duration-short4)
         var(--k3-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
       box-shadow var(--k3-sys-motion-duration-short4)
@@ -325,7 +349,7 @@ export const splitButtonStyles = css`
   }
 
   /*
-   * Chevron — M3: standard motion (not expressive), rotate inwards 180°.
+   * Chevron — rotate 180° when open (SplitButtonSamples: spring(1, 1500)).
    * Resting: optical translateX offset · open: centered + rotate.
    */
   .chev {
@@ -343,9 +367,7 @@ export const splitButtonStyles = css`
       'opsz' 24;
     transform-origin: center center;
     transform: translateX(var(--k3-sb-chev-shift)) rotate(0deg);
-    transition: transform
-      var(--k3-sys-motion-duration-medium2, 300ms)
-      var(--k3-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+    transition: transform var(--k3-sb-shape-duration) var(--k3-sb-shape-easing);
   }
   :host(:dir(rtl)) .chev {
     transform: translateX(calc(var(--k3-sb-chev-shift) * -1)) rotate(0deg);

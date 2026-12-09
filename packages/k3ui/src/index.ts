@@ -150,6 +150,19 @@ export {
   morphSize,
 } from './motion/index.js';
 export {
+  SpringAnimatable,
+  SPRING_MAX_SETTLE_MS,
+  springLinearEasing,
+  springMotion,
+  springSettleMs,
+  springValueAt,
+  springVelocityAt,
+  type SpringLinearEasing,
+  type SpringLinearEasingOptions,
+  type SpringMotionState,
+  type SpringSettleOptions,
+} from './motion/spring-physics.js';
+export {
   CoverflowSpecs,
   coverflowOffset,
   coverflowPose,

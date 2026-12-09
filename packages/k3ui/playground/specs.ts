@@ -120,8 +120,12 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'shape.inner.rest', value: 'xs/sm/md 4 · lg 8 · xl 12' },
     { token: 'shape.inner.hover/press', value: 'xs 8 · sm/md 12 · lg/xl 20' },
     { token: 'anatomy.leading', value: 'label+icon · label · icon (auto data-leading)' },
-    { token: 'motion.leading', value: 'inner corners morph on trailing hover (not clickable)' },
+    {
+      token: 'motion.leading',
+      value: 'inner corners follow trailing hover · actionable: own hover / press morph',
+    },
     { token: 'motion.trailing', value: 'menu trigger · circle morph + chevron · focus ring' },
+    { token: 'motion.spec', value: 'corners / width / chevron on the default effects spring' },
     { token: 'trailing.shape', value: 'square H×H · selected → circle · always menu icon' },
     { token: 'menu', value: 'k3-menu · ≥2 items · first/last hover 12' },
     { token: 'size.xs', value: 'H 32 · lead 12/10 · trail 32×32 · icon 22' },
@@ -392,6 +396,11 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
   loading: [
     { token: 'size', value: '48 dp contained' },
     { token: 'motion', value: 'shape morph + rotate' },
+    {
+      token: 'motion.indeterminate',
+      value: 'morph every 650 ms · spring 0.6 / 200 (≈ 297 ms, overshoot) · +90° per morph · 4666 ms turn',
+    },
+    { token: 'motion.determinate', value: 'Circle (18°) → SoftBurst · rotate −180° over the range' },
   ],
   skeleton: [
     { token: 'animation', value: 'wave (default) · pulse · none' },

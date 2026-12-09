@@ -32,4 +32,11 @@ describe('menu layout tokens', () => {
     expect(menuStyles).toMatch(/--k3-menu-item-pad-inline:\s*0\.75rem/);
     expect(menuStyles).toMatch(/gap:\s*var\(\s*--k3-menu-list-gap\s*\)/);
   });
+
+  it('menu-item stretches to full max-content menu/flyout width', () => {
+    /* Avoid width:100% alone — cyclic % in max-content → hover gap on end */
+    expect(itemStyles).toMatch(/min-width:\s*100%/);
+    expect(itemStyles).toMatch(/align-items:\s*stretch/);
+    expect(itemStyles).toMatch(/\.flyout\s+::slotted\(k3-menu-item\)/);
+  });
 });

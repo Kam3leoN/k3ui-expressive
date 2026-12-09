@@ -320,7 +320,7 @@ export default defineConfig({
             `${prepaint}  </head>`,
           );
           const font = Object.keys(bundle).find((k) =>
-            k.includes('google-sans-latin-400-normal'),
+            k.includes('google-sans-flex-latin-wght-normal'),
           );
           /* Only the text font is preloaded: icon glyphs and the app bundle load
              after first paint, so nothing competes with LCP on slow networks. */

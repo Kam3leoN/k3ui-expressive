@@ -62,6 +62,15 @@ describe('k3-signature', () => {
     return el;
   }
 
+  it('does not spin a rAF loop while its surface has no width (hidden page)', async () => {
+    /* jsdom: every element is 0 px wide — the old code retried every frame forever. */
+    await mount(`<k3-signature></k3-signature>`);
+    const raf = vi.spyOn(window, 'requestAnimationFrame');
+    await new Promise((r) => setTimeout(r, 120));
+    expect(raf.mock.calls.length).toBeLessThanOrEqual(1);
+    raf.mockRestore();
+  });
+
   it('mounts empty with canvas', async () => {
     const el = await mount(`<k3-signature style="width:320px"></k3-signature>`);
     expect(el.isEmpty()).toBe(true);

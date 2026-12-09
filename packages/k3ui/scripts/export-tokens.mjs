@@ -2,19 +2,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { fileURLToPath } from 'node:url';
+import { rootDeclarations } from './token-declarations.mjs';
 
 /* Repository root, wherever the clone lives (was hard-coded to D:/K3ui). */
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tokensDir = path.join(root, 'src/tokens');
 const out = path.join(root, 'dist/tokens.json');
 
-const files = ['_color.scss', '_type.scss', '_shape.scss', '_motion.scss'];
+const files = ['_color.scss', '_type.scss', '_shape.scss', '_motion.scss', '_motion-springs.scss'];
 const vars = {};
 
 for (const file of files) {
   const src = fs.readFileSync(path.join(tokensDir, file), 'utf8');
-  for (const m of src.matchAll(/--([a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
-    vars[`--${m[1]}`] = m[2].trim();
+  for (const [name, value] of rootDeclarations(src)) {
+    vars[name] = value;
   }
 }
 

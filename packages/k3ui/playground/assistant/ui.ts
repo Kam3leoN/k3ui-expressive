@@ -16,6 +16,23 @@ import {
   type ChatMsg,
 } from './brain.js';
 import { TOOL_LABEL } from './tools.js';
+import { mountGreeting } from './greeting.js';
+import { attachCommandMenu, type CommandMenu } from './command-menu.js';
+import { createK3uiCommand } from './command-k3ui.js';
+import {
+  commandRegistry,
+  replyParts,
+  type CommandEmbed,
+  type EmbedAction,
+  type ParsedCommand,
+} from './commands.js';
+import {
+  clearUserKnowledge,
+  ensureKnowledge,
+  exposeKnowledgeApi,
+  importUserKnowledge,
+  userKnowledgeCount,
+} from './knowledge-sources.js';
 
 type TranslateFn = (key: string, fallback?: string) => string;
 type OrbFacePose =
@@ -38,6 +55,28 @@ export interface AssistantUiOptions {
   t: TranslateFn;
   ensureK3ux: () => Promise<void>;
   registerTags: (tags: string[]) => Promise<void>;
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+function reducedMotion(): boolean {
+  return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Plain reply → safe HTML: `code`, clickable `#/page` and https links. */
+export function richReply(text: string): string {
+  return escapeHtml(text)
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+    .replace(
+      /(^|[\s(])(#\/[a-z0-9-]+)(?=[\s).,;:]|$)/gim,
+      '$1<a href="$2">$2</a>',
+    )
+    .replace(
+      /(^|[\s(])(https:\/\/[^\s<)]+)/gim,
+      '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>',
+    );
 }
 
 /** Mount trigger at end of rail trailing, just above the version divider. */
@@ -82,6 +121,21 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
     </div>
     <k3-icon-button
       slot="header-actions"
+      id="assistant-settings-toggle"
+      variant="standard"
+      size="sm"
+      label="${t('playground.assistant.settings', 'Settings')}"
+    >
+      <span
+        class="ms notranslate"
+        translate="no"
+        lang="zxx"
+        data-k3-icon="tune"
+        aria-hidden="true"
+      ></span>
+    </k3-icon-button>
+    <k3-icon-button
+      slot="header-actions"
       id="assistant-refresh"
       variant="standard"
       size="sm"
@@ -96,10 +150,6 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
       ></span>
     </k3-icon-button>
     <div class="assistant-panel">
-      <div class="assistant-panel-inner">
-        <div class="assistant-orb-stage">
-          <k3-orb-face id="assistant-panel-orb" size="96" pose="idle" aria-hidden="true"></k3-orb-face>
-        </div>
         <div id="assistant-settings" class="assistant-settings" hidden>
           <label class="assistant-model-label" for="assistant-provider">${t(
             'playground.assistant.providerLabel',
@@ -146,25 +196,53 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
           </div>
           <p id="assistant-settings-msg" class="assistant-settings-msg" hidden></p>
           <p id="assistant-hint" class="assistant-hint"></p>
+          <span class="assistant-model-label">${t(
+            'playground.assistant.kbTitle',
+            'My data',
+          )}</span>
+          <p class="assistant-hint">${t(
+            'playground.assistant.kbHint',
+            'Add your own FAQ (.md or .json): it stays in this browser and the assistant uses it to answer.',
+          )}</p>
+          <div class="assistant-user-kb">
+            <input id="assistant-kb-file" type="file" accept=".md,.markdown,.txt,.json,application/json,text/markdown,text/plain" hidden />
+            <k3-button id="assistant-kb-import" variant="tonal" size="sm">${t(
+              'playground.assistant.kbImport',
+              'Import my data',
+            )}</k3-button>
+            <k3-button id="assistant-kb-clear" variant="text" size="sm">${t(
+              'playground.assistant.kbClear',
+              'Clear',
+            )}</k3-button>
+            <span id="assistant-kb-status" class="assistant-hint"></span>
+          </div>
         </div>
-        <form id="assistant-form" class="assistant-form">
-          <k3-text-field
-            id="assistant-input"
-            label="${t('playground.assistant.inputLabel', 'Ask the assistant')}"
-            placeholder="${t(
-              'playground.assistant.placeholder',
-              'Ask about a component, token, or markup…',
-            )}"
-          ></k3-text-field>
-          <k3-button id="assistant-send" type="submit" variant="filled">
-            <span slot="icon" class="ms notranslate" translate="no" lang="zxx" data-k3-icon="send" aria-hidden="true"></span>
-            ${t('playground.assistant.send', 'Send')}
-          </k3-button>
-        </form>
-        <p id="assistant-err" class="assistant-err" hidden></p>
+        <div class="assistant-orb-stage">
+          <k3-orb-face id="assistant-panel-orb" size="96" pose="idle" aria-hidden="true"></k3-orb-face>
+        </div>
         <div id="assistant-log" class="assistant-log" aria-live="polite"></div>
-      </div>
+        <p id="assistant-err" class="assistant-err" hidden></p>
     </div>
+    <!-- Footer: the input replaces the text "Close" action (header × + scrim click still close). -->
+    <form slot="actions" id="assistant-form" class="assistant-form">
+      <k3-text-field
+        id="assistant-input"
+        label="${t('playground.assistant.inputLabel', 'Ask the assistant')}"
+        placeholder="${t(
+          'playground.assistant.placeholder',
+          'Ask about a component, token, or markup…',
+        )}"
+      ></k3-text-field>
+      <k3-icon-button
+        id="assistant-send"
+        type="submit"
+        variant="filled"
+        size="md"
+        label="${t('playground.assistant.send', 'Send')}"
+      >
+        <span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="send" aria-hidden="true"></span>
+      </k3-icon-button>
+    </form>
   `;
 
   mountTriggerInRailFoot(trigger);
@@ -212,12 +290,73 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
     el.textContent = msg;
   };
 
+  /* ── Thread: rows grow in at the bottom, the list stays pinned to the newest ── */
+  const panel = () => dialog.querySelector('.assistant-panel') as HTMLElement;
+  let pinned = true;
+  /** Hub: the log scrolls · fullscreen (< 905 px): the dialog body scrolls. */
+  const scroller = (): HTMLElement => {
+    const l = log();
+    if (l.scrollHeight > l.clientHeight + 1) return l;
+    return (dialog.shadowRoot?.querySelector('.body') as HTMLElement | null) ?? l;
+  };
+  /** scrollTop we last set — only a scroll *above* it (user) unpins. */
+  let pinnedTop = 0;
+  const pin = () => {
+    if (!pinned) return;
+    const el = scroller();
+    el.scrollTop = el.scrollHeight;
+    pinnedTop = el.scrollTop;
+  };
+  /* Follow rows while they grow (enter animation, streamed text, code blocks). */
+  const rowObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(pin) : null;
+  log().addEventListener(
+    'scroll',
+    () => {
+      const l = log();
+      const atBottom = l.scrollHeight - l.scrollTop - l.clientHeight < 32;
+      /* Growth after our own pin fires scroll events too — ignore those. */
+      if (atBottom) pinned = true;
+      else if (l.scrollTop < pinnedTop - 4) pinned = false;
+    },
+    { passive: true },
+  );
+
+  const pushRow = (el: HTMLElement, who: 'user' | 'ai' | 'tool' | 'ui'): HTMLElement => {
+    const row = document.createElement('div');
+    row.className = 'assistant-msg';
+    row.dataset.who = who;
+    const inner = document.createElement('div');
+    inner.className = 'assistant-msg-inner';
+    inner.append(el);
+    row.append(inner);
+    log().append(row);
+    pinned = true;
+    rowObserver?.observe(row);
+    const settle = () => row.classList.add('is-settled');
+    if (reducedMotion()) {
+      row.classList.add('is-in');
+      settle();
+    } else {
+      /* Two frames: let the 0-height row lay out before it grows. */
+      requestAnimationFrame(() => requestAnimationFrame(() => row.classList.add('is-in')));
+      row.addEventListener(
+        'transitionend',
+        (e) => {
+          if (e.target === row) settle();
+        },
+        { once: false },
+      );
+      window.setTimeout(settle, 900);
+    }
+    pin();
+    return row;
+  };
+
   const appendBubble = (
     who: 'user' | 'ai' | 'tool',
     text: string,
     opts?: { pending?: boolean; ok?: boolean },
   ): HTMLElement => {
-    const root = log();
     if (who === 'tool') {
       const row = document.createElement('div');
       row.className = 'assistant-tool';
@@ -225,16 +364,15 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
       if (opts?.ok === false) row.dataset.ok = '0';
       if (opts?.ok === true) row.dataset.ok = '1';
       row.textContent = text;
-      root.append(row);
-      root.scrollTop = root.scrollHeight;
+      pushRow(row, 'tool');
       return row;
     }
     const bubble = document.createElement('k3-bubble');
     bubble.setAttribute('placement', who === 'user' ? 'end' : 'start');
     bubble.setAttribute('color', who === 'user' ? 'primary' : 'surface');
-    bubble.textContent = text;
-    root.append(bubble);
-    root.scrollTop = root.scrollHeight;
+    if (who === 'ai') bubble.innerHTML = richReply(text);
+    else bubble.textContent = text;
+    pushRow(bubble, who);
     return bubble;
   };
 
@@ -243,11 +381,60 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
     abort = null;
     busy = false;
     history = [];
-    const root = log();
-    if (root) root.replaceChildren();
+    rowObserver?.disconnect();
+    log()?.replaceChildren();
+    panel()?.removeAttribute('data-chatting');
+    pinned = true;
     showErr(null);
     setPose('idle');
+    showWelcome();
     queueMicrotask(() => input()?.focus?.());
+  };
+
+  /** First message + one-tap suggestions when the chat is empty. */
+  const showWelcome = () => {
+    const root = log();
+    if (!root || root.childElementCount) return;
+    appendBubble(
+      'ai',
+      t(
+        'playground.assistant.welcome',
+        'Hi! Ask me anything about K3ui: I search the docs and FAQ, for free and right in your browser.',
+      ),
+    );
+    const row = document.createElement('div');
+    row.className = 'assistant-suggestions';
+    const fallbacks = [
+      'How do I install K3ui?',
+      'Change the theme color',
+      'List components',
+      'Is it free?',
+    ];
+    fallbacks.forEach((fb, i) => {
+      const label = t(`playground.assistant.suggest${i + 1}`, fb);
+      const chip = document.createElement('k3-button');
+      chip.setAttribute('variant', 'tonal');
+      chip.setAttribute('size', 'sm');
+      chip.textContent = label;
+      chip.addEventListener('k3-click', () => {
+        row.closest('.assistant-msg')?.remove();
+        void send(label);
+      });
+      row.append(chip);
+    });
+    pushRow(row, 'ui');
+  };
+
+  const kbStatus = () => {
+    const el = dialog.querySelector('#assistant-kb-status') as HTMLElement | null;
+    if (!el) return;
+    const n = userKnowledgeCount();
+    el.textContent = n
+      ? t('playground.assistant.kbCount', 'Personal entries active: {n}.').replace(
+          '{n}',
+          String(n),
+        )
+      : t('playground.assistant.kbEmpty', 'No personal data.');
   };
 
   const cloudFields = () =>
@@ -327,8 +514,16 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
       'k3-icon-button',
       'k3-text-field',
       'k3-orb-face',
+      'k3-list',
+      'k3-list-item',
+      'k3-chip',
+      'k3-codeblock',
     ]);
+    greeting.markEngaged();
+    void ensureKnowledge(t);
     loadSettingsForm();
+    kbStatus();
+    showWelcome();
     /* Local needs no key — only open settings for cloud without a key. */
     if (getAssistantConfig().provider !== 'local' && !hasAssistantKey()) {
       settings().hidden = false;
@@ -338,10 +533,215 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
     queueMicrotask(() => input()?.focus?.());
   };
 
+  /* ── Slash commands (Discord-style) ───────────────────────────────── */
+  commandRegistry.register(createK3uiCommand(t));
+  let cmdMenu: CommandMenu | null = null;
+
+  const navigate = (href: string) => {
+    if (href.startsWith('#')) {
+      if (location.hash !== href) location.hash = href;
+      void dialog.hide?.('user');
+    } else {
+      window.open(href, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const runAction = (a: EmbedAction) => {
+    if (a.command) void runCommand(a.command);
+    else if (a.href) navigate(a.href);
+    else if (a.run) {
+      void Promise.resolve(a.run()).then((r) => appendCommandReply(a.label, replyParts(r)));
+    }
+  };
+
+  const msIcon = (name: string, slot?: string) => {
+    const icon = document.createElement('span');
+    icon.className = 'ms notranslate';
+    icon.setAttribute('translate', 'no');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.dataset.k3Icon = name;
+    if (slot) icon.slot = slot;
+    return icon;
+  };
+
+  /** Embed → DOM (textContent only — never innerHTML with command data). */
+  const renderEmbed = (embed: CommandEmbed): HTMLElement => {
+    const box = document.createElement('div');
+    box.className = 'assistant-embed';
+    if (embed.tone === 'error') box.dataset.tone = 'error';
+    const title = document.createElement(embed.href ? 'a' : 'strong');
+    title.className = 'assistant-embed-title';
+    title.textContent = embed.title;
+    if (embed.href && title instanceof HTMLAnchorElement) {
+      const href = embed.href;
+      title.href = href;
+      title.addEventListener('click', (e) => {
+        e.preventDefault();
+        navigate(href);
+      });
+    }
+    box.append(title);
+    if (embed.description) {
+      const p = document.createElement('p');
+      p.className = 'assistant-embed-desc';
+      p.textContent = embed.description;
+      box.append(p);
+    }
+    if (embed.fields?.length) {
+      const dl = document.createElement('dl');
+      dl.className = 'assistant-embed-fields';
+      for (const f of embed.fields) {
+        const item = document.createElement('div');
+        const dt = document.createElement('dt');
+        dt.textContent = f.name;
+        const dd = document.createElement('dd');
+        dd.textContent = f.value;
+        item.append(dt, dd);
+        dl.append(item);
+      }
+      box.append(dl);
+    }
+    for (const group of embed.chipGroups ?? []) {
+      if (group.name) {
+        const h = document.createElement('div');
+        h.className = 'assistant-embed-group';
+        h.textContent = group.name;
+        box.append(h);
+      }
+      const row = document.createElement('div');
+      row.className = 'assistant-embed-chips';
+      for (const c of group.chips) {
+        const chip = document.createElement('k3-chip');
+        chip.setAttribute('variant', 'assist');
+        chip.textContent = c.label;
+        chip.addEventListener('click', () => runAction(c));
+        row.append(chip);
+      }
+      box.append(row);
+    }
+    if (embed.code) {
+      if (customElements.get('k3-codeblock')) {
+        const block = document.createElement('k3-codeblock') as HTMLElement & {
+          code?: string;
+          language?: string;
+        };
+        block.language = embed.code.language;
+        block.code = embed.code.code;
+        block.setAttribute('show-copy', '');
+        box.append(block);
+      } else {
+        const pre = document.createElement('pre');
+        const code = document.createElement('code');
+        code.textContent = embed.code.code;
+        pre.append(code);
+        box.append(pre);
+      }
+    }
+    if (embed.actions?.length) {
+      const row = document.createElement('div');
+      row.className = 'assistant-embed-actions';
+      for (const a of embed.actions) {
+        const btn = document.createElement('k3-button');
+        btn.setAttribute('variant', a.variant ?? 'tonal');
+        btn.setAttribute('size', 'sm');
+        if (a.icon) btn.append(msIcon(a.icon, 'icon'));
+        btn.append(document.createTextNode(a.label));
+        btn.addEventListener('k3-click', () => runAction(a));
+        row.append(btn);
+      }
+      box.append(row);
+    }
+    if (embed.footer) {
+      const f = document.createElement('div');
+      f.className = 'assistant-embed-footer';
+      f.textContent = embed.footer;
+      box.append(f);
+    }
+    return box;
+  };
+
+  /** Bot reply with Discord's "↳ used /command" header. */
+  const appendCommandReply = (
+    used: ParsedCommand | string,
+    parts: Array<string | CommandEmbed>,
+  ) => {
+    const bubble = document.createElement('k3-bubble');
+    bubble.setAttribute('placement', 'start');
+    bubble.setAttribute('color', 'surface');
+    bubble.classList.add('assistant-cmd-reply');
+    const header = document.createElement('span');
+    header.slot = 'header';
+    header.className = 'assistant-cmd-used';
+    header.append(msIcon('reply'));
+    const name = document.createElement('strong');
+    if (typeof used === 'string') {
+      name.textContent = used;
+      header.append(name);
+    } else {
+      name.textContent = `/${used.name}`;
+      header.append(name);
+      for (const [k, v] of Object.entries(used.args)) {
+        const pill = document.createElement('span');
+        pill.className = 'assistant-cmd-pill';
+        pill.textContent = `${k}: ${v}`;
+        header.append(pill);
+      }
+    }
+    bubble.append(header);
+    for (const part of parts) {
+      if (typeof part === 'string') {
+        const p = document.createElement('div');
+        p.innerHTML = richReply(part);
+        bubble.append(p);
+      } else {
+        bubble.append(renderEmbed(part));
+      }
+    }
+    panel()?.setAttribute('data-chatting', '');
+    pushRow(bubble, 'ai');
+  };
+
+  const runCommand = async (line: string) => {
+    const lang = (document.documentElement.lang || 'fr').startsWith('en') ? 'en' : 'fr';
+    const parsed = commandRegistry.parse(line);
+    if (!parsed) return;
+    if (!parsed.command) {
+      appendCommandReply(line.split(/\s/)[0] || '/', [
+        t('playground.assistant.cmd.unknown', 'Unknown command: /{name}. Type / to see the commands.').replace(
+          '{name}',
+          parsed.name,
+        ),
+      ]);
+      return;
+    }
+    if (parsed.missing) {
+      appendCommandReply(parsed, [
+        t('playground.assistant.cmd.missing', 'Missing option: {name}').replace(
+          '{name}',
+          parsed.missing.name,
+        ),
+      ]);
+      return;
+    }
+    try {
+      const res = await commandRegistry.execute(line, { lang });
+      if (res) appendCommandReply(res.parsed, replyParts(res.reply));
+    } catch (e) {
+      appendCommandReply(parsed, [String((e as Error)?.message || e)]);
+    }
+  };
+
   const send = async (forced?: string) => {
     const field = input();
     const q = (forced ?? field?.value ?? '').toString().trim();
     if (!q || busy) return;
+    if (q.startsWith('/')) {
+      cmdMenu?.close();
+      if (field) field.value = '';
+      showErr(null);
+      await runCommand(q);
+      return;
+    }
     if (!hasAssistantKey()) {
       settings().hidden = false;
       showErr(
@@ -356,6 +756,7 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
     showErr(null);
     if (field) field.value = '';
 
+    panel()?.setAttribute('data-chatting', '');
     appendBubble('user', q);
     busy = true;
     setPose('thinking');
@@ -372,7 +773,7 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
           streamed += chunk;
           if (!aiBubble) aiBubble = appendBubble('ai', streamed);
           else aiBubble.textContent = streamed;
-          log().scrollTop = log().scrollHeight;
+          pin();
         },
         onToolStart: (name) => {
           setPose('thinking');
@@ -389,6 +790,7 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
       });
       history = slimHistory(messages);
       if (!streamed && reply) appendBubble('ai', reply);
+      else if (aiBubble) (aiBubble as HTMLElement).innerHTML = richReply(reply || streamed);
       setPose('done');
       window.setTimeout(() => setPose('idle'), 900);
     } catch (e) {
@@ -510,10 +912,83 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
     })();
   });
 
+  dialog
+    .querySelector('#assistant-settings-toggle')
+    ?.addEventListener('k3-click', () => {
+      const panel = settings();
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) {
+        loadSettingsForm();
+        kbStatus();
+      }
+    });
+
+  const kbFile = () =>
+    dialog.querySelector('#assistant-kb-file') as HTMLInputElement | null;
+  dialog.querySelector('#assistant-kb-import')?.addEventListener('k3-click', () => {
+    kbFile()?.click();
+  });
+  kbFile()?.addEventListener('change', () => {
+    void (async () => {
+      const input = kbFile();
+      const file = input?.files?.[0];
+      if (!input || !file) return;
+      const n = importUserKnowledge(await file.text());
+      input.value = '';
+      const msg = settingsMsg();
+      msg.hidden = false;
+      msg.textContent = n
+        ? t('playground.assistant.kbCount', 'Personal entries active: {n}.').replace(
+            '{n}',
+            String(n),
+          )
+        : t(
+            'playground.assistant.kbInvalid',
+            'Unrecognised file: use “## Question” (Markdown) or [{ "q": …, "a": … }] (JSON).',
+          );
+      kbStatus();
+    })();
+  });
+  dialog.querySelector('#assistant-kb-clear')?.addEventListener('k3-click', () => {
+    clearUserKnowledge();
+    kbStatus();
+  });
+
   dialog.querySelector('#assistant-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     void send();
   });
+
+  /* Daily greeting + "need help?" nudge next to the orb. */
+  const greeting = mountGreeting({
+    anchor: () => trigger,
+    t,
+    onOpen: () => void openDialog(),
+    onPose: (pose) => {
+      if (!dialog.open) {
+        const orb = orbShell();
+        if (orb) orb.pose = pose;
+      }
+    },
+    isDialogOpen: () => !!dialog.open,
+  });
+  const kApi = exposeKnowledgeApi();
+  kApi.command = (def) => {
+    commandRegistry.register(def);
+  };
+  kApi.commands = () => commandRegistry.list().map((c) => c.name);
+
+  const formEl = dialog.querySelector('#assistant-form') as HTMLElement | null;
+  const fieldEl = input();
+  if (formEl && fieldEl) {
+    cmdMenu = attachCommandMenu({
+      field: fieldEl,
+      container: formEl,
+      registry: commandRegistry,
+      t,
+      placement: 'above',
+    });
+  }
 
   /* Kick CE upgrade for trigger orb when k3ux is available. */
   void (async () => {
@@ -526,6 +1001,10 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
         'k3-icon-button',
         'k3-text-field',
         'k3-bubble',
+        'k3-list',
+        'k3-list-item',
+        'k3-chip',
+        'k3-codeblock',
       ]);
       const shellOrb = orbShell();
       if (shellOrb && customElements.get('k3-orb-face')) {
@@ -542,6 +1021,8 @@ export function mountAssistantUi(opts: AssistantUiOptions): () => void {
 
   return () => {
     abort?.abort();
+    greeting.dispose();
+    cmdMenu?.dispose();
     trigger.removeEventListener('click', onTrigger);
     trigger.remove();
     dialog.remove();

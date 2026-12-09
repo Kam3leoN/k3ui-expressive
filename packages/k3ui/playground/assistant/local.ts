@@ -2,16 +2,14 @@
  * Free local doc assistant — no API key, no network.
  * Matches intent → catalog tools → short FR/EN reply.
  */
-import {
-  resolveAssistantPageId,
-  findComponent,
-} from '../catalog.js';
+import { resolveAssistantPageId } from '../catalog.js';
 import {
   runAssistantTool,
   type ToolOutcome,
   type TranslateFn,
 } from './tools.js';
 import type { ChatMsg, RunHooks } from './brain.js';
+import { looksLikeQuestion, smallTalk } from './knowledge.js';
 
 export type LocalPlan = {
   tools: Array<{ name: string; args: Record<string, unknown> }>;
@@ -115,6 +113,7 @@ function productFilter(q: string): 'k3ui' | 'k3ux' | 'all' {
 /** Exported for unit tests. */
 export function planLocalTurn(user: string): LocalPlan {
   const q = user.trim();
+  if (smallTalk(q)) return { tools: [], replyKey: 'talk' };
   const token = extractTokenQuery(q);
   if (token || /\b(token|spacing|elevation|shape|typography|motion|layout|gutter)\b/i.test(q)) {
     return {
@@ -190,10 +189,90 @@ export function planLocalTurn(user: string): LocalPlan {
     };
   }
 
+  /* Free-form question → knowledge base first, catalog hits as backup. */
+  if (looksLikeQuestion(q)) {
+    return {
+      tools: [
+        { name: 'answer_question', args: { question: q } },
+        { name: 'search_docs', args: { query, limit: 5 } },
+      ],
+      replyKey: 'answer',
+    };
+  }
+
   return {
     tools: [{ name: 'search_docs', args: { query, limit: 8 } }],
     replyKey: 'search',
   };
+}
+
+type AnswerPayload = {
+  answer: string | null;
+  title?: string;
+  href?: string;
+  confidence?: 'high' | 'low';
+  related?: Array<{ title: string; href?: string }>;
+  suggestions?: Array<{ title: string; href?: string }>;
+};
+
+function parseAnswer(text: string): AnswerPayload | null {
+  try {
+    return JSON.parse(text) as AnswerPayload;
+  } catch {
+    return null;
+  }
+}
+
+function hasSearchHits(text: string): boolean {
+  try {
+    const hits = JSON.parse(text) as unknown[];
+    return Array.isArray(hits) && hits.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/** Knowledge-base answer → chat text (link + "see also"). */
+function formatAnswerReply(p: AnswerPayload, fr: boolean): string {
+  const parts: string[] = [];
+  if (p.confidence === 'low') {
+    parts.push(
+      fr
+        ? 'Je ne suis pas certain, mais voici ce que j’ai trouvé :'
+        : 'Not 100% sure, but here’s what I found:',
+    );
+  }
+  parts.push(p.answer || '');
+  if (p.href) {
+    parts.push(`${fr ? 'En savoir plus' : 'Learn more'} → ${p.href}`);
+  }
+  const related = (p.related || []).filter((r) => r.href && r.href !== p.href);
+  if (related.length) {
+    parts.push(
+      `${fr ? 'Voir aussi' : 'See also'} : ${related
+        .slice(0, 2)
+        .map((r) => `${r.title} (${r.href})`)
+        .join(' · ')}`,
+    );
+  }
+  return parts.filter(Boolean).join('\n\n');
+}
+
+/** Nothing found anywhere — guide the visitor instead of an error. */
+function formatNoAnswer(p: AnswerPayload | null, fr: boolean): string {
+  const near = (p?.suggestions || []).filter((s) => s.href);
+  const head = fr
+    ? 'Je n’ai pas encore la réponse à cette question.'
+    : 'I don’t have an answer to that yet.';
+  const tips = fr
+    ? 'Essayez un nom de composant (« bouton », « dialog »), « liste », ou reformulez en quelques mots.'
+    : 'Try a component name (“button”, “dialog”), “list”, or rephrase in a few words.';
+  if (!near.length) return `${head}\n${tips}`;
+  return (
+    `${head} ${fr ? 'Peut-être :' : 'Maybe:'}\n` +
+    near.map((s, i) => `${i + 1}. ${s.title} → ${s.href}`).join('\n') +
+    `\n${tips}`
+  );
 }
 
 function firstHitId(searchText: string): string | null {
@@ -307,6 +386,8 @@ export async function runLocalTurn(
   let tokenOk = false;
   let listText = '';
   let openText = '';
+  let answerText = '';
+  let answerOk = false;
 
   for (const step of plan.tools) {
     let args = { ...step.args };
@@ -373,13 +454,44 @@ export async function runLocalTurn(
       tokenOk = outcome.ok;
     }
     if (step.name === 'list_components') listText = outcome.text;
+    if (step.name === 'answer_question') {
+      answerText = outcome.text;
+      answerOk = outcome.ok;
+    }
     if (step.name === 'get_page_specs' && outcome.ok) {
       lastPageId = String(args.pageId || lastPageId);
     }
   }
 
+  /** Ask the knowledge base when the planned tools came back empty. */
+  const fallback = async (): Promise<string> => {
+    hooks.onToolStart?.('answer_question');
+    const out = await runAssistantTool(
+      'answer_question',
+      JSON.stringify({ question: user }),
+      t,
+    );
+    hooks.onToolEnd?.('answer_question', out);
+    const p = parseAnswer(out.text);
+    return out.ok && p?.answer ? formatAnswerReply(p, fr) : formatNoAnswer(p, fr);
+  };
+
   let reply = '';
   switch (plan.replyKey) {
+    case 'talk':
+      reply = smallTalk(user, fr ? 'fr' : 'en') || '';
+      break;
+    case 'answer': {
+      const p = parseAnswer(answerText);
+      if (answerOk && p?.answer) {
+        reply = formatAnswerReply(p, fr);
+      } else if (hasSearchHits(searchText)) {
+        reply = formatSearchReply(searchText, fr, t);
+      } else {
+        reply = formatNoAnswer(p, fr);
+      }
+      break;
+    }
     case 'token':
       reply = formatTokenReply(tokenText, fr, tokenOk);
       break;
@@ -396,12 +508,10 @@ export async function runLocalTurn(
         } catch {
           reply = fr ? 'Page ouverte.' : 'Page opened.';
         }
-      } else if (openText && !lastPageId) {
-        reply = fr
-          ? `Impossible d’ouvrir cette page. ${openText}`
-          : `Could not open that page. ${openText}`;
-      } else {
+      } else if (hasSearchHits(searchText)) {
         reply = formatSearchReply(searchText, fr, t);
+      } else {
+        reply = await fallback();
       }
       break;
     }
@@ -419,14 +529,9 @@ export async function runLocalTurn(
         : `Specs for ${lastPageId || '…'} — see the tool result (props / events).`;
       break;
     default:
-      reply = formatSearchReply(searchText, fr, t);
-      /* If single strong hit for "how to use X", also open + markup */
-      if (wantsMarkup(user) === false && plan.replyKey === 'search') {
-        const id = firstHitId(searchText);
-        if (id && findComponent(id) && /k3-|button|dialog|sheet/i.test(user)) {
-          /* already have search reply */
-        }
-      }
+      reply = hasSearchHits(searchText)
+        ? formatSearchReply(searchText, fr, t)
+        : await fallback();
       break;
   }
 

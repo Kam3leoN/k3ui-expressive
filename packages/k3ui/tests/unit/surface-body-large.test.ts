@@ -6,14 +6,16 @@ import { describe, expect, it } from 'vitest';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 describe('surface / card reading size — body-large', () => {
-  it('defaults document body to body-large (keeps Google Sans typeface)', () => {
+  it('defaults document body to body-large (Google Sans Flex typeface)', () => {
     const scss = readFileSync(path.join(root, 'src/styles/k3ui.scss'), 'utf8');
     expect(scss).toMatch(
       /body\s*\{[\s\S]*?font-size:\s*var\(--k3-sys-typescale-body-large-size\)/,
     );
     expect(scss).toContain("var(--k3-ref-typeface-plain)");
     const type = readFileSync(path.join(root, 'src/tokens/_type.scss'), 'utf8');
-    expect(type).toMatch(/--k3-ref-typeface-plain:\s*'Google Sans'/);
+    expect(type).toMatch(
+      /--k3-ref-typeface-plain:\s*'Google Sans Flex', 'Google Sans', 'Google Sans Flex Fallback'/,
+    );
   });
 
   it('k3-card supporting content uses body-large', () => {

@@ -1,7 +1,7 @@
 import { createComponent } from '@lit/react';
 import React from 'react';
 
-/** Requires `import 'k3ui'` (or lazy / per-component) before first render so tags are defined. */
+/** Requires `import '@kam3leon/k3ui'` (or lazy / per-component) before first render so tags are defined. */
 function elementClass(tag: string): CustomElementConstructor {
   const ctor = customElements.get(tag);
   if (!ctor) {

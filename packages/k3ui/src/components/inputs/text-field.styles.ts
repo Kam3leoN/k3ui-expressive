@@ -619,16 +619,29 @@ export const textFieldStyles = css`
     resize: vertical;
   }
   /*
-   * Native <input> defaults to size=20 (~20ch). With width:100% + flex:auto the
-   * used width often sticks at that intrinsic size — value clips mid-string while
-   * empty space remains before trailing icons (date ranges: 2026-11-24 - 20…).
-   * flex-basis 0 + width 0 forces grow into .body; min-width floors ISO ranges.
+   * CRITICAL: native input size defaults to 20 (~20ch). width:100% still
+   * resolves to that intrinsic size in a flex row — value/placeholder stop
+   * early while empty space remains before trailing icons.
+   * flex-basis 0% + width:0 forces the control to consume .body free space.
+   * Markup also sets size=1. Floor via --k3-text-field-input-min-width.
+   * Absolute fill when no prefix/suffix affixes (belt-and-suspenders).
    */
   input.control {
     flex: 1 1 0%;
     width: 0;
-    /* 26ch floors ISO date ranges; number/tel must not force that or suffix spills */
-    min-width: var(--k3-text-field-input-min-width, 26ch);
+    min-width: var(--k3-text-field-input-min-width, 0);
+    max-width: none;
+  }
+  :host(:not([multiline])) .body:not(:has(.affix.has)) {
+    min-block-size: 1.5rem;
+  }
+  :host(:not([multiline])) .body:not(:has(.affix.has)) > input.control {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    max-width: none;
+    min-width: var(--k3-text-field-input-min-width, 0);
+    height: 100%;
   }
   :host([type='number']) input.control,
   :host([type='tel']) input.control {

@@ -182,9 +182,10 @@ export const navigationDrawerStyles = [
         transition: none !important;
       }
     }
-    :host-context([data-k3-reduce-motion]) ,
-    :host-context([data-k3-reduce-motion]) .sheet,
-    :host-context([data-k3-reduce-motion]) .scrim {
+    /* Mirrored from :root via K3UI.init — no :host-context (Firefox/Safari). */
+    :host([data-k3-reduce-motion]),
+    :host([data-k3-reduce-motion]) .sheet,
+    :host([data-k3-reduce-motion]) .scrim {
       transition: none !important;
     }
   `,

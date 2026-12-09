@@ -17,7 +17,15 @@ export const menuItemStyles: CSSResultGroup = [
     position: relative;
     display: block;
     box-sizing: border-box;
-    width: 100%;
+    /*
+     * Parent menu / flyout are width:max-content. width:100% can't resolve
+     * against an indefinite CB → each host shrink-wraps to its own label, so
+     * short items leave a hover gap on the inline-end (long siblings OK).
+     * min-width:100% + width:auto stretches every item to the widest sibling.
+     */
+    width: auto;
+    min-width: 100%;
+    align-self: stretch;
     /*
      * Do not re-declare --k3-menu-item-* here when the parent may set them —
      * a child declaration always wins over inheritance. Defaults live in
@@ -302,6 +310,7 @@ export const menuItemStyles: CSSResultGroup = [
     /* Always flex — display:none kills enter/exit transitions */
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: var(--k3-menu-flyout-gap, 0.125rem); /* 2 · 0 baseline */
     overflow-x: hidden;
     overflow-y: hidden; /* clip hover radii; .k3-scroll unlocks Y when capped */
@@ -312,6 +321,13 @@ export const menuItemStyles: CSSResultGroup = [
       --k3-menu-surface-radius,
       var(--k3-sys-shape-corner-large, 1rem)
     );
+  }
+  /* Reinforce stretch — slotted hosts are the flex items (slot = contents) */
+  .flyout ::slotted(k3-menu-item) {
+    width: auto;
+    min-width: 100%;
+    align-self: stretch;
+    box-sizing: border-box;
   }
   .flyout.k3-scroll {
     overflow-y: auto;

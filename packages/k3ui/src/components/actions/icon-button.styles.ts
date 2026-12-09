@@ -271,21 +271,31 @@ export const iconButtonStyles = css`
     background: transparent;
     overflow: visible;
     cursor: inherit;
-    /* Shape morph — Material 3 Expressive FastSpatial (scheme-aware aliases) */
+    /*
+     * Shape morph — Compose IconButton/IconToggleButton: press and selection
+     * both on the DefaultEffects spring ("prevent any bounce").
+     */
+    --k3-ib-shape-duration: var(--k3-sys-motion-spring-default-effects-duration, 200ms);
+    --k3-ib-shape-easing: var(
+      --k3-sys-motion-spring-default-effects-easing,
+      cubic-bezier(0.34, 0.8, 0.34, 1)
+    );
     transition:
-      border-start-start-radius var(--k3-sys-motion-duration-spatial-fast, 350ms)
-        var(--k3-sys-motion-easing-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.9)),
-      border-start-end-radius var(--k3-sys-motion-duration-spatial-fast, 350ms)
-        var(--k3-sys-motion-easing-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.9)),
-      border-end-end-radius var(--k3-sys-motion-duration-spatial-fast, 350ms)
-        var(--k3-sys-motion-easing-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.9)),
-      border-end-start-radius var(--k3-sys-motion-duration-spatial-fast, 350ms)
-        var(--k3-sys-motion-easing-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.9));
+      border-start-start-radius var(--k3-ib-shape-duration) var(--k3-ib-shape-easing),
+      border-start-end-radius var(--k3-ib-shape-duration) var(--k3-ib-shape-easing),
+      border-end-end-radius var(--k3-ib-shape-duration) var(--k3-ib-shape-easing),
+      border-end-start-radius var(--k3-ib-shape-duration) var(--k3-ib-shape-easing);
   }
   :host([data-connected]) .btn {
     width: 100%;
     height: 100%;
     flex: 1 1 auto;
+    /* Seam radii follow the group (FastSpatial, same as k3-button siblings) */
+    --k3-ib-shape-duration: var(--k3-sys-motion-spring-fast-spatial-duration, 350ms);
+    --k3-ib-shape-easing: var(
+      --k3-sys-motion-spring-fast-spatial-easing,
+      var(--k3-sys-motion-easing-spatial-fast, cubic-bezier(0.42, 1.67, 0.21, 0.9))
+    );
   }
 
   .btn.filled {

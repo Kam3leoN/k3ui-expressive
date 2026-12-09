@@ -1,5 +1,36 @@
 # Changelog
 
+## [2.0.0] — 2026-12-09
+
+Material 3 Expressive fidelity pass (Compose Material 3 1.4 as the reference).
+
+### Added
+
+- Motion engine `motion/spring-physics`: closed-form springs with initial velocity (`springMotion`, `springValueAt`, `springVelocityAt`), Compose-style settle times (`springSettleMs`), CSS `linear()` sampling (`springLinearEasing`) and an interruptible `SpringAnimatable` — full bundle only
+- Generated spring tokens `--k3-sys-motion-spring-<scheme>-<speed>-<spatial|effects>-*` + scheme-aware aliases `--k3-sys-motion-spring-<speed>-<kind>-{easing,duration,bezier,bezier-duration}` (`npm run gen:motion`)
+- `k3-split-button[actionable]`: the leading segment becomes the primary-action button (focus, state layer, own press morph, `k3-click`)
+- `k3-loading-indicator` determinate mode: `value` / `max` (Circle → SoftBurst, −180°, `role=progressbar`)
+- Self-hosted **Google Sans Flex** (variable `wght`, OFL-1.1) in `fonts-ui.css`, metric-matched `Google Sans Flex Fallback`; `fonts-ui-opsz.css` (optical size) and `fonts-ui-google-sans.css` (previous static faces)
+- Emphasized type tokens: `display-medium/-small` and `body-small` weights, `*-emphasized-tracking` for every style, `--k3-ref-typeface-weight-*`
+- `build:types`: per-module declarations in `dist/types/`
+
+### Changed
+
+- Effects curves use the published spring conversions (`0.31, 0.94, 0.34, 1` / `0.34, 0.8, 0.34, 1` / `0.34, 0.88, 0.34, 1`); `data-k3-motion='standard'` spatial = `0.27, 1.06, 0.18, 1` at 350 / 500 / 750 ms
+- Buttons / icon buttons: press shape morph on the DefaultEffects spring (no bounce); toggles and selectable / connected groups keep FastSpatial (`--k3-btn-shape-*`, `--k3-ib-shape-*`)
+- Split button: corners, width and chevron on the DefaultEffects spring; small leading icon 20dp
+- FAB / extended FAB: elevation 3 at rest / focus / press, 4 on hover (hover devices); no press shape morph by default (`--k3-fab-radius-pressed` / `--k3-efab-radius-pressed` opt back in)
+- Loading indicator: real spring(0.6, 200) morphs every 650 ms with overshoot and +90° kicks (reduced motion unchanged)
+- Typeface stack `'Google Sans Flex', 'Google Sans', 'Google Sans Flex Fallback', system-ui, sans-serif`; tracking display-large −0.2px, title-medium / body-medium 0.2px; label emphasized weight 700
+- State layers focus / pressed 10%; elevation shadows mix `--k3-sys-color-shadow`
+- `k3ui-react` peer dependency is `@kam3leon/k3ui`
+
+### Fixed
+
+- `ide/global-tags.d.ts` pointed at unpublished `../src/` (TS2307 per tag); `./events` export pointed at a file missing from the tarball
+- `dist/tokens.json` exported the last override (reduced-motion `0ms`, fluid aliases, dark status tones) instead of the `:root` defaults
+- k3ux lint errors on main (unused `orb-face` field, `m2PaletteHex` peer typing)
+
 ## [1.2.13] — 2026-12-08
 
 ### Fixed

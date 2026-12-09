@@ -27,6 +27,8 @@ export interface FlyoutPlace {
   zIndex: number;
   /** When set, flyout scrolls (content taller than the viewport). */
   maxHeight: string;
+  /** Definite px width so item hover stretches past short labels. */
+  width: string;
 }
 
 /**
@@ -149,6 +151,7 @@ export function computeSubmenuFlyoutPlace(opts: {
     origin,
     zIndex: 70 + depth,
     maxHeight: flyoutH > maxH ? `${Math.round(maxH)}px` : '',
+    width: `${Math.ceil(flyoutW)}px`,
   };
 }
 
@@ -164,7 +167,8 @@ export function applyFlyoutPlace(
     flyout.style.left === place.left &&
     flyout.style.right === place.right &&
     flyout.style.top === place.top &&
-    flyout.style.maxHeight === place.maxHeight
+    flyout.style.maxHeight === place.maxHeight &&
+    flyout.style.width === place.width
   ) {
     return false;
   }
@@ -173,6 +177,11 @@ export function applyFlyoutPlace(
   flyout.style.top = place.top;
   flyout.style.zIndex = String(place.zIndex);
   flyout.style.maxHeight = place.maxHeight;
+  /*
+   * Definite width so slotted items (min-width/width %) resolve to the full
+   * flyout — max-content alone left short labels with a hover gap on end.
+   */
+  if (place.width) flyout.style.width = place.width;
   flyout.classList.toggle('k3-scroll', Boolean(place.maxHeight));
   flyout.dataset.origin = place.origin;
   if (reveal) flyout.setAttribute('data-placed', '');
@@ -188,5 +197,6 @@ export function clearFlyoutPlace(flyout: HTMLElement): void {
   flyout.style.right = '';
   flyout.style.zIndex = '';
   flyout.style.maxHeight = '';
+  flyout.style.width = '';
   flyout.classList.remove('k3-scroll');
 }

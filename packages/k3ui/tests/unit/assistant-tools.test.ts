@@ -25,6 +25,7 @@ describe('assistant tools', () => {
       'list_components',
       'explain_token',
       'get_page_specs',
+      'answer_question',
     ]);
   });
 

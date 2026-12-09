@@ -57,7 +57,9 @@ describe('k3-navigation-drawer', () => {
   it('emits k3-change when a destination is chosen', async () => {
     const events: unknown[] = [];
     el.addEventListener('k3-change', (e) => events.push((e as CustomEvent).detail));
-    const outbox = el.querySelector('k3-navigation-drawer-item[value="outbox"]') as HTMLElement;
+    const outbox = el.querySelector('k3-navigation-drawer-item[value="outbox"]') as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
     await outbox.updateComplete;
     outbox.shadowRoot!.querySelector('button.row')!.dispatchEvent(
       new MouseEvent('click', { bubbles: true, composed: true }),

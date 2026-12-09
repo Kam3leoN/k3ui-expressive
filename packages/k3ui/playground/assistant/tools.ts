@@ -25,6 +25,7 @@ import {
   SPACING_TOKENS,
   TYPE_ROLES,
 } from '../../src/tokens/meta.js';
+import { ensureKnowledge } from './knowledge-sources.js';
 
 export type TranslateFn = (key: string, fallback?: string) => string;
 
@@ -140,6 +141,21 @@ export const ASSISTANT_TOOLS = [
       },
     },
   },
+  {
+    type: 'function' as const,
+    function: {
+      name: 'answer_question',
+      description:
+        'Answer a free-form question from the local knowledge base (FAQ, doc pages, catalog and site-owner data). Returns the best passage, its link and a confidence level. Use it for "how / why / can I / is it" questions before answering from memory.',
+      parameters: {
+        type: 'object',
+        properties: {
+          question: { type: 'string', description: 'The user question, verbatim' },
+        },
+        required: ['question'],
+      },
+    },
+  },
 ] as const;
 
 export const TOOL_LABEL: Record<string, string> = {
@@ -149,6 +165,7 @@ export const TOOL_LABEL: Record<string, string> = {
   list_components: 'Liste composants',
   explain_token: 'Token M3',
   get_page_specs: 'Specs API',
+  answer_question: 'Base de connaissances',
 };
 
 function hitPayload(c: DocComponent, t: TranslateFn) {
@@ -471,6 +488,42 @@ export async function runAssistantTool(
               columns: s.columns,
               rows: s.rows.slice(0, 24),
             })),
+          }),
+        };
+      }
+      case 'answer_question': {
+        const question = String(args.question || args.query || '').trim();
+        if (!question) return { ok: false, text: 'question is required' };
+        const kb = await ensureKnowledge(t);
+        const lang = (document.documentElement.lang || 'fr').slice(0, 2);
+        const answer = kb.answer(question, { lang });
+        const link = (e: { title: string; href?: string }) => ({
+          title: e.title,
+          href: e.href,
+        });
+        if (!answer) {
+          /* Only suggest pages that share at least half of the question's words. */
+          const near = kb
+            .search(question, { lang, limit: 6 })
+            .filter((h) => h.coverage >= 0.5)
+            .slice(0, 3);
+          return {
+            ok: false,
+            text: JSON.stringify({
+              answer: null,
+              suggestions: near.map((h) => link(h.entry)),
+            }),
+          };
+        }
+        return {
+          ok: true,
+          text: JSON.stringify({
+            answer: answer.text,
+            title: answer.entry.title,
+            href: answer.entry.href,
+            source: answer.entry.source,
+            confidence: answer.confidence,
+            related: answer.related.map((h) => link(h.entry)),
           }),
         };
       }

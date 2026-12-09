@@ -5,32 +5,32 @@ Thin **React** wrappers for common k3ui tags via [`@lit/react`](https://www.npmj
 ## Install
 
 ```bash
-npm install k3ui k3ui-react @lit/react react react-dom
+npm install @kam3leon/k3ui k3ui-react @lit/react react react-dom
 ```
 
 Register components and styles once (full catalog):
 
 ```ts
-import 'k3ui/k3ui.css';
-import 'k3ui';
-import { K3UI } from 'k3ui';
+import '@kam3leon/k3ui/k3ui.css';
+import '@kam3leon/k3ui';
+import { K3UI } from '@kam3leon/k3ui';
 
 await K3UI.init({ locale: 'en' });
 ```
 
-### Bundle choices (from `k3ui` exports)
+### Bundle choices (from `@kam3leon/k3ui` exports)
 
 | Path | When |
 | --- | --- |
-| `import 'k3ui'` | Full catalog — simplest |
-| `import { K3UI } from 'k3ui/lazy'` + `components: 'auto'` | Base + on-demand chunks |
-| `import 'k3ui/components/k3-button'` | Explicit per-tag lazy entry (tree-shake friendly) |
+| `import '@kam3leon/k3ui'` | Full catalog — simplest |
+| `import { K3UI } from '@kam3leon/k3ui/lazy'` + `components: 'auto'` | Base + on-demand chunks |
+| `import '@kam3leon/k3ui/components/k3-button'` | Explicit per-tag lazy entry (tree-shake friendly) |
 
 Example with lazy + auto:
 
 ```ts
-import 'k3ui/k3ui.css';
-import { K3UI } from 'k3ui/lazy';
+import '@kam3leon/k3ui/k3ui.css';
+import { K3UI } from '@kam3leon/k3ui/lazy';
 
 await K3UI.init({
   locale: 'en',
@@ -41,9 +41,9 @@ await K3UI.init({
 Single-tag import (when you already know the closed set):
 
 ```ts
-import 'k3ui/k3ui.css';
-import 'k3ui/components/k3-button';
-import 'k3ui/components/k3-dialog';
+import '@kam3leon/k3ui/k3ui.css';
+import '@kam3leon/k3ui/components/k3-button';
+import '@kam3leon/k3ui/components/k3-dialog';
 ```
 
 ## Usage

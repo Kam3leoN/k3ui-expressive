@@ -1,6 +1,7 @@
 /**
  * Google Sans Flex Variable — latin + latin-ext only (full 6 axes).
- * Static Google Sans (fonts-ui.css) remains the fallback for cold paint.
+ * The lib's wght-only Google Sans Flex (fonts-ui.css, ~51 kB latin) stays the
+ * cold-paint face until this full-axes file arrives.
  * @see https://github.com/googlefonts/googlesans-flex
  */
 @font-face {
@@ -34,8 +35,10 @@
  * Must load after k3ui.scss tokens (:root --k3-ref-typeface-*).
  */
 :root {
-  --k3-ref-typeface-brand: 'Google Sans Flex Variable', 'Google Sans', system-ui, sans-serif;
-  --k3-ref-typeface-plain: 'Google Sans Flex Variable', 'Google Sans', system-ui, sans-serif;
+  --k3-ref-typeface-brand: 'Google Sans Flex Variable', 'Google Sans Flex',
+    'Google Sans Flex Fallback', system-ui, sans-serif;
+  --k3-ref-typeface-plain: 'Google Sans Flex Variable', 'Google Sans Flex',
+    'Google Sans Flex Fallback', system-ui, sans-serif;
   --k3-font-wght: 400;
   --k3-font-wdth: 100;
   --k3-font-opsz: 18;

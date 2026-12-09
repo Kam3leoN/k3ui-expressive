@@ -2,6 +2,7 @@ import { html, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { K3Element, prefersReducedMotion } from 'k3ui';
 import { hostReset } from '../_shared.js';
+import { observeActiveVisibility } from '../_visibility.js';
 import { PowerOffSlideSpecs } from './power-off-slide.specs.js';
 import { powerOffSlideStyles } from './power-off-slide.styles.js';
 
@@ -44,17 +45,27 @@ export class K3PowerOffSlide extends K3Element {
   private shimmerRaf = 0;
   private resetTimer = 0;
   private reduceMql: MediaQueryList | null = null;
+  private visible = true;
+  private unobserveVisibility: (() => void) | null = null;
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.reduceMql = matchMedia('(prefers-reduced-motion: reduce)');
     this.reduceMql.addEventListener('change', this.onReduceChange);
+    /* The label shimmer is decorative: run it only while the slider is on screen. */
+    this.unobserveVisibility = observeActiveVisibility(this, (active) => {
+      this.visible = active;
+      if (active) this.startShimmer();
+      else this.stopShimmer();
+    });
     this.startShimmer();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.stopShimmer();
+    this.unobserveVisibility?.();
+    this.unobserveVisibility = null;
     if (this.resetTimer) window.clearTimeout(this.resetTimer);
     this.reduceMql?.removeEventListener('change', this.onReduceChange);
     this.unbindPointer();
@@ -75,7 +86,7 @@ export class K3PowerOffSlide extends K3Element {
 
   private startShimmer(): void {
     this.stopShimmer();
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion() || !this.visible) return;
     const tick = (t: number) => {
       const dur = Math.max(200, this.duration || PowerOffSlideSpecs.defaultDuration);
       const progress = (t % dur) / dur;

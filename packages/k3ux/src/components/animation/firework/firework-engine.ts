@@ -2015,6 +2015,10 @@ export class FireworksEngine {
   /** Met en pause (l'animation et les séquences se figent). */
   pause() {
     paused = true;
+    /* update() is a no-op while paused: stop the rAF loop too instead of
+       waking the main thread every frame for nothing (start() restarts it). */
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    this.rafId = 0;
     SND.pauseAll();
   }
 

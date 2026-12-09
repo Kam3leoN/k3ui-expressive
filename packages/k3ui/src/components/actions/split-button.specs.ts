@@ -5,8 +5,10 @@
  * @see https://m3.material.io/components/split-button/guidelines
  *
  * Gap 2dp · outer = H/2 · trailing square H×H · selected → circle.
- * Leading = label surface (not clickable) · trailing = menu + focus ring.
- * Leading inner corners morph when trailing is hovered / focused / pressed.
+ * Leading = label surface (default) or primary-action button ('actionable').
+ * Trailing = menu + focus ring. Label surface: leading inner corners follow
+ * the trailing hover / focus / press; actionable: each segment morphs its own.
+ * Leading icon = the button icon size for the height (ButtonDefaults.iconSizeFor).
  */
 
 export type SplitButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -50,7 +52,7 @@ export const SplitButtonSizeDp: Record<SplitButtonSize, SplitButtonSizeTokens> =
     innerPressed: 12,
     leadPadStart: 16,
     leadPadEnd: 12,
-    leadIcon: 24,
+    leadIcon: 20,
     leadIconGap: 8,
     trailIcon: 22,
     chevShift: -1,

@@ -7,6 +7,7 @@ export {
 
 export {
   morphMaterialShapes,
+  determinateLoadingShape,
   animateMaterialShapeMorph,
   type MorphShapeOptions,
   type AnimateMorphOptions,

@@ -55,7 +55,6 @@ export class K3OrbFace extends K3Element {
 
   @state() private wavePath = ORB_FACE_FLAT_LINE;
 
-  @query('.face') private faceEl?: HTMLElement;
   @query('.wave-path') private wavePathEl?: SVGPathElement;
 
   private gazeCtl = new OrbFaceGaze();

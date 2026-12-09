@@ -2,6 +2,7 @@ import { html, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { K3Element, prefersReducedMotion } from 'k3ui';
 import { hostReset } from '../_shared.js';
+import { isActivelyVisible, observeActiveVisibility } from '../_visibility.js';
 import { i18n } from 'k3ui';
 import {
   CountdownSpecs,
@@ -69,6 +70,9 @@ export class K3Countdown extends K3Element {
   private useEndDate = false;
   private durationAnchor = 0;
   private tickHandle = 0;
+  /** `timeout` handle (1 s ticks) vs `raf` handle (per-frame ticks). */
+  private tickKind: 'raf' | 'timeout' | null = null;
+  private unobserveVisibility: (() => void) | null = null;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -79,11 +83,18 @@ export class K3Countdown extends K3Element {
     }
     this.resolveEndMode();
     this.syncRemainingFromClock(false);
+    /* Hidden (off-screen, inactive page, background tab): tick once a second
+       instead of every frame — events and the end time stay exact. */
+    this.unobserveVisibility = observeActiveVisibility(this, () => {
+      if (this.running) this.scheduleTick();
+    });
     if (this.autoStart) this.start();
   }
 
   override disconnectedCallback(): void {
     this.stopTick();
+    this.unobserveVisibility?.();
+    this.unobserveVisibility = null;
     super.disconnectedCallback();
   }
 
@@ -220,9 +231,11 @@ export class K3Countdown extends K3Element {
       this.emit('k3-change', { remaining: this.remainingMs });
       this.requestUpdate();
 
-      if (prefersReducedMotion()) {
+      if (prefersReducedMotion() || !isActivelyVisible(this)) {
+        this.tickKind = 'timeout';
         this.tickHandle = window.setTimeout(tick, 1000) as unknown as number;
       } else {
+        this.tickKind = 'raf';
         this.tickHandle = requestAnimationFrame(tick) as unknown as number;
       }
     };
@@ -231,9 +244,10 @@ export class K3Countdown extends K3Element {
 
   private stopTick(): void {
     if (!this.tickHandle) return;
-    if (prefersReducedMotion()) clearTimeout(this.tickHandle);
+    if (this.tickKind === 'timeout') clearTimeout(this.tickHandle);
     else cancelAnimationFrame(this.tickHandle);
     this.tickHandle = 0;
+    this.tickKind = null;
   }
 
   private applyEndedState(): void {
