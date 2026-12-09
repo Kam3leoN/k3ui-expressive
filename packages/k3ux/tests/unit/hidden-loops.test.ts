@@ -2,7 +2,7 @@
  * Continuous loops must stop burning frames while their host is hidden
  * (inactive doc page, off-screen, background tab).
  */
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from 'vitest';
 
 type IOCallback = (records: Array<{ target: Element; isIntersecting: boolean }>) => void;
 
@@ -29,7 +29,7 @@ class FakeIO {
 
 describe('hidden hosts do not keep rAF loops alive', () => {
   let host: HTMLElement;
-  let rafSpy: ReturnType<typeof vi.spyOn>;
+  let rafSpy: MockInstance<(callback: FrameRequestCallback) => number>;
 
   beforeEach(async () => {
     vi.stubGlobal('IntersectionObserver', FakeIO);
