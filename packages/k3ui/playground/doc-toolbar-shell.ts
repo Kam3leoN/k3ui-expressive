@@ -41,11 +41,11 @@ const TOC_SPECS: Partial<Record<DocPageTab, DocM3TocSpec[]>> = {
     { key: 'doc.toolbar.option.color', href: '#tb-overview-color', fallback: 'Color' },
     { key: 'doc.toolbar.option.orientation', href: '#tb-overview-orientation', fallback: 'Orientation' },
     { key: 'doc.toolbar.option.fab', href: '#tb-overview-fab', fallback: 'FAB' },
+    { key: 'doc.toolbar.option.expanded', href: '#tb-overview-expanded', fallback: 'Expanded' },
     { key: 'doc.toolbar.option.arrangement', href: '#tb-overview-arrangement', fallback: 'Arrangement' },
     { key: 'doc.toolbar.option.placement', href: '#tb-overview-placement', fallback: 'Placement' },
     { key: 'doc.toolbar.option.scroll', href: '#tb-overview-scroll', fallback: 'Scroll' },
     { key: 'doc.toolbar.option.overflow', href: '#tb-overview-overflow', fallback: 'Overflow' },
-    { key: 'doc.toolbar.demo.meet.title', href: '#tb-overview-meet', fallback: 'Meet bar' },
   ],
   specs: [
     { key: 'doc.toolbar.specs.measurements', href: '#tb-specs-measurements', fallback: 'Measurements' },

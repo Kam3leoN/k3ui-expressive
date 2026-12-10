@@ -19,7 +19,6 @@ const EXTERNAL_PREFIXES = [
   'parallax.',
   'snow.',
   'firework.',
-  'voiceRing.',
   'chart.',
   'sparkleMouse.',
 ] as const;

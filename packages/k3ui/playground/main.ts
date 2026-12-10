@@ -4,7 +4,7 @@ import './icons.css';
 import '../src/styles/k3ui.scss';
 /* After tokens — Flex Variable overrides brand/plain (axes need the VF file). */
 import './fonts-flex.css';
-import './assistant/assistant.css';
+import './credits-orb.css';
 /* Companion UX FOUC placeholders (charts, sticky audio) — optional sibling package. */
 if (import.meta.env.VITE_K3UX_SIBLING === '1') {
   void import('@k3ux/styles/k3ux.scss');

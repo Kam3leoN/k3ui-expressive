@@ -84,17 +84,17 @@ export const HALFTONE_PRESETS: Readonly<Record<HalftonePresetName, readonly Half
 };
 
 export const HALFTONE_DEFAULTS = {
-  cellSize: 9,
+  cellSize: 4,
   shape: 'circle' as HalftoneShape,
   paper: '#f3eedf',
-  contrast: 1.25,
+  contrast: 1.3,
   blackStrength: 0.9,
   angle: 0,
-  misregistration: 1,
+  misregistration: 0,
   dotGain: 0,
   minDot: 0.03,
   blend: 'multiply' as HalftoneBlend,
-  grain: 0.12,
+  grain: 0,
   roughness: 0,
   seed: 7,
 } as const;

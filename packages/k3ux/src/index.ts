@@ -61,15 +61,6 @@ export {
   type SoundMode,
 } from './components/animation/firework.js';
 export {
-  K3VoiceRing,
-  VoiceRingEngine,
-  VoiceRingSpecs,
-  type VoiceRingEmotion,
-  type VoiceRingEngineOptions,
-  type VoiceRingState,
-  type VoiceRingTheme,
-} from './components/animation/voice-ring.js';
-export {
   K3OrbFace,
   OrbFaceSpecs,
   ORB_FACE_POSES,
@@ -124,12 +115,6 @@ export {
   type LenticularAxis,
 } from './components/animation/cards/lenticular-card.js';
 export {
-  K3PriceFlow,
-  PriceFlowSpecs,
-  formatPriceFlowValue,
-  resolvePriceFlowDigits,
-} from './components/animation/price-flow.js';
-export {
   K3PhotoStack,
   PhotoStackSpecs,
   parsePhotoStackPhotos,
@@ -148,18 +133,6 @@ export {
   type SwipeDeckLabels,
   type SwipeDirection,
 } from './components/animation/cards/swipe-deck.js';
-export {
-  K3NumberAnimation,
-  NumberAnimationSpecs,
-  easeOutCubic,
-  parseNumberAvatars,
-  parseNumberPayload,
-  resolveMaxAvatars,
-  resolveNumberDuration,
-  type NumberAnimationAvatar,
-  type NumberAnimationPayload,
-} from './components/animation/number-animation.js';
-
 export {
   getSoundFx,
   SoundFxController,

@@ -57,6 +57,7 @@ import {
 } from './catalog.js';
 import { docRouteHash, parseDocRoute } from './doc-route.js';
 import { initToolbarScrollDemos } from './doc-toolbar-demo.js';
+import { initAppBarScrollDemos, wireAppBarOverviewLive } from './doc-app-bar-demo.js';
 import {
   releaseButtonsDocShell,
   syncButtonsDocFromHash,
@@ -151,6 +152,7 @@ import {
   syncComponentsOverviewI18n,
 } from './components-overview.js';
 import { enhanceAllDemos } from './demo-enhance.js';
+import { wireSheetDemos } from './sheet-demo.js';
 import { wireNavRailLab } from './nav-rail-lab.js';
 import {
   isShowcasePage,
@@ -180,6 +182,7 @@ import type { DocComponent } from './catalog.js';
 import { canHoverOpen } from '../src/components/containment/menu.types.js';
 
 initToolbarScrollDemos();
+initAppBarScrollDemos();
 
 const k3uxSibling = import.meta.env.VITE_K3UX_SIBLING === '1';
 
@@ -1459,7 +1462,7 @@ function shellRailPaintedInlineSizePx(rail: Element | null): number {
   return Math.max(0, Math.round(rtl ? vw - rect.left : rect.right));
 }
 
-/** Publish live painted rail span for start-edge chrome (assistant orb). */
+/** Publish live painted rail span for start-edge chrome (credits orb). */
 function syncShellRailPaintedInlineSize(
   rail: Element | null = document.getElementById('nav-rail'),
 ): void {
@@ -2213,7 +2216,7 @@ function buildNavSheet(destId: string): void {
     }
     if (ul.childElementCount) nav.append(ul);
   } else if (openDest.id === 'actions') {
-    /* Compact bar Actions — AI + GitHub (replaces floating FABs on phone). */
+    /* Compact bar Actions — credits + GitHub (replaces floating FABs on phone). */
     const ul = document.createElement('ul');
     ul.className = 'shell-sheet-nav';
     const actions: Array<{
@@ -2222,11 +2225,11 @@ function buildNavSheet(destId: string): void {
       run: () => void;
     }> = [
       {
-        icon: 'chat',
-        labelKey: 'playground.nav.actions.ai',
+        icon: 'info',
+        labelKey: 'playground.nav.actions.credits',
         run: () => {
           closeShellNavMenu();
-          document.getElementById('shell-assistant-trigger')?.click();
+          document.getElementById('shell-credits-trigger')?.click();
         },
       },
       {
@@ -2637,10 +2640,7 @@ const K3UX_PAGES = new Set([
   'snow',
   'firework',
   'sparkle-mouse',
-  'voice-ring',
   'orb-face',
-  'price-flow',
-  'number-animation',
   'text-bounce',
   'text-scramble',
   'icons-burst',
@@ -2911,10 +2911,10 @@ function wireShellGithubMenu(): void {
   });
 }
 
-/** Doc assistant (local free by default) — floating orb + side sheet. */
-function wireDocAssistant(): void {
-  void import('./assistant/ui.js').then(({ mountAssistantUi }) => {
-    mountAssistantUi({
+/** Rail-foot Cookie9 orb — gaze + credits dialog (no AI chat). */
+function wireCreditsOrb(): void {
+  void import('./credits-orb.js').then(({ mountCreditsOrb }) => {
+    mountCreditsOrb({
       t: (key, fallback) => {
         const v = t(key);
         return v === key && fallback ? fallback : v;
@@ -4471,11 +4471,6 @@ async function boot(): Promise<void> {
 
     cacheAppliedTheme();
     const verLabel = `v${api.version}`;
-    const ver = document.getElementById('ver');
-    if (ver) {
-      ver.setAttribute('value', verLabel);
-      (ver as HTMLElement & { value?: string }).value = verLabel;
-    }
     const heroVer = document.querySelector('#home-hero-ver span:not([data-k3-icon])');
     if (heroVer) heroVer.textContent = verLabel;
     /* Boot in short tasks: each step's component renders stay in its own task. */
@@ -4532,7 +4527,7 @@ async function boot(): Promise<void> {
     applyPlaygroundI18n();
     document.addEventListener('k3-locale-change', () => applyPlaygroundI18n());
     wireShellGithubMenu();
-    wireDocAssistant();
+    wireCreditsOrb();
     /* Shell + home are interactive — now the deferred doc pages (short tasks). */
     await yieldToMain();
     /* Defined before the pages arrive: their dialogs / tooltips / switches upgrade
@@ -4746,6 +4741,10 @@ async function boot(): Promise<void> {
         syncAutoDocFromHash();
         /* Fresh article column for the sticky tabs (layout just changed). */
         syncBreakoutMetrics();
+        /* App bar live Default/Centered — after shell stamp (delegation on #page-app-bar). */
+        if (articleId === 'app-bar') {
+          void customElements.whenDefined('k3-top-app-bar').then(wireAppBarOverviewLive);
+        }
       }
       /* Labs that need upgraded CEs — wire after registerAll for this page. */
       if (articleId === 'countdown') wireCountdownLab();
@@ -4758,9 +4757,7 @@ async function boot(): Promise<void> {
       if (articleId === 'snow') wireSnowDemo();
       if (articleId === 'firework') wireFireworkDemo();
       if (articleId === 'sparkle-mouse') wireSparkleMouseDemo();
-      if (articleId === 'voice-ring') wireVoiceRingDemo();
       if (articleId === 'orb-face') wireOrbFaceDemo();
-      if (articleId === 'price-flow') wirePriceFlowDemo();
       if (articleId === 'swipe-deck') wireSwipeDeckDemo();
       if (articleId === 'swap-panel') wireSwapPanelDemo();
       if (articleId === 'emoji-reaction') wireEmojiReactionDemo();
@@ -5126,15 +5123,15 @@ async function boot(): Promise<void> {
     document.getElementById('rail-fab')?.addEventListener('k3-click', goHome);
     document.getElementById('shell-home-fab')?.addEventListener('k3-click', goHome);
 
-    /* Ctrl/Cmd+Shift+A → doc assistant */
+    /* Ctrl/Cmd+Shift+A → credits orb */
     bindChords(
       document,
       {
         'control+shift+a': () => {
-          document.getElementById('shell-assistant-trigger')?.click();
+          document.getElementById('shell-credits-trigger')?.click();
         },
         'meta+shift+a': () => {
-          document.getElementById('shell-assistant-trigger')?.click();
+          document.getElementById('shell-credits-trigger')?.click();
         },
       },
       { ignoreFields: true, preventDefault: true },
@@ -5209,27 +5206,7 @@ async function boot(): Promise<void> {
   document.getElementById('dlg-cancel')?.addEventListener('k3-click', () => void dlg?.hide());
   document.getElementById('dlg-fs-save')?.addEventListener('k3-click', () => void dlgFs?.hide());
 
-  type SheetEl = HTMLElement & { show: () => Promise<boolean>; hide: () => Promise<boolean> };
-  const sheetBottom = document.getElementById('sheet-bottom') as SheetEl | null;
-  const sheetBottomFull = document.getElementById('sheet-bottom-full') as SheetEl | null;
-  const sheetSide = document.getElementById('sheet-side') as SheetEl | null;
-  const sheetStart = document.getElementById('sheet-start') as SheetEl | null;
-  document
-    .getElementById('btn-sheet-bottom')
-    ?.addEventListener('click', () => void sheetBottom?.show());
-  document
-    .getElementById('btn-sheet-bottom-full')
-    ?.addEventListener('click', () => void sheetBottomFull?.show());
-  document.getElementById('btn-sheet-side')?.addEventListener('click', () => void sheetSide?.show());
-  document.getElementById('btn-sheet-start')?.addEventListener('click', () => void sheetStart?.show());
-  document
-    .getElementById('sheet-bottom-close')
-    ?.addEventListener('click', () => void sheetBottom?.hide());
-  document
-    .getElementById('sheet-bottom-full-close')
-    ?.addEventListener('click', () => void sheetBottomFull?.hide());
-  document.getElementById('sheet-side-close')?.addEventListener('click', () => void sheetSide?.hide());
-  document.getElementById('sheet-start-close')?.addEventListener('click', () => void sheetStart?.hide());
+  wireSheetDemos();
 
   await yieldToMain();
   wireShellChrome();
@@ -5246,12 +5223,6 @@ function wireShellChrome(): void {
   document.getElementById('locale-menu')?.addEventListener('k3-select', (e) => {
     const v = (e as CustomEvent<{ value?: string }>).detail?.value;
     if (typeof v === 'string' && isPlaygroundLocale(v)) setLocale(v);
-  });
-
-  /* Rail version status — decorative, ignore clicks */
-  document.getElementById('ver')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
   });
 
   containerOn = docStore.get(DocKeys.uiContainer, true);
@@ -6330,7 +6301,6 @@ function wireDemoPages(): void {
   void import('./gestures-demo.js').then((m) => m.wireUtilityDemos());
   wireColorLab();
   wireButtonPillDemos();
-  wireMeetToolbarDemo();
   wireDrawerLayoutDemo();
   wireA11yShowcase();
   wireArrowPadGridDemos();
@@ -6651,44 +6621,149 @@ function wireTextBounceDemo(): void {
   replay?.addEventListener('k3-click', () => bounce?.restart());
 }
 
-/** Halftone lab — every control drives the live print (bound on first visit). */
+/** Halftone lab — 0…100 controls map onto engine ranges (bound on first visit). */
 let halftoneLabWired = false;
 function wireHalftoneLab(): void {
-  const lab = document.getElementById('halftone-lab') as
-    | (HTMLElement & Record<string, unknown> & { download(name?: string): Promise<void> })
-    | null;
+  type LabHost = HTMLElement & {
+    preset: string;
+    shape: string;
+    size: number;
+    contrast: number;
+    misregistration: number;
+    angle: number;
+    grain: number;
+    dotGain: number;
+    animated: boolean;
+    tone: string;
+  };
+  type Field = HTMLElement & { value?: string | number; selected?: boolean };
+
+  const lab = document.getElementById('halftone-lab') as LabHost | null;
   if (!lab || halftoneLabWired) return;
   halftoneLabWired = true;
-  const on = (id: string, type: string, apply: (detail: Record<string, unknown>) => void): void => {
+
+  /** Lab UI defaults (0…100 for sliders) — match component defaults. */
+  const HT_LAB = {
+    preset: 'cmyk',
+    shape: 'circle',
+    size: 0,
+    contrast: 50,
+    misregistration: 0,
+    angle: 50,
+    grain: 0,
+    dotGain: 50,
+    animated: true,
+    light: false,
+  } as const;
+
+  const clamp01 = (n: number) => Math.min(100, Math.max(0, n)) / 100;
+  const mapSize = (p: number) => 4 + clamp01(p) * 16;
+  const mapContrast = (p: number) => 0.6 + clamp01(p) * 1.4;
+  const mapMisregistration = (p: number) => clamp01(p) * 4;
+  const mapAngle = (p: number) => -45 + clamp01(p) * 90;
+  const mapGrain = (p: number) => clamp01(p);
+  const mapDotGain = (p: number) => -0.3 + clamp01(p) * 0.6;
+
+  const field = (id: string) => document.getElementById(id) as Field | null;
+  const actions = document.querySelector('.halftone-lab-actions') as HTMLElement | null;
+
+  const readLab = () => ({
+    preset: String(field('ht-preset')?.value ?? HT_LAB.preset),
+    shape: String(field('ht-shape')?.value ?? HT_LAB.shape),
+    size: Number(field('ht-size')?.value ?? HT_LAB.size),
+    contrast: Number(field('ht-contrast')?.value ?? HT_LAB.contrast),
+    misregistration: Number(field('ht-misregistration')?.value ?? HT_LAB.misregistration),
+    angle: Number(field('ht-angle')?.value ?? HT_LAB.angle),
+    grain: Number(field('ht-grain')?.value ?? HT_LAB.grain),
+    dotGain: Number(field('ht-dotgain')?.value ?? HT_LAB.dotGain),
+    animated: !!field('ht-animated')?.selected,
+    light: !!field('ht-light')?.selected,
+  });
+
+  const isDirty = (): boolean => {
+    const cur = readLab();
+    return (
+      cur.preset !== HT_LAB.preset ||
+      cur.shape !== HT_LAB.shape ||
+      cur.size !== HT_LAB.size ||
+      cur.contrast !== HT_LAB.contrast ||
+      cur.misregistration !== HT_LAB.misregistration ||
+      cur.angle !== HT_LAB.angle ||
+      cur.grain !== HT_LAB.grain ||
+      cur.dotGain !== HT_LAB.dotGain ||
+      cur.animated !== HT_LAB.animated ||
+      cur.light !== HT_LAB.light
+    );
+  };
+
+  const syncResetVisibility = (): void => {
+    if (actions) actions.hidden = !isDirty();
+  };
+
+  const applyFromLab = (): void => {
+    const cur = readLab();
+    lab.preset = cur.preset;
+    lab.shape = cur.shape;
+    lab.size = mapSize(cur.size);
+    lab.contrast = mapContrast(cur.contrast);
+    lab.misregistration = mapMisregistration(cur.misregistration);
+    lab.angle = mapAngle(cur.angle);
+    lab.grain = mapGrain(cur.grain);
+    lab.dotGain = mapDotGain(cur.dotGain);
+    lab.animated = cur.animated;
+    lab.tone = cur.light ? 'light' : 'dark';
+    syncResetVisibility();
+  };
+
+  const resetLab = (): void => {
+    const preset = field('ht-preset');
+    const shape = field('ht-shape');
+    const size = field('ht-size');
+    const contrast = field('ht-contrast');
+    const misregistration = field('ht-misregistration');
+    const angle = field('ht-angle');
+    const grain = field('ht-grain');
+    const dotgain = field('ht-dotgain');
+    const animated = field('ht-animated');
+    const light = field('ht-light');
+    if (preset) preset.value = HT_LAB.preset;
+    if (shape) shape.value = HT_LAB.shape;
+    if (size) size.value = HT_LAB.size;
+    if (contrast) contrast.value = HT_LAB.contrast;
+    if (misregistration) misregistration.value = HT_LAB.misregistration;
+    if (angle) angle.value = HT_LAB.angle;
+    if (grain) grain.value = HT_LAB.grain;
+    if (dotgain) dotgain.value = HT_LAB.dotGain;
+    if (animated) animated.selected = HT_LAB.animated;
+    if (light) light.selected = HT_LAB.light;
+    applyFromLab();
+  };
+
+  const on = (id: string, type: string, fn: () => void): void => {
     const el = document.getElementById(id);
     el?.addEventListener(type, (e) => {
       if (e.target !== el) return;
-      apply(((e as CustomEvent).detail ?? {}) as Record<string, unknown>);
+      fn();
     });
   };
-  const value = (prop: string) => (d: Record<string, unknown>) => {
-    if (d.value !== undefined) lab[prop] = d.value;
-  };
-  const num = (prop: string) => (d: Record<string, unknown>) => {
-    const n = Number(d.value);
-    if (Number.isFinite(n)) lab[prop] = n;
-  };
-  on('ht-preset', 'k3-change', value('preset'));
-  on('ht-shape', 'k3-change', value('shape'));
-  for (const [id, prop] of [
-    ['ht-size', 'size'],
-    ['ht-contrast', 'contrast'],
-    ['ht-misregistration', 'misregistration'],
-    ['ht-angle', 'angle'],
-    ['ht-grain', 'grain'],
-    ['ht-dotgain', 'dotGain'],
+
+  on('ht-preset', 'k3-change', applyFromLab);
+  on('ht-shape', 'k3-change', applyFromLab);
+  for (const id of [
+    'ht-size',
+    'ht-contrast',
+    'ht-misregistration',
+    'ht-angle',
+    'ht-grain',
+    'ht-dotgain',
   ] as const) {
-    on(id, 'k3-input', num(prop));
-    on(id, 'k3-change', num(prop));
+    on(id, 'k3-input', applyFromLab);
+    on(id, 'k3-change', applyFromLab);
   }
-  on('ht-animated', 'k3-change', (d) => void (lab.animated = !!d.selected));
-  on('ht-light', 'k3-change', (d) => void (lab.tone = d.selected ? 'light' : 'dark'));
-  document.getElementById('ht-download')?.addEventListener('k3-click', () => void lab.download('k3ui-halftone.png'));
+  on('ht-animated', 'k3-change', applyFromLab);
+  on('ht-light', 'k3-change', applyFromLab);
+  document.getElementById('ht-reset')?.addEventListener('k3-click', () => resetLab());
+  applyFromLab();
 }
 
 /** Holo card — connected group switches foil model (prism + add-on foils; Golden/Silver use secret). */
@@ -7354,10 +7429,11 @@ function wireSnowDemo(): void {
   /** Color picker only overrides theme default after the user edits it. */
   let snowColorCustomized = false;
 
-  const readOnSurfaceHex = (): string => {
+  /** Theme flake swatch — Material You primary (not on-surface / black). */
+  const readPrimaryHex = (): string => {
     try {
       const raw = getComputedStyle(document.documentElement)
-        .getPropertyValue('--k3-sys-color-on-surface')
+        .getPropertyValue('--k3-sys-color-primary')
         .trim();
       if (/^#[0-9a-fA-F]{6}$/.test(raw)) return raw.toLowerCase();
       if (/^#[0-9a-fA-F]{3}$/.test(raw)) {
@@ -7378,12 +7454,12 @@ function wireSnowDemo(): void {
     } catch {
       /* ignore */
     }
-    return '#1c1b1f';
+    return '#6750a4';
   };
 
   const syncColorFieldsFromTheme = (): void => {
     if (snowColorCustomized) return;
-    const hex = readOnSurfaceHex();
+    const hex = readPrimaryHex();
     const colorInput = document.getElementById('snow-color') as HTMLInputElement | null;
     const colorHex = document.getElementById('snow-color-hex') as SnowFieldEl | null;
     if (colorInput) colorInput.value = hex;
@@ -7750,112 +7826,6 @@ function wireFireworkDemo(): void {
   })();
 }
 
-type VoiceRingHost = HTMLElement & {
-  state?: string;
-  emotion?: string;
-  direction?: number;
-  start?: () => void;
-  stop?: () => void;
-  listen?: () => Promise<MediaStream>;
-  detachStream?: () => void;
-  setLevel?: (n: number | (() => number) | undefined) => void;
-  disableForReducedMotion?: boolean;
-  updateComplete?: Promise<unknown>;
-};
-
-/** Voice ring playground — state / mic / emotion / direction. */
-function wireVoiceRingDemo(): void {
-  const page = document.getElementById('page-voice-ring');
-  if (!page || page.dataset.vrWired) return;
-  page.dataset.vrWired = '1';
-
-  const vr = () =>
-    document.getElementById('demo-voice-ring') as VoiceRingHost | null;
-
-  const host0 = vr();
-  if (host0) host0.disableForReducedMotion = false;
-
-  const syncDirectionLabel = (): void => {
-    type S = HTMLElement & { value?: number; label?: string };
-    const dir = document.getElementById('vr-direction') as S | null;
-    if (dir?.value != null) {
-      const n = Math.round(dir.value * 100) / 100;
-      dir.label = `${t('doc.voice-ring.knob.direction')} · ${n}`;
-    }
-  };
-
-  const applyControls = (): void => {
-    const host = vr();
-    if (!host) return;
-    type Sel = HTMLElement & { value?: string };
-    type S = HTMLElement & { value?: number };
-    const emotion = document.getElementById('vr-emotion') as Sel | null;
-    const dir = document.getElementById('vr-direction') as S | null;
-    if (emotion) host.emotion = emotion.value ?? '';
-    if (dir?.value != null) host.direction = dir.value;
-    syncDirectionLabel();
-  };
-
-  page.addEventListener('k3-click', ((e: Event) => {
-    const path = e.composedPath() as EventTarget[];
-    const btn = path.find(
-      (n): n is HTMLElement =>
-        n instanceof HTMLElement &&
-        (n.hasAttribute('data-vr-state') || n.hasAttribute('data-vr-action')),
-    );
-    if (!btn) return;
-    const host = vr();
-    if (!host) return;
-
-    const state = btn.getAttribute('data-vr-state');
-    if (state) {
-      host.state = state;
-      page.querySelectorAll<HTMLElement>('[data-vr-state]').forEach((el) => {
-        (el as HTMLElement & { variant?: string }).variant =
-          el === btn ? 'filled' : 'tonal';
-      });
-      return;
-    }
-
-    const action = btn.getAttribute('data-vr-action');
-    if (action === 'mic') {
-      void (async () => {
-        try {
-          host.state = 'listening';
-          await host.listen?.();
-        } catch {
-          /* permission denied / insecure context */
-        }
-      })();
-      return;
-    }
-    if (action === 'mic-stop') {
-      host.detachStream?.();
-      host.setLevel?.(undefined);
-      host.state = 'idle';
-    }
-  }) as EventListener);
-
-  document.getElementById('vr-emotion')?.addEventListener('k3-change', () => {
-    applyControls();
-  });
-  document.getElementById('vr-direction')?.addEventListener('k3-input', () => {
-    applyControls();
-  });
-  document.getElementById('vr-direction')?.addEventListener('k3-change', () => {
-    applyControls();
-  });
-
-  void (async () => {
-    const host = vr();
-    if (!host) return;
-    await customElements.whenDefined('k3-voice-ring');
-    await host.updateComplete;
-    applyControls();
-    host.start?.();
-  })();
-}
-
 type OrbFaceHost = HTMLElement & {
   pose?: string;
   size?: number;
@@ -7864,30 +7834,6 @@ type OrbFaceHost = HTMLElement & {
   stopTurn?: () => void;
   updateComplete?: Promise<unknown>;
 };
-
-/** Price flow playground — +/- buttons adjust demo value. */
-function wirePriceFlowDemo(): void {
-  const page = document.getElementById('page-price-flow');
-  if (!page || page.dataset.priceFlowWired) return;
-  page.dataset.priceFlowWired = '1';
-
-  const host = () =>
-    document.getElementById('demo-price-flow') as (HTMLElement & { value?: number }) | null;
-
-  page.addEventListener('k3-click', ((e: Event) => {
-    const path = e.composedPath() as EventTarget[];
-    const btn = path.find(
-      (n): n is HTMLElement => n instanceof HTMLElement && n.hasAttribute('data-price-delta'),
-    );
-    if (!btn) return;
-    const el = host();
-    if (!el) return;
-    const delta = Number(btn.getAttribute('data-price-delta') || 0);
-    if (!Number.isFinite(delta)) return;
-    const next = Math.max(0, Math.floor(Number(el.value ?? 0) + delta));
-    el.value = next;
-  }) as EventListener);
-}
 
 /** Swipe deck playground — optional reset. */
 function wireSwipeDeckDemo(): void {
@@ -8651,26 +8597,6 @@ function wireButtonPillDemos(): void {
   page.querySelectorAll<Pill>('k3-button-pill').forEach((pill) => {
     if (pill.closest('[data-button-pill-group]')) return;
     pill.addEventListener('k3-activate', () => setSelected(pill, !pill.selected));
-  });
-}
-
-/**
- * Meet call bar — Reactions toggles `slot=expand` (click again to hide).
- * Strip scaleY opens upward (bottom origin) for bottom-of-screen toolbars.
- */
-function wireMeetToolbarDemo(): void {
-  const toolbar = document.getElementById('meet-call-toolbar') as
-    | (HTMLElement & { expanded: boolean })
-    | null;
-  const group = document.getElementById('meet-call-actions');
-  if (!toolbar || !group || group.dataset.meetWired) return;
-  group.dataset.meetWired = '1';
-
-  group.addEventListener('k3-change', (e) => {
-    const values = (e as CustomEvent<{ values?: string[] }>).detail?.values ?? [];
-    const open = values.includes('reactions');
-    toolbar.expanded = open;
-    toolbar.toggleAttribute('expanded', open);
   });
 }
 

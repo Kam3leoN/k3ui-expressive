@@ -19,6 +19,7 @@ describe('toolbar doc M3 shell', () => {
       'color',
       'orientation',
       'fab',
+      'expanded',
       'arrangement',
       'placement',
       'scroll',
@@ -36,6 +37,12 @@ describe('toolbar doc M3 shell', () => {
     expect(html).toMatch(/data-tb-live=["']fab["']/);
     expect(html).toMatch(/data-tb-live-opt[^>]*data-fab=["']start["']/);
     expect(html).toMatch(/data-tb-live-opt[^>]*data-fab=["']end["']/);
+    expect(html).toMatch(
+      /id=["']tb-hero-toolbar-classic["'][\s\S]*?format_bold[\s\S]*?format_underlined[\s\S]*?more_vert/,
+    );
+    expect(html).toMatch(
+      /id=["']tb-hero-toolbar["'][\s\S]*?fab-position=["']start["'][\s\S]*?expanded/,
+    );
     expect(html).toMatch(
       /<k3-fab[^>]*slot=["']fab["'][\s\S]*?slot=["']icon["'][\s\S]*?data-k3-icon=["']add["']/,
     );
@@ -71,7 +78,47 @@ describe('toolbar doc M3 shell', () => {
       'utf8',
     );
     expect(css).toMatch(/\.shell\s*\{[\s\S]*?align-items:\s*center/);
-    expect(css).toMatch(/:host\(\[expanded\]\)\s*\.shell\s*\{[\s\S]*?align-items:\s*flex-end/);
+    expect(css).not.toMatch(/:host\(\[panel\]\)/);
+    expect(css).not.toMatch(/expand-surface/);
+  });
+
+  it('centers edge placements on the cross axis (m3epg)', () => {
+    const css = fs.readFileSync(
+      path.resolve(__dirname, '../../src/components/navigation/toolbar.styles.ts'),
+      'utf8',
+    );
+    expect(css).toMatch(
+      /:host\(\[placement='top'\]\),\s*:host\(\[placement='bottom'\]\)\s*\{[\s\S]*?justify-content:\s*center/,
+    );
+    expect(css).toMatch(
+      /:host\(\[placement='start'\]\),\s*:host\(\[placement='end'\]\)\s*\{[\s\S]*?justify-content:\s*center/,
+    );
+    const html = fs.readFileSync(
+      path.resolve(__dirname, '../../playground/index.html'),
+      'utf8',
+    );
+    expect(html).toMatch(/data-placement=["']top["']/);
+    expect(html).toMatch(/data-placement=["']bottom["']/);
+    expect(html).toMatch(/data-placement=["']start["']/);
+    expect(html).toMatch(/data-placement=["']end["']/);
+  });
+
+  it('mirrors FAB-end fold clip+translate for fab-position=start (icons travel with surface)', () => {
+    const css = fs.readFileSync(
+      path.resolve(__dirname, '../../src/components/navigation/toolbar.styles.ts'),
+      'utf8',
+    );
+    /* End (default): clip from end + translate toward FAB */
+    expect(css).toMatch(
+      /:host\(\[variant='floating'\]\[data-fab\]\)\s*\.bar\s*\{[\s\S]*?translate:\s*calc\(100%\s*\*\s*var\(--k3-toolbar-fold\)\)\s*0/,
+    );
+    /* Start: exact mirror — clip from start + translate toward FAB (negative) */
+    expect(css).toMatch(
+      /:host\(\[variant='floating'\]\[data-fab\]\[fab-position='start'\]\)\s*\.bar\s*\{[\s\S]*?translate:\s*calc\(-100%\s*\*\s*var\(--k3-toolbar-fold\)\)\s*0/,
+    );
+    expect(css).not.toMatch(
+      /\[fab-position='start'\]\)\s*\.bar\s*\{[^}]*translate:\s*none/,
+    );
   });
 
   it('pins scoped demo theme toggles bottom-start on all M3 shells', () => {

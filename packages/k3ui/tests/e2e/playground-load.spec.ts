@@ -59,10 +59,9 @@ test('home: hero + stats ready, every doc page stamped after boot', async ({ pag
   await expect(page.locator('#nav-rail #rail-sponsors')).toHaveCount(0);
   /* Five primary destinations (M3 max) — no Showcase / Resources top-level */
   await expect(page.locator('#nav-rail > k3-nav-item:not([slot])')).toHaveCount(5);
-  const ver = page.locator('#nav-rail .rail-foot #ver');
-  await expect(ver).toBeVisible();
-  await expect(ver).toHaveJSProperty('localName', 'k3-status');
-  await expect(ver).toHaveAttribute('show-icon', 'false');
+  const credits = page.locator('#nav-rail .rail-foot #shell-credits-trigger');
+  await expect(credits).toBeVisible();
+  await expect(page.locator('#nav-rail .rail-foot #ver')).toHaveCount(0);
   /* Every doc page was put back once the app booted */
   const empty = await page.evaluate(
     () => [...document.querySelectorAll('.comp-page')].filter((a) => !a.firstElementChild).length,

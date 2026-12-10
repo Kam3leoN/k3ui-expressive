@@ -21,7 +21,7 @@
  * ```
  */
 
-import { waitForMotion } from './lifecycle.js';
+import { prefersReducedMotion, waitForMotion } from './lifecycle.js';
 
 export type DragAxis = 'x' | 'y' | 'both';
 
@@ -347,6 +347,65 @@ export function shouldDismissDrag(opts: {
   return opts.offset >= pos || opts.velocity >= vel;
 }
 
+/** Anchor used by multi-height bottom sheets (offset from fully expanded = 0). */
+export interface SheetDragAnchor<T extends string = string> {
+  value: T;
+  /** Absolute translate offset (px) — larger = further from expanded rest. */
+  offset: number;
+}
+
+/**
+ * M3 anchored settle: fling / 56dp toward a neighbour, else nearest anchor.
+ * 'velocity' positive moves toward higher offsets (e.g. down on a bottom sheet).
+ */
+export function resolveSheetAnchorSnap<T extends string>(opts: {
+  startOffset: number;
+  offset: number;
+  velocity: number;
+  anchors: ReadonlyArray<SheetDragAnchor<T>>;
+  positionalThreshold?: number;
+  velocityThreshold?: number;
+}): T {
+  const sorted = [...opts.anchors].sort((a, b) => a.offset - b.offset);
+  if (!sorted.length) {
+    throw new Error('resolveSheetAnchorSnap: anchors required');
+  }
+  let startIdx = 0;
+  let best = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < sorted.length; i++) {
+    const d = Math.abs(sorted[i]!.offset - opts.startOffset);
+    if (d < best) {
+      best = d;
+      startIdx = i;
+    }
+  }
+  const pos = opts.positionalThreshold ?? M3_DISMISS_POSITION_DP;
+  const vel = opts.velocityThreshold ?? M3_DISMISS_VELOCITY;
+  if (opts.velocity >= vel && startIdx < sorted.length - 1) {
+    return sorted[startIdx + 1]!.value;
+  }
+  if (opts.velocity <= -vel && startIdx > 0) {
+    return sorted[startIdx - 1]!.value;
+  }
+  const delta = opts.offset - opts.startOffset;
+  if (delta >= pos && startIdx < sorted.length - 1) {
+    return sorted[startIdx + 1]!.value;
+  }
+  if (delta <= -pos && startIdx > 0) {
+    return sorted[startIdx - 1]!.value;
+  }
+  let nearest = sorted[0]!;
+  let nd = Number.POSITIVE_INFINITY;
+  for (const a of sorted) {
+    const d = Math.abs(a.offset - opts.offset);
+    if (d < nd) {
+      nd = d;
+      nearest = a;
+    }
+  }
+  return nearest.value;
+}
+
 /** Set 'translateX/Y' inline (dismiss axis). 'sign' flips side-sheet RTL/LTR. */
 export function setAxisTranslate(
   el: HTMLElement,
@@ -360,8 +419,8 @@ export function setAxisTranslate(
 
 /**
  * Animate inline axis translate to 'offset'.
- * - 'snap' — standard decelerate (no overshoot; keeps docked edge glued)
- * - 'dismiss' — spatial-fast expressive slide-off
+ * - 'snap' — spatial-default (expressive spring when scheme is expressive)
+ * - 'dismiss' — effects-fast close (m3epg sheet exit; no overshoot)
  */
 export async function animateAxisTranslate(
   el: HTMLElement,
@@ -370,12 +429,17 @@ export async function animateAxisTranslate(
   mode: DragSettleMode,
   sign = 1,
 ): Promise<void> {
+  if (prefersReducedMotion()) {
+    el.style.transition = 'none';
+    setAxisTranslate(el, axis, offset, sign);
+    return;
+  }
   if (mode === 'dismiss') {
-    el.style.transition = `transform var(--k3-sys-motion-duration-spatial-fast, 350ms)
-      var(--k3-sys-motion-easing-spatial-fast, var(--k3-sys-motion-easing-expressive-spatial-fast))`;
+    el.style.transition = `transform var(--k3-sys-motion-duration-effects-fast, 150ms)
+      var(--k3-sys-motion-easing-effects-fast, var(--k3-sys-motion-easing-expressive-effects-fast))`;
   } else {
     el.style.transition = `transform var(--k3-sys-motion-duration-spatial-default, 500ms)
-      var(--k3-sys-motion-easing-standard-decelerate, cubic-bezier(0, 0, 0, 1))`;
+      var(--k3-sys-motion-easing-spatial, var(--k3-sys-motion-easing-expressive-spatial))`;
   }
   setAxisTranslate(el, axis, offset, sign);
   await waitForMotion(el, mode === 'dismiss' ? 450 : 600);

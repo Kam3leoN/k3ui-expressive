@@ -47,7 +47,6 @@
   "parallax.role": "parallax",
   "photoStack.ariaLabel": "Pile de photos",
   "powerOffSlide.ariaLabel": "Glisser pour éteindre",
-  "priceFlow.ariaLabel": "Prix",
   "qrCode.ariaLabel": "QR code",
   "qrCode.empty": "Ajoutez du contenu pour générer le code",
   "qrCode.frameText": "Scannez-moi",
@@ -67,7 +66,6 @@
   "soundFx.unmute": "Réactiver les sons d’interaction",
   "swapPanel.ariaLabel": "Échange de jetons",
   "swipeDeck.ariaLabel": "Paquet de cartes à balayer",
-  "voiceRing.ariaLabel": "Anneau vocal",
   "wheelPicker.columns": "Colonnes de sélection",
   "wheelPicker.next": "Caractère suivant",
   "wheelPicker.prev": "Caractère précédent"

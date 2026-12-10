@@ -56,14 +56,24 @@ describe('fluid motion on overlay / chrome components', () => {
     expect(flyout).toContain(':host([data-closing]) .flyout[data-placed]');
     expect(flyout).not.toContain("data-k3-motion='fluid'");
 
-    /* Sheets: same expressive scaleY/X — no fluid height jelly; gooey is FluidEdgeCurve */
+    /* Sheets: slide + scheme tokens (spatial open / effects-fast close) — gooey is FluidEdgeCurve */
     const bottom = cssText(enterSheetBottom('.sheet.bottom'));
-    expect(bottom).toContain('scaleY(0.8)');
+    expect(bottom).toContain('translateY(100%)');
+    expect(bottom).toContain('--k3-sheet-y');
+    expect(bottom).toContain('--k3-sys-motion-easing-spatial');
+    expect(bottom).toContain('--k3-sys-motion-easing-effects-fast');
+    expect(bottom).not.toContain('standard-decelerate');
+    expect(bottom).not.toContain('scaleY(0.8)');
     expect(bottom).not.toContain('scale(1.04, 0.72)');
     expect(bottom).not.toContain("data-k3-motion='fluid'");
 
     const side = cssText(enterSheetSide('.sheet.side'));
-    expect(side).toContain('scaleX(0.8)');
+    expect(side).toContain('translateX(-100%)');
+    expect(side).toContain('translateX(100%)');
+    expect(side).toContain('--k3-sys-motion-easing-spatial');
+    expect(side).toContain('--k3-sys-motion-easing-effects-fast');
+    expect(side).not.toContain('standard-decelerate');
+    expect(side).not.toContain('scaleX(0.8)');
     expect(side).not.toContain('scale(0.72, 1.04)');
     expect(side).not.toContain("data-k3-motion='fluid'");
   });

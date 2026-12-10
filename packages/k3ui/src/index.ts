@@ -43,6 +43,7 @@ export {
   animateAxisTranslate,
   clearAxisTranslate,
   shouldDismissDrag,
+  resolveSheetAnchorSnap,
   resolveDismissThresholdPx,
   M3_DISMISS_POSITION_DP,
   M3_DISMISS_VELOCITY,
@@ -51,6 +52,7 @@ export {
   type DragOptions,
   type DragController,
   type DragSettleMode,
+  type SheetDragAnchor,
 } from './core/drag.js';
 export {
   sanitizeHTML,

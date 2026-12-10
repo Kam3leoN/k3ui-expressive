@@ -162,16 +162,7 @@
           <span data-i18n="playground.rail.home">Accueil</span>
         </k3-extended-fab>
         <div slot="trailing" class="rail-foot">
-          <!-- Doc assistant orb mounted here (above divider) by assistant/ui.ts -->
-          <div class="rail-foot-divider" aria-hidden="true"></div>
-          <k3-status
-            id="ver"
-            class="rail-ver-chip"
-            status="neutral"
-            show-icon="false"
-            value="v0.0.1"
-            accessible-label="Version"
-          ></k3-status>
+          <!-- Credits orb mounted here by credits-orb.ts -->
         </div>
       </k3-nav-rail>
 
@@ -179,7 +170,8 @@
         <k3-top-app-bar
           id="shell-appbar"
           class="shell-appbar"
-          size="small"
+          variant="small"
+          scroll-behavior="pinned"
           scroll-target=".shell-scroll"
         >
           <k3-search
@@ -13111,7 +13103,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               <h2 data-i18n="doc.section.versions">Versions</h2>
             </header>
             <p data-i18n="doc.tooltip.versions.blurb">
-              plain = inverse single line. rich = surface + headline + optional actions. Tips escape overflow via popover / fixed.
+              plain = inverse single line. rich = surface + title-small subhead + body-medium + optional actions (persistent until outside click / Escape). Tips escape overflow via popover / fixed.
             </p>
           </div>
         </article>
@@ -15498,10 +15490,10 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             <p class="comp-category" data-i18n="doc.nav.navigation">Navigation</p>
             <h1 data-i18n="doc.app-bar.title">App bars</h1>
             <p data-i18n="doc.app-bar.blurb">
-              Small · medium flexible · large flexible — optional sticky.
+              Small · center-aligned · medium/large flexible · two-rows — Compose scroll behaviors.
             </p>
             <p class="doc-intro" data-i18n="doc.app-bar.intro">
-              Top app bars frame a screen with navigation and actions. Small bars stay compact; medium and large flexible bars grow with title and subtitle. Optional sticky keeps the bar pinned while content scrolls. Place leading navigation, a concise headline, and trailing icon actions that stay within the touch target.
+              Top app bars frame a screen with navigation and actions (Material 3 Expressive). Variants match Compose: small, center-aligned, medium and large flexible, and two-rows. Scroll behaviors: pinned (color), enter-always, and exit-until-collapsed with a default-effects snap spring when scrolling stops.
             </p>
           </header>
 
@@ -15510,82 +15502,174 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               <h2 data-i18n="doc.section.examples">Examples</h2>
             </header>
             <header class="section-head sub">
-              <h3 data-i18n="doc.app-bar.option.size">size / align / sticky / blur</h3>
-              <p data-i18n="doc.app-bar.option.size.desc">small · medium · large flexible; align on small; sticky pin; blur glass.</p>
+              <h3 data-i18n="doc.app-bar.option.size">Sizes &amp; alignment</h3>
+              <p data-i18n="doc.app-bar.option.size.desc">One live cadre — Small / Medium / Large, Left or Centered, Subtitle + Flexible, Fixed / Unfixed / Revealed.</p>
             </header>
 <div class="surface stack gap-lg">
-            <ol class="variant-guide">
-              <li><span class="pill-num">1</span><span class="variant-label">small</span></li>
-              <li><span class="pill-num">2</span><span class="variant-label">medium</span></li>
-              <li><span class="pill-num">3</span><span class="variant-label">large</span></li>
-            </ol>
-            <header class="section-head sub"><h3 data-i18n="playground.demo.section.app-bar.small">Small</h3></header>
-            <k3-top-app-bar size="small" elevated>
-              <k3-icon-button slot="leading" label="Menu"
-                ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="menu" aria-hidden="true"></span></k3-icon-button
-              >
-              <span slot="headline">Inbox</span>
-              <k3-icon-button slot="trailing" label="Search"
-                ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="search" aria-hidden="true"></span></k3-icon-button
-              >
-              <k3-icon-button slot="trailing" label="More"
-                ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="more_vert" aria-hidden="true"></span></k3-icon-button
-              >
-            </k3-top-app-bar>
-            <k3-top-app-bar size="small" align="center" elevated>
-              <k3-icon-button slot="leading" label="Back"
-                ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="arrow_back" aria-hidden="true"></span></k3-icon-button
-              >
-              <span slot="headline">Center aligned</span>
-              <k3-icon-button slot="trailing" label="More"
-                ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="more_vert" aria-hidden="true"></span></k3-icon-button
-              >
-            </k3-top-app-bar>
-            <header class="section-head sub"><h3 data-i18n="playground.demo.section.app-bar.medium">Medium flexible</h3></header>
-            <k3-top-app-bar size="medium" elevated subtitle="Supporting line">
-              <k3-icon-button slot="leading" label="Menu"
-                ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="menu" aria-hidden="true"></span></k3-icon-button
-              >
-              <span slot="headline">Medium flexible</span>
-              <k3-icon-button slot="trailing" label="Search"
-                ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="search" aria-hidden="true"></span></k3-icon-button
-              >
-            </k3-top-app-bar>
-            <header class="section-head sub"><h3 data-i18n="playground.demo.section.app-bar.large">Large flexible</h3></header>
-            <k3-top-app-bar size="large" elevated subtitle="With subtitle">
-              <k3-icon-button slot="leading" label="Menu"
-                ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="menu" aria-hidden="true"></span></k3-icon-button
-              >
-              <span slot="headline">Large flexible title</span>
-              <k3-icon-button slot="trailing" label="Share"
-                ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="share" aria-hidden="true"></span></k3-icon-button
-              >
-            </k3-top-app-bar>
-            <header class="section-head sub"><h3 data-i18n="playground.demo.section.app-bar.sticky-top">Sticky top</h3></header>
-            <p class="hint">Scroll the pane — the bar stays pinned to the top.</p>
-            <div class="sticky-demo">
-              <k3-top-app-bar size="small" sticky elevated blur>
-                <k3-icon-button slot="leading" label="Back"
-                  ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="arrow_back" aria-hidden="true"></span></k3-icon-button
+
+            <!-- Live: size · align · subtitle · flexible · scroll (one cadre) -->
+            <div
+              class="demo-block"
+              data-ab-live="small"
+              data-ab-subtitle="All inboxes"
+              data-demo-enhance="off"
+            >
+              <div class="demo-frame demo-frame--cases demo-frame--live k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <div class="app-bar-scroll-demo">
+                      <k3-top-app-bar
+                        data-ab-live-target
+                        data-ab-scroll-target
+                        data-app-bar-scroll
+                        variant="small"
+                        scroll-behavior="pinned"
+                        subtitle="All inboxes"
+                      >
+                        <k3-icon-button slot="leading" variant="standard" label="Menu"
+                          ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="menu" aria-hidden="true"></span></k3-icon-button
+                        >
+                        <span slot="headline">Small</span>
+                        <k3-icon-button slot="trailing" variant="standard" label="Search"
+                          ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="search" aria-hidden="true"></span></k3-icon-button
+                        >
+                        <k3-icon-button slot="trailing" variant="standard" label="More"
+                          ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="more_vert" aria-hidden="true"></span></k3-icon-button
+                        >
+                      </k3-top-app-bar>
+                      <div class="app-bar-scroll-demo__scroller k3-scroll">
+                        <ul class="app-bar-scroll-demo__list">
+                          <li>Item 1</li><li>Item 2</li><li>Item 3</li><li>Item 4</li><li>Item 5</li>
+                          <li>Item 6</li><li>Item 7</li><li>Item 8</li><li>Item 9</li><li>Item 10</li>
+                          <li>Item 11</li><li>Item 12</li><li>Item 13</li><li>Item 14</li><li>Item 15</li>
+                          <li>Item 16</li><li>Item 17</li><li>Item 18</li><li>Item 19</li><li>Item 20</li>
+                          <li>Item 21</li><li>Item 22</li><li>Item 23</li><li>Item 24</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="ab-live-opts">
+                <k3-button-group
+                  class="btn-live-opts"
+                  variant="connected"
+                  size="sm"
+                  selection="single"
+                  required
+                  aria-label="Size"
+                  data-i18n-aria-label="doc.app-bar.option.size.group"
                 >
-                <span slot="headline">Sticky app bar</span>
-                <k3-icon-button slot="trailing" label="Account"
-                  ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="account_circle" aria-hidden="true"></span></k3-icon-button
+                  <k3-button
+                    data-ab-size-opt
+                    data-size="small"
+                    data-ab-subtitle="All inboxes"
+                    size="sm"
+                    selected
+                  >
+                    <span data-i18n="playground.demo.section.app-bar.small">Small</span>
+                  </k3-button>
+                  <k3-button
+                    data-ab-size-opt
+                    data-size="medium"
+                    data-ab-subtitle="Supporting line"
+                    size="sm"
+                  >
+                    <span data-i18n="playground.demo.section.app-bar.medium">Medium</span>
+                  </k3-button>
+                  <k3-button
+                    data-ab-size-opt
+                    data-size="large"
+                    data-ab-subtitle="With subtitle"
+                    size="sm"
+                  >
+                    <span data-i18n="playground.demo.section.app-bar.large">Large</span>
+                  </k3-button>
+                </k3-button-group>
+                <k3-button-group
+                  class="btn-live-opts"
+                  variant="connected"
+                  size="sm"
+                  selection="single"
+                  required
+                  labels="selected"
+                  aria-label="Alignment"
+                  data-i18n-aria-label="doc.app-bar.option.align"
                 >
-              </k3-top-app-bar>
-              <div class="sticky-demo-body">
-                <p>Scroll content — line 1</p>
-                <p>Scroll content — line 2</p>
-                <p>Scroll content — line 3</p>
-                <p>Scroll content — line 4</p>
-                <p>Scroll content — line 5</p>
-                <p>Scroll content — line 6</p>
-                <p>Scroll content — line 7</p>
-                <p>Scroll content — line 8</p>
-                <p>Scroll content — line 9</p>
-                <p>Scroll content — line 10</p>
-                <p>Scroll content — line 11</p>
-                <p>Scroll content — line 12</p>
+                  <k3-button data-ab-live-opt data-align="start" size="sm" selected>
+                    <span
+                      slot="icon"
+                      class="ms notranslate"
+                      translate="no"
+                      lang="zxx"
+                      data-k3-icon="format_align_left"
+                      aria-hidden="true"
+                    ></span>
+                    <span data-i18n="doc.app-bar.align.left">Left</span>
+                  </k3-button>
+                  <k3-button data-ab-live-opt data-align="center" size="sm">
+                    <span
+                      slot="icon"
+                      class="ms notranslate"
+                      translate="no"
+                      lang="zxx"
+                      data-k3-icon="format_align_center"
+                      aria-hidden="true"
+                    ></span>
+                    <span data-i18n="doc.app-bar.align.centered">Centered</span>
+                  </k3-button>
+                </k3-button-group>
+                <k3-switch data-ab-subtitle-switch selected>
+                  <span data-i18n="doc.app-bar.option.subtitle">Subtitle</span>
+                </k3-switch>
+                <k3-tooltip
+                  class="ab-flexible-tip"
+                  data-ab-flexible-tip
+                  position="top"
+                  content="Medium and large only"
+                  data-i18n-content="doc.app-bar.option.flexible.disabled-tip"
+                >
+                  <k3-switch data-ab-flexible-switch disabled>
+                    <span data-i18n="doc.app-bar.option.flexible">Flexible</span>
+                  </k3-switch>
+                </k3-tooltip>
+                <div class="ab-flex-mode" hidden>
+                  <k3-button-group
+                    class="btn-live-opts"
+                    variant="connected"
+                    size="sm"
+                    selection="single"
+                    required
+                    aria-label="Flexible mode"
+                    data-i18n-aria-label="doc.app-bar.option.flex-mode"
+                  >
+                    <k3-button data-ab-flex-mode-opt data-flex-mode="collapsed" size="sm">
+                      <span data-i18n="doc.app-bar.flex.collapsed">Collapsed</span>
+                    </k3-button>
+                    <k3-button data-ab-flex-mode-opt data-flex-mode="expanded" size="sm" selected>
+                      <span data-i18n="doc.app-bar.flex.expanded">Expanded</span>
+                    </k3-button>
+                  </k3-button-group>
+                </div>
+                <k3-button-group
+                  class="btn-live-opts"
+                  variant="connected"
+                  size="sm"
+                  selection="single"
+                  required
+                  aria-label="Scroll behavior"
+                  data-i18n-aria-label="doc.app-bar.option.scroll"
+                >
+                  <k3-button data-ab-scroll-opt data-scroll="pinned" size="sm" selected>
+                    <span data-i18n="doc.app-bar.scroll.fixed">Fixed</span>
+                  </k3-button>
+                  <k3-button data-ab-scroll-opt data-scroll="exit-until-collapsed" size="sm">
+                    <span data-i18n="doc.app-bar.scroll.scroll">Unfixed</span>
+                  </k3-button>
+                  <k3-button data-ab-scroll-opt data-scroll="enter-always" size="sm">
+                    <span data-i18n="doc.app-bar.scroll.revealed">Revealed</span>
+                  </k3-button>
+                </k3-button-group>
               </div>
             </div>
           </div>
@@ -15595,14 +15679,14 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             <header class="section-head sub">
               <h2 data-i18n="doc.section.states">States</h2>
             </header>
-            <p data-i18n="doc.app-bar.states.blurb">elevated / scrolled fill the bar; sticky pins to the scrollport top.</p>
+            <p data-i18n="doc.app-bar.states.blurb">data-scrolled / elevated fill; sticky pins; snap spring settles a partial collapse.</p>
           </div>
 
           <div class="surface stack gap-md">
             <header class="section-head sub">
               <h2 data-i18n="doc.section.versions">Versions</h2>
             </header>
-            <p data-i18n="doc.app-bar.versions.blurb">Small compact vs medium/large flexible layouts.</p>
+            <p data-i18n="doc.app-bar.versions.blurb">Small / center-aligned vs medium-flexible / large-flexible / two-rows (Compose Expressive).</p>
           </div>
 
 </article>
@@ -16056,12 +16140,44 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             </div>
             <div class="doc-hero__stage" id="tb-hero-theme" data-hero-color-mode="light">
               <div class="doc-hero__actions" role="group" aria-label="Toolbar example" data-i18n-aria-label="doc.toolbar.hero.actions.label">
-                <k3-toolbar variant="floating" color="vibrant" fab-position="end" label="Format">
+                <k3-toolbar
+                  id="tb-hero-toolbar-classic"
+                  variant="floating"
+                  color="vibrant"
+                  label="Format"
+                >
+                  <k3-icon-button variant="standard" label="Bold"
+                    ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_bold" aria-hidden="true"></span
+                  ></k3-icon-button>
+                  <k3-icon-button variant="standard" label="Italic"
+                    ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_italic" aria-hidden="true"></span
+                  ></k3-icon-button>
+                  <k3-icon-button variant="standard" label="Underline"
+                    ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_underlined" aria-hidden="true"></span
+                  ></k3-icon-button>
+                  <k3-icon-button variant="standard" label="More"
+                    ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="more_vert" aria-hidden="true"></span
+                  ></k3-icon-button>
+                </k3-toolbar>
+                <k3-toolbar
+                  id="tb-hero-toolbar"
+                  variant="floating"
+                  color="vibrant"
+                  fab-position="start"
+                  expanded
+                  label="Format"
+                >
+                  <k3-icon-button slot="leading" variant="standard" label="Done"
+                    ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="check" aria-hidden="true"></span
+                  ></k3-icon-button>
                   <k3-icon-button variant="tonal" toggle selected label="Bold"
                     ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_bold" aria-hidden="true"></span
                   ></k3-icon-button>
                   <k3-icon-button variant="standard" label="Italic"
                     ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_italic" aria-hidden="true"></span
+                  ></k3-icon-button>
+                  <k3-icon-button slot="trailing" variant="standard" label="Favorite"
+                    ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="favorite" aria-hidden="true"></span
                   ></k3-icon-button>
                   <k3-fab slot="fab" size="default" aria-label="Add"
                     ><span slot="icon" class="ms notranslate" translate="no" lang="zxx" data-k3-icon="add" aria-hidden="true"></span
@@ -16217,6 +16333,100 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               </k3-button-group>
             </div>
             <header class="section-head sub">
+              <h3 id="tb-overview-expanded" data-i18n="doc.toolbar.option.expanded">Expanded</h3>
+              <p data-i18n="doc.toolbar.option.expanded.desc">
+                Pick the opening side, then tap the FAB to expand or fold the bar (56→80).
+              </p>
+            </header>
+            <div class="demo-block" data-tb-live="expanded">
+              <div class="demo-frame demo-frame--cases demo-frame--live k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-toolbar
+                      data-tb-live-target
+                      variant="floating"
+                      color="vibrant"
+                      orientation="horizontal"
+                      fab-position="end"
+                      expanded
+                      label="Expandable"
+                    >
+                      <k3-icon-button slot="leading" variant="standard" label="Done"
+                        ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="check" aria-hidden="true"></span
+                      ></k3-icon-button>
+                      <k3-icon-button variant="standard" label="Search"
+                        ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="search" aria-hidden="true"></span
+                      ></k3-icon-button>
+                      <k3-icon-button variant="standard" label="Edit"
+                        ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="edit" aria-hidden="true"></span
+                      ></k3-icon-button>
+                      <k3-icon-button slot="trailing" variant="standard" label="Share"
+                        ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="share" aria-hidden="true"></span
+                      ></k3-icon-button>
+                      <k3-fab
+                        slot="fab"
+                        size="default"
+                        aria-label="Expand or collapse toolbar"
+                        data-i18n-aria-label="doc.toolbar.live.expanded.fabToggle"
+                      >
+                        <span
+                          slot="icon"
+                          class="ms notranslate"
+                          translate="no"
+                          lang="zxx"
+                          data-k3-icon="add"
+                          aria-hidden="true"
+                        ></span>
+                      </k3-fab>
+                    </k3-toolbar>
+                  </div>
+                </div>
+              </div>
+              <k3-button-group
+                class="btn-live-opts"
+                variant="connected"
+                size="sm"
+                selection="single"
+                required
+                aria-label="Opening direction"
+                data-i18n-aria-label="doc.toolbar.option.expanded"
+              >
+                <k3-button
+                  data-tb-live-opt
+                  data-orientation="horizontal"
+                  data-fab-position="start"
+                  size="sm"
+                >
+                  <span data-i18n="doc.toolbar.live.expanded.hStart">Horizontal left</span>
+                </k3-button>
+                <k3-button
+                  data-tb-live-opt
+                  data-orientation="horizontal"
+                  data-fab-position="end"
+                  size="sm"
+                  selected
+                >
+                  <span data-i18n="doc.toolbar.live.expanded.hEnd">Horizontal right</span>
+                </k3-button>
+                <k3-button
+                  data-tb-live-opt
+                  data-orientation="vertical"
+                  data-fab-position="start"
+                  size="sm"
+                >
+                  <span data-i18n="doc.toolbar.live.expanded.vStart">Vertical top</span>
+                </k3-button>
+                <k3-button
+                  data-tb-live-opt
+                  data-orientation="vertical"
+                  data-fab-position="end"
+                  size="sm"
+                >
+                  <span data-i18n="doc.toolbar.live.expanded.vEnd">Vertical bottom</span>
+                </k3-button>
+              </k3-button-group>
+            </div>
+            <header class="section-head sub">
               <h3 id="tb-overview-arrangement" data-i18n="doc.toolbar.option.arrangement">Arrangement</h3>
               <p data-i18n="doc.toolbar.option.arrangement.desc">Docked only — center (32 dp) · spread across the width.</p>
             </header>
@@ -16249,7 +16459,10 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             </div>
             <header class="section-head sub">
               <h3 id="tb-overview-placement" data-i18n="doc.toolbar.option.placement">Placement</h3>
-              <p data-i18n="doc.toolbar.option.placement.desc">Pin inside a relative container — bottom or end.</p>
+              <p data-i18n="doc.toolbar.option.placement.desc">
+                top · bottom (horizontal, centered) · start · end (vertical, centered) inside a
+                position:relative container · docked accepts bottom only.
+              </p>
             </header>
             <div class="demo-block" data-tb-live="placement">
               <div class="demo-frame demo-frame--cases demo-frame--live k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
@@ -16265,8 +16478,14 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                 </div>
               </div>
               <k3-button-group class="btn-live-opts" variant="connected" size="sm" selection="single" required aria-label="Placement" data-i18n-aria-label="doc.toolbar.option.placement">
+                      <k3-button data-tb-live-opt data-placement="top" size="sm">
+                        <span data-i18n="doc.toolbar.live.placement.top">Top</span>
+                      </k3-button>
                       <k3-button data-tb-live-opt data-placement="bottom" size="sm" selected>
                         <span data-i18n="doc.toolbar.live.placement.bottom">Bottom</span>
+                      </k3-button>
+                      <k3-button data-tb-live-opt data-placement="start" size="sm">
+                        <span data-i18n="doc.toolbar.live.placement.start">Start</span>
                       </k3-button>
                       <k3-button data-tb-live-opt data-placement="end" size="sm">
                         <span data-i18n="doc.toolbar.live.placement.end">End</span>
@@ -16275,7 +16494,9 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             </div>
             <header class="section-head sub">
               <h3 id="tb-overview-scroll" data-i18n="doc.toolbar.option.scroll">Scroll behavior</h3>
-              <p data-i18n="doc.toolbar.option.scroll.desc">Exit hides on scroll down · collapse shrinks docked 64→48 dp.</p>
+              <p data-i18n="doc.toolbar.option.scroll.desc">
+                Exit hides the bar · Collapse retracts floating 3→1 · Docked shrinks 64→48 dp.
+              </p>
             </header>
             <div class="demo-block" data-tb-live="scroll">
               <div class="demo-frame demo-frame--cases demo-frame--live k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
@@ -16286,10 +16507,24 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                         <p data-i18n="doc.toolbar.demo.scrollText">Scroll this panel down by more than 40 px, then back up.</p>
                         <div class="toolbar-scroll-demo__filler"></div>
                       </div>
-                      <k3-toolbar data-tb-live-target data-toolbar-scroll variant="floating" placement="bottom" scroll-behavior="exit" label="Scroll demo">
-                    <k3-icon-button variant="standard" label="Archive"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="archive" aria-hidden="true"></span></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Delete"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="delete" aria-hidden="true"></span></k3-icon-button>
-                    <k3-icon-button variant="standard" label="Star"><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="star" aria-hidden="true"></span></k3-icon-button>
+                      <k3-toolbar
+                        data-tb-live-target
+                        data-toolbar-scroll
+                        variant="floating"
+                        placement="bottom"
+                        scroll-behavior="exit"
+                        expanded
+                        label="Scroll demo"
+                      >
+                        <k3-icon-button slot="leading" variant="standard" label="Archive"
+                          ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="archive" aria-hidden="true"></span
+                        ></k3-icon-button>
+                        <k3-icon-button variant="standard" label="Delete"
+                          ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="delete" aria-hidden="true"></span
+                        ></k3-icon-button>
+                        <k3-icon-button slot="trailing" variant="standard" label="Star"
+                          ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="star" aria-hidden="true"></span
+                        ></k3-icon-button>
                       </k3-toolbar>
                     </div>
                   </div>
@@ -16301,6 +16536,9 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                       </k3-button>
                       <k3-button data-tb-live-opt data-scroll="collapse" size="sm">
                         <span data-i18n="doc.toolbar.live.scroll.collapse">Collapse</span>
+                      </k3-button>
+                      <k3-button data-tb-live-opt data-scroll="docked" size="sm">
+                        <span data-i18n="doc.toolbar.live.scroll.docked">Docked</span>
                       </k3-button>
               </k3-button-group>
             </div>
@@ -16332,211 +16570,6 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                 </li>
               </ol>
             </div>
-
-            <header class="section-head sub">
-              <h3 id="tb-overview-meet" data-i18n="doc.toolbar.demo.meet.title">Google Meet–style call bar</h3>
-              <p data-i18n="doc.toolbar.demo.meet.blurb">
-                Floating · rounded · reactions toggle (scaleY up) · FAB 56.
-              </p>
-            </header>
-          <div class="demo-block">
-            <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-toolbar
-                    id="meet-call-toolbar"
-                    variant="floating"
-                    shape="rounded"
-                    color="standard"
-                    label="Call controls"
-                    data-i18n-label="doc.toolbar.demo.meet.label"
-                  >
-                    <div
-                      slot="expand"
-                      class="meet-emoji-bar"
-                      role="toolbar"
-                      aria-label="Reactions"
-                      data-i18n-aria-label="doc.toolbar.demo.meet.reactionsBar"
-                    >
-                      <div class="meet-emoji-strip" role="group">
-                        <button type="button" class="meet-emoji" aria-label="Love">💖</button>
-                        <button type="button" class="meet-emoji" aria-label="Thumbs up">👍</button>
-                        <button type="button" class="meet-emoji" aria-label="Party">🎉</button>
-                        <button type="button" class="meet-emoji" aria-label="Clap">👏</button>
-                        <button type="button" class="meet-emoji" aria-label="Joy">😂</button>
-                        <button type="button" class="meet-emoji" aria-label="Surprised">😮</button>
-                        <button type="button" class="meet-emoji" aria-label="Cry">😢</button>
-                        <button type="button" class="meet-emoji" aria-label="Thinking">🤔</button>
-                        <button type="button" class="meet-emoji" aria-label="Thumbs down">👎</button>
-                      </div>
-                    </div>
-                    <k3-split-button
-                      size="md"
-                      variant="tonal"
-                      label="Microphone options"
-                      data-i18n-label="doc.toolbar.demo.meet.micOpts"
-                    >
-                      <span
-                        slot="icon"
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="mic"
-                        aria-hidden="true"
-                      ></span>
-                      <k3-menu-item slot="menu" value="mute"
-                        ><span data-i18n="doc.toolbar.demo.meet.mute">Mute</span></k3-menu-item
-                      >
-                      <k3-menu-item slot="menu" value="settings"
-                        ><span data-i18n="doc.toolbar.demo.meet.micSettings"
-                          >Audio settings</span
-                        ></k3-menu-item
-                      >
-                    </k3-split-button>
-                    <k3-split-button
-                      size="md"
-                      variant="tonal"
-                      label="Camera options"
-                      data-i18n-label="doc.toolbar.demo.meet.camOpts"
-                    >
-                      <span
-                        slot="icon"
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="videocam"
-                        aria-hidden="true"
-                      ></span>
-                      <k3-menu-item slot="menu" value="off"
-                        ><span data-i18n="doc.toolbar.demo.meet.camOff">Turn off camera</span></k3-menu-item
-                      >
-                      <k3-menu-item slot="menu" value="settings"
-                        ><span data-i18n="doc.toolbar.demo.meet.camSettings"
-                          >Video settings</span
-                        ></k3-menu-item
-                      >
-                    </k3-split-button>
-                    <!--
-                      Press morph (+15% width, neighbors compress) only works with k3-button —
-                      k3-icon-button stays fixed square by design.
-                    -->
-                    <k3-button-group
-                      id="meet-call-actions"
-                      variant="standard"
-                      selection="single"
-                      size="md"
-                      shape="round"
-                      sync
-                      label="Call actions"
-                      data-i18n-label="doc.toolbar.demo.meet.actions"
-                    >
-                      <k3-button
-                        variant="tonal"
-                        value="present"
-                        aria-label="Present now"
-                        data-i18n-aria-label="doc.toolbar.demo.meet.present"
-                      >
-                        <span
-                          slot="icon"
-                          class="ms notranslate"
-                          translate="no"
-                          lang="zxx"
-                          data-k3-icon="present_to_all"
-                          aria-hidden="true"
-                        ></span>
-                      </k3-button>
-                      <k3-button
-                        variant="tonal"
-                        value="reactions"
-                        aria-label="Reactions"
-                        data-i18n-aria-label="doc.toolbar.demo.meet.reactions"
-                      >
-                        <span
-                          slot="icon"
-                          class="ms notranslate"
-                          translate="no"
-                          lang="zxx"
-                          data-k3-icon="mood"
-                          aria-hidden="true"
-                        ></span>
-                      </k3-button>
-                      <k3-button
-                        variant="tonal"
-                        value="captions"
-                        aria-label="Captions"
-                        data-i18n-aria-label="doc.toolbar.demo.meet.captions"
-                      >
-                        <span
-                          slot="icon"
-                          class="ms notranslate"
-                          translate="no"
-                          lang="zxx"
-                          data-k3-icon="closed_caption"
-                          aria-hidden="true"
-                        ></span>
-                      </k3-button>
-                      <k3-button
-                        variant="tonal"
-                        value="hand"
-                        aria-label="Raise hand"
-                        data-i18n-aria-label="doc.toolbar.demo.meet.hand"
-                      >
-                        <span
-                          slot="icon"
-                          class="ms notranslate"
-                          translate="no"
-                          lang="zxx"
-                          data-k3-icon="back_hand"
-                          aria-hidden="true"
-                        ></span>
-                      </k3-button>
-                      <k3-button
-                        variant="tonal"
-                        value="more"
-                        aria-label="More options"
-                        data-i18n-aria-label="doc.toolbar.demo.meet.more"
-                      >
-                        <span
-                          slot="icon"
-                          class="ms notranslate"
-                          translate="no"
-                          lang="zxx"
-                          data-k3-icon="more_vert"
-                          aria-hidden="true"
-                        ></span>
-                      </k3-button>
-                    </k3-button-group>
-                    <k3-fab
-                      slot="fab"
-                      size="default"
-                      variant="primary"
-                      class="toolbar-demo-hangup"
-                      aria-label="Leave call"
-                      data-i18n-aria-label="doc.toolbar.demo.meet.hangup"
-                    >
-                      <span
-                        slot="icon"
-                        class="ms notranslate"
-                        translate="no"
-                        lang="zxx"
-                        data-k3-icon="call_end"
-                        aria-hidden="true"
-                      ></span>
-                    </k3-fab>
-                  </k3-toolbar>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-            </div>
-            <ol class="variant-guide">
-              <li>
-                <span class="pill-num">1</span
-                ><span class="variant-label" data-i18n="doc.toolbar.demo.meet.guide"
-                  >Rounded · expand reactions · FAB 56</span
-                >
-              </li>
-            </ol>
-          </div>
                   </div>
                 </section>
               </div>
@@ -16777,35 +16810,6 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                       <aside slot="start" style="padding:1rem;background:var(--k3-sys-color-surface-container)">Start</aside>
                       <div slot="content" style="padding:1rem">Content</div>
                     </k3-drawer-layout>
-                  </div>
-                  <span class="demo-case-num" aria-hidden="true">1</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- HEADLINE (stub — catalog + route) -->
-        <article class="comp-page" data-page="headline" id="page-headline" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.feedback">Feedback</p>
-            <h1 data-i18n="doc.headline.title">Headline</h1>
-            <p data-i18n="doc.headline.blurb">Semantic titles on the M3 type scale.</p>
-            <p class="doc-intro" data-i18n="doc.headline.intro">Semantic title element on the Material 3 type scale.</p>
-          </header>
-          <div class="surface surface-flush stack gap-lg" data-doc-examples>
-            <header class="section-head sub">
-              <h2 data-i18n="doc.section.examples">Examples</h2>
-            </header>
-            <div class="demo-block">
-              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
-                <div class="demo-case">
-                  <div class="demo-case-stage">
-                    <div class="stack gap-sm">
-                      <k3-headline level="display" size="small">Display small</k3-headline>
-                      <k3-headline level="headline" size="medium">Headline medium</k3-headline>
-                      <k3-headline level="title" size="large">Title large</k3-headline>
-                    </div>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">1</span>
                 </div>
@@ -17385,55 +17389,267 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
 <header class="section-head sub">
               <h3 data-i18n="doc.sheet.option.placement">placement / width / side</h3>
               <p data-i18n="doc.sheet.option.placement.desc">
-                Bottom standard/full · side start/end · modal scrim.
+                Bottom multi-height · peek · side docked / modal (start &amp; end).
               </p>
             </header>
 <div class="surface stack gap-lg">
-            <ol class="variant-guide">
-              <li><span class="pill-num">1</span><span class="variant-label">bottom 640</span></li>
-              <li><span class="pill-num">2</span><span class="variant-label">bottom full</span></li>
-              <li><span class="pill-num">3</span><span class="variant-label">side end</span></li>
-              <li><span class="pill-num">4</span><span class="variant-label">side start</span></li>
-            </ol>
-            <div class="row wrap gap-md">
-              <k3-button id="btn-sheet-bottom" variant="tonal" size="sm">Open bottom 640</k3-button>
-              <k3-button id="btn-sheet-bottom-full" variant="outlined" size="sm"
-                >Open bottom full</k3-button
+            <div class="stack gap-sm" data-demo-enhance="off">
+              <k3-button-group
+                id="sheet-bottom-group"
+                selection="single"
+                size="sm"
+                variant="connected"
+                data-demo-enhance="off"
+                data-i18n-label="doc.sheet.open.bottom"
+                label="Bottom sheets"
               >
-              <k3-button id="btn-sheet-side" variant="outlined" size="sm">Open side</k3-button>
-              <k3-button id="btn-sheet-start" variant="text" size="sm">Open side start</k3-button>
+                <k3-button
+                  id="btn-sheet-bottom"
+                  value="bottom"
+                  variant="tonal"
+                  data-i18n="doc.sheet.btn.partial"
+                  >Partial</k3-button
+                >
+                <k3-button
+                  id="btn-sheet-skip"
+                  value="skip"
+                  variant="tonal"
+                  data-i18n="doc.sheet.btn.skip"
+                  >Expanded</k3-button
+                >
+                <k3-button
+                  id="btn-sheet-peek"
+                  value="peek"
+                  variant="tonal"
+                  data-i18n="doc.sheet.btn.peek"
+                  >Peek 128</k3-button
+                >
+                <k3-button
+                  id="btn-sheet-bottom-full"
+                  value="full"
+                  variant="tonal"
+                  data-i18n="doc.sheet.btn.full"
+                  >Full</k3-button
+                >
+              </k3-button-group>
+              <div class="row wrap gap-sm items-center">
+                <k3-button-group
+                  id="sheet-side-docked-group"
+                  selection="single"
+                  size="sm"
+                  variant="connected"
+                  data-demo-enhance="off"
+                  data-i18n-label="doc.sheet.open.side.docked"
+                  label="Side docked"
+                >
+                  <k3-button
+                    id="btn-sheet-side-start-docked"
+                    value="side-start-docked"
+                    variant="tonal"
+                    data-i18n="doc.sheet.btn.side.start.docked"
+                    >Left docked</k3-button
+                  >
+                  <k3-button
+                    id="btn-sheet-side-end-docked"
+                    value="side-end-docked"
+                    variant="tonal"
+                    data-i18n="doc.sheet.btn.side.end.docked"
+                    >Right docked</k3-button
+                  >
+                </k3-button-group>
+                <k3-button-group
+                  id="sheet-side-modal-group"
+                  selection="single"
+                  size="sm"
+                  variant="connected"
+                  data-demo-enhance="off"
+                  data-i18n-label="doc.sheet.open.side.modal"
+                  label="Side modal"
+                >
+                  <k3-button
+                    id="btn-sheet-side-start-modal"
+                    value="side-start-modal"
+                    variant="tonal"
+                    data-i18n="doc.sheet.btn.side.start.modal"
+                    >Left modal</k3-button
+                  >
+                  <k3-button
+                    id="btn-sheet-side"
+                    value="side-end-modal"
+                    variant="tonal"
+                    data-i18n="doc.sheet.btn.side.end.modal"
+                    >Right modal</k3-button
+                  >
+                </k3-button-group>
+                <k3-button-group
+                  id="sheet-side-detached-group"
+                  selection="single"
+                  size="sm"
+                  variant="connected"
+                  data-demo-enhance="off"
+                  data-i18n-label="doc.sheet.open.side.detached"
+                  label="Side detached"
+                >
+                  <k3-button
+                    id="btn-sheet-side-start-detached"
+                    value="side-start-detached"
+                    variant="tonal"
+                    data-i18n="doc.sheet.btn.side.start.detached"
+                    >Detached left</k3-button
+                  >
+                  <k3-button
+                    id="btn-sheet-side-end-detached"
+                    value="side-end-detached"
+                    variant="tonal"
+                    data-i18n="doc.sheet.btn.side.end.detached"
+                    >Detached right</k3-button
+                  >
+                </k3-button-group>
+              </div>
             </div>
-            <!-- M3 standard: max-width 640dp, centered when viewport is wider -->
+            <!-- Opens partially expanded — drag / handle → expanded -->
             <k3-sheet id="sheet-bottom" placement="bottom" width="standard" modal>
-              <span slot="headline">Bottom · 640 dp</span>
-              M3 layout — full width up to 640dp, then centered with growing side margins. Drag
-              handle = 48dp target. Top corners 28dp.
+              <span slot="headline" data-i18n="doc.sheet.demo.partial.title">Bottom · multi-height</span>
+              <p data-i18n="doc.sheet.demo.partial.body">
+                Opens at half height. Drag the handle up to expand, down to dismiss. Escape collapses
+                expanded → partial → hidden. Long content below forces a real expanded stop.
+              </p>
+              <ul>
+                <li>Item 0</li>
+                <li>Item 1</li>
+                <li>Item 2</li>
+                <li>Item 3</li>
+                <li>Item 4</li>
+                <li>Item 5</li>
+                <li>Item 6</li>
+                <li>Item 7</li>
+                <li>Item 8</li>
+                <li>Item 9</li>
+                <li>Item 10</li>
+                <li>Item 11</li>
+                <li>Item 12</li>
+                <li>Item 13</li>
+                <li>Item 14</li>
+                <li>Item 15</li>
+                <li>Item 16</li>
+                <li>Item 17</li>
+                <li>Item 18</li>
+                <li>Item 19</li>
+              </ul>
               <k3-button slot="actions" id="sheet-bottom-close" variant="text" size="sm"
+                data-i18n="doc.sheet.btn.close"
                 >Close</k3-button
               >
-              <k3-button slot="actions" variant="filled" size="sm">Confirm</k3-button>
+              <k3-button slot="actions" variant="filled" size="sm" data-i18n="doc.sheet.btn.confirm"
+                >Confirm</k3-button
+              >
             </k3-sheet>
-            <!-- Opt-in edge-to-edge (still supported) -->
+            <k3-sheet
+              id="sheet-skip"
+              placement="bottom"
+              width="standard"
+              modal
+              skip-partially-expanded
+            >
+              <span slot="headline" data-i18n="doc.sheet.demo.skip.title">Bottom · skip partial</span>
+              <p data-i18n="doc.sheet.demo.skip.body">
+                skip-partially-expanded — show() opens fully expanded.
+              </p>
+              <k3-button slot="actions" id="sheet-skip-close" variant="text" size="sm"
+                data-i18n="doc.sheet.btn.close"
+                >Close</k3-button
+              >
+            </k3-sheet>
+            <k3-sheet id="sheet-peek" placement="bottom" width="standard" modal peek-height="128">
+              <span slot="headline" data-i18n="doc.sheet.demo.peek.title">Bottom · peek 128</span>
+              <p data-i18n="doc.sheet.demo.peek.body">
+                peek-height="128" — partially expanded shows the top 128dp.
+              </p>
+              <ul>
+                <li>Item 0</li>
+                <li>Item 1</li>
+                <li>Item 2</li>
+                <li>Item 3</li>
+                <li>Item 4</li>
+                <li>Item 5</li>
+                <li>Item 6</li>
+                <li>Item 7</li>
+              </ul>
+              <k3-button slot="actions" id="sheet-peek-close" variant="text" size="sm"
+                data-i18n="doc.sheet.btn.close"
+                >Close</k3-button
+              >
+            </k3-sheet>
             <k3-sheet id="sheet-bottom-full" placement="bottom" width="full" modal>
-              <span slot="headline">Bottom · full width</span>
-              Edge-to-edge bottom sheet — same handle / corners / dismiss; width spans the
-              viewport.
+              <span slot="headline" data-i18n="doc.sheet.demo.full.title">Bottom · full width</span>
+              <p data-i18n="doc.sheet.demo.full.body">
+                width="full" — edge-to-edge bottom sheet (no 640 dp max).
+              </p>
               <k3-button slot="actions" id="sheet-bottom-full-close" variant="text" size="sm"
+                data-i18n="doc.sheet.btn.close"
                 >Close</k3-button
               >
-              <k3-button slot="actions" variant="filled" size="sm">Confirm</k3-button>
+              <k3-button slot="actions" variant="filled" size="sm" data-i18n="doc.sheet.btn.confirm"
+                >Confirm</k3-button
+              >
             </k3-sheet>
-            <k3-sheet id="sheet-side" placement="side" side="end" modal>
-              <span slot="headline">Side sheet</span>
-              Anchored to the inline-end edge — lists, filters, details.
-              <k3-button slot="actions" id="sheet-side-close" variant="tonal" size="sm"
+            <k3-sheet id="sheet-side-start-docked" placement="side" side="start">
+              <span slot="headline" data-i18n="doc.sheet.demo.side.start.docked.title">Side · left docked</span>
+              <p data-i18n="doc.sheet.demo.side.start.docked.body">
+                Standard (non-modal) side sheet docked to inline-start.
+              </p>
+              <k3-button slot="actions" id="sheet-side-start-docked-close" variant="tonal" size="sm"
+                data-i18n="doc.sheet.btn.done"
                 >Done</k3-button
               >
             </k3-sheet>
-            <k3-sheet id="sheet-start" placement="side" side="start" modal>
-              <span slot="headline">Side start</span>
-              Same sheet, inline-start edge (RTL-aware).
-              <k3-button slot="actions" id="sheet-start-close" variant="tonal" size="sm"
+            <k3-sheet id="sheet-side-end-docked" placement="side" side="end">
+              <span slot="headline" data-i18n="doc.sheet.demo.side.end.docked.title">Side · right docked</span>
+              <p data-i18n="doc.sheet.demo.side.end.docked.body">
+                Standard (non-modal) side sheet docked to inline-end.
+              </p>
+              <k3-button slot="actions" id="sheet-side-end-docked-close" variant="tonal" size="sm"
+                data-i18n="doc.sheet.btn.done"
+                >Done</k3-button
+              >
+            </k3-sheet>
+            <k3-sheet id="sheet-side-start-modal" placement="side" side="start" modal>
+              <span slot="headline" data-i18n="doc.sheet.demo.side.start.modal.title">Side · left modal</span>
+              <p data-i18n="doc.sheet.demo.side.start.modal.body">
+                Modal side sheet on inline-start with scrim.
+              </p>
+              <k3-button slot="actions" id="sheet-side-start-modal-close" variant="tonal" size="sm"
+                data-i18n="doc.sheet.btn.done"
+                >Done</k3-button
+              >
+            </k3-sheet>
+            <k3-sheet id="sheet-side" placement="side" side="end" modal>
+              <span slot="headline" data-i18n="doc.sheet.demo.side.end.modal.title">Side · right modal</span>
+              <p data-i18n="doc.sheet.demo.side.end.modal.body">
+                Modal side sheet on inline-end with scrim.
+              </p>
+              <k3-button slot="actions" id="sheet-side-close" variant="tonal" size="sm"
+                data-i18n="doc.sheet.btn.done"
+                >Done</k3-button
+              >
+            </k3-sheet>
+            <k3-sheet id="sheet-side-start-detached" placement="side" side="start" modal detached>
+              <span slot="headline" data-i18n="doc.sheet.demo.side.start.detached.title">Side · detached left</span>
+              <p data-i18n="doc.sheet.demo.side.start.detached.body">
+                Modal detached — 16dp inset, all corners, inline-start.
+              </p>
+              <k3-button slot="actions" id="sheet-side-start-detached-close" variant="tonal" size="sm"
+                data-i18n="doc.sheet.btn.done"
+                >Done</k3-button
+              >
+            </k3-sheet>
+            <k3-sheet id="sheet-side-end-detached" placement="side" side="end" modal detached>
+              <span slot="headline" data-i18n="doc.sheet.demo.side.end.detached.title">Side · detached right</span>
+              <p data-i18n="doc.sheet.demo.side.end.detached.body">
+                Modal detached — 16dp inset, all corners, inline-end.
+              </p>
+              <k3-button slot="actions" id="sheet-side-end-detached-close" variant="tonal" size="sm"
+                data-i18n="doc.sheet.btn.done"
                 >Done</k3-button
               >
             </k3-sheet>
@@ -17445,7 +17661,8 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               <h2 data-i18n="doc.section.states">States</h2>
             </header>
             <p data-i18n="doc.sheet.states.blurb">
-              open controls visibility. modal adds scrim + focus trap; Escape and drag dismiss when enabled.
+              value: hidden · partially-expanded · expanded. open mirrors value ≠ hidden. Detached
+              insets modal sheets by 16dp.
             </p>
           </div>
           <div class="surface stack gap-md">
@@ -18987,13 +19204,13 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
                 <input
                   id="snow-color"
                   type="color"
-                  value="#1c1b1f"
+                  value="#6750a4"
                   aria-label="Snowflake color"
                   style="width: 2.5rem; height: 2rem; border: none; background: transparent; cursor: pointer"
                 />
                 <k3-text-field
                   id="snow-color-hex"
-                  value="#1c1b1f"
+                  value="#6750a4"
                   style="width: 7rem"
                   aria-label="Snowflake color hex"
                 ></k3-text-field>
@@ -19429,179 +19646,6 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
           </div>
         </article>
 
-        <!-- ANIMATION: PRICE FLOW -->
-        <article class="comp-page" data-page="price-flow" id="page-price-flow" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.animation">Animation</p>
-            <h1 data-i18n="doc.price-flow.title">Price flow</h1>
-            <p data-i18n="doc.price-flow.blurb">
-              Digit slide odometer — each place animates when the value changes.
-            </p>
-            <p class="doc-intro" data-i18n="doc.price-flow.intro">
-              k3-price-flow shows a non-negative integer with independent digit slides. No currency unit is rendered — pair it with your own label. Adjust digits for the number of places (1–8).
-            </p>
-          </header>
-          <div class="demo-block">
-            <h2 data-i18n="doc.price-flow.section.demo">Demo</h2>
-            <p data-i18n="doc.price-flow.section.demo.blurb">
-              Change the value and watch each digit slide.
-            </p>
-            <div
-              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2 items-end"
-              data-demo-enhance="off"
-              style="overflow: visible"
-            >
-              <div class="demo-case">
-                <div class="demo-case-stage" style="overflow: visible">
-                  <k3-price-flow value="12" digits="2"></k3-price-flow>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage" style="overflow: visible">
-                  <k3-price-flow value="99" digits="2"></k3-price-flow>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">2</span>
-              </div>
-            </div>
-            <div
-              class="surface stack items-center"
-              style="gap: var(--k3-sys-spacing-space300); padding-block: var(--k3-sys-spacing-space300); overflow: visible"
-            >
-              <k3-price-flow id="demo-price-flow" value="42" digits="2"></k3-price-flow>
-              <div class="surface row wrap justify-center" style="gap: var(--k3-sys-spacing-space200)">
-                <k3-button variant="tonal" data-price-delta="-1">−1</k3-button>
-                <k3-button variant="filled" data-price-delta="1">+1</k3-button>
-                <k3-button variant="tonal" data-price-delta="10">+10</k3-button>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- ANIMATION: NUMBER ANIMATION -->
-        <article class="comp-page" data-page="number-animation" id="page-number-animation" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.animation">Animation</p>
-            <h1 data-i18n="doc.number-animation.title">Number animation</h1>
-            <p data-i18n="doc.number-animation.blurb">
-              Count-up figure with optional overlapping avatars and star icon.
-            </p>
-            <p class="doc-intro" data-i18n="doc.number-animation.intro">
-              k3-number-animation eases a number from zero to value, optionally with a stacked avatar strip and a star glyph. Use it for votes, stars, or any live tally; set label for a short suffix and duration for the count-up length.
-            </p>
-          </header>
-          <div class="demo-block">
-            <h2 data-i18n="doc.number-animation.section.demo">Demo</h2>
-            <p data-i18n="doc.number-animation.section.demo.blurb">
-              Watch the count ease in with three sample avatars.
-            </p>
-            <div
-              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1 items-end"
-              data-demo-enhance="off"
-              style="overflow: visible"
-            >
-              <div class="demo-case k3-col-full">
-                <div class="demo-case-stage" style="display: flex; justify-content: center; overflow: visible">
-                  <k3-number-animation
-                    id="demo-number-animation"
-                    value="1284"
-                    label="votes"
-                    show-avatars
-                    avatars='[{"src":"https://picsum.photos/id/64/80/80","alt":"Alex"},{"src":"https://picsum.photos/id/65/80/80","alt":"Sam"},{"src":"https://picsum.photos/id/91/80/80","alt":"Jordan"}]'
-                  ></k3-number-animation>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- ANIMATION: VOICE RING (color spectrum — independent engine) -->
-        <article class="comp-page" data-page="voice-ring" id="page-voice-ring" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.animation">Animation</p>
-            <h1 data-i18n="doc.voice-ring.title">Voice ring</h1>
-            <p data-i18n="doc.voice-ring.blurb">
-              Color spectrum ring that reacts to voice — canvas engine, no third-party import.
-            </p>
-            <p class="doc-intro" data-i18n="doc.voice-ring.intro">
-              k3-voice-ring draws glassy spectrum ribbons that breathe in idle, follow a mic or
-              level source while listening / speaking, and spin a highlight while processing.
-              Color ring only (no mono tube variant). Drive with getUserMedia or setLevel(0…1).
-            </p>
-          </header>
-          <section class="doc-section">
-            <h2 data-i18n="doc.voice-ring.section.demo">Live ring</h2>
-            <p data-i18n="doc.voice-ring.section.demo.blurb">
-              Pick a state, open the mic, or drive a simulated level.
-            </p>
-          </section>
-          <div
-            class="surface stack items-center"
-            style="gap: var(--k3-sys-spacing-space400); padding-block: var(--k3-sys-spacing-space400)"
-          >
-            <k3-voice-ring
-              id="demo-voice-ring"
-              size="240"
-              state="idle"
-              auto-start
-            ></k3-voice-ring>
-            <div
-              class="surface row wrap justify-center"
-              style="gap: var(--k3-sys-spacing-space200)"
-            >
-              <k3-button variant="tonal" data-vr-state="idle" data-i18n="doc.voice-ring.state.idle"
-                >Idle</k3-button
-              >
-              <k3-button variant="filled" data-vr-state="listening" data-i18n="doc.voice-ring.state.listening"
-                >Listening</k3-button
-              >
-              <k3-button variant="tonal" data-vr-state="speaking" data-i18n="doc.voice-ring.state.speaking"
-                >Speaking</k3-button
-              >
-              <k3-button variant="tonal" data-vr-state="processing" data-i18n="doc.voice-ring.state.processing"
-                >Processing</k3-button
-              >
-            </div>
-            <div
-              class="surface row wrap justify-center"
-              style="gap: var(--k3-sys-spacing-space200)"
-            >
-              <k3-button id="vr-mic" variant="filled" data-vr-action="mic" data-i18n="doc.voice-ring.action.mic"
-                >Microphone</k3-button
-              >
-              <k3-button
-                id="vr-mic-stop"
-                variant="outlined"
-                data-vr-action="mic-stop"
-                data-i18n="doc.voice-ring.action.micStop"
-                >Stop mic</k3-button
-              >
-            </div>
-            <div
-              class="surface row wrap justify-center items-center"
-              style="gap: var(--k3-sys-spacing-space300); inline-size: min(100%, 28rem)"
-            >
-              <k3-select id="vr-emotion" label="Emotion" value="" variant="outlined" style="flex: 1; min-inline-size: 10rem">
-                <k3-menu-item value="" data-i18n="doc.voice-ring.emotion.none">Spectrum</k3-menu-item>
-                <k3-menu-item value="positive" data-i18n="doc.voice-ring.emotion.positive">Positive</k3-menu-item>
-                <k3-menu-item value="calm" data-i18n="doc.voice-ring.emotion.calm">Calm</k3-menu-item>
-                <k3-menu-item value="negative" data-i18n="doc.voice-ring.emotion.negative">Negative</k3-menu-item>
-              </k3-select>
-              <k3-slider
-                id="vr-direction"
-                label="Direction · 0"
-                min="-1"
-                max="1"
-                step="0.05"
-                value="0"
-                value-indicator
-                style="flex: 1; min-inline-size: 12rem"
-              ></k3-slider>
-            </div>
-          </div>
-        </article>
-
         <!-- ANIMATION: PARALLAX -->
         <article class="comp-page" data-page="parallax" id="page-parallax" hidden>
           <header class="section-head">
@@ -19624,13 +19668,12 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
           </section>
           <div class="demo-block">
             <div
-              class="demo-frame demo-frame--cases demo-frame--stack"
+              class="demo-frame demo-frame--cases k3-layout-grid"
               data-demo-enhance="off"
-              style="overflow: hidden"
             >
-              <div class="demo-case">
-                <div class="demo-case-stage" style="padding: 0; min-height: 28rem">
-                  <k3-parallax style="height: 28rem; width: 100%">
+              <div class="demo-case k3-col-full">
+                <div class="demo-case-stage" style="padding: 0; min-height: 28rem; width: 100%">
+                  <k3-parallax style="height: 28rem; width: 100%; display: block">
                     <k3-parallax-slide
                       background="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&amp;fit=crop&amp;w=1600&amp;q=80"
                       heading="Full Page Parallax Effect"
@@ -19648,6 +19691,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
                     ></k3-parallax-slide>
                   </k3-parallax>
                 </div>
+                <span class="demo-case-num" aria-hidden="true">1</span>
               </div>
             </div>
           </div>
@@ -19915,15 +19959,22 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
             <div class="halftone-lab">
               <k3-halftone
                 id="halftone-lab"
-                preset="poster"
-                size="8"
+                preset="cmyk"
+                shape="circle"
+                size="4"
+                contrast="1.3"
+                misregistration="0"
+                angle="0"
+                grain="0"
+                dot-gain="0"
+                animated
                 src="/landscapes/hills.jpg"
                 alt="Rolling hills"
                 data-i18n-alt="doc.halftone.alt.hills"
                 style="--k3-halftone-radius: var(--k3-sys-shape-corner-large); min-block-size: 14rem"
               ></k3-halftone>
               <div class="halftone-lab-controls">
-                <k3-select id="ht-preset" variant="outlined" value="poster" label="Inks" data-i18n-label="doc.halftone.lab.preset">
+                <k3-select id="ht-preset" variant="outlined" value="cmyk" label="Inks" data-i18n-label="doc.halftone.lab.preset">
                   <k3-menu-item value="poster">Poster</k3-menu-item>
                   <k3-menu-item value="cmyk">CMYK</k3-menu-item>
                   <k3-menu-item value="riso">Riso</k3-menu-item>
@@ -19935,15 +19986,17 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
                   <k3-menu-item value="square" data-i18n="doc.halftone.shape.square">Square</k3-menu-item>
                   <k3-menu-item value="line" data-i18n="doc.halftone.shape.line">Lines</k3-menu-item>
                 </k3-select>
-                <k3-slider id="ht-size" min="4" max="20" step="1" value="8" label="Screen pitch" data-i18n-label="doc.halftone.lab.size"></k3-slider>
-                <k3-slider id="ht-contrast" min="0.6" max="2" step="0.05" value="1.25" label="Contrast" data-i18n-label="doc.halftone.lab.contrast"></k3-slider>
-                <k3-slider id="ht-misregistration" min="0" max="4" step="0.5" value="1" label="Misregistration" data-i18n-label="doc.halftone.lab.misregistration"></k3-slider>
-                <k3-slider id="ht-angle" min="-45" max="45" step="5" value="0" label="Screen angle" data-i18n-label="doc.halftone.lab.angle"></k3-slider>
-                <k3-slider id="ht-grain" min="0" max="1" step="0.05" value="0.12" label="Paper grain" data-i18n-label="doc.halftone.lab.grain"></k3-slider>
-                <k3-slider id="ht-dotgain" min="-0.3" max="0.3" step="0.05" value="0" label="Dot gain" data-i18n-label="doc.halftone.lab.dotGain"></k3-slider>
-                <k3-switch id="ht-animated"><span data-i18n="doc.halftone.lab.animated">Drifting register</span></k3-switch>
+                <k3-slider id="ht-size" min="0" max="100" step="1" value="0" label="Screen pitch" data-i18n-label="doc.halftone.lab.size"></k3-slider>
+                <k3-slider id="ht-contrast" min="0" max="100" step="1" value="50" label="Contrast" data-i18n-label="doc.halftone.lab.contrast"></k3-slider>
+                <k3-slider id="ht-misregistration" min="0" max="100" step="1" value="0" label="Misregistration" data-i18n-label="doc.halftone.lab.misregistration"></k3-slider>
+                <k3-slider id="ht-angle" min="0" max="100" step="1" value="50" label="Screen angle" data-i18n-label="doc.halftone.lab.angle"></k3-slider>
+                <k3-slider id="ht-grain" min="0" max="100" step="1" value="0" label="Paper grain" data-i18n-label="doc.halftone.lab.grain"></k3-slider>
+                <k3-slider id="ht-dotgain" min="0" max="100" step="1" value="50" label="Dot gain" data-i18n-label="doc.halftone.lab.dotGain"></k3-slider>
+                <k3-switch id="ht-animated" selected><span data-i18n="doc.halftone.lab.animated">Drifting register</span></k3-switch>
                 <k3-switch id="ht-light"><span data-i18n="doc.halftone.lab.light">Light ink on dark stock</span></k3-switch>
-                <div><k3-button id="ht-download" variant="tonal"><span data-i18n="doc.halftone.lab.download">Download PNG</span></k3-button></div>
+                <div class="halftone-lab-actions" hidden>
+                  <k3-button id="ht-reset" variant="tonal"><span data-i18n="doc.halftone.lab.reset">Reset</span></k3-button>
+                </div>
               </div>
             </div>
           </div>

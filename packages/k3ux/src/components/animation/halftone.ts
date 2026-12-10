@@ -28,7 +28,7 @@ export {
 } from './halftone.engine.js';
 
 export const HalftoneSpecs = {
-  size: 10,
+  size: HALFTONE_DEFAULTS.cellSize,
   intensity: 0.55,
   durationMs: 12000,
   /** Highest device pixel ratio used for print plates (memory / speed cap). */
@@ -75,7 +75,7 @@ export class K3Halftone extends K3Element {
   /** `dark` = inks on light paper · `light` = light ink on dark stock. */
   @property({ reflect: true }) tone: HalftoneTone = 'dark';
   /** Overlay: slow grid drift · print: plates drift off-register. */
-  @property({ type: Boolean, reflect: true }) animated = false;
+  @property({ type: Boolean, reflect: true }) animated = true;
   /** Animation loop duration (ms). */
   @property({ type: Number, attribute: 'duration' }) duration: number = HalftoneSpecs.durationMs;
 
@@ -86,7 +86,7 @@ export class K3Halftone extends K3Element {
   /** Accessible description of the printed image. */
   @property() alt = '';
   /** Ink set — `poster` · `cmyk` · `riso` · `mono`. */
-  @property({ reflect: true }) preset: HalftonePresetName = 'poster';
+  @property({ reflect: true }) preset: HalftonePresetName = 'cmyk';
   /** Custom inks as JSON (`[{"color":"#e8301f","angle":75,"channel":"m"}]`) — overrides `preset`. */
   @property() inks = '';
   /** Dot shape. */

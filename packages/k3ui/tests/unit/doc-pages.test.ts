@@ -100,19 +100,15 @@ const PAGE_TAGS: Record<string, string[]> = {
   'scroll-to-top': ['k3-scroll-to-top'],
   toolbar: ['k3-toolbar'],
   'slide-group': ['k3-slide-group'],
-  headline: ['k3-headline'],
-
   truncate: ['k3-truncate'],
   'search-view': ['k3-search-view'],
 
   'emoji-reaction': ['k3-emoji-reaction'],
   'swipe-deck': ['k3-swipe-deck'],
   'photo-stack': ['k3-photo-stack'],
-  'price-flow': ['k3-price-flow'],
   'power-off-slide': ['k3-power-off-slide'],
   'music-toggle': ['k3-music-toggle'],
   'swap-panel': ['k3-swap-panel'],
-  'number-animation': ['k3-number-animation'],
   /* extend as pages leave PENDING_PAGES */
 };
 

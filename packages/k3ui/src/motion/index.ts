@@ -10,6 +10,31 @@ export {
   type SpringState,
 } from './spring.js';
 export {
+  SpringAnimatable,
+  springMotion,
+  springSettleMs,
+  springLinearEasing,
+  springValueAt,
+  springVelocityAt,
+} from './spring-physics.js';
+export { cubicBezier, parseCubicBezier, type EasingFn } from './cubic-bezier.js';
+export {
+  appBarScrollState,
+  collapsedFraction,
+  overlappedFraction,
+  isScrolledUnder,
+  scrollAppBar,
+  settleTarget,
+  twoRowsFrame,
+  withHeight,
+  withHeightOffset,
+  TOP_TITLE_ALPHA_EASING,
+  FAST_OUT_LINEAR_IN_EASING,
+  type AppBarScrollBehavior,
+  type AppBarScrollState,
+  type TwoRowsFrame,
+} from './app-bar-scroll.js';
+export {
   fluidTokens,
   restPose,
   restShape,
@@ -41,6 +66,9 @@ export {
   motionStandardMedium,
   motionSheetEnter,
   motionSheetExit,
+  motionSheetSlide,
+  motionSheetSlideEnter,
+  motionSheetSlideExit,
   motionDialogEnter,
   enterScaleYKeyframes,
   enterDialogBasicKeyframes,

@@ -58,14 +58,21 @@ describe('k3-snow', () => {
     expect(el.getAttribute('role')).toBe('presentation');
   });
 
-  it('resolveSnowColor uses on-surface when color is empty', () => {
+  it('resolveSnowColor uses primary when color is empty', () => {
     document.documentElement.style.setProperty(
-      '--k3-sys-color-on-surface',
+      '--k3-sys-color-primary',
       '#abcdef',
     );
     expect(resolveSnowColor('')).toBe('#abcdef');
-    expect(resolveSnowColor('on-surface')).toBe('#abcdef');
+    expect(resolveSnowColor('primary')).toBe('#abcdef');
+    expect(resolveSnowColor('var(--k3-sys-color-primary)')).toBe('#abcdef');
     expect(resolveSnowColor('#ff0000')).toBe('#ff0000');
+    document.documentElement.style.setProperty(
+      '--k3-sys-color-on-surface',
+      '#112233',
+    );
+    expect(resolveSnowColor('on-surface')).toBe('#112233');
+    document.documentElement.style.removeProperty('--k3-sys-color-primary');
     document.documentElement.style.removeProperty('--k3-sys-color-on-surface');
     expect(resolveSnowColor('', null)).toBe(SNOW_COLOR_FALLBACK);
   });

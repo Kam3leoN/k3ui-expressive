@@ -7,6 +7,12 @@ import {
   hasNamedSlot,
   isRtl,
 } from '../../core/index.js';
+import {
+  SpringAnimatable,
+  springPhysics,
+  type MotionSchemeName,
+  type Spring,
+} from '../../motion/index.js';
 import { hostReset } from '../_shared.js';
 import {
   ToolbarSpecs,
@@ -17,7 +23,6 @@ import {
   type ToolbarOrientation,
   type ToolbarPlacement,
   type ToolbarScrollBehavior,
-  type ToolbarShape,
   type ToolbarVariant,
 } from './toolbar.specs.js';
 import { toolbarStyles } from './toolbar.styles.js';
@@ -30,13 +35,21 @@ export type {
   ToolbarOrientation,
   ToolbarPlacement,
   ToolbarScrollBehavior,
-  ToolbarShape,
   ToolbarVariant,
 } from './toolbar.specs.js';
 export { ToolbarSpecs } from './toolbar.specs.js';
 
 /** Scroll source for 'scroll-behavior' — the window or any scrollable element. */
 export type ToolbarScrollTarget = HTMLElement | Window;
+
+/** Overflow slot host — menu with show/hide + positioning (k3-menu-like). */
+type ToolbarOverflowMenu = HTMLElement & {
+  show?: (focus?: 'menu' | 'none') => Promise<boolean>;
+  hide?: (reason?: string) => unknown;
+  visible?: boolean;
+  open?: boolean;
+  positioningAnchor?: HTMLElement | null;
+};
 
 /**
  * Light-DOM rule (adopted once): a collapsed docked bar keeps its icon + label
@@ -71,6 +84,24 @@ function adoptCollapsedLabelSheet(): void {
   }
 }
 
+/** Document-level @property — shadow sheets cannot register it (m3epg progress). */
+let toolbarProgressRegistered = false;
+function registerToolbarProgressProperty(): void {
+  if (toolbarProgressRegistered) return;
+  toolbarProgressRegistered = true;
+  try {
+    if (typeof CSS === 'undefined' || !('registerProperty' in CSS)) return;
+    CSS.registerProperty({
+      name: '--k3-toolbar-progress',
+      syntax: '<number>',
+      inherits: true,
+      initialValue: '1',
+    });
+  } catch {
+    /* Already registered by another instance / page. */
+  }
+}
+
 /**
  * Material 3 Expressive Toolbar — docked or floating action container.
  *
@@ -83,6 +114,7 @@ function adoptCollapsedLabelSheet(): void {
  * - 'arrangement' spread | center (docked only)
  * - 'placement' none | bottom | top | start | end (inside a relative container)
  * - 'fab-position' start | end · 'flat' removes the floating shadow
+ * - 'expanded' — floating: leading/trailing · with FAB folds into the FAB (56↔80)
  * - 'scroll-behavior' none | exit | collapse · 'scroll-threshold' (px)
  * - 'overflow-label' / 'overflow-icon' + a 'slot="overflow"' menu
  *
@@ -106,8 +138,8 @@ function adoptCollapsedLabelSheet(): void {
  *
  * @fires show - Back on screen (scroll 'exit' or show()). Does not bubble.
  * @fires hide - Left the screen (scroll 'exit' or hide()). Does not bubble.
- * @fires collapse - Docked bar shrank on scroll down. Does not bubble.
- * @fires expand - Docked bar restored on scroll up. Does not bubble.
+ * @fires collapse - Docked height / floating wings or FAB fold on scroll down. Does not bubble.
+ * @fires expand - Docked / floating restored on scroll up · or FAB unfold. Does not bubble.
  *
  * @csspart toolbar - Outer shell (bar + FAB).
  * @csspart bar - The element with role="toolbar".
@@ -119,10 +151,7 @@ function adoptCollapsedLabelSheet(): void {
  * @see ./toolbar.specs.ts
  */
 export class K3Toolbar extends K3Element {
-  static override styles = [
-    hostReset,
-    ...(Array.isArray(toolbarStyles) ? toolbarStyles : [toolbarStyles]),
-  ];
+  static override styles = [hostReset, ...toolbarStyles];
 
   /**
    * 'floating' — pill · elevated · contextual (default).
@@ -165,15 +194,12 @@ export class K3Toolbar extends K3Element {
   @property({ attribute: 'fab-position', reflect: true })
   fabPosition: ToolbarFabPosition = ToolbarSpecs.defaultFabPosition;
   /**
-   * Floating corners — 'full' pill (default) · 'rounded' Extra large 28dp
-   * (Meet-like flatter capsule). Ignored for docked (always square).
+   * Floating expand state (M3 / m3epg):
+   * - with 'slot="fab"' — bar + FAB when true; folds into the FAB (80dp) when false
+   * - without FAB — leading / trailing only show while true (middle stays)
+   * Default true so bars stay open until explicitly collapsed.
    */
-  @property({ reflect: true }) shape: ToolbarShape = ToolbarSpecs.defaultShape;
-  /**
-   * Show 'slot="expand"' above the actions row (Meet reactions strip).
-   * Opens with the same scaleY enter as menus (FastSpatial).
-   */
-  @property({ type: Boolean, reflect: true }) expanded = false;
+  @property({ type: Boolean, reflect: true }) expanded = true;
   /** Docked only — stick to bottom of scrollport. */
   @property({ type: Boolean, reflect: true }) sticky = false;
   /** Docked only — subtle top elevation shadow. */
@@ -181,7 +207,10 @@ export class K3Toolbar extends K3Element {
   /** Floating only — drop the level-1 shadow (equivalent to elevated: false). */
   @property({ type: Boolean, reflect: true }) flat = false;
 
-  /** 'none' · 'exit' (hide on scroll down) · 'collapse' (docked: 64 → 48dp). */
+  /**
+   * 'none' · 'exit' (hide on scroll down) · 'collapse'
+   * (floating: leading/trailing off → 3→1 · docked: 64 → 48dp).
+   */
   @property({ attribute: 'scroll-behavior', reflect: true })
   scrollBehavior: ToolbarScrollBehavior = ToolbarSpecs.defaultScrollBehavior;
   /** Scroll distance in px that triggers 'exit' / 'collapse' and the way back. */
@@ -208,7 +237,6 @@ export class K3Toolbar extends K3Element {
   @state() private hasLeading = false;
   @state() private hasTrailing = false;
   @state() private hasFab = false;
-  @state() private hasExpand = false;
   @state() private hasOverflow = false;
   @state() private offscreen = false;
   @state() private overflowOpen = false;
@@ -217,6 +245,14 @@ export class K3Toolbar extends K3Element {
   private scrollAccum = 0;
   private boundScrollTarget: ToolbarScrollTarget | null = null;
   private activeItem: HTMLElement | null = null;
+
+  /**
+   * Expand / fold progress (m3epg FloatingToolbarDefaults.animationSpec =
+   * expressive fast spatial). Interruptible — reverse keeps velocity.
+   */
+  private readonly expandProgress = new SpringAnimatable(1);
+  private expandProgressRaf = 0;
+  private expandProgressReady = false;
 
   /** The element with role="toolbar". */
   get bar(): HTMLElement | null {
@@ -229,33 +265,155 @@ export class K3Toolbar extends K3Element {
   }
 
   private get effectiveScrollBehavior(): ToolbarScrollBehavior {
-    if (this.scrollBehavior === 'collapse' && this.variant !== 'docked') {
-      return 'none';
-    }
     return this.scrollBehavior === 'exit' || this.scrollBehavior === 'collapse'
       ? this.scrollBehavior
       : 'none';
   }
 
   private get accessibleName(): string {
-    return (
-      this.label ||
-      this.hostAriaLabel ||
-      ToolbarSpecs.defaultLabel
+    return this.label || this.hostAriaLabel || ToolbarSpecs.defaultLabel;
+  }
+
+  private get isFloating(): boolean {
+    return this.variant === 'floating';
+  }
+
+  /* ── Slots / FAB sync ──────────────────────────────────────────────────── */
+
+  /** Children in a named slot (`null` = default / unslotted). */
+  private slotted(name: string | null): HTMLElement[] {
+    return [...this.children].filter(
+      (c): c is HTMLElement =>
+        c instanceof HTMLElement &&
+        (name === null ? !c.hasAttribute('slot') : c.getAttribute('slot') === name),
     );
+  }
+
+  private pairedFab(): (HTMLElement & { size?: string }) | null {
+    const fab = this.slotted('fab')[0];
+    return fab && 'size' in fab ? (fab as HTMLElement & { size?: string }) : null;
   }
 
   private syncSlots = (): void => {
     this.hasLeading = hasNamedSlot(this, 'leading');
     this.hasTrailing = hasNamedSlot(this, 'trailing');
     this.hasFab = hasNamedSlot(this, 'fab');
-    this.hasExpand = hasNamedSlot(this, 'expand');
     this.hasOverflow = hasNamedSlot(this, 'overflow');
+    this.syncFabHostAttr();
+    this.syncPairedFabSize();
     queueMicrotask(() => this.syncRoving());
   };
 
+  /** Reflect FAB presence for fold CSS (`:host([data-fab])`). */
+  private syncFabHostAttr(): void {
+    this.toggleAttribute('data-fab', this.isFloating && this.hasFab);
+  }
+
+  /** M3: folded-into-FAB uses medium (80); expanded uses default (56). */
+  private syncPairedFabSize(): void {
+    if (!(this.isFloating && this.hasFab)) return;
+    const fab = this.pairedFab();
+    if (!fab) return;
+    const next = this.expanded ? 'default' : 'medium';
+    if (fab.size !== next) fab.size = next;
+  }
+
+  /* ── Expand progress (m3epg fast spatial spring) ───────────────────────── */
+
+  private reduceMotionActive(): boolean {
+    if (typeof document === 'undefined') return false;
+    if (document.documentElement.hasAttribute('data-k3-reduce-motion')) return true;
+    return (
+      typeof matchMedia === 'function' &&
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  }
+
+  /** Scheme-aware fast spatial spring — `null` under reduced motion (snap). */
+  private expandSpringSpec(): Spring | null {
+    if (this.reduceMotionActive()) return null;
+    const raw =
+      (typeof document !== 'undefined' &&
+        document.documentElement.getAttribute('data-k3-motion')) ||
+      'expressive';
+    const scheme = (raw in springPhysics ? raw : 'expressive') as MotionSchemeName;
+    return springPhysics[scheme].spatial.fast;
+  }
+
+  private paintExpandProgress(value: number): void {
+    this.style.setProperty('--k3-toolbar-progress', String(value));
+  }
+
+  private stopExpandProgressLoop(): void {
+    if (!this.expandProgressRaf) return;
+    cancelAnimationFrame(this.expandProgressRaf);
+    this.expandProgressRaf = 0;
+  }
+
+  private kickExpandProgressLoop(): void {
+    if (this.expandProgressRaf) return;
+    const tick = (now: number): void => {
+      this.paintExpandProgress(this.expandProgress.sample(now));
+      if (this.expandProgress.isRunning) {
+        this.expandProgressRaf = requestAnimationFrame(tick);
+      } else {
+        this.expandProgressRaf = 0;
+        this.paintExpandProgress(this.expandProgress.value);
+      }
+    };
+    this.expandProgressRaf = requestAnimationFrame(tick);
+  }
+
+  /**
+   * Drive '--k3-toolbar-progress' with Compose-style fast spatial spring
+   * (@see https://m3epg.kyralabs.dev/components/floating-toolbar/).
+   */
+  private syncExpandProgress(animate: boolean): void {
+    if (!this.isFloating) {
+      this.stopExpandProgressLoop();
+      this.expandProgress.snapTo(1);
+      this.paintExpandProgress(1);
+      return;
+    }
+    const target = this.expanded ? 1 : 0;
+    if (!animate || !this.expandProgressReady) {
+      this.stopExpandProgressLoop();
+      this.expandProgress.snapTo(target);
+      this.paintExpandProgress(target);
+      this.expandProgressReady = true;
+      return;
+    }
+    this.expandProgress.animateTo(target, this.expandSpringSpec(), performance.now());
+    if (this.expandProgress.isRunning) this.kickExpandProgressLoop();
+    else this.paintExpandProgress(this.expandProgress.value);
+  }
+
+  /** Scroll collapse — docked height · floating wings / FAB fold. */
+  private applyScrollCollapse(collapsed: boolean): void {
+    if (this.variant === 'docked') {
+      this.setCollapsed(collapsed);
+      return;
+    }
+    this.setExpanded(!collapsed);
+  }
+
+  /** Public toggle for floating expand / FAB fold. */
+  setExpanded(next: boolean): this {
+    const was = this.expanded;
+    this.expanded = !!next;
+    if (was !== this.expanded) {
+      this.dispatchEvent(new CustomEvent(this.expanded ? 'expand' : 'collapse'));
+    }
+    return this;
+  }
+
+  toggleExpanded(): this {
+    return this.setExpanded(!this.expanded);
+  }
+
   override connectedCallback(): void {
     super.connectedCallback();
+    registerToolbarProgressProperty();
     adoptCollapsedLabelSheet();
     this.addEventListener('slotchange', this.syncSlots, true);
     this.addEventListener('keydown', this.onKeydown);
@@ -268,39 +426,64 @@ export class K3Toolbar extends K3Element {
     this.removeEventListener('keydown', this.onKeydown);
     this.removeEventListener('focusin', this.onFocusin);
     this.unbindScroll();
+    this.stopExpandProgressLoop();
     super.disconnectedCallback();
   }
 
   override firstUpdated(): void {
     this.syncSlots();
+    this.syncExpandProgress(false);
   }
 
   override willUpdate(changed: PropertyValues): void {
     super.willUpdate(changed);
-    /* Vertical only makes sense on floating — coerce docked to horizontal before render */
-    if (
-      (changed.has('variant') || changed.has('orientation')) &&
-      this.variant === 'docked' &&
-      this.orientation === 'vertical'
-    ) {
+    this.coerceConstraints(changed);
+    if (changed.has('variant') || changed.has('hasFab')) {
+      this.syncFabHostAttr();
+    }
+  }
+
+  /**
+   * Keep docked / floating / placement / scroll in a valid combo before paint
+   * (m3epg: edge placement implies orientation).
+   */
+  private coerceConstraints(changed: PropertyValues): void {
+    const variantOrOrient = changed.has('variant') || changed.has('orientation');
+    const variantOrPlace = changed.has('variant') || changed.has('placement');
+    const variantOrScroll = changed.has('variant') || changed.has('scrollBehavior');
+
+    if (variantOrOrient && this.variant === 'docked' && this.orientation === 'vertical') {
       this.orientation = 'horizontal';
     }
-    /* Docked sits at the bottom only — any other placement is coerced */
     if (
-      (changed.has('variant') || changed.has('placement')) &&
+      variantOrPlace &&
       this.variant === 'docked' &&
       this.placement !== 'none' &&
       this.placement !== 'bottom'
     ) {
       this.placement = 'bottom';
     }
-    /* Collapse is a docked-only behaviour */
+    if (variantOrPlace && this.isFloating) {
+      if (this.placement === 'top' || this.placement === 'bottom') {
+        this.orientation = 'horizontal';
+      } else if (this.placement === 'start' || this.placement === 'end') {
+        this.orientation = 'vertical';
+      }
+    }
     if (
-      (changed.has('variant') || changed.has('scrollBehavior')) &&
+      variantOrScroll &&
       this.collapsed &&
-      this.effectiveScrollBehavior !== 'collapse'
+      !(this.variant === 'docked' && this.effectiveScrollBehavior === 'collapse')
     ) {
       this.collapsed = false;
+    }
+    if (
+      variantOrScroll &&
+      this.isFloating &&
+      this.effectiveScrollBehavior !== 'collapse' &&
+      !this.expanded
+    ) {
+      this.expanded = true;
     }
   }
 
@@ -317,7 +500,24 @@ export class K3Toolbar extends K3Element {
     ) {
       this.bindScroll();
     }
-    if (changed.has('orientation') || changed.has('hasOverflow')) {
+    if (changed.has('expanded') || changed.has('hasFab') || changed.has('variant')) {
+      this.syncFabHostAttr();
+      this.syncPairedFabSize();
+    }
+    if (changed.has('expanded')) {
+      /* First paint: old value is undefined — snap only (firstUpdated). */
+      const hadPrev = changed.get('expanded') !== undefined;
+      this.syncExpandProgress(this.expandProgressReady && hadPrev);
+    } else if (changed.has('variant')) {
+      this.syncExpandProgress(this.expandProgressReady);
+    }
+    if (
+      changed.has('orientation') ||
+      changed.has('hasOverflow') ||
+      changed.has('expanded') ||
+      changed.has('hasLeading') ||
+      changed.has('hasTrailing')
+    ) {
       queueMicrotask(() => this.syncRoving());
     }
   }
@@ -371,9 +571,7 @@ export class K3Toolbar extends K3Element {
 
   /** Item elements — default slot, excluding the overflow button. */
   getItems(): HTMLElement[] {
-    return [...this.children].filter(
-      (c): c is HTMLElement => c instanceof HTMLElement && !c.hasAttribute('slot'),
-    );
+    return this.slotted(null);
   }
 
   /* ── Show / hide ───────────────────────────────────────────────────────── */
@@ -424,7 +622,7 @@ export class K3Toolbar extends K3Element {
     if (pos <= 0) {
       this.scrollAccum = 0;
       if (behavior === 'exit') this.show();
-      else if (behavior === 'collapse') this.setCollapsed(false);
+      else if (behavior === 'collapse') this.applyScrollCollapse(false);
       return;
     }
 
@@ -436,11 +634,11 @@ export class K3Toolbar extends K3Element {
     if (this.scrollAccum >= threshold) {
       this.scrollAccum = 0;
       if (behavior === 'exit') this.hide();
-      else if (behavior === 'collapse') this.setCollapsed(true);
+      else if (behavior === 'collapse') this.applyScrollCollapse(true);
     } else if (this.scrollAccum <= -threshold) {
       this.scrollAccum = 0;
       if (behavior === 'exit') this.show();
-      else if (behavior === 'collapse') this.setCollapsed(false);
+      else if (behavior === 'collapse') this.applyScrollCollapse(false);
     }
   };
 
@@ -448,16 +646,14 @@ export class K3Toolbar extends K3Element {
 
   /** Navigable actions in visual order — leading · default · trailing · overflow. */
   private navItems(): HTMLElement[] {
-    const slotted = (name: string | null): HTMLElement[] =>
-      [...this.children].filter(
-        (c): c is HTMLElement =>
-          c instanceof HTMLElement &&
-          (name === null ? !c.hasAttribute('slot') : c.getAttribute('slot') === name),
-      );
+    /* Folded into FAB — bar is inert; only the FAB (outside) remains. */
+    if (this.isFloating && this.hasFab && !this.expanded) return [];
+    const showWings =
+      this.arrangement === 'spread' || (this.isFloating && this.expanded);
     const items = [
-      ...(this.arrangement === 'spread' ? slotted('leading') : []),
-      ...slotted(null),
-      ...(this.arrangement === 'spread' ? slotted('trailing') : []),
+      ...(showWings ? this.slotted('leading') : []),
+      ...this.slotted(null),
+      ...(showWings ? this.slotted('trailing') : []),
     ].filter(
       (el) =>
         !el.hasAttribute('disabled') &&
@@ -516,7 +712,7 @@ export class K3Toolbar extends K3Element {
     ) {
       return;
     }
-    /* Only the actions row — the expand strip and the FAB manage themselves */
+    /* Only the actions row — the FAB manages itself */
     if (!e.composedPath().some((n) => n === this.bar)) return;
     const items = this.navItems();
     if (items.length < 2) return;
@@ -539,18 +735,8 @@ export class K3Toolbar extends K3Element {
 
   /* ── Overflow menu ─────────────────────────────────────────────────────── */
 
-  private overflowMenu(): (HTMLElement & {
-    show?: (focus?: 'menu' | 'none') => Promise<boolean>;
-    hide?: (reason?: string) => unknown;
-    visible?: boolean;
-    open?: boolean;
-    positioningAnchor?: HTMLElement | null;
-  }) | null {
-    return (
-      [...this.children].find(
-        (c): c is HTMLElement => c.getAttribute('slot') === 'overflow',
-      ) ?? null
-    );
+  private overflowMenu(): ToolbarOverflowMenu | null {
+    return (this.slotted('overflow')[0] as ToolbarOverflowMenu | undefined) ?? null;
   }
 
   private onOverflowClick = (e: Event): void => {
@@ -583,6 +769,9 @@ export class K3Toolbar extends K3Element {
         ?inert=${this.offscreen}
         aria-hidden=${this.offscreen ? 'true' : nothing}
       >
+        ${this.isFloating && this.hasFab
+          ? html`<div class="fold-surface" part="fold-surface" aria-hidden="true"></div>`
+          : nothing}
         <div
           class="bar"
           part="container bar"
@@ -590,17 +779,8 @@ export class K3Toolbar extends K3Element {
           aria-orientation=${this.orientation}
           aria-expanded=${this.expanded ? 'true' : 'false'}
           aria-label=${this.accessibleName}
+          ?inert=${this.isFloating && this.hasFab && !this.expanded}
         >
-          <div
-            class=${classMap({ expand: true, has: this.hasExpand })}
-            part="expand"
-          >
-            <div class="expand-clip">
-              <div class="expand-surface" part="expand-surface">
-                <slot name="expand" @slotchange=${this.syncSlots}></slot>
-              </div>
-            </div>
-          </div>
           <div class="actions" part="actions">
             <div
               class=${classMap({ leading: true, has: this.hasLeading })}

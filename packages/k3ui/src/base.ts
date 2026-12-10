@@ -75,6 +75,9 @@ export {
   motionStandardMedium,
   motionSheetEnter,
   motionSheetExit,
+  motionSheetSlide,
+  motionSheetSlideEnter,
+  motionSheetSlideExit,
   motionDialogEnter,
 } from './motion/enter.js';
 export {

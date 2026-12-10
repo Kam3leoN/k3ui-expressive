@@ -1,7 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import '../../src/components/animation/halftone.js';
 import type { K3Halftone } from '../../src/components/animation/halftone.js';
+import { HalftoneSpecs } from '../../src/components/animation/halftone.js';
 import {
+  HALFTONE_DEFAULTS,
   HALFTONE_PRESETS,
   applyDotGain,
   channelValue,
@@ -116,13 +118,28 @@ describe('k3-halftone — overlay (any content, unchanged)', () => {
     expect(el.shadowRoot?.querySelector('slot')).toBeTruthy();
   });
 
+  it('ships CMYK · round · drifting defaults', () => {
+    expect(el.preset).toBe('cmyk');
+    expect(el.shape).toBe('circle');
+    expect(el.size).toBe(HalftoneSpecs.size);
+    expect(el.size).toBe(HALFTONE_DEFAULTS.cellSize);
+    expect(el.contrast).toBe(HALFTONE_DEFAULTS.contrast);
+    expect(el.misregistration).toBe(0);
+    expect(el.angle).toBe(0);
+    expect(el.grain).toBe(0);
+    expect(el.dotGain).toBe(0);
+    expect(el.animated).toBe(true);
+    expect(el.tone).toBe('dark');
+    expect(el.hasAttribute('animated')).toBe(true);
+  });
+
   it('reflects animated and tone', async () => {
-    el.animated = true;
+    el.animated = false;
     el.tone = 'light';
     el.size = 12;
     el.intensity = 0.4;
     await el.updateComplete;
-    expect(el.hasAttribute('animated')).toBe(true);
+    expect(el.hasAttribute('animated')).toBe(false);
     expect(el.getAttribute('tone')).toBe('light');
     const screen = el.shadowRoot?.querySelector<HTMLElement>('.screen');
     expect(screen?.style.getPropertyValue('--k3-halftone-cell')).toBe('12px');

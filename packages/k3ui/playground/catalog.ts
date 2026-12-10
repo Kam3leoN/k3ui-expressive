@@ -206,8 +206,9 @@ export const PAGE_ID_ALIASES: Record<string, string> = {
   'k3-heart-burst': 'icons-burst',
   'fab-dial': 'fab-dial',
   'k3-fab-dial': 'fab-dial',
-  'voice-ring': 'voice-ring',
-  'k3-voice-ring': 'voice-ring',
+  /* voice-ring removed — legacy bookmarks → orb-face */
+  'voice-ring': 'orb-face',
+  'k3-voice-ring': 'orb-face',
   'orb-face': 'orb-face',
   'k3-orb-face': 'orb-face',
   'emoji-reaction': 'emoji-reaction',
@@ -216,16 +217,20 @@ export const PAGE_ID_ALIASES: Record<string, string> = {
   'k3-swipe-deck': 'swipe-deck',
   'photo-stack': 'photo-stack',
   'k3-photo-stack': 'photo-stack',
-  'price-flow': 'price-flow',
-  'k3-price-flow': 'price-flow',
   'power-off-slide': 'power-off-slide',
   'k3-power-off-slide': 'power-off-slide',
   'music-toggle': 'music-toggle',
   'k3-music-toggle': 'music-toggle',
   'swap-panel': 'swap-panel',
   'k3-swap-panel': 'swap-panel',
-  'number-animation': 'number-animation',
-  'k3-number-animation': 'number-animation',
+  /* price-flow / number-animation removed — legacy bookmarks → text-bounce */
+  'price-flow': 'text-bounce',
+  'k3-price-flow': 'text-bounce',
+  'number-animation': 'text-bounce',
+  'k3-number-animation': 'text-bounce',
+  /* Type scale lives under Styles → Typography (k3-headline demos redundant) */
+  headline: 'typography',
+  'k3-headline': 'typography',
 };
 
 /** Canonical page id (applies aliases). */
@@ -744,13 +749,6 @@ export const DOC_COMPONENTS: DocComponent[] = [
     blurbKey: 'doc.kbd.blurb',
   },
   {
-    id: 'headline',
-    category: 'Feedback',
-    title: 'Headline',
-    titleKey: 'doc.headline.title',
-    blurbKey: 'doc.headline.blurb',
-  },
-  {
     id: 'truncate',
     category: 'Feedback',
     title: 'Truncate',
@@ -815,35 +813,11 @@ export const DOC_COMPONENTS: DocComponent[] = [
     product: 'k3ux',
   },
   {
-    id: 'voice-ring',
-    category: 'Animation',
-    title: 'Voice ring',
-    titleKey: 'doc.voice-ring.title',
-    blurbKey: 'doc.voice-ring.blurb',
-    product: 'k3ux',
-  },
-  {
     id: 'orb-face',
     category: 'Animation',
     title: 'Orb face',
     titleKey: 'doc.orb-face.title',
     blurbKey: 'doc.orb-face.blurb',
-    product: 'k3ux',
-  },
-  {
-    id: 'price-flow',
-    category: 'Animation',
-    title: 'Price flow',
-    titleKey: 'doc.price-flow.title',
-    blurbKey: 'doc.price-flow.blurb',
-    product: 'k3ux',
-  },
-  {
-    id: 'number-animation',
-    category: 'Animation',
-    title: 'Number animation',
-    titleKey: 'doc.number-animation.title',
-    blurbKey: 'doc.number-animation.blurb',
     product: 'k3ux',
   },
   {

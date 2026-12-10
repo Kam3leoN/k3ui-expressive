@@ -151,7 +151,11 @@ export class K3Parallax extends K3Element {
     const assigned =
       this.slotEl?.assignedElements({ flatten: true }) ??
       [...this.children].filter((c) => c instanceof HTMLElement);
-    return assigned.filter((el): el is K3ParallaxSlide => el instanceof K3ParallaxSlide);
+    /* Prefer localName — instanceof fails across duplicate module graphs / late upgrade. */
+    return assigned.filter(
+      (el): el is K3ParallaxSlide =>
+        el instanceof HTMLElement && el.localName === 'k3-parallax-slide',
+    ) as K3ParallaxSlide[];
   }
 
   private refreshSlides(resetIndex = false): void {

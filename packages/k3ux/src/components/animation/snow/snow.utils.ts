@@ -25,12 +25,24 @@ export const targetFrameTime = 1000 / 60;
 
 export type NumberPair = [number, number];
 
-/** Fallback when `--k3-sys-color-on-surface` is unavailable (M3 light on-surface). */
-export const SNOW_COLOR_FALLBACK = '#1c1b1f';
+/**
+ * Fallback when `--k3-sys-color-primary` is unavailable
+ * (M3 baseline primary — chromatic, readable on light + dark surfaces).
+ */
+export const SNOW_COLOR_FALLBACK = '#6750a4';
+
+const THEME_PRIMARY_ALIASES = new Set([
+  '',
+  'primary',
+  'var(--k3-sys-color-primary)',
+  'currentColor',
+]);
 
 /**
  * Resolve a snow paint color for canvas.
- * Empty / `on-surface` / `var(--k3-sys-color-on-surface)` → theme token.
+ * Empty / `primary` / `var(--k3-sys-color-primary)` → Material You primary
+ * (expressive seed color — not on-surface black in light mode).
+ * Explicit hex / css colors pass through; `on-surface` still honoured if set.
  */
 export function resolveSnowColor(
   color: string | undefined | null,
@@ -39,16 +51,15 @@ export function resolveSnowColor(
     : null,
 ): string {
   const raw = (color ?? '').trim();
-  const useTheme =
-    !raw ||
-    raw === 'on-surface' ||
-    raw === 'var(--k3-sys-color-on-surface)' ||
-    raw === 'currentColor';
-  if (!useTheme) return raw;
+  const useOnSurface =
+    raw === 'on-surface' || raw === 'var(--k3-sys-color-on-surface)';
+  const usePrimary = THEME_PRIMARY_ALIASES.has(raw);
+  if (!usePrimary && !useOnSurface) return raw;
   if (!el || typeof getComputedStyle !== 'function') return SNOW_COLOR_FALLBACK;
-  const token = getComputedStyle(el)
-    .getPropertyValue('--k3-sys-color-on-surface')
-    .trim();
+  const tokenName = useOnSurface
+    ? '--k3-sys-color-on-surface'
+    : '--k3-sys-color-primary';
+  const token = getComputedStyle(el).getPropertyValue(tokenName).trim();
   return token || SNOW_COLOR_FALLBACK;
 }
 

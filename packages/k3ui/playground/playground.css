@@ -1090,7 +1090,7 @@ k3-fab-menu.shell-github-menu {
 }
 
 /*
- * Rail foot — assistant orb (end) · divider · version chip.
+ * Rail foot — credits orb (end) · divider · version chip.
  * Host trailing border is suppressed so the only hairline sits under the orb.
  */
 k3-nav-rail.shell-rail::part(trailing) {
@@ -1109,26 +1109,6 @@ k3-nav-rail.shell-rail::part(trailing) {
  z-index: 2;
  overflow: visible;
 }
-.rail-foot-divider {
- flex: 0 0 auto;
- align-self: stretch;
- block-size: 1px;
- margin-block: var(--k3-sys-spacing-space50, 0.25rem);
- background: var(--k3-sys-color-outline-variant);
-}
-.rail-ver-chip {
- pointer-events: none;
- flex-shrink: 0;
- /* Secondary container · no icon — compact rail version pill */
- --k3-status-bg-color: var(--k3-sys-color-secondary-container);
- --k3-status-text-color: var(--k3-sys-color-on-secondary-container);
- --k3-status-height: 1.5rem; /* 24 */
- --k3-status-padding: 0.5rem;
- --k3-status-font-size: var(--k3-sys-typescale-label-small-size, 0.6875rem);
- --k3-status-font-weight: 500;
- --k3-status-radius: var(--k3-sys-shape-corner-small, 0.5rem);
-}
-
 /* Live / fixed banner spacer — never collapse in the shell column flex */
 .shell-content > k3-banner[position='fixed'],
 .shell-content > k3-banner:not([position]) {
@@ -2251,6 +2231,9 @@ k3-avatar [slot='badge'].ms {
  border: 1px solid var(--k3-sys-color-outline-variant);
  background: var(--k3-sys-color-surface-container-lowest, var(--k3-sys-color-surface));
 }
+.sticky-demo.k3-scroll {
+ --k3-scroll-track-inset: var(--k3-sys-shape-corner-large, 1rem);
+}
 .sticky-demo-body {
  padding: 1rem 1.25rem;
  display: flex;
@@ -2258,6 +2241,124 @@ k3-avatar [slot='badge'].ms {
  gap: 0.75rem;
  min-height: 22rem;
  color: var(--k3-sys-color-on-surface-variant);
+}
+
+/* App bar scroll sandboxes (m3epg — pinned / enter-always / exit-until-collapsed) */
+.app-bar-scroll-demos {
+  align-items: start;
+}
+.app-bar-scroll-demo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 17.5rem;
+  border: 1px solid var(--k3-sys-color-outline-variant);
+  border-radius: var(--k3-sys-shape-corner-large, 1rem);
+  overflow: hidden;
+  background: var(--k3-sys-color-surface-container-lowest, var(--k3-sys-color-surface));
+  --k3-scroll-track-inset: var(--k3-sys-shape-corner-large, 1rem);
+}
+.app-bar-scroll-demo__label {
+  margin: 0;
+  padding: 0.5rem 0.75rem 0;
+  font-size: var(--k3-sys-typescale-label-medium-size, 0.75rem);
+  color: var(--k3-sys-color-on-surface-variant);
+}
+.app-bar-scroll-demo__scroller {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.app-bar-scroll-demo__scroller > .app-bar-scroll-demo__list {
+  margin: 0;
+  padding: 0.5rem 1rem 1.5rem;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--k3-sys-color-on-surface);
+}
+.app-bar-scroll-demo > k3-top-app-bar {
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  z-index: 2;
+}
+
+/*
+ * App bar demos — full-bleed in every frame (live / Expanded / scroll).
+ * Default .demo-case-stage is flex + justify center + hug, so the bar
+ * stayed content-width; stretch stage + host like stack frames.
+ */
+#page-app-bar .demo-frame--cases > .demo-case {
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+#page-app-bar .demo-frame--cases > .demo-case > .demo-case-stage {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#page-app-bar .demo-frame--cases > .demo-case > .demo-case-stage > k3-top-app-bar {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#page-app-bar .demo-frame--cases > .demo-case > .demo-case-stage > .app-bar-scroll-demo {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  /* Sandbox already has its own chrome — drop the dotted stage border look */
+  border-radius: var(--k3-sys-shape-corner-large, 1rem);
+}
+#page-app-bar .ab-live-opts {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--k3-sys-spacing-space200, 0.75rem);
+  margin-block-start: var(--k3-sys-spacing-space200, 0.75rem);
+  overflow: visible; /* Flexible disabled tip (top) must not clip */
+}
+#page-app-bar .ab-flexible-tip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+#page-app-bar .ab-live-opts .btn-live-opts {
+  margin: 0;
+}
+/* Flexible → reveal collapsed / expanded group */
+#page-app-bar .ab-flex-mode {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    grid-template-columns var(--k3-sys-motion-duration-medium2, 300ms)
+      var(--k3-sys-motion-easing-emphasized, cubic-bezier(0.2, 0, 0, 1)),
+    opacity var(--k3-sys-motion-duration-short4, 200ms)
+      var(--k3-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+#page-app-bar .ab-flex-mode[data-open] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+#page-app-bar .ab-flex-mode > .btn-live-opts {
+  min-width: 0;
+  overflow: hidden;
+}
+#page-app-bar .ab-flex-mode[hidden] {
+  display: none;
 }
 .sticky-demo--footer {
  display: flex;
@@ -3856,17 +3957,24 @@ html[data-theme='dark'] .demo-frame,
  max-width: 100%;
  min-width: 0;
 }
-.demo-frame--cases.demo-frame--stack.demo-case-stage {
+/* Descendant (not compound) — stage / num live under .demo-case */
+.demo-frame--cases.demo-frame--stack > .demo-case > .demo-case-stage {
  flex: 1 1 auto;
  min-width: 0;
- width: auto;
+ width: 100%;
  max-width: 100%;
  justify-content: flex-start;
- align-items: center;
+ align-items: stretch;
  flex-direction: row;
- flex-wrap: wrap;
+ flex-wrap: nowrap;
 }
-.demo-frame--cases.demo-frame--stack.demo-case-num {
+.demo-frame--cases.demo-frame--stack > .demo-case > .demo-case-stage > * {
+ min-width: 0;
+ width: 100%;
+ max-width: 100%;
+ box-sizing: border-box;
+}
+.demo-frame--cases.demo-frame--stack > .demo-case > .demo-case-num {
  order: -1; /* DOM = stage then num; visual = pill left of demo */
  align-self: center;
 }
@@ -4954,64 +5062,6 @@ html[data-k3-reduce-motion].color-swatch {
  line-height: var(--k3-sys-typescale-headline-small-line-height, 2rem);
  font-variant-numeric: tabular-nums;
  min-inline-size: 8ch;
-}
-
-/* Meet-style hang-up FAB — error role (call end) */
-.toolbar-demo-hangup {
- --k3-fab-bg: var(--k3-sys-color-error);
- --k3-fab-fg: var(--k3-sys-color-on-error);
-}
-
-/* Meet call bar — grow upward (bottom-anchored stage) */
-#meet-call-toolbar {
- align-self: flex-end;
-}
-.demo-case-stage:has(#meet-call-toolbar) {
- min-height: 9rem; /* room for expand strip above */
- align-items: flex-end;
-}
-
-/* Meet reactions strip — centered nested pill inside slot=expand */
-.meet-emoji-bar {
- display: flex;
- align-items: center;
- justify-content: center;
- width: 100%;
- min-width: 0;
- box-sizing: border-box;
-}
-.meet-emoji-strip {
- display: inline-flex;
- align-items: center;
- justify-content: center;
- gap: 0.125rem; /* 2 */
- padding: 0.25rem 0.5rem; /* 4 · 8 */
- border-radius: var(--k3-sys-shape-corner-full);
- background: var(--k3-sys-color-surface-container-high);
- box-sizing: border-box;
- max-width: 100%;
- overflow-x: auto;
-}
-.meet-emoji {
- appearance: none;
- border: 0;
- margin: 0;
- padding: 0.35rem;
- min-width: 2.5rem; /* 40 */
- min-height: 2.5rem;
- border-radius: var(--k3-sys-shape-corner-full);
- background: transparent;
- font-size: 1.25rem;
- line-height: 1;
- cursor: pointer;
- color: inherit;
-}
-.meet-emoji:hover {
- background: color-mix(in srgb, var(--k3-sys-color-on-surface) 8%, transparent);
-}
-.meet-emoji:focus-visible {
- outline: 2px solid var(--k3-sys-color-secondary);
- outline-offset: 2px;
 }
 
 /* Case + legend: container first, numbered pills always below */
@@ -7614,6 +7664,11 @@ k3-fab.ms-fill-icon {
 .halftone-lab-controls k3-slider {
  inline-size: 100%;
 }
+.halftone-lab-actions {
+ display: flex;
+ flex-wrap: wrap;
+ gap: var(--k3-sys-spacing-space200);
+}
 
 /* Iso filter — periodic table */
 .demo-frame--iso,
@@ -9744,8 +9799,9 @@ k3-button[selected] [slot='trailing-icon'][data-k3-icon] {
   position: relative;
   /* Children are absolute → no intrinsic width: give the sandbox a definite one */
   width: 18rem;
-  max-width: 100%; /* children are absolute: no intrinsic width */
-  min-height: 13.75rem;
+  max-width: 100%;
+  /* Tall enough to show vertical centering for start/end (m3epg) */
+  min-height: 16rem;
   border: 1px dashed var(--k3-sys-color-outline-variant);
   border-radius: var(--k3-sys-shape-corner-large, 1rem);
 }
@@ -9957,3 +10013,4 @@ k3-button[selected] [slot='trailing-icon'][data-k3-icon] {
     display: none;
   }
 }
+

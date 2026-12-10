@@ -13,15 +13,12 @@ describe('k3-toolbar', () => {
       variant: string;
       color: string;
       layout: string;
-      shape: string;
       updateComplete: Promise<unknown>;
     };
     el.variant = 'floating';
     el.color = 'vibrant';
-    el.shape = 'rounded';
     el.setAttribute('label', 'Format');
     el.innerHTML = `
-      <div slot="expand">Reactions</div>
       <k3-icon-button label="Bold"><span class="ms">format_bold</span></k3-icon-button>
       <k3-fab slot="fab" aria-label="Add"><span slot="icon" class="ms">add</span></k3-fab>
     `;
@@ -35,10 +32,9 @@ describe('k3-toolbar', () => {
     const root = el.shadowRoot!;
     expect(root.querySelector('[role="toolbar"]')).toBeTruthy();
     expect(root.querySelector('.fab')?.classList.contains('has')).toBe(true);
-    expect(root.querySelector('.expand')?.classList.contains('has')).toBe(true);
+    expect(root.querySelector('.expand')).toBeNull();
     expect(el.getAttribute('variant')).toBe('floating');
     expect(el.getAttribute('color')).toBe('vibrant');
-    expect(el.getAttribute('shape')).toBe('rounded');
 
     (el as unknown as HTMLElement & { expanded: boolean }).expanded = true;
     await el.updateComplete;
@@ -119,6 +115,14 @@ describe('k3-toolbar options', () => {
     el.placement = 'end';
     await el.updateComplete;
     expect(el.getAttribute('placement')).toBe('end');
+    /* Floating start/end force vertical · top/bottom force horizontal (m3epg). */
+    expect(el.orientation).toBe('vertical');
+    el.placement = 'top';
+    await el.updateComplete;
+    expect(el.orientation).toBe('horizontal');
+    el.placement = 'start';
+    await el.updateComplete;
+    expect(el.orientation).toBe('vertical');
     el.remove();
   });
 
@@ -129,6 +133,68 @@ describe('k3-toolbar options', () => {
     el.fabPosition = 'end';
     await el.updateComplete;
     expect(el.getAttribute('fab-position')).toBe('end');
+    el.remove();
+  });
+
+  it('folds into the FAB when expanded=false (horizontal and vertical)', async () => {
+    const el = await make(
+      { variant: 'floating', expanded: '' },
+      `<k3-icon-button label="A"></k3-icon-button>
+       <k3-fab slot="fab" size="default" aria-label="Add"></k3-fab>`,
+    );
+    await el.updateComplete;
+    await Promise.resolve();
+    await el.updateComplete;
+    expect(el.hasAttribute('data-fab')).toBe(true);
+    expect(el.expanded).toBe(true);
+    expect(el.shadowRoot!.querySelector('.fold-surface')).toBeTruthy();
+    const fab = el.querySelector('k3-fab') as HTMLElement & { size: string };
+    expect(fab.size).toBe('default');
+    expect(el.shadowRoot!.querySelector('.bar')?.hasAttribute('inert')).toBe(false);
+    expect(el.style.getPropertyValue('--k3-toolbar-progress').trim()).toBe('1');
+
+    /* Snap under reduced motion — jsdom rAF does not advance performance.now(). */
+    document.documentElement.setAttribute('data-k3-reduce-motion', '');
+    el.expanded = false;
+    await el.updateComplete;
+    expect(el.hasAttribute('expanded')).toBe(false);
+    expect(fab.size).toBe('medium');
+    expect(el.shadowRoot!.querySelector('.bar')?.hasAttribute('inert')).toBe(true);
+    expect(el.style.getPropertyValue('--k3-toolbar-progress').trim()).toBe('0');
+
+    el.orientation = 'vertical';
+    el.fabPosition = 'start';
+    el.expanded = true;
+    await el.updateComplete;
+    expect(fab.size).toBe('default');
+    expect(el.getAttribute('orientation')).toBe('vertical');
+    expect(el.getAttribute('fab-position')).toBe('start');
+    expect(el.style.getPropertyValue('--k3-toolbar-progress').trim()).toBe('1');
+
+    (el as Tb & { setExpanded(n: boolean): Tb }).setExpanded(false);
+    await el.updateComplete;
+    expect(el.expanded).toBe(false);
+    expect(fab.size).toBe('medium');
+    expect(el.style.getPropertyValue('--k3-toolbar-progress').trim()).toBe('0');
+    document.documentElement.removeAttribute('data-k3-reduce-motion');
+    el.remove();
+  });
+
+  it('springs wing collapse without a FAB (scroll 3→1)', async () => {
+    document.documentElement.setAttribute('data-k3-reduce-motion', '');
+    const el = await make(
+      { variant: 'floating', 'scroll-behavior': 'collapse', expanded: '' },
+      `<k3-icon-button slot="leading" label="L"></k3-icon-button>
+       <k3-icon-button label="M"></k3-icon-button>
+       <k3-icon-button slot="trailing" label="T"></k3-icon-button>`,
+    );
+    await el.updateComplete;
+    expect(el.style.getPropertyValue('--k3-toolbar-progress').trim()).toBe('1');
+    el.expanded = false;
+    await el.updateComplete;
+    /* Reduced motion snaps — no mid-flight float. */
+    expect(el.style.getPropertyValue('--k3-toolbar-progress').trim()).toBe('0');
+    document.documentElement.removeAttribute('data-k3-reduce-motion');
     el.remove();
   });
 
@@ -226,7 +292,7 @@ describe('k3-toolbar options', () => {
     el.remove();
   });
 
-  it('scroll-behavior=collapse shrinks a docked bar only', async () => {
+  it('scroll-behavior=collapse shrinks a docked bar', async () => {
     const scroller = document.createElement('div');
     document.body.appendChild(scroller);
     const el = await make({ variant: 'docked', 'scroll-behavior': 'collapse' });
@@ -249,13 +315,38 @@ describe('k3-toolbar options', () => {
     scrollTo(0);
     expect(el.collapsed).toBe(false);
     expect(seen).toEqual(['collapse', 'expand']);
+    scroller.remove();
+    el.remove();
+  });
 
-    /* Floating resolves collapse to none */
-    el.variant = 'floating';
+  it('scroll-behavior=collapse on floating retracts leading/trailing (3→1)', async () => {
+    const scroller = document.createElement('div');
+    document.body.appendChild(scroller);
+    const el = await make(
+      { variant: 'floating', 'scroll-behavior': 'collapse', expanded: '' },
+      `<k3-icon-button slot="leading" label="A"></k3-icon-button>
+       <k3-icon-button label="B"></k3-icon-button>
+       <k3-icon-button slot="trailing" label="C"></k3-icon-button>`,
+    );
+    el.scrollTarget = scroller;
+    el.scrollBehavior = 'none';
     await el.updateComplete;
+    el.scrollBehavior = 'collapse';
+    el.expanded = true;
+    await el.updateComplete;
+    await Promise.resolve();
+    await el.updateComplete;
+
+    const scrollTo = (y: number): void => {
+      scroller.scrollTop = y;
+      scroller.dispatchEvent(new Event('scroll'));
+    };
+    expect(el.expanded).toBe(true);
+    expect(el.shadowRoot!.querySelector('.leading')?.classList.contains('has')).toBe(true);
+    scrollTo(60);
+    expect(el.expanded).toBe(false);
     scrollTo(0);
-    scrollTo(80);
-    expect(el.collapsed).toBe(false);
+    expect(el.expanded).toBe(true);
     scroller.remove();
     el.remove();
   });

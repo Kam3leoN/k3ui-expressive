@@ -1,4 +1,4 @@
-import { html, css, type CSSResultGroup, type PropertyValues } from 'lit';
+import { html, type CSSResultGroup, type PropertyValues } from 'lit';
 import { property, state, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import {
@@ -9,6 +9,7 @@ import {
   edgeScrollbarStyles,
   isRtl as readRtl,
   waitForMotion,
+  prefersReducedMotion,
   FocusTrap,
   attachOverlayInvokerCommands,
 } from '../../core/index.js';
@@ -18,14 +19,15 @@ import {
   animateAxisTranslate,
   clearAxisTranslate,
   shouldDismissDrag,
+  resolveSheetAnchorSnap,
   resolveDismissThresholdPx,
   M3_DISMISS_POSITION_DP,
   M3_DISMISS_VELOCITY,
   type DragController,
   type DragDetail,
+  type SheetDragAnchor,
 } from '../../core/drag.js';
 import { overlayStack } from '../../core/overlay-stack.js';
-import { enterSheetBottom, enterSheetSide } from '../../motion/enter.js';
 import { FluidEdgeCurve, isFluidMotionActive } from '../../motion/index.js';
 import { i18n } from '../../i18n/index.js';
 import { hostReset } from '../_shared.js';
@@ -36,6 +38,7 @@ import {
   markSheetChromeOpening,
   clearSheetChromeOpening,
 } from './sheet-chrome-shift.js';
+import { sheetStyles } from './sheet.styles.js';
 
 export type SheetPlacement = 'bottom' | 'side';
 export type SheetSide = 'start' | 'end';
@@ -45,13 +48,15 @@ export type SheetSide = 'start' | 'end';
  * - 'full' — always edge-to-edge (opt-in; not the M3 default)
  */
 export type SheetWidth = 'standard' | 'full';
+/** Bottom sheet height anchors (Compose / m3epg `value`). Side uses hidden ↔ expanded only. */
+export type SheetValue = 'hidden' | 'partially-expanded' | 'expanded';
 
 /**
- * M3 Sheet — bottom (modal) · side (standard / modal).
- * Drag-to-dismiss via shared 'attachDrag' + haptic pulses on mobile.
+ * M3 Sheet — bottom (modal, multi-height) · side (standard / modal / detached).
+ * Drag via shared 'attachDrag' + haptic pulses on mobile.
  *
- * Bottom: 28dp top corners · optional drag handle (48dp target) ·
- * 'width=standard' max 640dp centered · 'width=full' edge-to-edge.
+ * Bottom: 28dp top corners · drag handle · `value` hidden / partially-expanded /
+ * expanded · 'width=standard' max 640dp · 'width=full' edge-to-edge.
  *
  * Open sheets elevate to 'document.body' so they stack above chrome
  * (nav-rail, app bar, …). Opt out with 'rail-attached' when the sheet
@@ -70,341 +75,7 @@ export class K3Sheet extends K3Element {
   static override styles: CSSResultGroup = [
     hostReset,
     edgeScrollbarStyles,
-    /*
-     * Edge-pinned scaleY/X + spatial-fast (same as expressive for all schemes).
-     * Fluid adds free-edge gooey curve only — no height/width jelly squash.
-     * Never translate→0 with overshoot — that lifts the sheet off the edge.
-     */
-    enterSheetBottom('.sheet.bottom'),
-    enterSheetSide('.sheet.side'),
-    css`
-      :host {
-        display: contents;
-      }
-      .backdrop {
-        position: fixed;
-        /* Leave the fixed banner band clear (pushed / retracted with --k3-banner-offset) */
-        inset: var(--k3-banner-offset, 0px) 0 0 0;
-        background: rgb(0 0 0 / 0.32);
-        opacity: 0;
-        pointer-events: none;
-        /*
-         * Above fixed shell chrome (fab-menu 1100 · scroll-to-top 1090 ·
-         * dial/rail 1050) so FABs never paint over the enter animation.
-         */
-        z-index: 1200;
-        transition: opacity var(--k3-sys-motion-duration-effects-fast, 150ms)
-          var(--k3-sys-motion-easing-effects, var(--k3-sys-motion-easing-expressive-effects));
-      }
-      .backdrop.open {
-        opacity: 1;
-        pointer-events: auto;
-        transition: opacity var(--k3-sys-motion-duration-effects-default, 200ms)
-          var(--k3-sys-motion-easing-effects, var(--k3-sys-motion-easing-expressive-effects));
-      }
-      .backdrop.dragging {
-        transition: none;
-      }
-      .sheet {
-        position: fixed;
-        z-index: 1201;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-        background: var(--k3-sys-color-surface-container-low);
-        color: var(--k3-sys-color-on-surface);
-        pointer-events: none;
-        will-change: transform;
-      }
-      .sheet.open {
-        pointer-events: auto;
-      }
-      /*
-       * Fluid curved free edge (same recipe as nav-rail) — visual size from
-       * getBoundingClientRect while scale enter/exit runs.
-       */
-      /*
-       * Fluid lens — always positioned (no display flash). Room extends only
-       * past the free edge (data-curve-edge); coords match fluid-edge-curve.
-       */
-      .edge {
-        position: absolute;
-        z-index: -1;
-        background: inherit;
-        pointer-events: none;
-        opacity: 0;
-        clip-path: inset(50%);
-      }
-      :host([data-curve]) .sheet {
-        position: fixed;
-        isolation: isolate;
-        overflow: visible;
-      }
-      :host([data-curve]) .edge {
-        opacity: 1;
-      }
-      :host([data-curve-edge='inline-end']) .edge {
-        inset-block: 0;
-        inset-inline-start: 0;
-        width: calc(100% + 3rem);
-        height: auto;
-      }
-      :host([data-curve-edge='inline-start']) .edge {
-        inset-block: 0;
-        inset-inline-end: 0;
-        width: calc(100% + 3rem);
-        height: auto;
-      }
-      :host([data-curve-edge='block-end']) .edge {
-        inset-inline: 0;
-        inset-block-start: 0;
-        width: auto;
-        height: calc(100% + 3rem);
-      }
-      :host([data-curve-edge='block-start']) .edge {
-        inset-inline: 0;
-        inset-block-end: 0;
-        width: auto;
-        height: calc(100% + 3rem);
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .edge {
-          opacity: 0 !important;
-          clip-path: inset(50%) !important;
-        }
-      }
-      .sheet.dragging {
-        /* Inline translate owns transform — kill scale transition morph */
-        transition: none !important;
-        user-select: none;
-      }
-      .sheet.settling {
-        /* Transition comes from inline style in animateDragTo */
-        user-select: none;
-      }
-
-      /* Bottom sheet — M3: surface-container-low · 28dp top corners · handle 32×4 */
-      .sheet.bottom {
-        --k3-sheet-max-width: 40rem; /* 640dp */
-        --k3-sheet-margin-wide: 3.5rem; /* 56dp when viewport > 640 */
-        left: 0;
-        right: 0;
-        bottom: 0;
-        width: min(100%, var(--k3-sheet-max-width));
-        max-width: var(--k3-sheet-max-width);
-        margin-inline: auto;
-        max-height: min(
-          90dvh,
-          calc(100dvh - var(--k3-sheet-margin-wide) - var(--k3-banner-offset, 0px))
-        );
-        padding: 0 1.5rem max(1.5rem, env(safe-area-inset-bottom));
-        border-radius: var(--k3-sys-shape-corner-extra-large)
-          var(--k3-sys-shape-corner-extra-large) 0 0;
-        box-sizing: border-box;
-      }
-      /* Opt-in edge-to-edge (M3 documents 640dp max; full remains available) */
-      .sheet.bottom.width-full {
-        --k3-sheet-max-width: 100%;
-        width: 100%;
-        max-width: none;
-        margin-inline: 0;
-        max-height: calc(90dvh - var(--k3-banner-offset, 0px));
-      }
-      /* Drag handle — 32×4 bar · 22dp pad → 48dp accessible target (M3) */
-      .sheet.bottom .handle {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-shrink: 0;
-        box-sizing: border-box;
-        min-height: 3rem; /* 48dp */
-        padding-block: 1.375rem; /* 22dp */
-        margin-inline: -0.5rem;
-        cursor: grab;
-        touch-action: none;
-        border: 0;
-        background: transparent;
-        color: inherit;
-        font: inherit;
-      }
-      .sheet.bottom .handle:active {
-        cursor: grabbing;
-      }
-      .sheet.bottom .handle:focus-visible {
-        outline: 0.125rem solid var(--k3-sys-color-secondary);
-        outline-offset: -0.125rem;
-        border-radius: var(--k3-sys-shape-corner-extra-small);
-      }
-      .sheet.bottom .handle::after {
-        content: '';
-        width: 2rem; /* 32dp */
-        height: 0.25rem; /* 4dp */
-        border-radius: var(--k3-sys-shape-corner-full);
-        background: var(--k3-sys-color-on-surface-variant);
-        opacity: 0.4;
-      }
-      .sheet.bottom[data-draggable='false'] .handle {
-        cursor: default;
-      }
-
-      /* Side sheet — standard: square; modal: round corners facing the page  */
-      .sheet.side {
-        --k3-sheet-pad-inline: 1.5rem; /* 24dp — both edges, always */
-        inset-block-start: var(--k3-banner-offset, 0px);
-        inset-block-end: 0;
-        width: min(22rem, 100vw);
-        padding-block: 1.5rem max(1.5rem, env(safe-area-inset-bottom));
-        padding-inline: var(--k3-sheet-pad-inline);
-        border-radius: 0;
-      }
-      /*
-       * Rail-attached only: flush page-facing edge so nav list + scrollbar
-       * meet the rounded exterior. Demo / free sheets keep both paddings.
-       */
-      :host([rail-attached]) .sheet.side.start {
-        padding-inline-end: 0;
-      }
-      :host([rail-attached]) .sheet.side.end {
-        padding-inline-start: 0;
-      }
-      :host([rail-attached]) .sheet.side.start .header,
-      :host([rail-attached]) .sheet.side.start .actions {
-        padding-inline-end: var(--k3-sheet-pad-inline);
-      }
-      :host([rail-attached]) .sheet.side.end .header,
-      :host([rail-attached]) .sheet.side.end .actions {
-        padding-inline-start: var(--k3-sheet-pad-inline);
-      }
-      /* Modal: exterior edge toward content = extra-large (28dp) */
-      :host([modal]) .sheet.side.start {
-        border-start-end-radius: var(--k3-sys-shape-corner-extra-large);
-        border-end-end-radius: var(--k3-sys-shape-corner-extra-large);
-      }
-      :host([modal]) .sheet.side.end {
-        border-start-start-radius: var(--k3-sys-shape-corner-extra-large);
-        border-end-start-radius: var(--k3-sys-shape-corner-extra-large);
-      }
-      /* Clear rounded exterior corners so the scrollbar does not clip them */
-      :host([modal]) .sheet.side {
-        padding-block-end: max(
-          var(--k3-sys-shape-corner-extra-large),
-          env(safe-area-inset-bottom, 0px)
-        );
-      }
-      /* Docked edge = scale origin (overshoot grows into the page, not off-screen) */
-      .sheet.side.end {
-        inset-inline-end: 0;
-        inset-inline-start: auto;
-        transform-origin: right center;
-      }
-      .sheet.side.start {
-        inset-inline-start: 0;
-        inset-inline-end: auto;
-        transform-origin: left center;
-      }
-      :host(:dir(rtl)) .sheet.side.end {
-        transform-origin: left center;
-      }
-      :host(:dir(rtl)) .sheet.side.start {
-        transform-origin: right center;
-      }
-      .sheet.side .handle {
-        display: none;
-      }
-      .sheet.side[data-draggable='true'] {
-        touch-action: pan-y;
-        cursor: grab;
-      }
-      .sheet.side[data-draggable='true']:active {
-        cursor: grabbing;
-      }
-
-      /* Title start · close end — logical, mirrors with dir=rtl */
-      .header {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 0.5rem;
-        flex-shrink: 0;
-        min-width: 0;
-        box-sizing: border-box;
-      }
-      .headline {
-        flex: 1 1 auto;
-        min-width: 0;
-        font-size: var(--k3-sys-typescale-headline-small-size, 1.5rem);
-        font-weight: 400;
-        color: var(--k3-sys-color-on-surface);
-      }
-      .headline:empty {
-        /* Keep flex spacer so close stays at the trailing edge */
-        min-height: 1.5rem;
-      }
-      .close {
-        display: grid;
-        place-items: center;
-        flex: 0 0 auto;
-        box-sizing: border-box;
-        width: var(--k3-sys-touch-target, 3rem);
-        height: var(--k3-sys-touch-target, 3rem);
-        margin: 0;
-        margin-inline-end: -0.5rem; /* optical align with 24dp pad */
-        padding: 0;
-        border: 0;
-        border-radius: var(--k3-sys-shape-corner-full, 999px);
-        background: transparent;
-        color: var(--k3-sys-color-on-surface-variant);
-        cursor: pointer;
-        font: inherit;
-      }
-      .close:focus-visible {
-        outline: 0.125rem solid var(--k3-sys-color-secondary);
-        outline-offset: 0.125rem;
-      }
-      .close-glyph {
-        display: block;
-        font-family: var(--k3-sys-icon-font-family, 'Material Symbols Rounded', sans-serif);
-        font-size: 1.5rem;
-        line-height: 1;
-        font-variation-settings:
-          'FILL' 0,
-          'wght' 400,
-          'GRAD' 0,
-          'opsz' 24;
-        font-feature-settings: 'liga';
-      }
-      .close-glyph[data-k3-icon]::before {
-        content: attr(data-k3-icon);
-      }
-      .content {
-        flex: 1;
-        min-width: 0; /* flex child — prevent horizontal overflow */
-        overflow-x: hidden;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        font-size: var(--k3-sys-typescale-body-large-size, 1rem);
-        line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
-        color: var(--k3-sys-color-on-surface-variant);
-      }
-      /* Side — edge scrollbar utility (.k3-scroll); slightly thicker for tall panes */
-      .sheet.side .content.k3-scroll {
-        --k3-scroll-size: 0.5rem; /* 8dp */
-      }
-      :host([modal]) .sheet.side .content.k3-scroll {
-        /* Shorten track away from top/bottom exterior rounds */
-        --k3-scroll-track-inset: 0.25rem;
-      }
-      .actions {
-        display: flex;
-        justify-content: flex-end;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-      }
-      .actions:not(.has) {
-        display: none;
-      }
-    `,
+    sheetStyles,
   ];
 
   @property({ reflect: true }) placement: SheetPlacement = 'bottom';
@@ -417,24 +88,45 @@ export class K3Sheet extends K3Element {
   @property({ reflect: true }) width: SheetWidth = 'standard';
   /** Modal shows scrim; standard side sheet can omit (still modal if true) */
   @property({ type: Boolean, reflect: true }) modal = true;
+  /**
+   * Modal only — 16dp inset from the docked edge(s) with all corners rounded
+   * (m3epg detached side sheet / M3 floating bottom sheet).
+   */
+  @property({ type: Boolean, reflect: true }) detached = false;
   /** Trailing close icon (opposite the title — LTR end / RTL end). Default on. */
   @property({ type: Boolean, attribute: 'close-action' }) closeAction = true;
+  /**
+   * Height / visibility state. `open` mirrors `value !== 'hidden'`.
+   * Bottom: hidden · partially-expanded · expanded. Side: hidden · expanded.
+   */
+  @property({ reflect: true }) value: SheetValue = 'hidden';
+  /** Synced from `value` — prefer setting `value` or calling show()/hide(). */
   @property({ type: Boolean, reflect: true }) open = false;
+  /**
+   * Partial height in CSS px (dp). `0` = min(content, 50% viewport). Bottom only.
+   */
+  @property({ type: Number, attribute: 'peek-height' }) peekHeight = 0;
+  /** Open directly to expanded (skip the half / peek stop). Bottom only. */
+  @property({ type: Boolean, attribute: 'skip-partially-expanded', reflect: true })
+  skipPartiallyExpanded = false;
+  /** Keep at least partially expanded — no hidden anchor. Bottom only. */
+  @property({ type: Boolean, attribute: 'skip-hidden-state', reflect: true })
+  skipHiddenState = false;
   /**
    * Sheet is a nav-rail extension — stay in-tree (do not portal to body).
    * Playground shell sheet uses this so the rail stays on top of the sheet.
    */
   @property({ type: Boolean, reflect: true, attribute: 'rail-attached' })
   railAttached = false;
-  /** Enable drag-to-dismiss (default on) */
+  /** Enable drag (bottom: between anchors · side: dismiss). Default on. */
   @property({ type: Boolean, reflect: true }) draggable = true;
   /**
-   * Positional dismiss threshold in CSS px (M3 SheetDefaults = 56dp).
+   * Positional dismiss / next-anchor threshold in CSS px (M3 SheetDefaults = 56dp).
    * Values ≤ 1 are treated as a fraction of sheet size (legacy).
    */
   @property({ type: Number, attribute: 'dismiss-threshold' })
   dismissThreshold = M3_DISMISS_POSITION_DP;
-  /** Fling velocity (px/ms) to dismiss — M3 = 125dp/s ≈ 0.125 */
+  /** Fling velocity (px/ms) to next anchor — M3 = 125dp/s ≈ 0.125 */
   @property({ type: Number, attribute: 'dismiss-velocity' })
   dismissVelocity = M3_DISMISS_VELOCITY;
 
@@ -452,6 +144,15 @@ export class K3Sheet extends K3Element {
   private drag: DragController | null = null;
   private crossedThreshold = false;
   private dragOffset = 0;
+  /** Absolute Y offset from expanded rest while bottom multi-height is active. */
+  private anchorOffset = 0;
+  private dragStartOffset = 0;
+  /** True once the pointer passed the drag threshold — suppresses handle activate. */
+  private handleGestureDragged = false;
+  /** Pointer-down started on the drag handle (click-toggle if no drag). */
+  private handlePointerOnHandle = false;
+  /** Set when pointerup already toggled — swallow the trailing click. */
+  private handleTapHandled = false;
   /** Light-DOM home when elevated to 'document.body'. */
   private homeParent: Node | null = null;
   private homeNext: ChildNode | null = null;
@@ -459,11 +160,22 @@ export class K3Sheet extends K3Element {
   private elevating = false;
   /** In-flight enter — shared by show() and 'open' attribute. */
   private enterPromise: Promise<void> | null = null;
+  /** Guard against open ↔ value feedback loops while assigning props. */
+  private syncingOpenValue = false;
+  /**
+   * True while show/hide/setValue drives the panel — blocks `updated()` from
+   * starting a second open/close (the bottom-sheet glitch).
+   */
+  private lifecycleBusy = false;
+  /** Bumped to cancel an in-flight enter when a close starts (and vice versa). */
+  private lifeToken = 0;
+  /** Ignore focus→expand right after open (focus trap must not bump height). */
+  private suppressFocusExpandUntil = 0;
   private readonly trap = new FocusTrap();
   /** Modal behaviours (focus trap, Escape stack, scroll lock) are live. */
   private modalActive = false;
   private _invokerDispose: (() => void) | null = null;
-  /** Fluid: free-edge curve during scale enter/exit (nav-rail recipe). */
+  /** Fluid: free-edge curve during slide enter/exit (nav-rail recipe). */
   private curve: FluidEdgeCurve | null = null;
 
   private curveEdge(): 'block-start' | 'inline-end' | 'inline-start' {
@@ -496,7 +208,7 @@ export class K3Sheet extends K3Element {
     if (this.modalActive || !this.modal || !this.sheetEl) return;
     this.modalActive = true;
     this.trap.activate(this.sheetEl);
-    overlayStack.push(this, () => void this.hide('escape'));
+    overlayStack.push(this, () => void this.onEscapeRequest());
   }
 
   private deactivateModal(restore: boolean): void {
@@ -530,23 +242,133 @@ export class K3Sheet extends K3Element {
     this.homeNext = null;
   }
 
+  private defaultOpenValue(): SheetValue {
+    if (this.placement !== 'bottom' || this.skipPartiallyExpanded) return 'expanded';
+    return 'partially-expanded';
+  }
+
+  /** Effective open anchor — never `hidden` (falls back to default). */
+  private currentOpenValue(): SheetValue {
+    return this.value === 'hidden' ? this.defaultOpenValue() : this.value;
+  }
+
+  /** Apply `--k3-sheet-y` for the current bottom open value (no-op for side). */
+  private syncBottomRestAnchor(): void {
+    if (!this.usesBottomAnchors()) {
+      this.clearRestAnchor();
+      return;
+    }
+    this.applyRestAnchor(this.offsetForValue(this.currentOpenValue()));
+  }
+
+  private normalizeValue(next: SheetValue): SheetValue {
+    if (this.placement !== 'bottom') {
+      return next === 'hidden' ? 'hidden' : 'expanded';
+    }
+    if (next === 'partially-expanded' && this.skipPartiallyExpanded) return 'expanded';
+    if (next === 'hidden' && this.skipHiddenState) return 'partially-expanded';
+    return next;
+  }
+
+  /**
+   * Request a value change — emits cancelable `k3-value-change`, then syncs `open`
+   * and runs enter/exit when crossing hidden.
+   */
+  async setValue(
+    next: SheetValue,
+    source: 'user' | 'api' | 'backdrop' | 'escape' | 'drag' | 'focus' = 'api',
+  ): Promise<boolean> {
+    const target = this.normalizeValue(next);
+    if (target === this.value) {
+      /* Repair desync (value already set, panel not matching). */
+      if (this.lifecycleBusy) return true;
+      if (target === 'hidden' && this.visible) {
+        this.lifecycleBusy = true;
+        try {
+          return await this.hideInternal(source);
+        } finally {
+          this.lifecycleBusy = false;
+        }
+      }
+      if (target !== 'hidden' && !this.visible) {
+        this.lifecycleBusy = true;
+        try {
+          return await this.showInternal(source);
+        } finally {
+          this.lifecycleBusy = false;
+        }
+      }
+      if (target !== 'hidden' && this.visible) {
+        await this.settleToValue(target, false);
+      }
+      return true;
+    }
+    const allowed = this.emit('k3-value-change', { value: target, source }, true);
+    if (!allowed) return false;
+
+    const wasHidden = this.value === 'hidden';
+    const willHide = target === 'hidden';
+
+    this.lifecycleBusy = true;
+    this.syncingOpenValue = true;
+    this.value = target;
+    this.open = target !== 'hidden';
+    this.syncingOpenValue = false;
+
+    try {
+      if (willHide) {
+        return await this.hideInternal(source);
+      }
+      if (wasHidden) {
+        return await this.showInternal(source);
+      }
+      await this.settleToValue(target, !prefersReducedMotion());
+      return true;
+    } finally {
+      this.lifecycleBusy = false;
+    }
+  }
+
+  /** Mirror :root reduce-motion onto the host (shadow CSS cannot see :root attrs). */
+  private syncReduceMotionAttr(): void {
+    this.toggleAttribute('data-k3-reduce-motion', prefersReducedMotion());
+  }
+
   /**
    * Paint closed transform first, then flip '.open' — required after portal /
-   * first open so the edge-scale + overshoot actually runs (no sudden pop-in).
+   * first open so the slide actually runs (no sudden pop-in).
+   * Bottom multi-height: pre-set `--k3-sheet-y` so enter lands at partial/peek.
+   * Reduced motion: skip the closed→open dance — instant appear at rest.
    */
-  private playEnter(): Promise<void> {
+  private playEnter(token: number): Promise<void> {
     if (this.visible) return Promise.resolve();
     if (this.enterPromise) return this.enterPromise;
     this.enterPromise = (async () => {
+      this.syncReduceMotionAttr();
       this.elevateLayer();
+      this.syncBottomRestAnchor();
+      if (prefersReducedMotion()) {
+        this.clearInlineDragTransform();
+        this.visible = true;
+        await this.updateComplete;
+        return;
+      }
       this.visible = false;
-      this.clearDragTransform();
+      this.clearInlineDragTransform();
       await this.updateComplete;
-      void this.sheetEl?.offsetWidth; /* commit closed transform */
+      if (token !== this.lifeToken) return;
+      /* Re-apply anchor after closed paint (cleared above with inline reset) */
+      this.syncBottomRestAnchor();
+      void this.sheetEl?.offsetWidth; /* commit closed transform + anchor */
       await afterPaint();
+      if (token !== this.lifeToken) return;
       this.visible = true;
       await this.updateComplete;
-      /* Curve with the scale flight — must start the same frame .open paints */
+      if (token !== this.lifeToken) {
+        this.visible = false;
+        return;
+      }
+      /* Curve with the slide — must start the same frame .open paints */
       this.startCurve(620);
     })().finally(() => {
       this.enterPromise = null;
@@ -587,25 +409,42 @@ export class K3Sheet extends K3Element {
       : new DOMRect(0, 0, strip, h);
   }
 
-  async show(): Promise<boolean> {
+  private async showInternal(
+    source: 'user' | 'api' | 'backdrop' | 'escape' | 'drag' | 'focus',
+  ): Promise<boolean> {
+    const token = ++this.lifeToken;
     const ok = await runOpenClose(
       this,
       'open',
       async () => {
+        if (token !== this.lifeToken) return;
+        this.syncingOpenValue = true;
+        if (this.value === 'hidden') this.value = this.defaultOpenValue();
         this.open = true;
+        this.syncingOpenValue = false;
         /* Kick FAB/STT hide before enter — fades during elevate/paint (no await). */
         markSheetChromeOpening(this);
-        await this.playEnter();
-        if (this.sheetEl && isFluidMotionActive()) {
+        await this.playEnter(token);
+        if (token !== this.lifeToken) return;
+        if (this.sheetEl) {
           await waitForMotion(this.sheetEl, 620);
         }
+        if (token !== this.lifeToken) return;
         this.stopCurve();
         this.activateModal();
+        /* Rest anchor already applied in playEnter — keep it, no post-drop. */
+        this.syncBottomRestAnchor();
+        /* Focus trap may land on clipped controls — don't auto-expand yet. */
+        this.suppressFocusExpandUntil =
+          (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 750;
       },
-      { source: 'api' },
+      { source },
     );
+    if (token !== this.lifeToken) {
+      clearSheetChromeOpening(this);
+      return false;
+    }
     if (ok) {
-      /* Refine zone to real panel bounds once painted. */
       requestAnimationFrame(() => recomputeSheetChromeShift());
     } else {
       clearSheetChromeOpening(this);
@@ -614,41 +453,99 @@ export class K3Sheet extends K3Element {
     return ok;
   }
 
-  async hide(
-    source: 'user' | 'api' | 'backdrop' | 'escape' | 'drag' = 'api',
+  private async hideInternal(
+    source: 'user' | 'api' | 'backdrop' | 'escape' | 'drag' | 'focus',
   ): Promise<boolean> {
+    /* Invalidates any in-flight enter */
+    const token = ++this.lifeToken;
+    this.enterPromise = null;
     clearSheetChromeOpening(this);
+    this.syncReduceMotionAttr();
+    const reduced = prefersReducedMotion();
     const ok = await runOpenClose(
       this,
       'close',
       async () => {
+        if (token !== this.lifeToken) return;
         this.dragging = false;
         this.settling = false;
-        this.clearDragTransform();
         this.deactivateModal(true);
         if (source === 'drag') haptic.light();
-        /* Drop .open so exit scale runs, then curve tracks the shrinking box */
+        this.syncingOpenValue = true;
+        this.value = 'hidden';
         this.open = false;
+        this.syncingOpenValue = false;
+        if (source === 'drag' || reduced) {
+          /* Drag: already off-screen. Reduced: instant hide — no exit slide. */
+          this.visible = false;
+          await this.updateComplete;
+          this.teardownPanelMotion();
+          return;
+        }
+        /*
+         * Slide off: rest CSS (--k3-sheet-y / edge) → off-screen translate.
+         * Clear leftover inline drag so one CSS transition owns exit.
+         */
+        this.clearInlineDragTransform();
         this.visible = false;
         await this.updateComplete;
-        if (this.sheetEl && isFluidMotionActive() && source !== 'drag') {
-          this.startCurve(620);
+        if (token !== this.lifeToken) return;
+        if (this.sheetEl) {
+          if (isFluidMotionActive()) this.startCurve(620);
           await waitForMotion(this.sheetEl, 620);
         }
-        this.stopCurve();
+        if (token !== this.lifeToken) return;
+        this.teardownPanelMotion();
       },
       { source },
     );
-    /* Restore after close motion so the sheet is not yanked mid-exit */
+    if (token !== this.lifeToken) return false;
     if (ok) this.restoreLayer();
     recomputeSheetChromeShift();
     return ok;
   }
 
+  async show(): Promise<boolean> {
+    if (this.value !== 'hidden' && this.visible && !this.lifecycleBusy) return true;
+    return this.setValue(this.defaultOpenValue(), 'api');
+  }
+
+  async hide(
+    source: 'user' | 'api' | 'backdrop' | 'escape' | 'drag' = 'api',
+  ): Promise<boolean> {
+    return this.setValue('hidden', source);
+  }
+
+  /** Escape: expanded → partial → hidden (m3epg). */
+  private async onEscapeRequest(): Promise<void> {
+    if (this.placement === 'bottom' && this.value === 'expanded' && !this.skipPartiallyExpanded) {
+      await this.setValue('partially-expanded', 'escape');
+      return;
+    }
+    await this.hide('escape');
+  }
+
   /** Standard (non-modal) sheets — modal ones go through the overlay stack. */
   private onKey = (e: KeyboardEvent): void => {
     if (!this.visible || this.modalActive || e.defaultPrevented) return;
-    if (e.key === 'Escape') void this.hide('escape');
+    if (e.key === 'Escape') void this.onEscapeRequest();
+  };
+
+  /** Focus under a partial sheet expands it (WCAG 2.4.11 / m3epg D21). */
+  private onFocusIn = (e: FocusEvent): void => {
+    if (this.placement !== 'bottom' || this.value !== 'partially-expanded') return;
+    if (!this.visible || this.settling || this.dragging || this.lifecycleBusy) return;
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (now < this.suppressFocusExpandUntil) return;
+    const t = e.target;
+    if (!(t instanceof Element) || !this.sheetEl?.contains(t)) return;
+    if (this.handleEl?.contains(t) || this.headerEl?.contains(t)) return;
+    const sheetRect = this.sheetEl.getBoundingClientRect();
+    const focusRect = t.getBoundingClientRect();
+    const visibleH = Math.max(0, sheetRect.height - this.anchorOffset);
+    if (focusRect.top >= sheetRect.top + visibleH - 1) {
+      void this.setValue('expanded', 'focus');
+    }
   };
 
   private isRtl(): boolean {
@@ -661,6 +558,137 @@ export class K3Sheet extends K3Element {
     const rtl = this.isRtl();
     if (this.side === 'end') return rtl ? -1 : 1;
     return rtl ? 1 : -1;
+  }
+
+  private usesBottomAnchors(): boolean {
+    return this.placement === 'bottom';
+  }
+
+  private measureExpandedHeight(): number {
+    const el = this.sheetEl;
+    if (!el) return 0;
+    const prev = el.style.transform;
+    el.style.transform = 'none';
+    const h = el.offsetHeight;
+    el.style.transform = prev;
+    return Math.max(1, h);
+  }
+
+  private measurePartialHeight(expandedH: number): number {
+    if (this.peekHeight > 0) return Math.min(expandedH, this.peekHeight);
+    const half = typeof window !== 'undefined' ? window.innerHeight * 0.5 : expandedH;
+    return Math.min(expandedH, Math.max(1, half));
+  }
+
+  private bottomAnchors(): SheetDragAnchor<SheetValue>[] {
+    const expandedH = this.measureExpandedHeight();
+    const partialH = this.measurePartialHeight(expandedH);
+    const partialOffset = Math.max(0, expandedH - partialH);
+    const anchors: SheetDragAnchor<SheetValue>[] = [{ value: 'expanded', offset: 0 }];
+    if (!this.skipPartiallyExpanded && partialOffset > 1) {
+      anchors.push({ value: 'partially-expanded', offset: partialOffset });
+    }
+    if (!this.skipHiddenState) {
+      anchors.push({ value: 'hidden', offset: expandedH });
+    }
+    return anchors;
+  }
+
+  private offsetForValue(v: SheetValue): number {
+    if (!this.usesBottomAnchors()) return 0;
+    const a = this.bottomAnchors().find((x) => x.value === v);
+    return a?.offset ?? 0;
+  }
+
+  /** Drop inline backdrop opacity/transition so CSS `.backdrop.open` owns fade. */
+  private clearBackdropInline(): void {
+    if (!this.backdropEl) return;
+    this.backdropEl.style.opacity = '';
+    this.backdropEl.style.removeProperty('transition');
+  }
+
+  /** Stop fluid curve + reset rest/inline transforms after close. */
+  private teardownPanelMotion(): void {
+    this.stopCurve();
+    this.clearRestAnchor();
+    this.clearInlineDragTransform();
+  }
+
+  /** Resting multi-height offset via CSS var (immediate; may clear inline). */
+  private applyRestAnchor(offset: number): void {
+    this.anchorOffset = offset;
+    this.dragOffset = offset;
+    if (!this.sheetEl) return;
+    this.sheetEl.style.setProperty('--k3-sheet-y', `${offset}px`);
+    this.clearInlineDragTransform();
+    if (this.visible) this.clearBackdropInline();
+  }
+
+  /**
+   * Hand off inline settle translate → CSS `--k3-sheet-y` without a jump.
+   * Dropping inline while `.settling` (no CSS transform) used to flash expanded
+   * then snap to the rest offset — looked like a second animation.
+   */
+  private async commitRestAnchor(offset: number): Promise<void> {
+    this.anchorOffset = offset;
+    this.dragOffset = offset;
+    if (!this.sheetEl) {
+      this.settling = false;
+      return;
+    }
+    this.sheetEl.style.setProperty('--k3-sheet-y', `${offset}px`);
+    this.settling = false;
+    this.dragging = false;
+    await this.updateComplete;
+    /* CSS now owns translateY(var(--k3-sheet-y)) at the same visual offset */
+    this.clearInlineDragTransform();
+    if (this.visible) this.clearBackdropInline();
+  }
+
+  private clearRestAnchor(): void {
+    this.anchorOffset = 0;
+    this.dragOffset = 0;
+    this.sheetEl?.style.setProperty('--k3-sheet-y', '0px');
+  }
+
+  private clearInlineDragTransform(): void {
+    if (this.sheetEl) clearAxisTranslate(this.sheetEl);
+    this.crossedThreshold = false;
+    this.settling = false;
+  }
+
+  private applyAnchorOffset(offset: number): void {
+    if (!this.sheetEl) return;
+    this.anchorOffset = offset;
+    this.dragOffset = offset;
+    setAxisTranslate(this.sheetEl, 'y', offset, 1);
+    const size = this.measureExpandedHeight();
+    this.syncBackdrop(offset, size);
+  }
+
+  private async settleToValue(v: SheetValue, animate: boolean): Promise<void> {
+    if (!this.usesBottomAnchors() || !this.sheetEl) {
+      this.clearInlineDragTransform();
+      this.clearRestAnchor();
+      return;
+    }
+    const target = this.offsetForValue(v);
+    if (!animate || Math.abs(target - this.anchorOffset) < 1) {
+      await this.commitRestAnchor(target);
+      return;
+    }
+    this.dragging = false;
+    this.settling = true;
+    await this.updateComplete;
+    const size = this.measureExpandedHeight();
+    if (this.backdropEl) {
+      this.backdropEl.style.transition = `opacity var(--k3-sys-motion-duration-effects-fast, 150ms)
+        var(--k3-sys-motion-easing-effects, var(--k3-sys-motion-easing-expressive-effects))`;
+    }
+    this.syncBackdrop(target, size);
+    /* Inline translate during settle (CSS rest rule suppressed by .settling) */
+    await animateAxisTranslate(this.sheetEl, 'y', target, 'snap', 1);
+    await this.commitRestAnchor(target);
   }
 
   private bindDrag(): void {
@@ -679,23 +707,40 @@ export class K3Sheet extends K3Element {
       /* Keep CSS touch-action so content can still scroll */
       touchAction: null,
       disabled: () => (!this.visible && !this.open) || this.settling,
-      minY: isBottom ? 0 : undefined,
-      maxY: isBottom ? () => this.sheetEl?.offsetHeight ?? 0 : undefined,
+      minY: isBottom
+        ? () => -this.anchorOffset
+        : undefined,
+      maxY: isBottom
+        ? () => {
+            const expandedH = this.measureExpandedHeight();
+            return Math.max(0, expandedH - this.anchorOffset);
+          }
+        : undefined,
       canStart: (e) => this.canStartDrag(e, isBottom),
-      onStart: () => {
+      onStart: (d) => {
         this.crossedThreshold = false;
-        this.dragOffset = 0;
+        this.handleGestureDragged = false;
+        this.handlePointerOnHandle = this.isEventOnHandle(d.event);
+        this.dragStartOffset = this.anchorOffset;
+        this.dragOffset = this.anchorOffset;
       },
       onActivate: () => {
+        this.handleGestureDragged = true;
+        this.handlePointerOnHandle = false;
         this.dragging = true;
-        /* Lock rest translate so CSS scale rule can drop without a jump */
-        this.applyDragTransform(0);
+        this.applyDragTransform(this.anchorOffset);
         haptic.selection();
         this.emit('k3-drag-start', { placement: this.placement });
       },
       onMove: (d) => this.onDragMove(d, isBottom),
       onEnd: (d) => void this.onDragEnd(d, isBottom),
     });
+  }
+
+  private isEventOnHandle(e: Event): boolean {
+    if (!this.handleEl) return false;
+    const path = e.composedPath();
+    return path.includes(this.handleEl);
   }
 
   private canStartDrag(e: PointerEvent, isBottom: boolean): boolean {
@@ -742,6 +787,11 @@ export class K3Sheet extends K3Element {
   private applyDragTransform(offset: number): void {
     if (!this.sheetEl) return;
     this.dragOffset = offset;
+    if (this.usesBottomAnchors()) {
+      this.anchorOffset = offset;
+      setAxisTranslate(this.sheetEl, 'y', offset, 1);
+      return;
+    }
     setAxisTranslate(this.sheetEl, this.dragAxis(), offset, this.dismissSign());
   }
 
@@ -774,6 +824,28 @@ export class K3Sheet extends K3Element {
 
   private onDragMove(d: DragDetail, isBottom: boolean): void {
     if (!d.active || !this.sheetEl) return;
+
+    if (isBottom && this.usesBottomAnchors()) {
+      const expandedH = this.measureExpandedHeight();
+      const offset = Math.min(expandedH, Math.max(0, this.dragStartOffset + d.dy));
+      this.applyDragTransform(offset);
+      this.syncBackdrop(offset, expandedH);
+      const delta = Math.abs(offset - this.dragStartOffset);
+      const posPx = resolveDismissThresholdPx(this.dismissThreshold, expandedH);
+      if (!this.crossedThreshold && delta >= posPx) {
+        this.crossedThreshold = true;
+        haptic.medium();
+      } else if (this.crossedThreshold && delta < posPx * 0.85) {
+        this.crossedThreshold = false;
+      }
+      this.emit('k3-drag', {
+        placement: this.placement,
+        offset,
+        progress: expandedH > 0 ? Math.min(1, offset / expandedH) : 0,
+      });
+      return;
+    }
+
     const sign = this.dismissSign();
     const raw = isBottom ? d.dy : d.dx;
     const offset = Math.max(0, raw * sign);
@@ -799,9 +871,74 @@ export class K3Sheet extends K3Element {
 
   private async onDragEnd(d: DragDetail, isBottom: boolean): Promise<void> {
     const wasDragging = this.dragging;
+    /*
+     * m3epg: tap on handle toggles height. Pointer-capture on the sheet often
+     * swallows the synthetic click — fire toggle from pointerup instead.
+     */
+    const handleTap =
+      isBottom &&
+      this.handlePointerOnHandle &&
+      !this.handleGestureDragged &&
+      !d.active &&
+      !wasDragging;
+    this.handlePointerOnHandle = false;
+
     if (!wasDragging && !d.active) {
       this.dragging = false;
-      this.clearDragTransform();
+      if (this.usesBottomAnchors() && this.value !== 'hidden') {
+        this.applyRestAnchor(this.offsetForValue(this.value));
+      } else {
+        this.clearDragTransform();
+      }
+      if (handleTap) {
+        this.handleTapHandled = true;
+        this.activateHandleToggle();
+        queueMicrotask(() => {
+          this.handleTapHandled = false;
+        });
+      }
+      return;
+    }
+
+    if (isBottom && this.usesBottomAnchors()) {
+      const offset = this.dragOffset;
+      const velocity = d.velocityY;
+      const anchors = this.bottomAnchors();
+      const next = resolveSheetAnchorSnap({
+        startOffset: this.dragStartOffset,
+        offset,
+        velocity,
+        anchors,
+        positionalThreshold: this.dismissThreshold,
+        velocityThreshold: this.dismissVelocity,
+      });
+      this.emit('k3-drag-end', {
+        placement: this.placement,
+        offset,
+        velocity,
+        value: next,
+        dismiss: next === 'hidden',
+      });
+      if (next === 'hidden') {
+        /*
+         * One dismiss fling off-screen, then tear down — never clear inline
+         * back to rest + CSS exit (that was the double-animation bug).
+         */
+        const h = Math.max(
+          this.sheetEl?.offsetHeight ?? 0,
+          this.measureExpandedHeight(),
+          offset,
+        );
+        await this.animateDragTo(h, 'dismiss');
+        await this.setValue('hidden', 'drag');
+        haptic.light();
+        return;
+      }
+      /* Keep .settling before dropping .dragging so CSS rest cannot flash */
+      this.settling = true;
+      this.dragging = false;
+      await this.setValue(next, 'drag');
+      haptic.light();
       return;
     }
 
@@ -839,19 +976,73 @@ export class K3Sheet extends K3Element {
   }
 
   private clearDragTransform(): void {
-    if (this.sheetEl) clearAxisTranslate(this.sheetEl);
-    if (this.backdropEl) {
-      this.backdropEl.style.opacity = '';
-      this.backdropEl.style.removeProperty('transition');
+    this.clearInlineDragTransform();
+    this.clearRestAnchor();
+    this.clearBackdropInline();
+  }
+
+  /**
+   * m3epg handle activate (click / Enter / Space):
+   * partially-expanded → expanded · expanded → dismiss (hide).
+   */
+  private activateHandleToggle(): void {
+    if (!this.visible || this.settling || this.lifecycleBusy) return;
+    if (!this.usesBottomAnchors()) {
+      void this.hide('user');
+      return;
     }
-    this.dragOffset = 0;
-    this.crossedThreshold = false;
-    this.settling = false;
+    if (this.value === 'partially-expanded') {
+      void this.setValue('expanded', 'user');
+      return;
+    }
+    if (this.value === 'expanded') {
+      void this.hide('user');
+    }
+  }
+
+  /**
+   * Handle activate via click. Pointer-capture often skips click after drag
+   * attach — primary path is pointerup in {@link onDragEnd}; this covers
+   * keyboard-generated clicks and cases without a drag gesture.
+   */
+  private onHandleClick(e: Event): void {
+    if (this.handleTapHandled || this.handleGestureDragged) {
+      this.handleGestureDragged = false;
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    e.preventDefault();
+    this.activateHandleToggle();
+  }
+
+  private onHandleKey(e: KeyboardEvent): void {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      this.activateHandleToggle();
+      return;
+    }
+    if (!this.usesBottomAnchors()) return;
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      void this.setValue('expanded', 'user');
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (this.value === 'expanded' && !this.skipPartiallyExpanded) {
+        void this.setValue('partially-expanded', 'user');
+      } else {
+        void this.hide('user');
+      }
+    }
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this.syncReduceMotionAttr();
     document.addEventListener('keydown', this.onKey);
+    this.addEventListener('focusin', this.onFocusIn);
     registerSheetChromeHost(this);
     this._invokerDispose?.();
     this._invokerDispose = attachOverlayInvokerCommands(this);
@@ -860,6 +1051,7 @@ export class K3Sheet extends K3Element {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     document.removeEventListener('keydown', this.onKey);
+    this.removeEventListener('focusin', this.onFocusIn);
     this.drag?.destroy();
     this.drag = null;
     /* Reparent to body fires disconnect — keep host + home markers */
@@ -876,25 +1068,57 @@ export class K3Sheet extends K3Element {
 
   override updated(changed: PropertyValues): void {
     super.updated(changed);
-    /* Attribute 'open' without show() — same enter path (slide, not pop) */
-    if (changed.has('open')) {
-      if (this.open && !this.visible) {
-        markSheetChromeOpening(this);
-        void this.playEnter().then(async () => {
-          if (this.sheetEl && isFluidMotionActive()) {
-            await waitForMotion(this.sheetEl, 620);
+
+    /*
+     * External attr/prop only — setValue/show/hide already own the lifecycle.
+     * Re-entering show/settle from here caused bottom open→jump / stuck close.
+     */
+    if (!this.syncingOpenValue && !this.lifecycleBusy) {
+      if (changed.has('value')) {
+        const v = this.normalizeValue(this.value);
+        if (v !== this.value) {
+          this.syncingOpenValue = true;
+          this.value = v;
+          this.syncingOpenValue = false;
+        }
+        const wantOpen = this.value !== 'hidden';
+        if (wantOpen !== this.open) {
+          this.syncingOpenValue = true;
+          this.open = wantOpen;
+          this.syncingOpenValue = false;
+        }
+        const prev = changed.get('value') as SheetValue | undefined;
+        const now = this.value;
+        if (prev !== undefined && prev !== now) {
+          queueMicrotask(async () => {
+            if (this.lifecycleBusy || this.syncingOpenValue) return;
+            this.lifecycleBusy = true;
+            try {
+              if (now === 'hidden') {
+                if (this.visible) await this.hideInternal('api');
+              } else if (prev === 'hidden' || !this.visible) {
+                await this.showInternal('api');
+              } else {
+                await this.settleToValue(now, true);
+              }
+            } finally {
+              this.lifecycleBusy = false;
+            }
+          });
+        }
+      } else if (changed.has('open')) {
+        const openNow = this.open;
+        queueMicrotask(() => {
+          if (this.lifecycleBusy || this.syncingOpenValue) return;
+          if (openNow && this.value === 'hidden') {
+            void this.setValue(this.defaultOpenValue(), 'api');
+          } else if (!openNow && this.value !== 'hidden') {
+            void this.setValue('hidden', 'api');
           }
-          this.stopCurve();
-          if (this.open && this.isConnected) this.activateModal();
-          requestAnimationFrame(() => recomputeSheetChromeShift());
         });
-      } else if (!this.open && !this.visible) {
-        this.deactivateModal(true);
-        clearSheetChromeOpening(this);
-        this.restoreLayer();
-        recomputeSheetChromeShift();
       }
     }
+
     if (changed.has('visible') && this.visible) {
       requestAnimationFrame(() => recomputeSheetChromeShift());
     }
@@ -903,10 +1127,16 @@ export class K3Sheet extends K3Element {
       changed.has('placement') ||
       changed.has('side') ||
       changed.has('open') ||
-      changed.has('visible')
+      changed.has('visible') ||
+      changed.has('value') ||
+      changed.has('peekHeight') ||
+      changed.has('skipPartiallyExpanded') ||
+      changed.has('skipHiddenState')
     ) {
-      /* Rebind after DOM settles */
-      requestAnimationFrame(() => this.bindDrag());
+      requestAnimationFrame(() => {
+        if (!this.lifecycleBusy) this.bindDrag();
+        else requestAnimationFrame(() => this.bindDrag());
+      });
     }
   }
 
@@ -924,8 +1154,8 @@ export class K3Sheet extends K3Element {
             class=${classMap({ backdrop: true, open, dragging: this.dragging })}
             part="backdrop"
             @click=${() => {
-            if (!this.dragging) void this.hide('backdrop');
-          }}
+              if (!this.dragging) void this.hide('backdrop');
+            }}
           ></div>`
         : null}
       <div
@@ -946,27 +1176,24 @@ export class K3Sheet extends K3Element {
         aria-labelledby="headline"
         ?inert=${!this.visible}
         data-draggable=${this.draggable ? 'true' : 'false'}
+        data-value=${this.value}
       >
         <span class="edge" aria-hidden="true"></span>
         ${isBottom && this.draggable
-          ? html`<div
+          ? html`<button
+              type="button"
               class="handle"
               part="handle"
-              role="button"
-              tabindex="0"
               aria-label=${i18n.t('sheet.dragHandle')}
-              @keydown=${(e: KeyboardEvent) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  void this.hide('user');
-                }
-              }}
-            ></div>`
+              aria-keyshortcuts="Enter Space ArrowUp ArrowDown"
+              @click=${(e: Event) => this.onHandleClick(e)}
+              @keydown=${(e: KeyboardEvent) => this.onHandleKey(e)}
+            ></button>`
           : html`<div class="handle" part="handle" aria-hidden="true"></div>`}
         <div class="header" part="header">
           <div class="headline" id="headline" part="headline"><slot name="headline"></slot></div>
           ${this.closeAction
-        ? html`<button
+            ? html`<button
                 type="button"
                 class="close"
                 part="close"
@@ -981,7 +1208,7 @@ export class K3Sheet extends K3Element {
                   aria-hidden="true"
                 ></span>
               </button>`
-        : null}
+            : null}
         </div>
         <div
           class=${classMap({ content: true, 'k3-scroll': !isBottom })}

@@ -41,6 +41,8 @@ export class K3ParallaxSlide extends K3Element {
   override connectedCallback(): void {
     super.connectedCallback();
     if (!this.hasAttribute('role')) this.setAttribute('role', 'group');
+    /* Attribute may be set before upgrade — paint on connect too. */
+    this.applyBackground();
   }
 
   override updated(changed: Map<string, unknown>): void {

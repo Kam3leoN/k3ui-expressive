@@ -83,9 +83,14 @@ function ensureTooltipInputModality(): void {
 export type TooltipVariant = 'plain' | 'rich';
 
 /**
- * M3 tooltip — plain or rich (header + supporting text + action buttons).
+ * M3 tooltip — plain or rich (subhead + supporting text + action buttons).
+ *
+ * Transient tips hide 1.5 s after the pointer leaves (m3.material.io /
+ * m3e). Rich tips with actions are persistent by default (non-modal dialog):
+ * they stay until outside click or Escape so the action can be reached.
  *
  * @see https://m3.material.io/components/tooltips/overview
+ * @see https://m3epg.kyralabs.dev/components/tooltip/
  */
 export class K3Tooltip extends K3Element {
   static override styles = [
@@ -95,7 +100,8 @@ export class K3Tooltip extends K3Element {
         display: inline-flex;
         position: relative;
         z-index: 0;
-        --k3-tooltip-gap: 0.5rem; /* 8dp — clearer separation from anchor */
+        /* Compose SpacingBetweenTooltipAndAnchor = 4dp */
+        --k3-tooltip-gap: 0.25rem; /* 4 */
         /* +1 LTR · −1 RTL — flips logical start/end enter slides */
         --k3-tooltip-inline-sign: 1;
       }
@@ -148,6 +154,8 @@ export class K3Tooltip extends K3Element {
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
+        /* Never native scrollbars (Windows) — tips clip or wrap, they do not scroll. */
+        overflow: hidden;
         will-change: opacity, transform;
         /*
          * Align: --tx/--ty · Enter: --ax/--ay (±1) × --slide × --enter (1→0)
@@ -160,9 +168,15 @@ export class K3Tooltip extends K3Element {
         --k3-tooltip-oy: 100%; /* top default — grow from bottom center */
         --k3-tooltip-ax: 0;
         --k3-tooltip-ay: 1; /* top default — rise into place */
-        --k3-tooltip-slide: 0.75rem; /* 12dp — readable enter travel */
+        /*
+         * Material You Expressive enter (already wired):
+         * - opacity → effects-fast (no overshoot)
+         * - transform → spatial-fast (bounce / scheme via data-k3-motion)
+         * - axial slide from attachment edge + scale from 0.8 (Compose / m3e)
+         */
+        --k3-tooltip-slide: 0.75rem; /* 12dp — expressive travel along ax/ay */
         --k3-tooltip-enter: 1;
-        --k3-tooltip-scale: 0.88;
+        --k3-tooltip-scale: 0.8;
         transform-origin: var(--k3-tooltip-ox) var(--k3-tooltip-oy);
         transform: translate(var(--k3-tooltip-tx), var(--k3-tooltip-ty))
           translate(
@@ -204,7 +218,7 @@ export class K3Tooltip extends K3Element {
         max-width: 100%;
       }
 
-      /* ── Plain — inverse surface, single line (M3 · theme light/dark) ──── */
+      /* ── Plain — inverse surface, single line (M3 PlainTooltipTokens) ──── */
       .tip.plain {
         max-width: min(12.5rem, 85vw); /* 200dp */
         padding: 0.25rem 0.5rem; /* 4×8 */
@@ -216,20 +230,27 @@ export class K3Tooltip extends K3Element {
           color-mix(in srgb, var(--k3-sys-color-inverse-on-surface) 20%, transparent);
         font-size: var(--k3-sys-typescale-body-small-size, 0.75rem);
         line-height: var(--k3-sys-typescale-body-small-line-height, 1rem);
-        font-weight: calc(var(--k3-sys-typescale-body-small-weight, 400) + 100);
+        font-weight: var(--k3-sys-typescale-body-small-weight, 400);
+        letter-spacing: var(--k3-sys-typescale-body-small-tracking, 0.025rem);
+        /* Plain tips stay one line (≤200dp) — shorten copy; never wrap. */
         white-space: nowrap;
       }
 
-      /* ── Rich — elevated surface, multi-line + actions ─────────────────── */
+      /*
+       * Rich — RichTooltipTokens (Compose / tokencatalog):
+       * subhead = title-small · 500 · on-surface-variant
+       * supporting = body-medium · 400 · on-surface-variant
+       * action = label-large · 500 · primary
+       */
       .tip.rich {
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        gap: 0.375rem; /* 6 */
+        gap: 0.25rem; /* 4 */
         width: max-content;
         min-width: 11.5rem; /* 184 */
         max-width: min(22rem, 85vw); /* 352 */
-        padding: 1rem 1.125rem 0.625rem; /* 16×18 · bottom 10 */
+        padding: 0.75rem 1rem; /* 12×16 */
         border-radius: var(--k3-sys-shape-corner-medium); /* 12 */
         background: var(--k3-sys-color-surface-container);
         color: var(--k3-sys-color-on-surface-variant);
@@ -244,19 +265,21 @@ export class K3Tooltip extends K3Element {
       }
       .tip.rich .headline {
         margin: 0;
-        color: var(--k3-sys-color-on-surface);
-        font-size: var(--k3-sys-typescale-title-medium-size, 1rem);
-        line-height: var(--k3-sys-typescale-title-medium-line-height, 1.5rem);
-        font-weight: calc(var(--k3-sys-typescale-title-medium-weight, 500) + 100);
+        color: var(--k3-sys-color-on-surface-variant);
+        font-size: var(--k3-sys-typescale-title-small-size, 0.875rem);
+        line-height: var(--k3-sys-typescale-title-small-line-height, 1.25rem);
+        font-weight: var(--k3-sys-typescale-title-small-weight, 500);
+        letter-spacing: var(--k3-sys-typescale-title-small-tracking, 0.00625rem);
       }
       .tip.rich .headline:not(.has) {
         display: none;
       }
       .tip.rich .body {
         margin: 0;
-        font-size: var(--k3-sys-typescale-body-large-size, 1rem);
-        line-height: var(--k3-sys-typescale-body-large-line-height, 1.5rem);
-        font-weight: calc(var(--k3-sys-typescale-body-large-weight, 400) + 100);
+        font-size: var(--k3-sys-typescale-body-medium-size, 0.875rem);
+        line-height: var(--k3-sys-typescale-body-medium-line-height, 1.25rem);
+        font-weight: var(--k3-sys-typescale-body-medium-weight, 400);
+        letter-spacing: var(--k3-sys-typescale-body-medium-tracking, 0.0125rem);
         color: var(--k3-sys-color-on-surface-variant);
       }
       .tip.rich .body:not(.has) {
@@ -278,6 +301,11 @@ export class K3Tooltip extends K3Element {
       .tip.rich .actions ::slotted(k3-button),
       .tip.rich .actions ::slotted(button) {
         margin: 0;
+        /* md.comp.rich-tooltip.action.label-text → label-large · 500 · primary */
+        --k3-btn-font-size: var(--k3-sys-typescale-label-large-size, 0.875rem);
+        --k3-btn-font-weight: var(--k3-sys-typescale-label-large-weight, 500);
+        --k3-btn-color: var(--k3-sys-color-primary);
+        color: var(--k3-sys-color-primary);
       }
 
       /* ── Top / bottom (centered) — slide along block axis ──────────────── */
@@ -440,7 +468,7 @@ export class K3Tooltip extends K3Element {
         :host .tip:popover-open {
           opacity: 0;
           --k3-tooltip-enter: 1;
-          --k3-tooltip-scale: 0.88;
+          --k3-tooltip-scale: 0.8;
         }
       }
 
@@ -458,13 +486,21 @@ export class K3Tooltip extends K3Element {
   @property() content = '';
   /** Rich tooltip subhead / title. */
   @property() headline = '';
-  /** 'plain' (default) · 'rich' (header + body + actions). */
+  /** 'plain' (default) · 'rich' (subhead + body + actions). */
   @property({ reflect: true }) variant: TooltipVariant = 'plain';
   /**
    * Side of the anchor — physical ('top'/'bottom'/'left'/'right'),
    * logical ('start'/'end'), or corners ('top-start'…).
    */
   @property({ reflect: true }) position: TooltipPosition = 'top';
+  /**
+   * Stay open until outside click or Escape (m3e `persistent`).
+   * Rich + actions defaults to persistent so the tip does not vanish
+   * before the action can be pressed.
+   */
+  @property({ type: Boolean, reflect: true }) persistent = false;
+  /** When true, hover / focus do not open the tip (e.g. disabled-control help only). */
+  @property({ type: Boolean, reflect: true }) disabled = false;
 
   @state() private open = false;
   @state() private hasHeadlineSlot = false;
@@ -483,6 +519,11 @@ export class K3Tooltip extends K3Element {
 
   private get isRich(): boolean {
     return this.variant === 'rich';
+  }
+
+  /** Persistent = explicit attr, or rich tip that exposes actions. */
+  private get isPersistent(): boolean {
+    return this.persistent || (this.isRich && this.hasActionsSlot);
   }
 
   private tipEl(): HTMLElement | null {
@@ -516,10 +557,12 @@ export class K3Tooltip extends K3Element {
     if (!tip) return;
     const r = this.anchorRect();
     const rtl = getComputedStyle(this).direction === 'rtl';
+    const gapPx =
+      parseFloat(getComputedStyle(this).getPropertyValue('--k3-tooltip-gap')) || 4;
     const { left, top, tx, ty, ox, oy } = resolveFloatingTipPlacement(
       this.position || 'top',
       r,
-      8,
+      gapPx,
       rtl,
     );
 
@@ -589,6 +632,7 @@ export class K3Tooltip extends K3Element {
   }
 
   private async show(): Promise<void> {
+    if (this.disabled) return;
     this._wantOpen = true;
     this.toggleAttribute('data-open', true); /* elevate before tip paints */
     this.cancelHide();
@@ -652,29 +696,35 @@ export class K3Tooltip extends K3Element {
     }
   };
 
-  /** Delay hide so the pointer can move from anchor → rich tip (actions). */
+  /**
+   * Hide after leave — M3 / m3e: 1.5 s after navigating away.
+   * Persistent rich (actions) does not auto-hide on leave; outside click /
+   * Escape dismisses (blocking until then).
+   */
   private scheduleHide = (): void => {
-    this._wantOpen = false;
-    this.cancelHide();
-    const delay = this.isRich ? 120 : 0;
-    if (delay === 0) {
-      void this.hide();
+    if (this.isPersistent) {
+      this.cancelHide();
       return;
     }
+    this._wantOpen = false;
+    this.cancelHide();
+    /* m3.material.io — disappear 1.5 s after leaving the target region */
     this.hideTimer = window.setTimeout(() => {
       this.hideTimer = 0;
       if (!this._wantOpen) void this.hide();
-    }, delay);
+    }, 1500);
   };
 
   /** Host-level leave — catches nav-rail / nested button gaps mouseleave can miss. */
   private onHostPointerLeave = (e: PointerEvent): void => {
+    if (this.isPersistent) return;
     const next = e.relatedTarget;
     if (next instanceof Node && this.contains(next)) return;
     this.scheduleHide();
   };
 
   private onHostPointerEnter = (): void => {
+    if (this.disabled) return;
     void this.show();
   };
 
@@ -725,6 +775,7 @@ export class K3Tooltip extends K3Element {
   }
 
   private onHostFocusIn = (e: FocusEvent): void => {
+    if (this.disabled) return;
     if (!this.shouldShowOnFocus(e)) return;
     void this.show();
   };
@@ -748,6 +799,8 @@ export class K3Tooltip extends K3Element {
     ) as HTMLElement | undefined;
     if (!btn) return;
     this.emit('k3-action', { source: btn });
+    /* Action consumed — dismiss even when persistent */
+    void this.hide();
   };
 
   override connectedCallback(): void {
@@ -766,6 +819,7 @@ export class K3Tooltip extends K3Element {
   }
 
   private onHostFocusOut = (e: FocusEvent): void => {
+    if (this.isPersistent) return;
     const next = e.relatedTarget;
     if (next instanceof Node && this.contains(next)) return;
     this.scheduleHide();
@@ -782,6 +836,9 @@ export class K3Tooltip extends K3Element {
     super.updated(changed);
     if (changed.has('headline') || changed.has('variant') || changed.has('content')) {
       this.syncSlots();
+    }
+    if (changed.has('disabled') && this.disabled) {
+      void this.hide();
     }
   }
 
@@ -823,7 +880,7 @@ export class K3Tooltip extends K3Element {
         if (rich) void this.show();
       }}
         @pointerleave=${() => {
-        if (rich) this.scheduleHide();
+        if (rich && !this.isPersistent) this.scheduleHide();
       }}
       >
         ${rich

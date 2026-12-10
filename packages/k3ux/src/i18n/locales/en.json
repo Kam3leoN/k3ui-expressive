@@ -47,7 +47,6 @@
   "parallax.role": "parallax",
   "photoStack.ariaLabel": "Photo stack",
   "powerOffSlide.ariaLabel": "Slide to power off",
-  "priceFlow.ariaLabel": "Price",
   "qrCode.ariaLabel": "QR code",
   "qrCode.empty": "Add content to generate the code",
   "qrCode.frameText": "Scan me",
@@ -67,7 +66,6 @@
   "soundFx.unmute": "Unmute interaction sounds",
   "swapPanel.ariaLabel": "Token swap",
   "swipeDeck.ariaLabel": "Swipe card deck",
-  "voiceRing.ariaLabel": "Voice ring",
   "wheelPicker.columns": "Selection columns",
   "wheelPicker.next": "Next character",
   "wheelPicker.prev": "Previous character"

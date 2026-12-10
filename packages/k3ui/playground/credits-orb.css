@@ -1,0 +1,58 @@
+/* Rail-foot Cookie9 credits orb (replaces version chip) + credits dialog */
+
+.shell-credits-trigger {
+  --shell-credits-size: 3.5rem; /* 56 — same as rail FAB */
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: var(--shell-credits-size);
+  height: var(--shell-credits-size);
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  line-height: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shell-credits-trigger:focus-visible {
+  outline: 2px solid var(--k3-sys-color-secondary);
+  outline-offset: 3px;
+}
+
+.shell-credits-trigger k3-orb-face {
+  display: block;
+  /* Keep hit-testing on the button; gaze listens on window anyway. */
+  pointer-events: none;
+}
+
+.shell-credits-dialog {
+  --k3-dialog-sm-max-width: min(22rem, calc(100vw - 3rem));
+}
+
+.shell-credits-dialog::part(headline) {
+  text-align: center;
+}
+
+.shell-credits-dialog .shell-credits-list {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+  /* Dialog sheet is surface-container-high — same as default segmented
+     item fill → segments invisible. Step up so pills + 2dp gaps read. */
+  --k3-segmented-list-item-container-color: var(
+    --k3-sys-color-surface-container-highest
+  );
+}
+
+.shell-credits-dialog .shell-credits-list k3-list-item {
+  width: 100%;
+}
+
+.shell-credits-dialog .shell-credits-value {
+  font-weight: var(--k3-sys-typescale-title-medium-emphasized-weight, 600);
+}

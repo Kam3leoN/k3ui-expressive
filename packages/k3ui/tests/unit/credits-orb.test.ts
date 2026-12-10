@@ -1,0 +1,47 @@
+import { describe, expect, it, afterEach, vi } from 'vitest';
+import { mountCreditsOrb } from '../../playground/credits-orb.js';
+
+describe('credits orb', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('mounts the orb in the rail foot and opens a credits dialog', () => {
+    document.body.innerHTML = `
+      <div id="nav-rail">
+        <div class="rail-foot"></div>
+      </div>
+    `;
+
+    const dispose = mountCreditsOrb({
+      t: (_k, fallback) => fallback ?? _k,
+      ensureK3ux: async () => undefined,
+      registerTags: async () => undefined,
+    });
+
+    const trigger = document.getElementById('shell-credits-trigger');
+    const dialog = document.getElementById('shell-credits-dialog') as HTMLElement & {
+      show?: () => Promise<boolean>;
+    };
+    const foot = document.querySelector('.rail-foot');
+    expect(trigger).toBeTruthy();
+    expect(dialog).toBeTruthy();
+    expect(foot?.firstElementChild).toBe(trigger);
+    expect(dialog!.querySelector('k3-list.shell-credits-list')).toBeTruthy();
+    expect(dialog!.querySelectorAll('k3-list-item').length).toBe(4);
+    expect(dialog!.textContent).toMatch(/Kam3leoN/);
+    expect(dialog!.textContent).toMatch(/Cursor/);
+    expect(dialog!.textContent).toMatch(/Claude/);
+    expect(dialog!.textContent).toMatch(/Gemini/);
+    expect(dialog!.textContent).toMatch(/2\.1\.0/);
+
+    const show = vi.fn(async () => true);
+    dialog!.show = show;
+    trigger!.click();
+    expect(show).toHaveBeenCalled();
+
+    dispose();
+    expect(document.getElementById('shell-credits-trigger')).toBeNull();
+    expect(document.getElementById('shell-credits-dialog')).toBeNull();
+  });
+});

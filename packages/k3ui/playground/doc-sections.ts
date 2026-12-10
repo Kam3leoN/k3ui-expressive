@@ -866,31 +866,7 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     a11y: { na: "Pending gabarit migration" },
     versions: { na: "Pending gabarit migration" },
   },
-  'voice-ring': {
-    theming: { na: "Pending gabarit migration" },
-    keyboard: { na: "Pending gabarit migration" },
-    focus: { na: "Pending gabarit migration" },
-    motion: { na: "Pending gabarit migration" },
-    a11y: { na: "Pending gabarit migration" },
-    versions: { na: "Pending gabarit migration" },
-  },
   'orb-face': {
-    theming: { na: "Pending gabarit migration" },
-    keyboard: { na: "Pending gabarit migration" },
-    focus: { na: "Pending gabarit migration" },
-    motion: { na: "Pending gabarit migration" },
-    a11y: { na: "Pending gabarit migration" },
-    versions: { na: "Pending gabarit migration" },
-  },
-  'price-flow': {
-    theming: { na: "Pending gabarit migration" },
-    keyboard: { na: "Pending gabarit migration" },
-    focus: { na: "Pending gabarit migration" },
-    motion: { na: "Pending gabarit migration" },
-    a11y: { na: "Pending gabarit migration" },
-    versions: { na: "Pending gabarit migration" },
-  },
-  'number-animation': {
     theming: { na: "Pending gabarit migration" },
     keyboard: { na: "Pending gabarit migration" },
     focus: { na: "Pending gabarit migration" },
@@ -1171,14 +1147,6 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     motion: { na: 'Static chrome' },
     a11y: { na: 'Expose structure via surrounding landmarks and labels' },
     versions: { na: 'Single scrollable surface — shape · scrollable · elevated' },
-  },
-  'headline': {
-    theming: { na: 'Pending gabarit migration' },
-    keyboard: { na: 'Pending gabarit migration' },
-    focus: { na: 'Pending gabarit migration' },
-    motion: { na: 'Pending gabarit migration' },
-    a11y: { na: 'Pending gabarit migration' },
-    versions: { na: 'Pending gabarit migration' },
   },
   'card': {
     theming: [

@@ -18,7 +18,8 @@ describe('playground i18n catalogs', () => {
     expect(keys.some((k) => k.startsWith('playground.'))).toBe(true);
     expect(en['playground.nav.overview']).toBeTruthy();
     expect(en['playground.nav.actions']).toBeTruthy();
-    expect(en['playground.nav.actions.ai']).toBeTruthy();
+    expect(en['playground.nav.actions.credits']).toBeTruthy();
+    expect(en['playground.credits.title']).toBeTruthy();
     expect(en['playground.nav.actions.githubRepo']).toBeTruthy();
     expect(en['playground.nav.actions.githubProfile']).toBeTruthy();
     expect(en['confetti.preset.basic']).toBeTruthy();

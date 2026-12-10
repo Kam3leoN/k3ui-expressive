@@ -310,6 +310,7 @@ export const DOC_TOOLBAR_CONTRACT = {
     'color',
     'orientation',
     'fab',
+    'expanded',
     'arrangement',
     'placement',
     'scroll',

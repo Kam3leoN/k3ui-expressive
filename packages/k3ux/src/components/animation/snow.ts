@@ -45,7 +45,8 @@ export class K3Snow extends K3Element {
 
   /**
    * Circle fill when not using images.
-   * Empty (default) → `--k3-sys-color-on-surface` so flakes stay visible on theme.
+   * Empty (default) → `--k3-sys-color-primary` (Material You expressive —
+   * readable on light and dark surfaces, not light-mode black).
    */
   @property() color: string = SnowSpecs.color;
 

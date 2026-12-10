@@ -30,22 +30,16 @@ export type ToolbarFabPosition = 'start' | 'end';
  * Reaction to scrolling:
  * - 'none' — always on screen
  * - 'exit' — hides on scroll down, returns on scroll up
- * - 'collapse' — docked only: 64dp → 48dp (floating resolves to 'none')
+ * - 'collapse' — floating: hide leading/trailing (3→1) via 'expanded'
+ *   · docked: 64dp → 48dp height
  */
 export type ToolbarScrollBehavior = 'none' | 'exit' | 'collapse';
-/**
- * Floating bar corners:
- * - 'full' — pill (CornerFull)
- * - 'rounded' — Extra large 28dp (Meet-like flatter capsule)
- */
-export type ToolbarShape = 'full' | 'rounded';
-
 export const ToolbarSpecs = {
   /** Container height — all variants. */
   heightDp: 64,
-  /** Floating inline pad (Meet ~12). */
+  /** Floating inline pad (12). */
   floatingPadInlineDp: 12,
-  /** Floating block pad (Meet ~8 — vertical breathing room). */
+  /** Floating block pad (8 — vertical breathing room). */
   floatingPadBlockDp: 8,
   /** @deprecated Prefer floatingPadInlineDp. */
   floatingPadDp: 12,
@@ -53,10 +47,13 @@ export const ToolbarSpecs = {
   floatingGapDp: 4,
   /** Gap between floating toolbar and paired FAB. */
   fabGapDp: 8,
-  /** Paired FAB height (default FAB). */
+  /** Paired FAB height when the toolbar is expanded (default FAB). */
   fabHeightDp: 56,
-  /** Floating rounded shape radius (extra-large). */
-  floatingRoundedRadiusDp: 28,
+  /**
+   * Paired FAB height when the toolbar is collapsed into the FAB (M3 medium · 80).
+   * @see https://m3.material.io/components/toolbars/overview
+   */
+  fabCollapsedHeightDp: 80,
   /** Docked outside horizontal pad. */
   dockedOutsidePadDp: 16,
   /** Docked inter-item gap when layout=cluster. */
@@ -82,5 +79,4 @@ export const ToolbarSpecs = {
   defaultOverflowLabel: 'More options',
   defaultOverflowIcon: 'more_vert',
   defaultLabel: 'Toolbar',
-  defaultShape: 'full' as ToolbarShape,
 } as const;

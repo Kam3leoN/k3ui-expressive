@@ -857,7 +857,7 @@
             },
             {
               "name": "width",
-              "description": "Bottom sheet width — 'standard' = M3 max 640dp centered;\r\n'full' = always edge-to-edge. Ignored for side sheets.",
+              "description": "Bottom sheet width — 'standard' = M3 max 640dp centered;\n'full' = always edge-to-edge. Ignored for side sheets.",
               "value": {
                 "type": "SheetWidth"
               }
@@ -870,6 +870,13 @@
               }
             },
             {
+              "name": "detached",
+              "description": "Modal only — 16dp inset from the docked edge(s) with all corners rounded\n(m3epg detached side sheet / M3 floating bottom sheet).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
               "name": "close-action",
               "description": "Trailing close icon (opposite the title — LTR end / RTL end). Default on.",
               "value": {
@@ -877,36 +884,64 @@
               }
             },
             {
+              "name": "value",
+              "description": "Height / visibility state. `open` mirrors `value !== 'hidden'`.\nBottom: hidden · partially-expanded · expanded. Side: hidden · expanded.",
+              "value": {
+                "type": "SheetValue"
+              }
+            },
+            {
               "name": "open",
-              "description": "boolean",
+              "description": "Synced from `value` — prefer setting `value` or calling show()/hide().",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "peek-height",
+              "description": "Partial height in CSS px (dp). `0` = min(content, 50% viewport). Bottom only.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "skip-partially-expanded",
+              "description": "Open directly to expanded (skip the half / peek stop). Bottom only.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "skip-hidden-state",
+              "description": "Keep at least partially expanded — no hidden anchor. Bottom only.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "rail-attached",
-              "description": "Sheet is a nav-rail extension — stay in-tree (do not portal to body).\r\nPlayground shell sheet uses this so the rail stays on top of the sheet.",
+              "description": "Sheet is a nav-rail extension — stay in-tree (do not portal to body).\nPlayground shell sheet uses this so the rail stays on top of the sheet.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "draggable",
-              "description": "Enable drag-to-dismiss (default on)",
+              "description": "Enable drag (bottom: between anchors · side: dismiss). Default on.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "dismiss-threshold",
-              "description": "Positional dismiss threshold in CSS px (M3 SheetDefaults = 56dp).\r\nValues ≤ 1 are treated as a fraction of sheet size (legacy).",
+              "description": "Positional dismiss / next-anchor threshold in CSS px (M3 SheetDefaults = 56dp).\nValues ≤ 1 are treated as a fraction of sheet size (legacy).",
               "value": {
                 "type": "string"
               }
             },
             {
               "name": "dismiss-velocity",
-              "description": "Fling velocity (px/ms) to dismiss — M3 = 125dp/s ≈ 0.125",
+              "description": "Fling velocity (px/ms) to next anchor — M3 = 125dp/s ≈ 0.125",
               "value": {
                 "type": "string"
               }
@@ -989,6 +1024,41 @@
               }
             },
             {
+              "name": "anchorOffset",
+              "description": "Absolute Y offset from expanded rest while bottom multi-height is active.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "dragStartOffset",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "handleGestureDragged",
+              "description": "True once the pointer passed the drag threshold — suppresses handle activate.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "handlePointerOnHandle",
+              "description": "Pointer-down started on the drag handle (click-toggle if no drag).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "handleTapHandled",
+              "description": "Set when pointerup already toggled — swallow the trailing click.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
               "name": "homeParent",
               "description": "Light-DOM home when elevated to 'document.body'.",
               "value": {
@@ -1017,6 +1087,34 @@
               }
             },
             {
+              "name": "syncingOpenValue",
+              "description": "Guard against open ↔ value feedback loops while assigning props.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "lifecycleBusy",
+              "description": "True while show/hide/setValue drives the panel — blocks `updated()` from\nstarting a second open/close (the bottom-sheet glitch).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "lifeToken",
+              "description": "Bumped to cancel an in-flight enter when a close starts (and vice versa).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "suppressFocusExpandUntil",
+              "description": "Ignore focus→expand right after open (focus trap must not bump height).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
               "name": "trap",
               "value": {
                 "type": "string"
@@ -1038,7 +1136,7 @@
             },
             {
               "name": "curve",
-              "description": "Fluid: free-edge curve during scale enter/exit (nav-rail recipe).",
+              "description": "Fluid: free-edge curve during slide enter/exit (nav-rail recipe).",
               "value": {
                 "type": "FluidEdgeCurve | null"
               }
@@ -1046,6 +1144,13 @@
             {
               "name": "onKey",
               "description": "Standard (non-modal) sheets — modal ones go through the overlay stack.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onFocusIn",
+              "description": "Focus under a partial sheet expands it (WCAG 2.4.11 / m3epg D21).",
               "value": {
                 "type": "string"
               }
@@ -8131,7 +8236,7 @@
             },
             {
               "name": "width",
-              "description": "Bottom sheet width — 'standard' = M3 max 640dp centered;\r\n'full' = always edge-to-edge. Ignored for side sheets.",
+              "description": "Bottom sheet width — 'standard' = M3 max 640dp centered;\n'full' = always edge-to-edge. Ignored for side sheets.",
               "value": {
                 "type": "SheetWidth"
               }
@@ -8144,6 +8249,13 @@
               }
             },
             {
+              "name": "detached",
+              "description": "Modal only — 16dp inset from the docked edge(s) with all corners rounded\n(m3epg detached side sheet / M3 floating bottom sheet).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
               "name": "close-action",
               "description": "Trailing close icon (opposite the title — LTR end / RTL end). Default on.",
               "value": {
@@ -8151,36 +8263,64 @@
               }
             },
             {
+              "name": "value",
+              "description": "Height / visibility state. `open` mirrors `value !== 'hidden'`.\nBottom: hidden · partially-expanded · expanded. Side: hidden · expanded.",
+              "value": {
+                "type": "SheetValue"
+              }
+            },
+            {
               "name": "open",
-              "description": "boolean",
+              "description": "Synced from `value` — prefer setting `value` or calling show()/hide().",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "peek-height",
+              "description": "Partial height in CSS px (dp). `0` = min(content, 50% viewport). Bottom only.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "skip-partially-expanded",
+              "description": "Open directly to expanded (skip the half / peek stop). Bottom only.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "skip-hidden-state",
+              "description": "Keep at least partially expanded — no hidden anchor. Bottom only.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "rail-attached",
-              "description": "Sheet is a nav-rail extension — stay in-tree (do not portal to body).\r\nPlayground shell sheet uses this so the rail stays on top of the sheet.",
+              "description": "Sheet is a nav-rail extension — stay in-tree (do not portal to body).\nPlayground shell sheet uses this so the rail stays on top of the sheet.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "draggable",
-              "description": "Enable drag-to-dismiss (default on)",
+              "description": "Enable drag (bottom: between anchors · side: dismiss). Default on.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "dismiss-threshold",
-              "description": "Positional dismiss threshold in CSS px (M3 SheetDefaults = 56dp).\r\nValues ≤ 1 are treated as a fraction of sheet size (legacy).",
+              "description": "Positional dismiss / next-anchor threshold in CSS px (M3 SheetDefaults = 56dp).\nValues ≤ 1 are treated as a fraction of sheet size (legacy).",
               "value": {
                 "type": "string"
               }
             },
             {
               "name": "dismiss-velocity",
-              "description": "Fling velocity (px/ms) to dismiss — M3 = 125dp/s ≈ 0.125",
+              "description": "Fling velocity (px/ms) to next anchor — M3 = 125dp/s ≈ 0.125",
               "value": {
                 "type": "string"
               }
@@ -8263,6 +8403,41 @@
               }
             },
             {
+              "name": "anchorOffset",
+              "description": "Absolute Y offset from expanded rest while bottom multi-height is active.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "dragStartOffset",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "handleGestureDragged",
+              "description": "True once the pointer passed the drag threshold — suppresses handle activate.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "handlePointerOnHandle",
+              "description": "Pointer-down started on the drag handle (click-toggle if no drag).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "handleTapHandled",
+              "description": "Set when pointerup already toggled — swallow the trailing click.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
               "name": "homeParent",
               "description": "Light-DOM home when elevated to 'document.body'.",
               "value": {
@@ -8291,6 +8466,34 @@
               }
             },
             {
+              "name": "syncingOpenValue",
+              "description": "Guard against open ↔ value feedback loops while assigning props.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "lifecycleBusy",
+              "description": "True while show/hide/setValue drives the panel — blocks `updated()` from\nstarting a second open/close (the bottom-sheet glitch).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "lifeToken",
+              "description": "Bumped to cancel an in-flight enter when a close starts (and vice versa).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "suppressFocusExpandUntil",
+              "description": "Ignore focus→expand right after open (focus trap must not bump height).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
               "name": "trap",
               "value": {
                 "type": "string"
@@ -8312,7 +8515,7 @@
             },
             {
               "name": "curve",
-              "description": "Fluid: free-edge curve during scale enter/exit (nav-rail recipe).",
+              "description": "Fluid: free-edge curve during slide enter/exit (nav-rail recipe).",
               "value": {
                 "type": "FluidEdgeCurve | null"
               }
@@ -8320,6 +8523,13 @@
             {
               "name": "onKey",
               "description": "Standard (non-modal) sheets — modal ones go through the overlay stack.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onFocusIn",
+              "description": "Focus under a partial sheet expands it (WCAG 2.4.11 / m3epg D21).",
               "value": {
                 "type": "string"
               }
@@ -10648,7 +10858,7 @@
         },
         {
           "name": "k3-sheet",
-          "description": "M3 Sheet — bottom (modal) · side (standard / modal).\r\nDrag-to-dismiss via shared 'attachDrag' + haptic pulses on mobile.\r\n\r\nBottom: 28dp top corners · optional drag handle (48dp target) ·\r\n'width=standard' max 640dp centered · 'width=full' edge-to-edge.\r\n\r\nOpen sheets elevate to 'document.body' so they stack above chrome\r\n(nav-rail, app bar, …). Opt out with 'rail-attached' when the sheet\r\nis a nav-rail extension (stays in place / under the rail).\r\n\r\nHeader: title at **start**, close icon at **end** (flips with LTR/RTL).\r\n\r\n```html\r\n<k3-sheet placement=\"bottom\" width=\"standard\">\r\n  <span slot=\"headline\">Title</span>\r\n  Content\r\n</k3-sheet>\r\n```",
+          "description": "M3 Sheet — bottom (modal, multi-height) · side (standard / modal / detached).\nDrag via shared 'attachDrag' + haptic pulses on mobile.\n\nBottom: 28dp top corners · drag handle · `value` hidden / partially-expanded /\nexpanded · 'width=standard' max 640dp · 'width=full' edge-to-edge.\n\nOpen sheets elevate to 'document.body' so they stack above chrome\n(nav-rail, app bar, …). Opt out with 'rail-attached' when the sheet\nis a nav-rail extension (stays in place / under the rail).\n\nHeader: title at **start**, close icon at **end** (flips with LTR/RTL).\n\n```html\n<k3-sheet placement=\"bottom\" width=\"standard\">\n  <span slot=\"headline\">Title</span>\n  Content\n</k3-sheet>\n```",
           "attributes": [
             {
               "name": "placement",
@@ -10666,7 +10876,7 @@
             },
             {
               "name": "width",
-              "description": "Bottom sheet width — 'standard' = M3 max 640dp centered;\r\n'full' = always edge-to-edge. Ignored for side sheets.",
+              "description": "Bottom sheet width — 'standard' = M3 max 640dp centered;\n'full' = always edge-to-edge. Ignored for side sheets.",
               "value": {
                 "type": "SheetWidth"
               }
@@ -10679,6 +10889,13 @@
               }
             },
             {
+              "name": "detached",
+              "description": "Modal only — 16dp inset from the docked edge(s) with all corners rounded\n(m3epg detached side sheet / M3 floating bottom sheet).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
               "name": "close-action",
               "description": "Trailing close icon (opposite the title — LTR end / RTL end). Default on.",
               "value": {
@@ -10686,36 +10903,64 @@
               }
             },
             {
+              "name": "value",
+              "description": "Height / visibility state. `open` mirrors `value !== 'hidden'`.\nBottom: hidden · partially-expanded · expanded. Side: hidden · expanded.",
+              "value": {
+                "type": "SheetValue"
+              }
+            },
+            {
               "name": "open",
-              "description": "boolean",
+              "description": "Synced from `value` — prefer setting `value` or calling show()/hide().",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "peek-height",
+              "description": "Partial height in CSS px (dp). `0` = min(content, 50% viewport). Bottom only.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "skip-partially-expanded",
+              "description": "Open directly to expanded (skip the half / peek stop). Bottom only.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "skip-hidden-state",
+              "description": "Keep at least partially expanded — no hidden anchor. Bottom only.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "rail-attached",
-              "description": "Sheet is a nav-rail extension — stay in-tree (do not portal to body).\r\nPlayground shell sheet uses this so the rail stays on top of the sheet.",
+              "description": "Sheet is a nav-rail extension — stay in-tree (do not portal to body).\nPlayground shell sheet uses this so the rail stays on top of the sheet.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "draggable",
-              "description": "Enable drag-to-dismiss (default on)",
+              "description": "Enable drag (bottom: between anchors · side: dismiss). Default on.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "dismiss-threshold",
-              "description": "Positional dismiss threshold in CSS px (M3 SheetDefaults = 56dp).\r\nValues ≤ 1 are treated as a fraction of sheet size (legacy).",
+              "description": "Positional dismiss / next-anchor threshold in CSS px (M3 SheetDefaults = 56dp).\nValues ≤ 1 are treated as a fraction of sheet size (legacy).",
               "value": {
                 "type": "string"
               }
             },
             {
               "name": "dismiss-velocity",
-              "description": "Fling velocity (px/ms) to dismiss — M3 = 125dp/s ≈ 0.125",
+              "description": "Fling velocity (px/ms) to next anchor — M3 = 125dp/s ≈ 0.125",
               "value": {
                 "type": "string"
               }
@@ -10798,6 +11043,41 @@
               }
             },
             {
+              "name": "anchorOffset",
+              "description": "Absolute Y offset from expanded rest while bottom multi-height is active.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "dragStartOffset",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "handleGestureDragged",
+              "description": "True once the pointer passed the drag threshold — suppresses handle activate.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "handlePointerOnHandle",
+              "description": "Pointer-down started on the drag handle (click-toggle if no drag).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "handleTapHandled",
+              "description": "Set when pointerup already toggled — swallow the trailing click.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
               "name": "homeParent",
               "description": "Light-DOM home when elevated to 'document.body'.",
               "value": {
@@ -10826,6 +11106,34 @@
               }
             },
             {
+              "name": "syncingOpenValue",
+              "description": "Guard against open ↔ value feedback loops while assigning props.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "lifecycleBusy",
+              "description": "True while show/hide/setValue drives the panel — blocks `updated()` from\nstarting a second open/close (the bottom-sheet glitch).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "lifeToken",
+              "description": "Bumped to cancel an in-flight enter when a close starts (and vice versa).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "suppressFocusExpandUntil",
+              "description": "Ignore focus→expand right after open (focus trap must not bump height).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
               "name": "trap",
               "value": {
                 "type": "string"
@@ -10847,7 +11155,7 @@
             },
             {
               "name": "curve",
-              "description": "Fluid: free-edge curve during scale enter/exit (nav-rail recipe).",
+              "description": "Fluid: free-edge curve during slide enter/exit (nav-rail recipe).",
               "value": {
                 "type": "FluidEdgeCurve | null"
               }
@@ -10855,6 +11163,13 @@
             {
               "name": "onKey",
               "description": "Standard (non-modal) sheets — modal ones go through the overlay stack.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onFocusIn",
+              "description": "Focus under a partial sheet expands it (WCAG 2.4.11 / m3epg D21).",
               "value": {
                 "type": "string"
               }
@@ -10881,7 +11196,7 @@
             },
             {
               "name": "width",
-              "description": "Bottom sheet width — 'standard' = M3 max 640dp centered;\r\n'full' = always edge-to-edge. Ignored for side sheets.",
+              "description": "Bottom sheet width — 'standard' = M3 max 640dp centered;\n'full' = always edge-to-edge. Ignored for side sheets.",
               "value": {
                 "type": "SheetWidth"
               }
@@ -10894,6 +11209,13 @@
               }
             },
             {
+              "name": "detached",
+              "description": "Modal only — 16dp inset from the docked edge(s) with all corners rounded\n(m3epg detached side sheet / M3 floating bottom sheet).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
               "name": "close-action",
               "description": "Trailing close icon (opposite the title — LTR end / RTL end). Default on.",
               "value": {
@@ -10901,36 +11223,64 @@
               }
             },
             {
+              "name": "value",
+              "description": "Height / visibility state. `open` mirrors `value !== 'hidden'`.\nBottom: hidden · partially-expanded · expanded. Side: hidden · expanded.",
+              "value": {
+                "type": "SheetValue"
+              }
+            },
+            {
               "name": "open",
-              "description": "boolean",
+              "description": "Synced from `value` — prefer setting `value` or calling show()/hide().",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "peek-height",
+              "description": "Partial height in CSS px (dp). `0` = min(content, 50% viewport). Bottom only.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "skip-partially-expanded",
+              "description": "Open directly to expanded (skip the half / peek stop). Bottom only.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "skip-hidden-state",
+              "description": "Keep at least partially expanded — no hidden anchor. Bottom only.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "rail-attached",
-              "description": "Sheet is a nav-rail extension — stay in-tree (do not portal to body).\r\nPlayground shell sheet uses this so the rail stays on top of the sheet.",
+              "description": "Sheet is a nav-rail extension — stay in-tree (do not portal to body).\nPlayground shell sheet uses this so the rail stays on top of the sheet.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "draggable",
-              "description": "Enable drag-to-dismiss (default on)",
+              "description": "Enable drag (bottom: between anchors · side: dismiss). Default on.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "dismiss-threshold",
-              "description": "Positional dismiss threshold in CSS px (M3 SheetDefaults = 56dp).\r\nValues ≤ 1 are treated as a fraction of sheet size (legacy).",
+              "description": "Positional dismiss / next-anchor threshold in CSS px (M3 SheetDefaults = 56dp).\nValues ≤ 1 are treated as a fraction of sheet size (legacy).",
               "value": {
                 "type": "string"
               }
             },
             {
               "name": "dismiss-velocity",
-              "description": "Fling velocity (px/ms) to dismiss — M3 = 125dp/s ≈ 0.125",
+              "description": "Fling velocity (px/ms) to next anchor — M3 = 125dp/s ≈ 0.125",
               "value": {
                 "type": "string"
               }
@@ -11013,6 +11363,41 @@
               }
             },
             {
+              "name": "anchorOffset",
+              "description": "Absolute Y offset from expanded rest while bottom multi-height is active.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "dragStartOffset",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "handleGestureDragged",
+              "description": "True once the pointer passed the drag threshold — suppresses handle activate.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "handlePointerOnHandle",
+              "description": "Pointer-down started on the drag handle (click-toggle if no drag).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "handleTapHandled",
+              "description": "Set when pointerup already toggled — swallow the trailing click.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
               "name": "homeParent",
               "description": "Light-DOM home when elevated to 'document.body'.",
               "value": {
@@ -11041,6 +11426,34 @@
               }
             },
             {
+              "name": "syncingOpenValue",
+              "description": "Guard against open ↔ value feedback loops while assigning props.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "lifecycleBusy",
+              "description": "True while show/hide/setValue drives the panel — blocks `updated()` from\nstarting a second open/close (the bottom-sheet glitch).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "lifeToken",
+              "description": "Bumped to cancel an in-flight enter when a close starts (and vice versa).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "suppressFocusExpandUntil",
+              "description": "Ignore focus→expand right after open (focus trap must not bump height).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
               "name": "trap",
               "value": {
                 "type": "string"
@@ -11062,7 +11475,7 @@
             },
             {
               "name": "curve",
-              "description": "Fluid: free-edge curve during scale enter/exit (nav-rail recipe).",
+              "description": "Fluid: free-edge curve during slide enter/exit (nav-rail recipe).",
               "value": {
                 "type": "FluidEdgeCurve | null"
               }
@@ -11070,6 +11483,13 @@
             {
               "name": "onKey",
               "description": "Standard (non-modal) sheets — modal ones go through the overlay stack.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onFocusIn",
+              "description": "Focus under a partial sheet expands it (WCAG 2.4.11 / m3epg D21).",
               "value": {
                 "type": "string"
               }
@@ -14799,11 +15219,11 @@
         },
         {
           "name": "k3-toolbar",
-          "description": "Material 3 Expressive Toolbar — docked or floating action container.\r\n\r\nSlots are flexible: icon buttons, buttons, text fields, dividers.\r\nPair a FAB via 'slot=\"fab\"' (8dp gap · FAB 56dp · toolbar 64dp).\r\n\r\nOptions\r\n- 'variant' docked | floating · 'color' standard | vibrant\r\n- 'orientation' horizontal | vertical (floating only)\r\n- 'arrangement' spread | center (docked only)\r\n- 'placement' none | bottom | top | start | end (inside a relative container)\r\n- 'fab-position' start | end · 'flat' removes the floating shadow\r\n- 'scroll-behavior' none | exit | collapse · 'scroll-threshold' (px)\r\n- 'overflow-label' / 'overflow-icon' + a 'slot=\"overflow\"' menu\r\n\r\nKeyboard: one tab stop (roving) — arrows, Home / End; the paired FAB is its\r\nown stop. A hidden toolbar and its FAB are inert.\r\n\r\nMaterial 3 Expressive: prefer this over the legacy bottom app bar. Do **not** show a\r\ntoolbar together with a navigation bar.\r\n\r\n```html\r\n<k3-toolbar variant=\"floating\" color=\"vibrant\" placement=\"bottom\">\r\n  <k3-icon-button variant=\"standard\" label=\"Bold\">…</k3-icon-button>\r\n  <k3-fab slot=\"fab\" size=\"default\">…</k3-fab>\r\n</k3-toolbar>\r\n\r\n<k3-toolbar variant=\"docked\" arrangement=\"spread\" scroll-behavior=\"collapse\">\r\n  <k3-icon-button label=\"Archive\">…</k3-icon-button>\r\n  <div slot=\"overflow\">…a menu element…</div>\r\n</k3-toolbar>\r\n```",
+          "description": "Material 3 Expressive Toolbar — docked or floating action container.\n\nSlots are flexible: icon buttons, buttons, text fields, dividers.\nPair a FAB via 'slot=\"fab\"' (8dp gap · FAB 56dp · toolbar 64dp).\n\nOptions\n- 'variant' docked | floating · 'color' standard | vibrant\n- 'orientation' horizontal | vertical (floating only)\n- 'arrangement' spread | center (docked only)\n- 'placement' none | bottom | top | start | end (inside a relative container)\n- 'fab-position' start | end · 'flat' removes the floating shadow\n- 'expanded' — floating: leading/trailing · with FAB folds into the FAB (56↔80)\n- 'scroll-behavior' none | exit | collapse · 'scroll-threshold' (px)\n- 'overflow-label' / 'overflow-icon' + a 'slot=\"overflow\"' menu\n\nKeyboard: one tab stop (roving) — arrows, Home / End; the paired FAB is its\nown stop. A hidden toolbar and its FAB are inert.\n\nMaterial 3 Expressive: prefer this over the legacy bottom app bar. Do **not** show a\ntoolbar together with a navigation bar.\n\n```html\n<k3-toolbar variant=\"floating\" color=\"vibrant\" placement=\"bottom\">\n  <k3-icon-button variant=\"standard\" label=\"Bold\">…</k3-icon-button>\n  <k3-fab slot=\"fab\" size=\"default\">…</k3-fab>\n</k3-toolbar>\n\n<k3-toolbar variant=\"docked\" arrangement=\"spread\" scroll-behavior=\"collapse\">\n  <k3-icon-button label=\"Archive\">…</k3-icon-button>\n  <div slot=\"overflow\">…a menu element…</div>\n</k3-toolbar>\n```",
           "attributes": [
             {
               "name": "variant",
-              "description": "'floating' — pill · elevated · contextual (default).\r\n'docked' — full-width bottom strip (replaces bottom app bar).",
+              "description": "'floating' — pill · elevated · contextual (default).\n'docked' — full-width bottom strip (replaces bottom app bar).",
               "value": {
                 "type": "ToolbarVariant"
               }
@@ -14824,7 +15244,7 @@
             },
             {
               "name": "arrangement",
-              "description": "Docked item arrangement:\r\n- 'center' — centred, fixed 32dp gaps\r\n- 'spread' — items spread across the width",
+              "description": "Docked item arrangement:\n- 'center' — centred, fixed 32dp gaps\n- 'spread' — items spread across the width",
               "value": {
                 "type": "ToolbarArrangement"
               }
@@ -14838,7 +15258,7 @@
             },
             {
               "name": "placement",
-              "description": "Position inside a 'position: relative' container. 'none' keeps the toolbar\r\nin flow. A docked toolbar only accepts 'bottom'.",
+              "description": "Position inside a 'position: relative' container. 'none' keeps the toolbar\nin flow. A docked toolbar only accepts 'bottom'.",
               "value": {
                 "type": "ToolbarPlacement"
               }
@@ -14851,15 +15271,8 @@
               }
             },
             {
-              "name": "shape",
-              "description": "Floating corners — 'full' pill (default) · 'rounded' Extra large 28dp\r\n(Meet-like flatter capsule). Ignored for docked (always square).",
-              "value": {
-                "type": "ToolbarShape"
-              }
-            },
-            {
               "name": "expanded",
-              "description": "Show 'slot=\"expand\"' above the actions row (Meet reactions strip).\r\nOpens with the same scaleY enter as menus (FastSpatial).",
+              "description": "Floating expand state (M3 / m3epg):\n- with 'slot=\"fab\"' — bar + FAB when true; folds into the FAB (80dp) when false\n- without FAB — leading / trailing only show while true (middle stays)\nDefault true so bars stay open until explicitly collapsed.",
               "value": {
                 "type": "boolean"
               }
@@ -14887,7 +15300,7 @@
             },
             {
               "name": "scroll-behavior",
-              "description": "'none' · 'exit' (hide on scroll down) · 'collapse' (docked: 64 → 48dp).",
+              "description": "'none' · 'exit' (hide on scroll down) · 'collapse'\n(floating: leading/trailing off → 3→1 · docked: 64 → 48dp).",
               "value": {
                 "type": "ToolbarScrollBehavior"
               }
@@ -14957,13 +15370,6 @@
             },
             {
               "name": "hasFab",
-              "description": "boolean",
-              "value": {
-                "type": "boolean"
-              }
-            },
-            {
-              "name": "hasExpand",
               "description": "boolean",
               "value": {
                 "type": "boolean"
@@ -15080,7 +15486,7 @@
         },
         {
           "name": "k3-tooltip",
-          "description": "M3 tooltip — plain or rich (header + supporting text + action buttons).",
+          "description": "M3 tooltip — plain or rich (subhead + supporting text + action buttons).\n\nTransient tips hide 1.5 s after the pointer leaves (m3.material.io /\nm3e). Rich tips with actions are persistent by default (non-modal dialog):\nthey stay until outside click or Escape so the action can be reached.",
           "attributes": [
             {
               "name": "content",
@@ -15098,7 +15504,7 @@
             },
             {
               "name": "variant",
-              "description": "'plain' (default) · 'rich' (header + body + actions).",
+              "description": "'plain' (default) · 'rich' (subhead + body + actions).",
               "value": {
                 "type": "TooltipVariant"
               }
@@ -15108,6 +15514,13 @@
               "description": "Side of the anchor — physical ('top'/'bottom'/'left'/'right'),\nlogical ('start'/'end'), or corners ('top-start'…).",
               "value": {
                 "type": "TooltipPosition"
+              }
+            },
+            {
+              "name": "persistent",
+              "description": "Stay open until outside click or Escape (m3e `persistent`).\nRich + actions defaults to persistent so the tip does not vanish\nbefore the action can be pressed.",
+              "value": {
+                "type": "boolean"
               }
             },
             {
@@ -15174,6 +15587,13 @@
               }
             },
             {
+              "name": "isPersistent",
+              "description": "Persistent = explicit attr, or rich tip that exposes actions.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
               "name": "syncFloatingTip",
               "description": "Anchor tip in viewport coords so overflow ancestors cannot clip it.\nPrefer Popover top-layer; fall back to position:fixed alone.\n\nCorner placements follow Floating UI / Popper: preferred side + alignment\n(edge flush), not a diagonal exterior. Enter motion stays axial via\ntransform-origin on the attachment corner (NE mirrors NW, SE mirrors SW).",
               "value": {
@@ -15188,7 +15608,7 @@
             },
             {
               "name": "scheduleHide",
-              "description": "Delay hide so the pointer can move from anchor → rich tip (actions).",
+              "description": "Hide after leave — M3 / m3e: 1.5 s after navigating away.\nPersistent rich (actions) does not auto-hide on leave; outside click /\nEscape dismisses (blocking until then).",
               "value": {
                 "type": "string"
               }

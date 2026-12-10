@@ -13,13 +13,13 @@ describe('shell nav — Actions + compact sheet labels', () => {
     );
   });
 
-  it('hosts the AI orb in the rail foot and opens a dialog', () => {
-    const assistantCss = fs.readFileSync(
-      path.resolve(__dirname, '../../playground/assistant/assistant.css'),
+  it('hosts the credits orb in the rail foot and opens a dialog', () => {
+    const creditsCss = fs.readFileSync(
+      path.resolve(__dirname, '../../playground/credits-orb.css'),
       'utf8',
     );
     const ui = fs.readFileSync(
-      path.resolve(__dirname, '../../playground/assistant/ui.ts'),
+      path.resolve(__dirname, '../../playground/credits-orb.ts'),
       'utf8',
     );
     const html = fs.readFileSync(
@@ -30,20 +30,39 @@ describe('shell nav — Actions + compact sheet labels', () => {
       path.resolve(__dirname, '../../playground/playground.css'),
       'utf8',
     );
-    expect(html).toMatch(/rail-foot-divider/);
+    expect(html).toMatch(/class="rail-foot"/);
+    expect(html).not.toMatch(/rail-ver-chip|id="ver"|rail-foot-divider/);
     expect(css).toMatch(/k3-nav-rail\.shell-rail::part\(trailing\)/);
+    expect(css).not.toMatch(/\.rail-ver-chip|\.rail-foot-divider/);
     expect(ui).toMatch(/mountTriggerInRailFoot/);
+    expect(ui).toMatch(/replaceChildren/);
     expect(ui).toMatch(/k3-dialog/);
-    expect(ui).toMatch(/shell-assistant-dialog/);
-    expect(ui).toMatch(/mountGreeting/);
-    /* Composer in dialog footer (replaces Close); header × + scrim still close. */
-    expect(ui).toMatch(/slot="actions"/);
-    expect(ui).toMatch(/id="assistant-form"/);
-    expect(ui).toMatch(/\bpin\s*\(/);
+    expect(ui).toMatch(/shell-credits-dialog/);
+    expect(ui).toMatch(/k3-orb-face/);
+    expect(ui).toMatch(/gaze\s*=\s*true/);
+    expect(ui).toMatch(/Kam3leoN/);
+    expect(ui).toMatch(/Cursor/);
+    expect(ui).toMatch(/Claude/);
+    expect(ui).toMatch(/k3-list/);
+    expect(ui).toMatch(/variant="segmented"/);
+    expect(ui).toMatch(/VERSION/);
+    expect(ui).toMatch(/shell-credits-value/);
     expect(ui).not.toMatch(/k3-sheet/);
-    expect(assistantCss).toMatch(/\.shell-assistant-dialog/);
-    expect(assistantCss).toMatch(/--k3-text-field-max-width:\s*none/);
-    expect(assistantCss).not.toMatch(/position:\s*fixed/);
+    expect(ui).not.toMatch(/runAssistantTurn|mountGreeting|assistant-form/);
+    expect(creditsCss).toMatch(/\.shell-credits-trigger/);
+    expect(creditsCss).toMatch(/\.shell-credits-list/);
+    expect(creditsCss).toMatch(/width:\s*100%/);
+    expect(creditsCss).toMatch(
+      /--k3-segmented-list-item-container-color:\s*var\(\s*--k3-sys-color-surface-container-highest/,
+    );
+    expect(creditsCss).toMatch(/\.shell-credits-value/);
+    expect(creditsCss).toMatch(
+      /font-weight:\s*var\(\s*--k3-sys-typescale-title-medium-emphasized-weight/,
+    );
+    expect(creditsCss).toMatch(/::part\(headline\)/);
+    expect(creditsCss).toMatch(/text-align:\s*center/);
+    expect(creditsCss).not.toMatch(/position:\s*fixed/);
+    expect(ui).toMatch(/playground\.credits\.close['"],\s*['"]Close['"]/);
   });
 
   it('styles sheet labels as nested descendants (no FR+EN concatenation)', () => {
@@ -56,15 +75,16 @@ describe('shell nav — Actions + compact sheet labels', () => {
     expect(css).toMatch(/\.shell-sheet-link\s+\.label-secondary/);
   });
 
-  it('builds Actions overflow in the compact sheet (AI + GitHub)', () => {
+  it('builds Actions overflow in the compact sheet (credits + GitHub)', () => {
     const app = fs.readFileSync(
       path.resolve(__dirname, '../../playground/app.ts'),
       'utf8',
     );
     expect(app).toMatch(/openDest\.id === ['"]actions['"]/);
-    expect(app).toMatch(/playground\.nav\.actions\.ai/);
+    expect(app).toMatch(/playground\.nav\.actions\.credits/);
     expect(app).toMatch(/playground\.nav\.actions\.githubRepo/);
     expect(app).toMatch(/playground\.nav\.actions\.githubProfile/);
+    expect(app).not.toMatch(/playground\.nav\.actions\.ai/);
     /* Localized only — no en-US gloss span in sheetLabel */
     expect(app).toMatch(
       /function sheetLabel[\s\S]*?label-primary[\s\S]*?return wrap;/,

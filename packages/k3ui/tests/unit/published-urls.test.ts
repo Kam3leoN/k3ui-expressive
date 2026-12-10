@@ -126,6 +126,18 @@ describe('published-urls registry', () => {
     expect(resolvePageId('accueil')).toBe('home');
     expect(linkStatus('k3-nav-rail')).toBe(301);
     expect(resolvePageId('k3-nav-rail')).toBe('navigation-rail');
+    expect(linkStatus('headline')).toBe(301);
+    expect(resolvePageId('headline')).toBe('typography');
+    expect(resolvePageId('k3-headline')).toBe('typography');
+    expect(linkStatus('number-animation')).toBe(301);
+    expect(resolvePageId('number-animation')).toBe('text-bounce');
+    expect(resolvePageId('k3-number-animation')).toBe('text-bounce');
+    expect(linkStatus('price-flow')).toBe(301);
+    expect(resolvePageId('price-flow')).toBe('text-bounce');
+    expect(resolvePageId('k3-price-flow')).toBe('text-bounce');
+    expect(linkStatus('voice-ring')).toBe(301);
+    expect(resolvePageId('voice-ring')).toBe('orb-face');
+    expect(resolvePageId('k3-voice-ring')).toBe('orb-face');
   });
 });
 

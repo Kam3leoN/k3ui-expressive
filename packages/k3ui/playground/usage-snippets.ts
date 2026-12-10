@@ -851,14 +851,39 @@ tags.addEventListener('k3-change', () => console.log(tags.value));`,
   },
   sheet: {
     components: ['k3-sheet', 'k3-button'],
-    html: `<k3-sheet id="sheet" headline="Sheet">
-  Content
+    html: `<k3-button id="open">Open sheet</k3-button>
+<k3-sheet id="sheet" placement="bottom" modal>
+  <span slot="headline">Sheet</span>
+  Opens partially expanded — drag up to expand.
   <k3-button slot="actions" variant="filled">Done</k3-button>
+</k3-sheet>
+
+<k3-sheet id="sheet-skip" placement="bottom" modal skip-partially-expanded>
+  <span slot="headline">Skip partial</span>
+  Opens fully expanded.
+</k3-sheet>
+
+<k3-sheet id="sheet-side" placement="side" side="end" modal detached>
+  <span slot="headline">Detached side</span>
+  16dp inset · all corners.
+  <k3-button slot="actions" variant="tonal">Done</k3-button>
 </k3-sheet>`,
+    jsExtra: `document.getElementById('open').addEventListener('click', () => {
+  document.getElementById('sheet').show();
+});
+document.getElementById('sheet').addEventListener('k3-value-change', (e) => {
+  if (e.target !== e.currentTarget) return;
+  console.log(e.detail.value);
+});`,
   },
   'app-bar': {
     components: ['k3-top-app-bar'],
-    html: `<k3-top-app-bar elevated blur>ScreenBox</k3-top-app-bar>`,
+    html: `<k3-top-app-bar variant="small" subtitle="Supporting line" scroll-behavior="pinned">
+  <k3-icon-button slot="leading" variant="standard" label="Menu"
+    ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="menu" aria-hidden="true"></span
+  ></k3-icon-button>
+  <span slot="headline">Inbox</span>
+</k3-top-app-bar>`,
   },
   'footer-bar': {
     components: ['k3-footer-bar', 'k3-button'],
@@ -1022,39 +1047,19 @@ document.querySelector("k3-tree").loader = async (item) => [
     css: defaultCss,
   },
   toolbar: {
-    components: [
-      'k3-toolbar',
-      'k3-button',
-      'k3-button-group',
-      'k3-fab',
-      'k3-split-button',
-      'k3-menu-item',
-    ],
-    html: `<!-- Meet-style · rounded + expand reactions (scaleY) + FAB 56 -->
-<k3-toolbar variant="floating" shape="rounded" color="standard" label="Call controls">
-  <div slot="expand" class="meet-emoji-bar" role="toolbar" aria-label="Reactions">
-    <div class="meet-emoji-strip">…emojis…</div>
-  </div>
-  <k3-split-button size="md" variant="tonal" label="Microphone options">
-    <span slot="icon" class="ms">mic</span>
-    <k3-menu-item slot="menu">Mute</k3-menu-item>
-  </k3-split-button>
-  <k3-button-group variant="standard" selection="single" size="md" shape="round" sync label="Call actions">
-    <k3-button variant="tonal" value="reactions" aria-label="Reactions"><span slot="icon" class="ms">mood</span></k3-button>
-    <k3-button variant="tonal" value="captions" aria-label="Captions"><span slot="icon" class="ms">closed_caption</span></k3-button>
-  </k3-button-group>
-  <k3-fab slot="fab" size="default" variant="primary" class="toolbar-demo-hangup" aria-label="Leave call">
-    <span slot="icon" class="ms">call_end</span>
+    components: ['k3-toolbar', 'k3-icon-button', 'k3-fab'],
+    html: `<k3-toolbar variant="floating" color="vibrant" label="Format">
+  <k3-icon-button variant="standard" label="Bold">
+    <span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_bold" aria-hidden="true"></span>
+  </k3-icon-button>
+  <k3-icon-button variant="standard" label="Italic">
+    <span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="format_italic" aria-hidden="true"></span>
+  </k3-icon-button>
+  <k3-fab slot="fab" size="default" aria-label="Add">
+    <span slot="icon" class="ms notranslate" translate="no" lang="zxx" data-k3-icon="add" aria-hidden="true"></span>
   </k3-fab>
-</k3-toolbar>
-<!-- Toggle: click Reactions again to collapse (optional single, no required) -->`,
-    css: `${defaultCss}
-
-/* Hang-up FAB — error role · square default 56 */
-.toolbar-demo-hangup {
-  --k3-fab-bg: var(--k3-sys-color-error);
-  --k3-fab-fg: var(--k3-sys-color-on-error);
-}`,
+</k3-toolbar>`,
+    css: defaultCss,
   },
   autocomplete: {
     components: ['k3-autocomplete'],
@@ -1326,22 +1331,6 @@ import { SparkleEngine } from 'k3ux';
 const engine = new SparkleEngine(null, { intensity: 40 });
 engine.start();`,
   },
-  'voice-ring': {
-    components: ['k3-voice-ring', 'k3-button'],
-    html: `<k3-voice-ring id="vr" size="240" state="listening" auto-start></k3-voice-ring>
-<k3-button variant="filled" onclick="document.getElementById('vr').listen()">
-  Microphone
-</k3-button>
-<k3-button variant="tonal" onclick="document.getElementById('vr').state='processing'">
-  Processing
-</k3-button>`,
-    jsExtra: `const vr = document.getElementById('vr');
-vr.emotion = 'calm';
-vr.direction = -0.4;
-// Or drive without a mic:
-vr.setLevel(() => analyserRms); // 0…1 each frame
-vr.state = 'speaking';`,
-  },
   'orb-face': {
     components: ['k3-orb-face', 'k3-button'],
     html: `<k3-orb-face
@@ -1396,11 +1385,6 @@ deck.addEventListener('k3-empty', () => console.log('empty'));`,
   console.log(e.detail.order);
 });`,
   },
-  'price-flow': {
-    components: ['k3-price-flow', 'k3-button'],
-    html: `<k3-price-flow id="price" value="42" digits="2"></k3-price-flow>
-<k3-button variant="filled" onclick="document.getElementById('price').value += 1">+1</k3-button>`,
-  },
   'power-off-slide': {
     components: ['k3-power-off-slide'],
     html: `<k3-power-off-slide label="Slide to power off"></k3-power-off-slide>`,
@@ -1433,15 +1417,6 @@ panel.addEventListener('k3-amount-change', (e) => { panel.amount = e.detail.amou
 panel.addEventListener('k3-flip', () => { /* swap from/to in app state */ });
 panel.addEventListener('k3-submit', () => { panel.status = 'submitting'; });`,
   },
-  'number-animation': {
-    components: ['k3-number-animation'],
-    html: `<k3-number-animation
-  value="1284"
-  label="votes"
-  show-avatars
-  avatars='[{"src":"https://picsum.photos/id/64/80/80","alt":"Alex"},{"src":"https://picsum.photos/id/65/80/80","alt":"Sam"}]'
-></k3-number-animation>`,
-  },
   snow: {
     components: ['k3-snow', 'k3-button'],
     html: `<k3-snow id="snowfall" auto-start snowflake-count="150"></k3-snow>
@@ -1455,7 +1430,7 @@ panel.addEventListener('k3-submit', () => { panel.status = 'submitting'; });`,
 el.speed = [1, 3];
 el.wind = [-0.5, 2];
 el.radius = [0.5, 3];
-// omit color → --k3-sys-color-on-surface (visible on light & dark)
+// omit color → --k3-sys-color-primary (Material You · light & dark)
 el.snowflakeCount = 200;
 
 import { SnowEngine } from 'k3ux';

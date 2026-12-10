@@ -8,7 +8,8 @@
  * | Snackbar | scaleY from bottom | standard (no bounce) — Material 3 Expressive |
  * | Dialog basic | scaleY from center | spatial-fast; fluid = swell/squash keyframes |
  * | Dialog fullscreen | translateY | spatial default (mild overshoot) |
- * | Sheet | scaleY/X from docked edge | spatial-fast (all schemes); fluid adds free-edge curve |
+ * | Sheet bottom | translateY slide | open: spatial-default · close: effects-fast (scheme-aware) |
+ * | Sheet side | translateX from docked edge | open: spatial-default · close: effects-fast (m3epg) |
  *
  * Under 'data-k3-motion=fluid', soft springs remap via CSS vars + gooey keyframes.
  *
@@ -36,21 +37,36 @@ export const motionEffectsFast = css`
     var(--k3-sys-motion-easing-effects-fast, var(--k3-sys-motion-easing-effects))
 `;
 
-/** Standard (no bounce) — snackbar transform / sheet slide. */
+/** Standard (no bounce) — snackbar transform. */
 export const motionStandardMedium = css`
   var(--k3-sys-motion-duration-medium1, 250ms)
     var(--k3-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1))
 `;
 
 /**
- * Sheet enter — same FastSpatial spring as menus (overshoot).
- * Must pair with edge-pinned scale (not translate to 0) or the bounce
- * lifts the sheet off the screen edge.
+ * @deprecated Legacy FastSpatial alias — menus/dialogs only.
+ * Sheets use {@link motionSheetSlideEnter} / {@link motionSheetSlideExit}.
  */
 export const motionSheetEnter = motionSpatialFast;
 
-/** Sheet exit — FastSpatial collapse toward docked edge. */
+/** @deprecated Prefer {@link motionSheetSlideExit}. */
 export const motionSheetExit = motionSpatialFast;
+
+/**
+ * Sheet open (m3epg) — default spatial spring.
+ * Remaps with the motion scheme: expressive / fluid / standard via CSS vars.
+ * Milder than spatial-fast (avoids the hard edge-lift of FastSpatial on translate).
+ */
+export const motionSheetSlideEnter = motionSpatialDefault;
+
+/**
+ * Sheet close (m3epg) — fast effects spring (no overshoot).
+ * Scheme-aware via `--k3-sys-motion-easing-effects-fast`.
+ */
+export const motionSheetSlideExit = motionEffectsFast;
+
+/** @deprecated Use {@link motionSheetSlideEnter}. */
+export const motionSheetSlide = motionSheetSlideEnter;
 
 /** Dialog enter — same FastSpatial spring as menus (overshoot). */
 export const motionDialogEnter = motionSpatialFast;
@@ -385,40 +401,37 @@ export function enterDialogMotion(
 }
 
 /**
- * Bottom sheet enter — scaleY from bottom + spatial-fast overshoot.
- * Bottom edge stays pinned (unlike translateY→0 + overshoot, which gaps).
+ * Bottom sheet — slide up/down (translateY), not scale+opacity melt.
  *
- * 'base' = e.g. '.sheet.bottom'. Open opacity stays on while '.dragging' /
- * '.settling' (inline translate owns transform during gestures).
+ * Closed = off-screen (`translateY(100%)`). Open = rest via `--k3-sheet-y`
+ * (0 = expanded; positive = partial/peek). While `.dragging` / `.settling`,
+ * inline translate owns transform.
  */
 export function enterSheetBottom(baseSelector: string): CSSResult {
   const base = unsafeCSS(baseSelector);
   return css`
     ${base}:not(.open) {
-      opacity: 0;
-      transform: scaleY(0.8);
+      opacity: 1;
+      transform: translateY(100%);
       transform-origin: bottom center;
-      transition:
-        opacity ${motionEffectsFast},
-        transform ${motionSheetExit};
+      transition: transform ${motionSheetSlideExit};
     }
     ${base}.open {
       opacity: 1;
     }
     ${base}.open:not(.dragging):not(.settling) {
-      transform: scaleY(1);
+      transform: translateY(var(--k3-sheet-y, 0px));
       transform-origin: bottom center;
-      transition:
-        opacity ${motionEffectsFast},
-        transform ${motionSheetEnter};
+      transition: transform ${motionSheetSlideEnter};
     }
+    /* OS reduce — docs toggle mirrored on host in sheet.ts (:host([data-k3-reduce-motion])) */
     @media (prefers-reduced-motion: reduce) {
       ${base}:not(.open),
       ${base}.open:not(.dragging):not(.settling) {
         transition: none !important;
       }
-      ${base}.open {
-        transform: none;
+      ${base}.open:not(.dragging):not(.settling) {
+        transform: translateY(var(--k3-sheet-y, 0px));
         opacity: 1;
       }
     }
@@ -426,35 +439,40 @@ export function enterSheetBottom(baseSelector: string): CSSResult {
 }
 
 /**
- * Side sheet enter — scaleX from docked edge + spatial-fast overshoot.
- * Set 'transform-origin' on start/end (and RTL flips) in component styles.
+ * Side sheet — slide from the docked edge (translateX), not scale+opacity melt.
+ * Matches m3epg / drawer-style enter·exit: off-screen → rest, rest → off-screen.
+ *
+ * Expects `.start` / `.end` on the same node as 'base' (e.g. `.sheet.side.start`).
+ * RTL physical flips live in the sheet component (`:host(:dir(rtl))`).
  */
 export function enterSheetSide(baseSelector: string): CSSResult {
   const base = unsafeCSS(baseSelector);
   return css`
     ${base}:not(.open) {
-      opacity: 0;
-      transform: scaleX(0.8);
-      transition:
-        opacity ${motionEffectsFast},
-        transform ${motionSheetExit};
+      opacity: 1;
+      transition: transform ${motionSheetSlideExit};
+    }
+    /* LTR: start = left edge → slide in from -X; end = right → from +X */
+    ${base}.start:not(.open) {
+      transform: translateX(-100%);
+    }
+    ${base}.end:not(.open) {
+      transform: translateX(100%);
     }
     ${base}.open {
       opacity: 1;
     }
     ${base}.open:not(.dragging):not(.settling) {
-      transform: scaleX(1);
-      transition:
-        opacity ${motionEffectsFast},
-        transform ${motionSheetEnter};
+      transform: translateX(0);
+      transition: transform ${motionSheetSlideEnter};
     }
     @media (prefers-reduced-motion: reduce) {
       ${base}:not(.open),
       ${base}.open:not(.dragging):not(.settling) {
         transition: none !important;
       }
-      ${base}.open {
-        transform: none;
+      ${base}.open:not(.dragging):not(.settling) {
+        transform: translateX(0);
         opacity: 1;
       }
     }
@@ -462,7 +480,7 @@ export function enterSheetSide(baseSelector: string): CSSResult {
 }
 
 /**
- * @deprecated Use 'enterSheetBottom(base)' (edge-pinned scale).
+ * @deprecated Use 'enterSheetBottom(base)' (translateY slide).
  * Second arg ignored — kept for older imports.
  */
 export function enterSheetSlide(

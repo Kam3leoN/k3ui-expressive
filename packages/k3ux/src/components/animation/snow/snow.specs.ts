@@ -2,7 +2,7 @@ import type { NumberPair } from './snow.utils.js';
 
 /** Defaults aligned with react-snowfall `defaultConfig` + snowflakeCount. */
 export const SnowSpecs = {
-  /** Empty → `--k3-sys-color-on-surface` (resolved at paint time for canvas). */
+  /** Empty → `--k3-sys-color-primary` (resolved at paint time for canvas). */
   color: '',
   radius: [0.5, 3.0] as NumberPair,
   speed: [1.0, 3.0] as NumberPair,
