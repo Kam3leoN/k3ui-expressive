@@ -317,32 +317,6 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'clear', value: 'secondary-container pill · Material clear icon' },
     { token: 'a11y', value: 'role=img · aria-label · hint when empty' },
   ],
-  'audio-player': [
-    {
-      token: 'variants',
-      value: 'card · compact · toolbar · sticky · phone · full (aliases: smartphone→phone · overlay→sticky)',
-    },
-    { token: 'seek', value: 'k3-audio-seek · wavy · drag + keyboard' },
-    { token: 'cover', value: 'Material shape morph · seed / artwork MCU palette' },
-    { token: 'dynamic-color', value: 'on (default) · off — scoped to host' },
-    { token: 'expandable', value: 'card → sheet dialog (+ scrim)' },
-    { token: 'toolbar', value: 'click cover/title → sticky dock (content band, not over rail)' },
-    { token: 'dock-toggle', value: 'demo: sticky click → restore toolbar' },
-    {
-      token: '--k3-shell-rail-inline-size',
-      value: 'host CSS var — sticky inset matches rail compact/expanded',
-    },
-    {
-      token: 'phone',
-      value: 'prefer on smartphone (<600); all variants still shown in docs',
-    },
-    { token: 'toolbar extras', value: 'shuffle · repeat · playlist (k3-list expands upward)' },
-    { token: 'tooltips', value: 'k3-tooltip on transport / like / mute / extras' },
-    { token: 'volume', value: 'k3-slider value-indicator bubble' },
-    { token: 'like', value: 'favorite fill + pop animation when selected' },
-    { token: 'panel', value: 'queue (k3-list) · lyrics LRC · segmented tabs' },
-    { token: 'hotkeys', value: 'Space/K · ←→ · N/P · M · L/S/R — visible host only' },
-  ],
   slider: [
     { token: 'size', value: 'xs 16 · sm 24 · md 40 · lg 56 · xl 96 (track dp)' },
     { token: 'handle', value: '4 dp wide · 2 dp pressed · shrink from center · 6 dp gap' },
@@ -464,7 +438,7 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'seek', value: '← / → · default ±5 s (seekStepSec)' },
     { token: 'track', value: 'N next · P prev' },
     { token: 'mute', value: 'M' },
-    { token: 'used.by', value: 'k3-audio-player hotkeys attribute' },
+    { token: 'host', value: 'wire callbacks to any media controller' },
   ],
   mouse: [
     { token: 'api', value: 'attachMouse · K3UI.mouse' },

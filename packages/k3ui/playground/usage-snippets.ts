@@ -821,7 +821,7 @@ tags.addEventListener('k3-select-start', (e) => {
 tags.addEventListener('k3-change', () => console.log(tags.value));`,
   },
   table: {
-    components: ['k3-table', 'k3-checkbox', 'k3-pagination'],
+    components: ['k3-table', 'k3-checkbox'],
     html: `<k3-table
   columns="Name, Role, Status"
   align="start,start,end"
@@ -1024,15 +1024,6 @@ document.querySelector("k3-tree").loader = async (item) => [
     <p slot="content">Exclusive when multi is off.</p>
   </k3-expansion-panel>
 </k3-accordion>`,
-  },
-  'slide-group': {
-    components: ['k3-slide-group', 'k3-chip'],
-    html: `<k3-slide-group label="Filters">
-  <k3-chip>All</k3-chip>
-  <k3-chip>Docs</k3-chip>
-  <k3-chip>Media</k3-chip>
-</k3-slide-group>`,
-    css: defaultCss,
   },
   toolbar: {
     components: ['k3-toolbar', 'k3-icon-button', 'k3-fab'],
@@ -1362,17 +1353,6 @@ deck.addEventListener('k3-empty', () => console.log('empty'));`,
   console.log(e.detail.order);
 });`,
   },
-  'music-toggle': {
-    components: ['k3-music-toggle'],
-    html: `<k3-music-toggle
-  title="Night Drive"
-  artist="K3"
-  progress="0.35"
-></k3-music-toggle>`,
-    jsExtra: `const mt = document.querySelector('k3-music-toggle');
-mt.addEventListener('k3-playing-change', (e) => console.log(e.detail.playing));
-mt.addEventListener('k3-seek', (e) => console.log(e.detail.progress));`,
-  },
   snow: {
     components: ['k3-snow', 'k3-button'],
     html: `<k3-snow id="snowfall" auto-start snowflake-count="150"></k3-snow>
@@ -1646,20 +1626,6 @@ qr.addEventListener("k3-download", (e) => {
   share(e.detail.blob, e.detail.filename);
 });`,
   },
-  'audio-player': {
-    components: ['k3-audio-player'],
-    html: `<k3-audio-player
-  variant="card"
-  expandable
-  hotkeys
-  dynamic-color="on"
-  loop-playlist
-  tracks='[
-    {"src":"/track.mp3","title":"Néon Caramel","artist":"Les Faux Jumeaux","duration":214,"seed":"#E8A0BF"}
-  ]'
-></k3-audio-player>
-<!-- Also: variant=compact|toolbar|phone|full · toolbar may use dock-toggle -->`,
-  },
   breadcrumb: {
     components: ['k3-breadcrumb'],
     html: `<k3-breadcrumb
@@ -1678,17 +1644,6 @@ qr.addEventListener("k3-download", (e) => {
     items='[{"text":"Examples","href":"#examples"},{"text":"States","href":"#states","level":2}]'
   ></k3-toc>
 </div>`,
-  },
-  pagination: {
-    components: ['k3-pagination'],
-    html: `<k3-pagination page="5" count="12"></k3-pagination>`,
-  },
-  'pagination-alpha': {
-    components: ['k3-pagination-alpha'],
-    html: `<k3-pagination-alpha
-  active-letter="M"
-  items='["Alice","Bob","Marta","Mike","Zoe"]'
-></k3-pagination-alpha>`,
   },
   'index-list': {
     components: ['k3-index-list'],
@@ -1736,10 +1691,16 @@ const off = bindChords(document, {
 // off();`,
   },
   'keyboard-media': {
-    components: ['k3-audio-player'],
-    html: `<k3-audio-player hotkeys tracks='[{"src":"/track.mp3","title":"Demo"}]'></k3-audio-player>`,
+    components: [],
+    html: `<!-- bindMediaHotkeys — wire to your media host -->`,
     jsExtra: `import { bindMediaHotkeys } from "k3ui";
-// Or rely on k3-audio-player hotkeys attribute (uses bindMediaHotkeys).`,
+bindMediaHotkeys({
+  toggle: () => player.toggle(),
+  seekBy: (d) => player.seek(player.currentTime + d),
+  next: () => player.next(),
+  prev: () => player.prev(),
+  mute: () => player.setMuted(!player.muted),
+}, { seekStepSec: 5 });`,
   },
   mouse: {
     components: [],

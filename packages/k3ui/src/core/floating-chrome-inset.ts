@@ -99,7 +99,6 @@ export function isBottomFloatingChrome(
   side: FloatingChromeSide = 'end',
 ): boolean {
   if (!(el instanceof HTMLElement)) return false;
-  if (el.localName === 'k3-audio-player') return false;
   if (!isPaintedFixed(el) || !isInBottomBand(el)) return false;
 
   const declared = declaredSide(el);

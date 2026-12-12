@@ -91,8 +91,6 @@
 | `navigation-rail` | `docs(navigation-rail): gabarit complet` | Examples (lab) + States + Versions |
 | `index-list` | `docs(index-list): gabarit complet` | Examples + States |
 | `prev-next` | `docs(prev-next): gabarit complet` | Examples + States |
-| `pagination` | `docs(pagination): gabarit complet` | Examples + States |
-| `pagination-alpha` | `docs(pagination-alpha): gabarit complet` | Examples + States + Versions |
 | `scroll-to-top` | `docs(scroll-to-top): gabarit complet` | Examples + States |
 | `toolbar` | `docs(toolbar): gabarit complet` | Examples + States + Versions |
 | `gestures` | `docs(gestures): gabarit complet` | Examples + States · utility (no PAGE_TAGS) |

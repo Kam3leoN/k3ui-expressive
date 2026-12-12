@@ -63,7 +63,7 @@ Importing a module defines the custom element; registry deps pull children
 | `k3-nav-bar` / `k3-nav-rail` / `k3-nav-drawer` / `k3-nav-item` | Destinations |
 | `k3-tabs` / `k3-toolbar` | Tabs / toolbar |
 | `k3-breadcrumb` / `k3-toc` / `k3-doc-nav` | Wayfinding |
-| `k3-pagination` / `k3-pagination-alpha` / `k3-index-list` | Lists & pages |
+| `k3-index-list` | A–Z directory + rail |
 | `k3-stepper` / `k3-step` | Steps |
 | `k3-scroll-to-top` | FAB-like scroll control |
 
@@ -89,7 +89,6 @@ k3-date-picker → button, calendar, toggle, icon-button, text-field
 k3-fab-menu / dial / rail → fab
 k3-lazy → loading-indicator, skeleton
 k3-command-palette → dialog, kbd, list-item
-k3-audio-player (if present) → slider, buttons, progress
 ```
 
 Full map: `src/registry/deps.ts`. Sizes: `k3ui/components.json` after build.

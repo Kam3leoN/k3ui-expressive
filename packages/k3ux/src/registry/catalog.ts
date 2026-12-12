@@ -27,9 +27,7 @@ export const catalog: ComponentDef[] = [
   { tag: 'k3-countdown', load: () => import('../components/feedback/countdown.js') },
   { tag: 'k3-marquee', load: () => import('../components/feedback/marquee.js') },
   { tag: 'k3-sound-fx', load: () => import('../components/feedback/sound-fx.js') },
-  { tag: 'k3-audio-player', load: () => import('../components/media/audio-player.js') },
   { tag: 'k3-qr-code', load: () => import('../components/media/qr-code.js') },
-  { tag: 'k3-music-toggle', load: () => import('../components/media/music-toggle.js') },
   // charts / inputs / pickers / containment
   { tag: 'k3-chart', load: () => import('../components/charts/chart.js') },
   { tag: 'k3-rating', load: () => import('../components/inputs/rating.js') },

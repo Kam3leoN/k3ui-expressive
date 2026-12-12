@@ -876,14 +876,6 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     a11y: { na: "Pending gabarit migration" },
     versions: { na: "Pending gabarit migration" },
   },
-  'music-toggle': {
-    theming: { na: "Pending gabarit migration" },
-    keyboard: { na: "Pending gabarit migration" },
-    focus: { na: "Pending gabarit migration" },
-    motion: { na: "Pending gabarit migration" },
-    a11y: { na: "Pending gabarit migration" },
-    versions: { na: "Pending gabarit migration" },
-  },
   'text-bounce': {
     theming: { na: "Pending gabarit migration" },
     keyboard: { na: "Pending gabarit migration" },
@@ -941,14 +933,6 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     versions: { na: "Pending gabarit migration" },
   },
   'card-scratch': {
-    theming: { na: "Pending gabarit migration" },
-    keyboard: { na: "Pending gabarit migration" },
-    focus: { na: "Pending gabarit migration" },
-    motion: { na: "Pending gabarit migration" },
-    a11y: { na: "Pending gabarit migration" },
-    versions: { na: "Pending gabarit migration" },
-  },
-  'audio-player': {
     theming: { na: "Pending gabarit migration" },
     keyboard: { na: "Pending gabarit migration" },
     focus: { na: "Pending gabarit migration" },
@@ -1081,14 +1065,6 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     ],
     a11y: 'doc.coverflow.a11y',
     versions: 'doc.coverflow.versions.blurb',
-  },
-  'adaptive-layout': {
-    theming: { na: 'Pending gabarit migration' },
-    keyboard: { na: 'Pending gabarit migration' },
-    focus: { na: 'Pending gabarit migration' },
-    motion: { na: 'Pending gabarit migration' },
-    a11y: { na: 'Pending gabarit migration' },
-    versions: { na: 'Pending gabarit migration' },
   },
   'drawer-layout': {
     theming: { na: 'Pending gabarit migration' },
@@ -1353,31 +1329,6 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     a11y: 'doc.index-list.a11y',
     versions: { na: 'Single directory — rail/sticky are options' },
   },
-  'pagination': {
-    theming: [
-      ['page buttons', 'tonal selected', 'Numeric cells'],
-    ],
-    keyboard: [
-      ['Tab / Enter', 'Activate page or nav button'],
-    ],
-    focus: 'doc.pagination.focus',
-    motion: { na: 'Instant page swap — no host motion API' },
-    a11y: 'doc.pagination.a11y',
-    versions: { na: 'Single numeric pager' },
-  },
-  'pagination-alpha': {
-    theming: [
-      ['size', 'sm|md|lg', 'Hit target'],
-      ['orientation', 'horizontal|vertical', 'Layout'],
-    ],
-    keyboard: [
-      ['Tab / Enter', 'Select letter'],
-    ],
-    focus: 'doc.pagination-alpha.focus',
-    motion: { na: 'Instant letter select — no host motion API' },
-    a11y: 'doc.pagination-alpha.a11y',
-    versions: 'doc.pagination-alpha.versions.blurb',
-  },
   'prev-next': {
     theming: [
       ['card', 'surface-container → secondary-container', 'Hover/focus'],
@@ -1482,17 +1433,6 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     motion: [['expand', 'grid 0fr→1fr', 'Shared expandCollapseStyles']],
     a11y: 'doc.expansion-panel.a11y',
     versions: 'doc.expansion-panel.versions.blurb',
-  },
-  'slide-group': {
-    theming: [['label', 'string', 'Accessible name for the scroll region']],
-    keyboard: [
-      ['← / →', 'Scroll track when overflow'],
-      ['Tab', 'Focus slotted chips / controls'],
-    ],
-    focus: { na: 'Prev/next icon buttons when overflow' },
-    motion: { na: 'Track scroll — instant under reduced motion' },
-    a11y: { na: 'region + label · overflow affordances' },
-    versions: { na: 'Horizontal chip strip with scroll nudges' },
   },
   'toolbar': {
     theming: [

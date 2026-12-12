@@ -799,7 +799,7 @@
                 Material 3 web libraries cover many building blocks. k3ui already ships extras beyond
                 that baseline:
                 command palette + kbd, codeblock, data table, alert/banner, pin-field, counter,
-                coverflow, avatar-group, side-sheet, scroll-to-top, alphabetic pagination,
+                coverflow, avatar-group, side-sheet, scroll-to-top, 
                 multi-month date range, expressive snackbar — plus i18n, HTML/SVG sanitizer, auto
                 component loading, pack builder with missing-component reports, time-following
                 theme, and tokens.json export. Stay faithful to M3 Expressive (button groups, FAB
@@ -16532,34 +16532,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
         </article>
 
         <!-- ADAPTIVE-LAYOUT (stub — catalog + route) -->
-        <article class="comp-page" data-page="adaptive-layout" id="page-adaptive-layout" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
-            <h1 data-i18n="doc.adaptive-layout.title">Adaptive layout</h1>
-            <p data-i18n="doc.adaptive-layout.blurb">M3 adaptive layouts — list-detail, supporting pane, and feed columns by window size.</p>
-            <p class="doc-intro" data-i18n="doc.adaptive-layout.intro">Adaptive multi-pane layouts that respond to window size classes.</p>
-          </header>
-          <div class="surface surface-flush stack gap-lg" data-doc-examples>
-            <header class="section-head sub">
-              <h2 data-i18n="doc.section.examples">Examples</h2>
-            </header>
-            <div class="demo-block">
-              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
-                <div class="demo-case">
-                  <div class="demo-case-stage">
-                    <k3-adaptive-layout variant="list-detail" show="list" style="min-block-size:12rem;inline-size:min(100%,28rem)">
-                      <div slot="list"><strong>List</strong><p>Destinations</p></div>
-                      <div slot="detail"><strong>Detail</strong><p>Selected item</p></div>
-                    </k3-adaptive-layout>
-                  </div>
-                  <span class="demo-case-num" aria-hidden="true">1</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- NAV-MENU (stub — catalog + route) -->
+<!-- NAV-MENU (stub — catalog + route) -->
         <article class="comp-page" data-page="nav-menu" id="page-nav-menu" hidden>
           <header class="section-head">
             <p class="comp-category" data-i18n="doc.nav.navigation">Navigation</p>
@@ -16639,39 +16612,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
         </article>
 
         <!-- SLIDE-GROUP (stub — catalog + route) -->
-        <article class="comp-page" data-page="slide-group" id="page-slide-group" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.navigation">Navigation</p>
-            <h1 data-i18n="doc.slide-group.title">Slide group</h1>
-            <p data-i18n="doc.slide-group.blurb">Horizontal overflow pager for chips and sibling controls.</p>
-            <p class="doc-intro" data-i18n="doc.slide-group.intro">k3-slide-group scrolls slotted siblings with prev/next when overflowing.</p>
-          </header>
-          <div class="surface surface-flush stack gap-lg" data-doc-examples>
-            <header class="section-head sub">
-              <h2 data-i18n="doc.section.examples">Examples</h2>
-            </header>
-            <div class="demo-block">
-              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
-                <div class="demo-case">
-                  <div class="demo-case-stage">
-                    <k3-slide-group label="Filters" style="inline-size:min(100%,20rem)">
-                      <k3-chip>All</k3-chip>
-                      <k3-chip>Docs</k3-chip>
-                      <k3-chip>Media</k3-chip>
-                      <k3-chip>Images</k3-chip>
-                      <k3-chip>Video</k3-chip>
-                      <k3-chip>Audio</k3-chip>
-                      <k3-chip>Archive</k3-chip>
-                    </k3-slide-group>
-                  </div>
-                  <span class="demo-case-num" aria-hidden="true">1</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- DRAWER-LAYOUT (stub — catalog + route) -->
+<!-- DRAWER-LAYOUT (stub — catalog + route) -->
         <article class="comp-page" data-page="drawer-layout" id="page-drawer-layout" hidden>
           <header class="section-head">
             <p class="comp-category" data-i18n="doc.nav.navigation">Navigation</p>
@@ -20518,226 +20459,8 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
         </article>
 
         <!-- FEEDBACK: AUDIO PLAYER -->
-        <article class="comp-page" data-page="audio-player" id="page-audio-player" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.feedback">Feedback</p>
-            <h1 data-i18n="doc.audio-player.title">Audio player</h1>
-            <p data-i18n="doc.audio-player.blurb">
-              Playlist — card · compact · toolbar · sticky · phone · full · seek · shapes · hotkeys.
-            </p>
-            <p class="doc-intro" data-i18n="doc.audio-player.intro">
-              Media player for mp3/ogg playlists. Six variants: card, compact, toolbar, sticky,
-              phone, and full (queue + lyrics). Prefer the phone variant on smartphones. Wavy seek,
-              Material shape morph, dynamic color from cover seed, expandable sheet, and
-              Space/←→/N/P/M hotkeys when enabled.
-            </p>
-          </header>
-
-          <header class="section-head sub">
-            <h2 data-i18n="doc.audio-player.section.card">Card · Compact</h2>
-            <p data-i18n="doc.audio-player.section.card.blurb">
-              Morph cover · wavy seek · like / expand. Hotkeys on the card demo only.
-            </p>
-          </header>
-          <div class="demo-block">
-            <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage" style="width: 100%; max-width: 24rem">
-                  <k3-audio-player
-                    id="demo-audio-player"
-                    variant="card"
-                    expandable
-                    hotkeys
-                    dynamic-color="on"
-                    skip-back="15"
-                    skip-forward="30"
-                    show-share
-                    show-download
-                    tracks='[
-                      {"src":"/sounds/cashcash.mp3","duration":232,"title":"Michael Jackson (The Beat Goes On)","artist":"Cash Cash","album":"The Beat Goes On - EP","artwork":"/covers/cashcash.jpg","seed":"#6B4EFF","shape":"SoftBurst","lyrics":"[00:00.00]Even though the king is gone\n[00:08.00]The beat goes on and on\n[00:16.00]Michael Jackson"},
-                      {"src":"/sounds/hello.mp3","duration":242,"title":"Hello","artist":"Porter Robinson & Lazy Rich feat. Sue Cho","album":"Hello Remixes","artwork":"/covers/hello.jpg","seed":"#00B4E4","shape":"Sunny"},
-                      {"src":"/sounds/snowflake.mp3","duration":216,"title":"Snowflakes","artist":"White Apple Tree","album":"Velvet Mustache","artwork":"/covers/snowflake.jpg","seed":"#7EB8DA","shape":"Clover4Leaf"}
-                    ]'
-                  ></k3-audio-player>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage" style="width: 100%; max-width: 18rem">
-                  <k3-audio-player
-                    id="demo-audio-compact"
-                    variant="compact"
-                    dynamic-color="on"
-                    tracks='[
-                      {"src":"/sounds/hello.mp3","duration":242,"title":"Hello","artist":"Porter Robinson & Lazy Rich feat. Sue Cho","artwork":"/covers/hello.jpg","seed":"#00B4E4","shape":"Sunny"},
-                      {"src":"/sounds/cashcash.mp3","duration":232,"title":"Michael Jackson (The Beat Goes On)","artist":"Cash Cash","artwork":"/covers/cashcash.jpg","seed":"#6B4EFF"}
-                    ]'
-                  ></k3-audio-player>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">2</span>
-              </div>
-            </div>
-            <ol class="variant-guide">
-              <li>
-                <span class="pill-num">1</span
-                ><span class="variant-label" data-i18n="audioPlayer.variant.card">Card</span>
-              </li>
-              <li>
-                <span class="pill-num">2</span
-                ><span class="variant-label" data-i18n="audioPlayer.variant.compact"
-                  >Compact</span
-                >
-              </li>
-            </ol>
-          </div>
-
-          <header class="section-head sub">
-            <h2 data-i18n="doc.audio-player.section.toolbar">Toolbar → Sticky</h2>
-            <p data-i18n="doc.audio-player.section.toolbar.blurb">
-              Click cover / title to dock in the content area (never over the rail). Click again to
-              return here (demo only). Shuffle · repeat · playlist (list expands upward).
-            </p>
-          </header>
-          <div class="demo-block">
-            <div class="demo-frame demo-frame--stack" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage demo-audio-toolbar-stage">
-                  <k3-audio-player
-                    id="demo-audio-toolbar"
-                    variant="toolbar"
-                    dock-toggle
-                    dynamic-color="on"
-                    tracks='[
-                      {"src":"/sounds/snowflake.mp3","duration":216,"title":"Snowflakes","artist":"White Apple Tree","artwork":"/covers/snowflake.jpg","seed":"#7EB8DA","shape":"Clover4Leaf"},
-                      {"src":"/sounds/cashcash.mp3","duration":232,"title":"Michael Jackson (The Beat Goes On)","artist":"Cash Cash","artwork":"/covers/cashcash.jpg","seed":"#6B4EFF"},
-                      {"src":"/sounds/hello.mp3","duration":242,"title":"Hello","artist":"Porter Robinson & Lazy Rich feat. Sue Cho","artwork":"/covers/hello.jpg","seed":"#00B4E4"}
-                    ]'
-                  ></k3-audio-player>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-            </div>
-            <ol class="variant-guide">
-              <li>
-                <span class="pill-num">1</span
-                ><span class="variant-label" data-i18n="audioPlayer.variant.toolbar"
-                  >Toolbar → Sticky</span
-                >
-              </li>
-            </ol>
-          </div>
-
-          <header class="section-head sub">
-            <h2 data-i18n="doc.audio-player.section.phone">Phone</h2>
-            <p data-i18n="doc.audio-player.section.phone.blurb">
-              Vertical template · queue / lyrics in a bottom sheet. On smartphone, prefer this variant
-              over card / toolbar / full.
-            </p>
-          </header>
-          <div class="demo-block">
-            <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage demo-audio-phone-stage">
-                  <k3-audio-player
-                    id="demo-audio-phone"
-                    variant="phone"
-                    dynamic-color="on"
-                    tracks='[
-                      {"src":"/sounds/hello.mp3","duration":242,"title":"Hello","artist":"Porter Robinson & Lazy Rich feat. Sue Cho","album":"Hello Remixes","artwork":"/covers/hello.jpg","seed":"#00B4E4","shape":"Sunny","lyrics":"[00:00.00]Hello, hello, hello\n[00:08.00]I came to say hello\n[00:16.00]Just enjoy the party"},
-                      {"src":"/sounds/cashcash.mp3","duration":232,"title":"Michael Jackson (The Beat Goes On)","artist":"Cash Cash","artwork":"/covers/cashcash.jpg","seed":"#6B4EFF","shape":"SoftBurst"},
-                      {"src":"/sounds/snowflake.mp3","duration":216,"title":"Snowflakes","artist":"White Apple Tree","artwork":"/covers/snowflake.jpg","seed":"#7EB8DA","shape":"Clover4Leaf"}
-                    ]'
-                  ></k3-audio-player>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-            </div>
-            <ol class="variant-guide">
-              <li>
-                <span class="pill-num">1</span
-                ><span class="variant-label" data-i18n="audioPlayer.variant.phone">Phone</span>
-              </li>
-            </ol>
-          </div>
-
-          <header class="section-head sub">
-            <h2 data-i18n="doc.audio-player.section.full">Full</h2>
-            <p data-i18n="doc.audio-player.section.full.blurb">
-              Two columns — now playing + Up next / Lyrics. Opt-in skip ±15/30 · share ·
-              download · oscillation seek.
-            </p>
-          </header>
-          <div class="demo-block">
-            <div class="demo-frame demo-frame--stack" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage demo-audio-full-stage">
-                  <k3-audio-player
-                    id="demo-audio-full"
-                    variant="full"
-                    dynamic-color="on"
-                    skip-back="15"
-                    skip-forward="30"
-                    show-share
-                    show-download
-                    seek-style="oscillation"
-                    tracks='[
-                      {"src":"/sounds/snowflake.mp3","duration":216,"title":"Snowflakes","artist":"White Apple Tree","album":"Velvet Mustache","artwork":"/covers/snowflake.jpg","seed":"#7EB8DA","shape":"Clover4Leaf","lyrics":"[00:00.00]Snowflakes falling\n[00:07.00]Quiet night\n[00:14.00]Velvet mustache"},
-                      {"src":"/sounds/cashcash.mp3","duration":232,"title":"Michael Jackson (The Beat Goes On)","artist":"Cash Cash","artwork":"/covers/cashcash.jpg","seed":"#6B4EFF"},
-                      {"src":"/sounds/hello.mp3","duration":242,"title":"Hello","artist":"Porter Robinson & Lazy Rich feat. Sue Cho","artwork":"/covers/hello.jpg","seed":"#00B4E4"}
-                    ]'
-                  ></k3-audio-player>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-            </div>
-            <ol class="variant-guide">
-              <li>
-                <span class="pill-num">1</span
-                ><span class="variant-label" data-i18n="audioPlayer.variant.full">Full</span>
-              </li>
-            </ol>
-          </div>
-        </article>
-
-        <!-- FEEDBACK: MUSIC TOGGLE -->
-        <article class="comp-page" data-page="music-toggle" id="page-music-toggle" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.feedback">Feedback</p>
-            <h1 data-i18n="doc.music-toggle.title">Music toggle</h1>
-            <p data-i18n="doc.music-toggle.blurb">
-              Compact disc control — cover, progress ring, play/pause, and waveform bars.
-            </p>
-            <p class="doc-intro" data-i18n="doc.music-toggle.intro">
-              k3-music-toggle is a small music affordance: rotating cover, progress ring, play/pause, and animated bars. Pass title, artist, and optional cover or src; drive playing and progress from your player, or let the element own a lightweight audio element.
-            </p>
-          </header>
-          <div class="demo-block">
-            <h2 data-i18n="doc.music-toggle.section.demo">Demo</h2>
-            <p data-i18n="doc.music-toggle.section.demo.blurb">
-              Tap play to spin the disc and animate the waveform (no track required).
-            </p>
-            <div
-              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1 items-end"
-              data-demo-enhance="off"
-              style="overflow: visible"
-            >
-              <div class="demo-case k3-col-full">
-                <div class="demo-case-stage" style="display: flex; justify-content: center; overflow: visible">
-                  <k3-music-toggle
-                    id="demo-music-toggle"
-                    title="Night Drive"
-                    artist="K3"
-                    cover="https://picsum.photos/id/1082/200/200"
-                    progress="0.35"
-                  ></k3-music-toggle>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- FEEDBACK: QR CODE -->
+<!-- FEEDBACK: MUSIC TOGGLE -->
+<!-- FEEDBACK: QR CODE -->
         
 
         <!-- NAVIGATION: BREADCRUMB -->
@@ -20881,129 +20604,8 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
         </article>
 
         <!-- NAVIGATION: PAGINATION -->
-        <article class="comp-page" data-page="pagination" id="page-pagination" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.navigation">Navigation</p>
-            <h1 data-i18n="doc.pagination.title">Pagination</h1>
-            <p data-i18n="doc.pagination.blurb">
-              Numeric pages — ellipsis · first/prev/next/last · sibling window.
-            </p>
-            <p class="doc-intro" data-i18n="doc.pagination.intro">
-              Pagination navigates paged content with numbered buttons and optional first, previous,
-              next, and last controls. Set total page count and current page; ellipsis compresses long
-              ranges. Each change emits k3-change with the new 1-based page.
-            </p>
-          </header>
-
-          <div class="surface surface-flush stack gap-lg" data-doc-examples>
-            <header class="section-head sub">
-              <h2 data-i18n="doc.section.examples">Examples</h2>
-            </header>
-            <header class="section-head sub">
-              <h3 data-i18n="doc.pagination.option.page">page / count / siblings</h3>
-              <p data-i18n="doc.pagination.option.page.desc">Current page, total count, sibling window, first/prev/next/last.</p>
-            </header>
-<div class="demo-block">
-            <div class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-pagination page="3" count="7"></k3-pagination>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-pagination page="8" count="20" sibling-count="1"></k3-pagination>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">2</span>
-              </div>
-            </div>
-            <ol class="variant-guide">
-              <li><span class="pill-num">1</span><span class="variant-label">Short range</span></li>
-              <li><span class="pill-num">2</span><span class="variant-label">Ellipsis · 20 pages</span></li>
-            </ol>
-          </div>
-          </div>
-
-          <div class="surface stack gap-md">
-            <header class="section-head sub">
-              <h2 data-i18n="doc.section.states">States</h2>
-            </header>
-            <p data-i18n="doc.pagination.states.blurb">disabled blocks interaction; page is 1-based.</p>
-          </div>
-
-</article>
-
-        <!-- NAVIGATION: PAGINATION ALPHA -->
-        <article class="comp-page" data-page="pagination-alpha" id="page-pagination-alpha" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.navigation">Navigation</p>
-            <h1 data-i18n="doc.pagination-alpha.title">Pagination Alpha</h1>
-            <p data-i18n="doc.pagination-alpha.blurb">
-              A–Z index strip — counts · horizontal or vertical · disabled letters.
-            </p>
-            <p class="doc-intro" data-i18n="doc.pagination-alpha.intro">
-              Alphabetical pagination jumps lists by first letter. Pass item labels to derive counts
-              per letter, highlight the active letter, and hide or disable empty letters. Selection
-              emits k3-select with the chosen letter.
-            </p>
-          </header>
-
-          <div class="surface surface-flush stack gap-lg" data-doc-examples>
-            <header class="section-head sub">
-              <h2 data-i18n="doc.section.examples">Examples</h2>
-            </header>
-            <header class="section-head sub">
-              <h3 data-i18n="doc.pagination-alpha.option.orientation">orientation / size</h3>
-              <p data-i18n="doc.pagination-alpha.option.orientation.desc">horizontal · vertical; sm|md|lg hit targets.</p>
-            </header>
-<div class="demo-block">
-            <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-pagination-alpha
-                    active-letter="M"
-                    items='["Alice","Bob","Marta","Mike","Zoe"]'
-                  ></k3-pagination-alpha>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-pagination-alpha
-                    size="sm"
-                    orientation="vertical"
-                    active-letter="B"
-                    items='["Alice","Bob","Bill"]'
-                  ></k3-pagination-alpha>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">2</span>
-              </div>
-            </div>
-            <ol class="variant-guide">
-              <li><span class="pill-num">1</span><span class="variant-label">Horizontal · counts</span></li>
-              <li><span class="pill-num">2</span><span class="variant-label">Vertical · sm</span></li>
-            </ol>
-          </div>
-          </div>
-
-          <div class="surface stack gap-md">
-            <header class="section-head sub">
-              <h2 data-i18n="doc.section.states">States</h2>
-            </header>
-            <p data-i18n="doc.pagination-alpha.states.blurb">active-letter highlights; empty letters can hide or disable.</p>
-          </div>
-
-          <div class="surface stack gap-md">
-            <header class="section-head sub">
-              <h2 data-i18n="doc.section.versions">Versions</h2>
-            </header>
-            <p data-i18n="doc.pagination-alpha.versions.blurb">Horizontal vs vertical index strips.</p>
-          </div>
-
-</article>
-
-        <!-- NAVIGATION: INDEX LIST -->
+<!-- NAVIGATION: PAGINATION ALPHA -->
+<!-- NAVIGATION: INDEX LIST -->
         <article class="comp-page" data-page="index-list" id="page-index-list" hidden>
           <header class="section-head">
             <p class="comp-category" data-i18n="doc.nav.navigation">Navigation</p>
@@ -21962,12 +21564,11 @@ kb.on('up', (d) => console.log('up', d.key));" ></k3-codeblock>
             <h1 data-i18n="doc.keyboard-media.title">Media hotkeys</h1>
             <p data-i18n="doc.keyboard-media.blurb">
               Space/K · ←/→ · N/P · M — <code>bindMediaHotkeys</code> on top of
-              <code>K3UI.keyboard</code> (powers <code>k3-audio-player</code>).
+              <code>K3UI.keyboard</code> (utility for any media host).
             </p>
             <p class="doc-intro" data-i18n="doc.keyboard-media.intro">
               Media shortcuts reuse the keyboard utility: Space/K toggle, arrows seek, N/P next/prev,
-              M mute. bindMediaHotkeys skips focused fields and is what k3-audio-player enables with
-              the hotkeys attribute.
+              M mute. bindMediaHotkeys skips focused fields — wire it to your own media host.
             </p>
           </header>
 
@@ -21997,31 +21598,6 @@ bindMediaHotkeys({
 }, { seekStepSec: 5, enabled: () => player.hotkeys });" ></k3-codeblock>
           </div>
 
-          <div class="surface stack gap-lg">
-            <header class="section-head sub">
-              <h3 data-i18n="doc.keyboard-media.section.player">With audio player</h3>
-              <p data-i18n="doc.keyboard-media.section.player.blurb">
-                Focus the page (not a field) · Space pauses · arrows seek · M mutes.
-              </p>
-            </header>
-            <div class="demo-block">
-              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
-                <div class="demo-case">
-                  <div class="demo-case-stage" style="width: 100%; max-width: 22rem">
-                    <k3-audio-player
-                      id="kb-media-player"
-                      variant="card"
-                      hotkeys
-                      tracks='[
-                        {"src":"/sounds/cashcash.mp3","duration":232,"title":"Michael Jackson (The Beat Goes On)","artist":"Cash Cash","artwork":"/covers/cashcash.jpg","type":"audio/mpeg"},
-                        {"src":"/sounds/hello.mp3","duration":242,"title":"Hello","artist":"Porter Robinson & Lazy Rich feat. Sue Cho","artwork":"/covers/hello.jpg","type":"audio/mpeg"}
-                      ]'
-                    ></k3-audio-player>
-                  </div>
-                  <span class="demo-case-num" aria-hidden="true">1</span>
-                </div>
-              </div>
-            </div>
             <p class="hint" id="kb-media-log">Space · ← → · N P · M</p>
           </div>
           </div>
@@ -25153,7 +24729,7 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
           >
             Layout
           </h3>
-          <div class="settings-card-cols settings-card-cols--2">
+          <div class="settings-card-cols settings-card-cols--1">
             <k3-card
               id="settings-container-row"
               variant="filled"
@@ -25213,18 +24789,6 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
                     id="settings-audio"
                     aria-label="Audio"
                     data-i18n-aria-label="playground.ctrl.audio"
-                  ></k3-switch>
-                </div>
-              </div>
-            </k3-card>
-            <k3-card variant="filled" class="settings-card">
-              <div class="settings-card-body">
-                <div class="settings-row settings-row--switch">
-                  <span class="settings-label" data-i18n="playground.ctrl.music">Music</span>
-                  <k3-switch
-                    id="settings-music"
-                    aria-label="Music"
-                    data-i18n-aria-label="playground.ctrl.music"
                   ></k3-switch>
                 </div>
               </div>

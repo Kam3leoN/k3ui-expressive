@@ -192,7 +192,7 @@ export class SoundFxController {
     return { ...this.options };
   }
 
-  /** Mute/unmute interaction SFX (does not affect `k3-audio-player`). */
+  /** Mute/unmute interaction SFX. */
   setMuted(muted: boolean): void {
     this.options.enabled = !muted;
     if (this.options.persistMute) writeMutedPreference(muted);

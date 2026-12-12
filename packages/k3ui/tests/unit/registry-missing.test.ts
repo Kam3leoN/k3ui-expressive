@@ -90,8 +90,9 @@ describe('custom pack — missing component guard', () => {
 
   it('an explicit register() of a missing tag reports instead of throwing', async () => {
     setMissingComponentsMode('silent');
-    await expect(register('k3-pagination-alpha')).resolves.toBeUndefined();
-    expect(registry.missing).toEqual(['k3-pagination-alpha']);
+    /* In catalog, no deps, outside this pack (PACK = divider + badge) */
+    await expect(register('k3-index-list')).resolves.toBeUndefined();
+    expect(registry.missing).toEqual(['k3-index-list']);
     expect(error).not.toHaveBeenCalled();
   });
 

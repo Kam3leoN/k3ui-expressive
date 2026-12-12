@@ -86,7 +86,6 @@ const PAGE_TAGS: Record<string, string[]> = {
   tree: ['k3-tree', 'k3-tree-item'],
   'split-pane': ['k3-split-pane'],
   'content-pane': ['k3-content-pane'],
-  'adaptive-layout': ['k3-adaptive-layout'],
   'expansion-panel': ['k3-expansion-panel', 'k3-accordion'],
   'navigation-bar': ['k3-nav-bar', 'k3-nav-item'],
   'navigation-rail': ['k3-nav-rail', 'k3-nav-item'],
@@ -94,16 +93,12 @@ const PAGE_TAGS: Record<string, string[]> = {
   'nav-menu': ['k3-nav-menu', 'k3-nav-menu-item'],
   'index-list': ['k3-index-list'],
   'prev-next': ['k3-doc-nav'],
-  pagination: ['k3-pagination'],
-  'pagination-alpha': ['k3-pagination-alpha'],
   'scroll-to-top': ['k3-scroll-to-top'],
   toolbar: ['k3-toolbar'],
-  'slide-group': ['k3-slide-group'],
   'search-view': ['k3-search-view'],
 
   'swipe-deck': ['k3-swipe-deck'],
   'photo-stack': ['k3-photo-stack'],
-  'music-toggle': ['k3-music-toggle'],
   'scroll-picker': ['k3-scroll-picker'],
   /* extend as pages leave PENDING_PAGES */
 };
@@ -190,11 +185,8 @@ export const PENDING_PAGES: string[] = CATALOG_IDS.filter(
     id !== 'nav-menu' &&
     id !== 'index-list' &&
     id !== 'prev-next' &&
-    id !== 'pagination' &&
-    id !== 'pagination-alpha' &&
     id !== 'scroll-to-top' &&
     id !== 'toolbar' &&
-    id !== 'slide-group' &&
     id !== 'gestures' &&
 
     id !== 'keyboard' &&

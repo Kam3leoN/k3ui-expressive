@@ -252,5 +252,52 @@ export const tableStyles: CSSResultGroup = [
       font-size: var(--k3-sys-typescale-label-large-size);
       color: var(--k3-sys-color-on-surface-variant);
     }
+
+    .pager {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--k3-sys-spacing-space50, 0.25rem);
+    }
+    .pager-nav,
+    .pager-page {
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.5rem;
+      height: 2.5rem;
+      margin: 0;
+      padding: 0 var(--k3-sys-spacing-space100, 0.5rem);
+      border: 0;
+      border-radius: var(--k3-sys-shape-corner-full, 999px);
+      background: transparent;
+      color: var(--k3-sys-color-on-surface);
+      font: inherit;
+      font-size: var(--k3-sys-typescale-label-large-size, 0.875rem);
+      font-weight: var(--k3-sys-typescale-label-large-weight, 500);
+      cursor: pointer;
+    }
+    .pager-nav:disabled,
+    .pager-page:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+    .pager-page.current {
+      background: var(--k3-sys-color-secondary-container);
+      color: var(--k3-sys-color-on-secondary-container);
+    }
+    .pager-ellipsis {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.5rem;
+      color: var(--k3-sys-color-on-surface-variant);
+    }
+    .pager-nav .ms,
+    .pager-nav [data-k3-icon] {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
   `,
 ];

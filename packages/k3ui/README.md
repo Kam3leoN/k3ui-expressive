@@ -123,8 +123,8 @@ and match `:invalid`. `checkValidity()`, `reportValidity()`, `setCustomValidity(
 ## Registration
 
 Importing a component module defines its tag (guarded, like Material Web). With the
-registry, dependencies come along: `K3UI.init({ components: ['k3-audio-player'] })` also
-defines its slider, buttons and progress (`src/registry/deps.ts`, kept in sync by
+registry, dependencies come along: `K3UI.init({ components: ['k3-dialog'] })` also
+defines `k3-button` (`src/registry/deps.ts`, kept in sync by
 `tests/unit/registry-deps.test.ts`).
 
 ## On-demand loading

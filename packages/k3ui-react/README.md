@@ -71,7 +71,7 @@ export function Shell() {
 
 ## Exports
 
-`K3ButtonReact`, `K3TextFieldReact`, `K3CheckboxReact`, `K3SelectReact`, `K3DialogReact`, `K3TableReact`, `K3IconButtonReact`, `K3FabReact`, `K3DrawerLayoutReact`, `K3NavMenuReact`, `K3ContentPaneReact`, `K3FormFieldReact`, `K3SlideGroupReact`, `K3TextAreaReact` (`k3-textarea`), `K3DateFieldReact`.
+`K3ButtonReact`, `K3TextFieldReact`, `K3CheckboxReact`, `K3SelectReact`, `K3DialogReact`, `K3TableReact`, `K3IconButtonReact`, `K3FabReact`, `K3DrawerLayoutReact`, `K3NavMenuReact`, `K3ContentPaneReact`, `K3FormFieldReact`, `K3TextAreaReact` (`k3-textarea`), `K3DateFieldReact`.
 
 ## Notes
 

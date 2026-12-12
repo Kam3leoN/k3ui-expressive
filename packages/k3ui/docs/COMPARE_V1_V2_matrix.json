@@ -315,20 +315,6 @@
     "status": "porte"
   },
   {
-    "id": "pagination",
-    "v1": "Pagination",
-    "v2": "k3-pagination",
-    "prio": "P1",
-    "status": "porte"
-  },
-  {
-    "id": "pagination-alpha",
-    "v1": "PaginationAlpha",
-    "v2": "k3-pagination-alpha",
-    "prio": "P1",
-    "status": "porte"
-  },
-  {
     "id": "index-list",
     "v1": "IndexList",
     "v2": "k3-index-list",

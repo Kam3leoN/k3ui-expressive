@@ -4,7 +4,6 @@
 declare global {
   interface HTMLElementTagNameMap {
     'k3-accordion': import('../dist/types/components/containment/accordion.js').default;
-    'k3-adaptive-layout': import('../dist/types/components/containment/adaptive-layout.js').default;
     'k3-alert': import('../dist/types/components/feedback/alert.js').default;
     'k3-autocomplete': import('../dist/types/components/inputs/autocomplete.js').default;
     'k3-avatar': import('../dist/types/components/containment/avatar.js').default;
@@ -78,14 +77,13 @@ declare global {
     'k3-nav-rail': import('../dist/types/components/navigation/nav-rail.js').default;
     'k3-navigation-drawer': import('../dist/types/components/navigation/navigation-drawer.js').default;
     'k3-navigation-drawer-item': import('../dist/types/components/navigation/navigation-drawer-item.js').default;
-    'k3-pagination': import('../dist/types/components/navigation/pagination.js').default;
-    'k3-pagination-alpha': import('../dist/types/components/navigation/pagination-alpha.js').default;
     'k3-pin-field': import('../dist/types/components/inputs/pin-field.js').default;
     'k3-progress': import('../dist/types/components/feedback/progress.js').default;
     'k3-quote': import('../dist/types/components/containment/quote.js').default;
     'k3-radio': import('../dist/types/components/inputs/radio.js').default;
     'k3-ripple': import('../dist/types/components/actions/ripple.js').default;
     'k3-scroll-to-top': import('../dist/types/components/navigation/scroll-to-top.js').default;
+    'k3-scroll-wheel': import('../dist/types/components/pickers/scroll-wheel.js').default;
     'k3-search': import('../dist/types/components/inputs/search.js').default;
     'k3-search-view': import('../dist/types/components/inputs/search-view.js').default;
     'k3-select': import('../dist/types/components/inputs/select.js').default;
@@ -93,7 +91,6 @@ declare global {
     'k3-sheet': import('../dist/types/components/containment/sheet.js').default;
     'k3-side-sheet': import('../dist/types/components/containment/side-sheet.js').default;
     'k3-skeleton': import('../dist/types/components/feedback/skeleton.js').default;
-    'k3-slide-group': import('../dist/types/components/navigation/slide-group.js').default;
     'k3-slider': import('../dist/types/components/inputs/slider.js').default;
     'k3-snackbar': import('../dist/types/components/feedback/snackbar.js').default;
     'k3-split-button': import('../dist/types/components/actions/split-button.js').default;
@@ -113,6 +110,7 @@ declare global {
     'k3-theme': import('../dist/types/components/theme/theme.js').default;
     'k3-time-picker': import('../dist/types/components/pickers/time-picker.js').default;
     'k3-time-picker-dial': import('../dist/types/components/pickers/time-picker-dial.js').default;
+    'k3-time-picker-scroll': import('../dist/types/components/pickers/time-picker-scroll.js').default;
     'k3-time-picker-toggle': import('../dist/types/components/pickers/time-picker-toggle.js').default;
     'k3-toast': import('../dist/types/components/feedback/toast.js').default;
     'k3-toc': import('../dist/types/components/navigation/toc.js').default;

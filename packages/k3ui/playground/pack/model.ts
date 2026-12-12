@@ -72,6 +72,42 @@ export function packProductFromSearch(search: string): PackProduct {
 
 const TAG = /^k3-[a-z0-9-]+$/;
 
+/**
+ * Legacy / renamed tags → current catalog tags (pack `?components=` bookmarks).
+ * Removed comps map to a close living tag or are dropped by `known()`.
+ */
+export const PACK_TAG_ALIASES: Record<string, string> = {
+  'wheel-picker': 'k3-scroll-picker',
+  'k3-wheel-picker': 'k3-scroll-picker',
+  'swap-panel': 'k3-swipe-deck',
+  'k3-swap-panel': 'k3-swipe-deck',
+  truncate: 'k3-tooltip',
+  'k3-truncate': 'k3-tooltip',
+  'price-flow': 'k3-text-bounce',
+  'k3-price-flow': 'k3-text-bounce',
+  'number-animation': 'k3-text-bounce',
+  'k3-number-animation': 'k3-text-bounce',
+  /* Removed — no pack checkbox (built into table / dropped) */
+  pagination: '',
+  'k3-pagination': '',
+  'pagination-alpha': '',
+  'k3-pagination-alpha': '',
+  'mood-calendar': '',
+  'k3-mood-calendar': '',
+  'emoji-reaction': '',
+  'k3-emoji-reaction': '',
+  'power-off-slide': '',
+  'k3-power-off-slide': '',
+  'slide-group': '',
+  'k3-slide-group': '',
+  'adaptive-layout': '',
+  'k3-adaptive-layout': '',
+  'audio-player': '',
+  'k3-audio-player': '',
+  'music-toggle': '',
+  'k3-music-toggle': '',
+};
+
 export function isManifest(value: unknown): value is Manifest {
   const m = value as Manifest | null;
   return (
@@ -87,16 +123,34 @@ export function isManifest(value: unknown): value is Manifest {
   );
 }
 
+/** Own-property lookup — avoid `__proto__` / inherited Object keys. */
+function packAlias(raw: string): string | undefined {
+  if (Object.prototype.hasOwnProperty.call(PACK_TAG_ALIASES, raw)) {
+    return PACK_TAG_ALIASES[raw];
+  }
+  const short = raw.startsWith('k3-') ? raw.slice(3) : raw;
+  if (short !== raw && Object.prototype.hasOwnProperty.call(PACK_TAG_ALIASES, short)) {
+    return PACK_TAG_ALIASES[short];
+  }
+  return undefined;
+}
+
 /** `select` → `k3-select` (empty string when it cannot be a tag). */
 export function normalizeTag(name: string): string {
-  const tag = name.trim().toLowerCase();
+  const raw = name.trim().toLowerCase();
+  if (!raw) return '';
+  const aliased = packAlias(raw);
+  if (aliased === '') return '';
+  const tag = (aliased ?? raw).trim().toLowerCase();
   const full = tag.startsWith('k3-') ? tag : `k3-${tag}`;
   return TAG.test(full) ? full : '';
 }
 
 /** Known tags of `names`, deduplicated, in catalog order. */
 function known(manifest: Manifest, names: Iterable<string>): string[] {
-  const wanted = new Set([...names].map(normalizeTag));
+  const wanted = new Set(
+    [...names].map(normalizeTag).filter((tag): tag is string => Boolean(tag)),
+  );
   return Object.keys(manifest.components).filter((tag) => wanted.has(tag));
 }
 

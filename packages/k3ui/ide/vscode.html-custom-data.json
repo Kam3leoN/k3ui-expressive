@@ -15,35 +15,6 @@
       ]
     },
     {
-      "name": "k3-adaptive-layout",
-      "description": "M3 adaptive layout — list-detail · supporting-pane · feed by breakpoint.\r\n\r\n```html\r\n<k3-adaptive-layout variant=\"list-detail\" show=\"list\">\r\n  <div slot=\"list\">…</div>\r\n  <motion.div slot=\"detail\">…</motion.div>\r\n</k3-adaptive-layout>\r\n```",
-      "attributes": [
-        {
-          "name": "variant",
-          "description": "Type: AdaptiveLayoutVariant"
-        },
-        {
-          "name": "show",
-          "description": "Type: AdaptiveListDetailShow — Compact list-detail — which single pane is visible."
-        },
-        {
-          "name": "supporting-open",
-          "description": "Type: boolean — Compact supporting-pane — overlay sheet for supporting slot."
-        },
-        {
-          "name": "windowClass",
-          "description": "Type: AdaptiveWindowClass"
-        },
-        {
-          "name": "mqs",
-          "description": "Type: MediaQueryList[]"
-        },
-        {
-          "name": "onMq"
-        }
-      ]
-    },
-    {
       "name": "k3-alert",
       "description": "Alert — supporting container for contextual / supplemental information.\r\n\r\nInspired by Material 3 Expressive https://Material 3 Expressive.github.io/Material 3 Expressive/#/components/callout.html | Callout:\r\nleading accent bar, icon + label header, body content, rounded/square shapes,\r\nand appearance variants. Extra semantic tones (success · warning · info · note)\r\nand optional dismiss for alert use-cases.",
       "attributes": [
@@ -4762,7 +4733,7 @@
     },
     {
       "name": "k3-menu-item",
-      "description": "M3 menu item — leading icon, shortcut, supporting text, selected,\ndivider / gap separators, nested submenu flyout.\n\n## Separators\n- 'divider' / 'divider=\"\"' → 1dp hairline\n- 'divider=\"gap\"' → surface split (vertical menus only; baseline → line)\n- boolean 'gap' kept for compat (prefer 'divider=\"gap\"')\n\n## Submenu\nSlot 'submenu' + optional 'has-submenu'. Open mode follows the root\n'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed'\n('menu-geometry'). Never put 'filter'/'transform' on flyout ancestors.",
+      "description": "M3 menu item — leading icon, shortcut, supporting text, selected,\ndivider / gap separators, section headers, nested submenu flyout.\n\n## Children (Compose DropdownMenu triad)\n- Item (default) — actionable row with state layers\n- Divider — 'divider' / 'divider=\"\"' → 1dp hairline;\n  'divider=\"gap\"' → surface split (vertical only; baseline → line);\n  boolean 'gap' kept for compat (prefer 'divider=\"gap\"')\n- Header — 'header' → non-interactive section label (no hover/selected)\n  · Compose 'MenuDefaults.DropdownMenuGroupLabel'\n\n## Submenu\nSlot 'submenu' + optional 'has-submenu'. Open mode follows the root\n'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed'\n('menu-geometry'). Never put 'filter'/'transform' on flyout ancestors.",
       "attributes": [
         {
           "name": "value",
@@ -4783,6 +4754,10 @@
         {
           "name": "disabled",
           "description": "Type: boolean"
+        },
+        {
+          "name": "header",
+          "description": "Type: boolean — Section title — Compose DropdownMenuGroupLabel.\nNon-focusable, no state layer / hover / selected chrome."
         },
         {
           "name": "divider",
@@ -4836,6 +4811,10 @@
         {
           "name": "isDividerLine",
           "description": "Type: boolean — 1dp hairline separator (baseline maps divider=\"gap\" → line)."
+        },
+        {
+          "name": "isHeader",
+          "description": "Type: boolean — Non-interactive section label (Compose group label)."
         },
         {
           "name": "showSub",
@@ -5527,64 +5506,6 @@
       ]
     },
     {
-      "name": "k3-pagination",
-      "description": "Numeric pagination — page buttons, ellipsis, first/prev/next/last.",
-      "attributes": [
-        {
-          "name": "page"
-        },
-        {
-          "name": "count",
-          "description": "Total number of pages (not items)."
-        },
-        {
-          "name": "sibling-count"
-        },
-        {
-          "name": "show-first"
-        },
-        {
-          "name": "show-last"
-        },
-        {
-          "name": "show-prev"
-        },
-        {
-          "name": "show-next"
-        },
-        {
-          "name": "disabled"
-        }
-      ]
-    },
-    {
-      "name": "k3-pagination-alpha",
-      "description": "A–Z index strip — counts optional, horizontal or vertical.",
-      "attributes": [
-        {
-          "name": "items",
-          "description": "Type: string[]"
-        },
-        {
-          "name": "active-letter"
-        },
-        {
-          "name": "size",
-          "description": "Type: PaginationAlphaSize"
-        },
-        {
-          "name": "orientation",
-          "description": "Type: PaginationAlphaOrientation"
-        },
-        {
-          "name": "show-count"
-        },
-        {
-          "name": "show-disabled"
-        }
-      ]
-    },
-    {
       "name": "k3-pin-field",
       "description": "PIN / OTP — one cell per character.\r\n\r\n- 'charset' — numeric · alpha · alphanumeric\r\n- Optional 'mask', 'group-size', 'variant' (filled · outlined · standard)\r\n- Fires 'k3-complete' when every cell is filled\r\n- Call 'success()' when the code is correct (green borders)",
       "attributes": [
@@ -6173,6 +6094,86 @@
           "name": "syncFrame",
           "description": "Type: number | null",
           "valueSet": "v"
+        }
+      ]
+    },
+    {
+      "name": "k3-scroll-wheel",
+      "description": "One Material 3 Expressive scroll-wheel column.",
+      "attributes": [
+        {
+          "name": "items",
+          "description": "Type: string[] — Explicit labels. When set, `min` / `max` / `step` / `pad` are ignored.\nAssign an array from JS, or a JSON string attribute."
+        },
+        {
+          "name": "min",
+          "description": "Type: number — Inclusive numeric range start (when `items` is empty)."
+        },
+        {
+          "name": "max",
+          "description": "Type: number — Inclusive numeric range end (when `items` is empty)."
+        },
+        {
+          "name": "step",
+          "description": "Type: number — Step between numeric values."
+        },
+        {
+          "name": "pad",
+          "description": "Type: number — Zero-pad width for numeric labels (time: 2)."
+        },
+        {
+          "name": "value",
+          "description": "Type: string — Selected label (controlled)."
+        },
+        {
+          "name": "loop",
+          "description": "Wrap from last ↔ first."
+        },
+        {
+          "name": "size",
+          "description": "Type: ScrollWheelSize — Field size ladder (convention A). XL matches M3E TimeScroll (100×120)."
+        },
+        {
+          "name": "disabled",
+          "description": "Type: boolean"
+        },
+        {
+          "name": "model",
+          "description": "Type: ScrollWheelState"
+        },
+        {
+          "name": "hitEl",
+          "description": "Type: HTMLElement"
+        },
+        {
+          "name": "labels",
+          "description": "Type: string[]"
+        },
+        {
+          "name": "drag",
+          "description": "Type: DragController | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "dragStartOffset",
+          "description": "Type: number"
+        },
+        {
+          "name": "suppressClick",
+          "description": "Type: boolean — Ignore the click that follows a completed drag."
+        },
+        {
+          "name": "wheelAcc",
+          "description": "Type: number — Accumulated wheel delta (px) until one item step."
+        },
+        {
+          "name": "onWheel"
+        },
+        {
+          "name": "onKeydown"
+        },
+        {
+          "name": "onHitClick"
         }
       ]
     },
@@ -6836,47 +6837,6 @@
         {
           "name": "hasContent",
           "description": "Type: boolean"
-        },
-        {
-          "name": "onSlotChange"
-        }
-      ]
-    },
-    {
-      "name": "k3-slide-group",
-      "description": "Horizontal overflow pager for sibling controls (toolbar chips / carousel siblings).\r\n\r\nScrollport uses `.track.k3-scroll.k3-scroll--x`. Prev/next icon-buttons appear when\r\ncontent overflows; `slidePrev` / `slideNext` move by ~80% of the track clientWidth.",
-      "attributes": [
-        {
-          "name": "label",
-          "description": "Type: string — Accessible name for the region."
-        },
-        {
-          "name": "canPrev",
-          "description": "Type: boolean"
-        },
-        {
-          "name": "canNext",
-          "description": "Type: boolean"
-        },
-        {
-          "name": "overflow",
-          "description": "Type: boolean"
-        },
-        {
-          "name": "trackEl",
-          "description": "Type: HTMLElement | undefined",
-          "valueSet": "v"
-        },
-        {
-          "name": "resizeObs",
-          "description": "Type: ResizeObserver | undefined",
-          "valueSet": "v"
-        },
-        {
-          "name": "onWindowResize"
-        },
-        {
-          "name": "onScroll"
         },
         {
           "name": "onSlotChange"
@@ -7837,7 +7797,7 @@
     },
     {
       "name": "k3-table",
-      "description": "M3 data table — presentation (material.io Resources) + opt-in data-grid.\r\n\r\nDefault stays a styled table. Enable features additively:\r\n- 'sortable' — client sort on generated headers\r\n- 'select' — single / multiple row selection\r\n- 'sticky-header' · 'sticky-cols' — frozen header / leading columns\r\n- 'page-size' — client pagination (+ auto 'k3-pagination' or slot 'footer')\r\n- 'virtual' — windowed rows for large generated datasets\r\n\r\n```html\r\n<k3-table columns=\"Name,Size\" rows='[[\"a\",\"1\"],[\"b\",\"2\"]]' sortable select=\"multiple\"\r\n  sticky-header sticky-cols=\"1\" page-size=\"10\"></k3-table>\r\n```",
+      "description": "M3 data table — presentation (material.io Resources) + opt-in data-grid.\r\n\r\nDefault stays a styled table. Enable features additively:\r\n- 'sortable' — client sort on generated headers\r\n- 'select' — single / multiple row selection\r\n- 'sticky-header' · 'sticky-cols' — frozen header / leading columns\r\n- 'page-size' — client pagination (+ built-in pager or slot 'footer')\r\n- 'virtual' — windowed rows for large generated datasets\r\n\r\n```html\r\n<k3-table columns=\"Name,Size\" rows='[[\"a\",\"1\"],[\"b\",\"2\"]]' sortable select=\"multiple\"\r\n  sticky-header sticky-cols=\"1\" page-size=\"10\"></k3-table>\r\n```",
       "attributes": [
         {
           "name": "density",
@@ -8261,6 +8221,10 @@
           "name": "clearValue"
         },
         {
+          "name": "onAutofillAnimation",
+          "description": "Chrome autofill sets the native input value without a trusted 'input'\r\nevent — sync Lit 'value' + float the label (k3-tf-autofill keyframes)."
+        },
+        {
           "name": "onFocus"
         },
         {
@@ -8524,6 +8488,10 @@
           "name": "clearValue"
         },
         {
+          "name": "onAutofillAnimation",
+          "description": "Chrome autofill sets the native input value without a trusted 'input'\r\nevent — sync Lit 'value' + float the label (k3-tf-autofill keyframes)."
+        },
+        {
           "name": "onFocus"
         },
         {
@@ -8593,7 +8561,7 @@
     },
     {
       "name": "k3-time-picker",
-      "description": "Material 3 Expressive time picker — dial + keyboard, 12/24h, docked or modal.\r\n\r\nOpens empty when unset (no “now” fill-in). OK disabled until hour + minute set.\r\n'orientation' affects dial layout only; keyboard is always vertical + AM/PM beside.\r\n'mode' = initial surface; runtime dial↔keyboard is 'uiMode' (not reset by format).",
+      "description": "Material 3 Expressive time picker — dial, keyboard, or scroll wheels; 12/24h;\r\ndocked or modal.\r\n\r\nOpens empty when unset (no “now” fill-in). OK disabled until hour + minute set.\r\n'orientation' affects dial layout only; keyboard is always vertical + AM/PM beside.\r\n'mode' = initial surface; runtime dial↔keyboard or scroll↔keyboard is 'uiMode'\r\n(not reset by format). Scroll wheels use K3ScrollWheel\r\n(Compose TimeScroll / M3E).",
       "attributes": [
         {
           "name": "value",
@@ -8868,6 +8836,61 @@
         },
         {
           "name": "onListKeydown"
+        }
+      ]
+    },
+    {
+      "name": "k3-time-picker-scroll",
+      "description": "Hour / minute [/ second] scroll wheels for `k3-time-picker`.",
+      "attributes": [
+        {
+          "name": "format",
+          "description": "Type: '12' | '24'",
+          "valueSet": "v"
+        },
+        {
+          "name": "hour",
+          "description": "Type: number | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "minute",
+          "description": "Type: number | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "second",
+          "description": "Type: number | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "period",
+          "description": "Type: TimePickerPeriod"
+        },
+        {
+          "name": "show-seconds",
+          "description": "Type: boolean"
+        },
+        {
+          "name": "minute-step",
+          "description": "Type: number"
+        },
+        {
+          "name": "second-step",
+          "description": "Type: number"
+        },
+        {
+          "name": "disabled",
+          "description": "Type: boolean"
+        },
+        {
+          "name": "onHour"
+        },
+        {
+          "name": "onMinute"
+        },
+        {
+          "name": "onSecond"
         }
       ]
     },

@@ -21,7 +21,7 @@ export {
  * under the document (or a scoped root), auto-binds k3ui controls
  * (buttons, chips, nav-rail/bar, dialog/snackbar/toast;
  * nav-rail expand/collapse uses the same enter/leave tones as dialog), and exposes
- * a mute toggle for SFX (independent of `k3-audio-player` music mute).
+ * a mute toggle for SFX.
  *
  * ```html
  * <k3-sound-fx sounds-path="/assets/sounds/"></k3-sound-fx>

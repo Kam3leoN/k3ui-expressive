@@ -79,6 +79,14 @@ describe('pack builder — selection', () => {
     expect(normalizeTag(' Select ')).toBe('k3-select');
   });
 
+  it('maps legacy pack tags and drops removed comps', () => {
+    expect(normalizeTag('wheel-picker')).toBe('k3-scroll-picker');
+    expect(normalizeTag('swap-panel')).toBe('k3-swipe-deck');
+    expect(normalizeTag('pagination')).toBe('');
+    expect(normalizeTag('k3-pagination-alpha')).toBe('');
+    expect(normalizeTag('mood-calendar')).toBe('');
+  });
+
   it('adds dependencies and says who needs them', () => {
     const s = resolveSelection(manifest, ['k3-select', 'k3-dialog']);
     expect(s.explicit).toEqual(['k3-select', 'k3-dialog']);

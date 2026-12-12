@@ -113,10 +113,6 @@ export const catalog: ComponentDef[] = [
   },
   { tag: 'k3-split-pane', load: () => import('../components/containment/split-pane.js') },
   {
-    tag: 'k3-adaptive-layout',
-    load: () => import('../components/containment/adaptive-layout.js'),
-  },
-  {
     tag: 'k3-content-pane',
     load: () => import('../components/containment/content-pane.js'),
   },
@@ -162,16 +158,10 @@ export const catalog: ComponentDef[] = [
     load: () => import('../components/navigation/stepper-actions.js'),
   },
   { tag: 'k3-toolbar', load: () => import('../components/navigation/toolbar.js') },
-  { tag: 'k3-slide-group', load: () => import('../components/navigation/slide-group.js') },
   { tag: 'k3-doc-nav', load: () => import('../components/navigation/doc-nav.js') },
 
   { tag: 'k3-breadcrumb', load: () => import('../components/navigation/breadcrumb.js') },
   { tag: 'k3-toc', load: () => import('../components/navigation/toc.js') },
-  { tag: 'k3-pagination', load: () => import('../components/navigation/pagination.js') },
-  {
-    tag: 'k3-pagination-alpha',
-    load: () => import('../components/navigation/pagination-alpha.js'),
-  },
   { tag: 'k3-index-list', load: () => import('../components/navigation/index-list.js') },
   {
     tag: 'k3-scroll-to-top',

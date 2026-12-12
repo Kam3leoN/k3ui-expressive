@@ -14,7 +14,7 @@ Directional goals for **k3-expressive** — not a commitment schedule.
 
 ## Adaptive layout
 
-- **`k3-adaptive-layout`**, split panes, nav rail / drawer breakpoints aligned with M3 layout guidance.
+- Split panes, nav rail / drawer breakpoints aligned with M3 layout guidance.
 - Container and grid tokens reflected consistently in app shells and playground.
 
 ## Tooling & MCP

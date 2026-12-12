@@ -990,11 +990,6 @@ function syncSettingsSheet(): void {
     | null;
   if (audioSw) audioSw.selected = isAudioEnabled();
 
-  const musicSw = document.getElementById('settings-music') as
-    | (HTMLElement & { selected?: boolean })
-    | null;
-  if (musicSw) musicSw.selected = isMusicEnabled();
-
   applyContainerLayout();
 
   const seed = seeds[seedIdx] ?? seeds[0]!;
@@ -1047,7 +1042,7 @@ function isMotionSettingsDirty(): boolean {
 }
 
 function isSoundSettingsDirty(): boolean {
-  return !isAudioEnabled() || !isMusicEnabled();
+  return !isAudioEnabled();
 }
 
 function setSettingsResetDisabled(id: string, disabled: boolean): void {
@@ -1104,10 +1099,9 @@ function resetMotionDefaults(): void {
   syncSettingsSheet();
 }
 
-/** Restore Audio / Music to on. */
+/** Restore Audio to on. */
 function resetSoundDefaults(): void {
   setAudioEnabled(true);
-  setMusicEnabled(true);
   syncSettingsSheet();
 }
 
@@ -1408,21 +1402,9 @@ function syncSparkleShellSwitches(): void {
   }
 }
 
-const MUSIC_MUTE_KEY = 'k3-music-muted';
-
 /** Interaction SFX on (Audio true) — inverse of SFX mute. */
 function isAudioEnabled(): boolean {
   return !soundFxCtl.isMuted();
-}
-
-/** Music player on (Music true) — inverse of music mute storage. */
-function isMusicEnabled(): boolean {
-  try {
-    const v = localStorage.getItem(MUSIC_MUTE_KEY);
-    return v !== '1' && v !== 'true';
-  } catch {
-    return true;
-  }
 }
 
 /** Enable / mute interaction Sound FX (settings Audio). */
@@ -1431,19 +1413,6 @@ function setAudioEnabled(on: boolean): void {
   document.querySelectorAll('k3-sound-fx').forEach((el) => {
     const host = el as HTMLElement & { setMuted?: (m: boolean) => void };
     host.setMuted?.(!on);
-  });
-}
-
-/** Enable / mute music players (settings Music). */
-function setMusicEnabled(on: boolean): void {
-  try {
-    localStorage.setItem(MUSIC_MUTE_KEY, on ? '0' : '1');
-  } catch {
-    /* private mode */
-  }
-  document.querySelectorAll('k3-audio-player').forEach((el) => {
-    const host = el as HTMLElement & { setMusicMuted?: (m: boolean) => void };
-    host.setMusicMuted?.(!on);
   });
 }
 
@@ -1495,14 +1464,6 @@ function applyAdaptiveShell(): void {
   syncShellNavChromeInset();
   syncShellRailInlineSize();
   syncShellFloatingChromeInset();
-
-  /* Phone: only smartphone variant — undock demo sticky toolbar if pinned. */
-  if (mode === 'bar') {
-    document.querySelectorAll('k3-audio-player[dock-toggle]').forEach((node) => {
-      const player = node as HTMLElement & { variant?: string };
-      if (player.variant === 'sticky') player.variant = 'toolbar';
-    });
-  }
 
   syncShellSecondarySurface(mode);
 }
@@ -2781,8 +2742,6 @@ const K3UX_PAGES = new Set([
   'countdown',
   'marquee',
   'sound-fx',
-  'audio-player',
-  'music-toggle',
   'qr-code',
   'charts-bar',
   'charts-line',
@@ -5528,14 +5487,6 @@ function wireShellChrome(): void {
     flashToggle('playground.ctrl.audio', selected);
   });
 
-  document.getElementById('settings-music')?.addEventListener('k3-change', (e) => {
-    const selected = (e as CustomEvent<{ selected?: boolean }>).detail?.selected;
-    if (typeof selected !== 'boolean') return;
-    setMusicEnabled(selected);
-    syncSettingsSheet();
-    flashToggle('playground.ctrl.music', selected);
-  });
-
   mountSettingsMd2SeedPresets();
   wireSettingsFromImage();
   wireSettingsTabs();
@@ -6422,7 +6373,6 @@ function wireDemoPages(): void {
   wireTextBounceDemo();
   wireTextScrambleDemo();
   wireChartDemos();
-  wireAudioPlayerDemoRights();
   void import('./text-field-stepper-demo.js').then((m) => m.wireTextFieldStepperDemo());
 }
 
@@ -6679,31 +6629,6 @@ function wireCountdownLab(): void {
   field.addEventListener('k3-change', onField);
   field.addEventListener('input', onField);
   field.addEventListener('change', onField);
-}
-
-/**
- * Demo-only: block share / download (copyright) and flash a snackbar instead.
- * Component still emits cancelable `k3-share` / `k3-download`.
- */
-function wireAudioPlayerDemoRights(): void {
-  const page = document.getElementById('page-audio-player');
-  if (!page || page.dataset.audioRightsWired) return;
-  page.dataset.audioRightsWired = '1';
-
-  const block = (kind: 'share' | 'download') => (e: Event) => {
-    e.preventDefault();
-    void showFlash(
-      kind === 'share'
-        ? t('doc.audio-player.demo.shareDisabled')
-        : t('doc.audio-player.demo.downloadDisabled'),
-      2800,
-    );
-  };
-
-  page.querySelectorAll('k3-audio-player').forEach((player) => {
-    player.addEventListener('k3-share', block('share'));
-    player.addEventListener('k3-download', block('download'));
-  });
 }
 
 /** Text bounce — loop switch + replay. */

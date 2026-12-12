@@ -82,7 +82,6 @@ const ICON_HERO_PAGES: ReadonlySet<string> = new Set([
   'command-palette',
   'scroll-to-top',
   'drawer-layout',
-  'adaptive-layout',
   'split-pane',
   'content-pane',
   'table',
@@ -95,9 +94,7 @@ const ICON_HERO_PAGES: ReadonlySet<string> = new Set([
   'navigation-bar',
   'navigation-rail',
   'nav-menu',
-  'audio-player',
   'sound-fx',
-  'music-toggle',
   'card-holo',
   'card-lenticular',
   'card-scratch',
@@ -127,7 +124,7 @@ const ICON_HERO_PAGES: ReadonlySet<string> = new Set([
 /** Never clone these into the hero (portals, fixed position, page wiring). */
 const HERO_DENY =
   'k3-dialog, k3-sheet, k3-snackbar, k3-toast, k3-banner, k3-menu, k3-command-palette, ' +
-  'k3-scroll-to-top, k3-drawer-layout, k3-adaptive-layout, k3-split-pane, k3-table, ' +
+  'k3-scroll-to-top, k3-drawer-layout, k3-split-pane, k3-table, ' +
   'k3-codeblock, k3-toc, .k3-toc-layout, k3-nav-rail, canvas, video, iframe, [popover]';
 
 /** Hero sample: at most this many top-level pieces (a stack of 8 fields is a page, not a hero). */

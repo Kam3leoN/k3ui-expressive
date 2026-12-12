@@ -16,12 +16,3 @@ k3-chart:not(:defined) {
   block-size: attr(height px, var(--k3-chart-height, 17.5rem));
 }
 
-/*
- * Modal sheet/dialog open — sticky audio (FABs use perimeter show/hide).
- * Toggled by sheet-chrome-shift (`data-k3-sheet-chrome-hidden` on <html>).
- */
-html[data-k3-sheet-chrome-hidden] k3-audio-player[variant='sticky'] {
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}

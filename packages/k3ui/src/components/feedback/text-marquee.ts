@@ -1,5 +1,5 @@
 /**
- * AOSP-style single-line text marquee (button-smart · audio-player · …).
+ * AOSP-style single-line text marquee (button-smart · …).
  * Track = [label][gap][ghost]; Web Animations API translate; reduced-motion → static.
  */
 import { prefersReducedMotion } from '../../core/index.js';

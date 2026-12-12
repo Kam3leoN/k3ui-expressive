@@ -3,7 +3,6 @@
 declare namespace JSX {
   interface IntrinsicElements {
     'k3-accordion': any;
-    'k3-adaptive-layout': any;
     'k3-alert': any;
     'k3-autocomplete': any;
     'k3-avatar': any;
@@ -77,14 +76,13 @@ declare namespace JSX {
     'k3-nav-rail': any;
     'k3-navigation-drawer': any;
     'k3-navigation-drawer-item': any;
-    'k3-pagination': any;
-    'k3-pagination-alpha': any;
     'k3-pin-field': any;
     'k3-progress': any;
     'k3-quote': any;
     'k3-radio': any;
     'k3-ripple': any;
     'k3-scroll-to-top': any;
+    'k3-scroll-wheel': any;
     'k3-search': any;
     'k3-search-view': any;
     'k3-select': any;
@@ -92,7 +90,6 @@ declare namespace JSX {
     'k3-sheet': any;
     'k3-side-sheet': any;
     'k3-skeleton': any;
-    'k3-slide-group': any;
     'k3-slider': any;
     'k3-snackbar': any;
     'k3-split-button': any;
@@ -112,6 +109,7 @@ declare namespace JSX {
     'k3-theme': any;
     'k3-time-picker': any;
     'k3-time-picker-dial': any;
+    'k3-time-picker-scroll': any;
     'k3-time-picker-toggle': any;
     'k3-toast': any;
     'k3-toc': any;

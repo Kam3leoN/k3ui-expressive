@@ -9,7 +9,7 @@ describe('k3-table data features', () => {
     host = document.createElement('div');
     document.body.appendChild(host);
     await init({
-      components: ['k3-table', 'k3-checkbox', 'k3-pagination', 'k3-chip'],
+      components: ['k3-table', 'k3-checkbox', 'k3-chip'],
       theme: { mode: 'light' },
     });
   });
@@ -55,7 +55,10 @@ describe('k3-table data features', () => {
     await el.updateComplete;
     const tr = el.shadowRoot!.querySelectorAll('tbody tr:not(.virt-spacer)');
     expect(tr.length).toBe(10);
-    expect(el.shadowRoot!.querySelector('k3-pagination')).toBeTruthy();
+    expect(el.shadowRoot!.querySelector('.pager')).toBeTruthy();
+    expect(el.shadowRoot!.querySelector('.pager-page.current')?.textContent?.trim()).toBe(
+      '2',
+    );
   });
 
   it('selects multiple rows and exposes selectedIndices', async () => {

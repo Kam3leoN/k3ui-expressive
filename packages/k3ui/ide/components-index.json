@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-11T15:32:37.013Z",
-  "count": 118,
+  "generatedAt": "2026-12-12T14:40:23.181Z",
+  "count": 116,
   "components": [
     {
       "tag": "k3-accordion",
@@ -10,20 +10,6 @@
       "attributes": [
         "multi",
         "onPanelToggle"
-      ]
-    },
-    {
-      "tag": "k3-adaptive-layout",
-      "className": "K3AdaptiveLayout",
-      "description": "M3 adaptive layout — list-detail · supporting-pane · feed by breakpoint.\r\n\r\n```html\r\n<k3-adaptive-layout variant=\"list-detail\" show=\"list\">\r\n  <div slot=\"list\">…</div>\r\n  <motion.div slot=\"detail\">…</motion.div>\r\n</k3-adaptive-layout>\r\n```",
-      "module": "src/components/containment/adaptive-layout.js",
-      "attributes": [
-        "variant",
-        "show",
-        "supporting-open",
-        "windowClass",
-        "mqs",
-        "onMq"
       ]
     },
     {
@@ -1630,7 +1616,7 @@
     {
       "tag": "k3-menu-item",
       "className": "K3MenuItem",
-      "description": "M3 menu item — leading icon, shortcut, supporting text, selected,\ndivider / gap separators, nested submenu flyout.\n\n## Separators\n- 'divider' / 'divider=\"\"' → 1dp hairline\n- 'divider=\"gap\"' → surface split (vertical menus only; baseline → line)\n- boolean 'gap' kept for compat (prefer 'divider=\"gap\"')\n\n## Submenu\nSlot 'submenu' + optional 'has-submenu'. Open mode follows the root\n'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed'\n('menu-geometry'). Never put 'filter'/'transform' on flyout ancestors.",
+      "description": "M3 menu item — leading icon, shortcut, supporting text, selected,\ndivider / gap separators, section headers, nested submenu flyout.\n\n## Children (Compose DropdownMenu triad)\n- Item (default) — actionable row with state layers\n- Divider — 'divider' / 'divider=\"\"' → 1dp hairline;\n  'divider=\"gap\"' → surface split (vertical only; baseline → line);\n  boolean 'gap' kept for compat (prefer 'divider=\"gap\"')\n- Header — 'header' → non-interactive section label (no hover/selected)\n  · Compose 'MenuDefaults.DropdownMenuGroupLabel'\n\n## Submenu\nSlot 'submenu' + optional 'has-submenu'. Open mode follows the root\n'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed'\n('menu-geometry'). Never put 'filter'/'transform' on flyout ancestors.",
       "module": "src/components/containment/menu-item.js",
       "attributes": [
         "value",
@@ -1638,6 +1624,7 @@
         "selected",
         "checkable",
         "disabled",
+        "header",
         "divider",
         "gap",
         "typeaheadLabel",
@@ -1651,6 +1638,7 @@
         "inBaselineMenu",
         "isGapSep",
         "isDividerLine",
+        "isHeader",
         "showSub",
         "onHostPointerLeave",
         "repositionFlyout",
@@ -1880,36 +1868,6 @@
       ]
     },
     {
-      "tag": "k3-pagination",
-      "className": "K3Pagination",
-      "description": "Numeric pagination — page buttons, ellipsis, first/prev/next/last.",
-      "module": "src/components/navigation/pagination.js",
-      "attributes": [
-        "page",
-        "count",
-        "sibling-count",
-        "show-first",
-        "show-last",
-        "show-prev",
-        "show-next",
-        "disabled"
-      ]
-    },
-    {
-      "tag": "k3-pagination-alpha",
-      "className": "K3PaginationAlpha",
-      "description": "A–Z index strip — counts optional, horizontal or vertical.",
-      "module": "src/components/navigation/pagination-alpha.js",
-      "attributes": [
-        "items",
-        "active-letter",
-        "size",
-        "orientation",
-        "show-count",
-        "show-disabled"
-      ]
-    },
-    {
       "tag": "k3-pin-field",
       "className": "K3PinField",
       "description": "PIN / OTP — one cell per character.\r\n\r\n- 'charset' — numeric · alpha · alphanumeric\r\n- Optional 'mask', 'group-size', 'variant' (filled · outlined · standard)\r\n- Fires 'k3-complete' when every cell is filled\r\n- Call 'success()' when the code is correct (green borders)",
@@ -2097,6 +2055,33 @@
         "scrollRoot",
         "onScrollBound",
         "syncFrame"
+      ]
+    },
+    {
+      "tag": "k3-scroll-wheel",
+      "className": "K3ScrollWheel",
+      "description": "One Material 3 Expressive scroll-wheel column.",
+      "module": "src/components/pickers/scroll-wheel.js",
+      "attributes": [
+        "items",
+        "min",
+        "max",
+        "step",
+        "pad",
+        "value",
+        "loop",
+        "size",
+        "disabled",
+        "model",
+        "hitEl",
+        "labels",
+        "drag",
+        "dragStartOffset",
+        "suppressClick",
+        "wheelAcc",
+        "onWheel",
+        "onKeydown",
+        "onHitClick"
       ]
     },
     {
@@ -2310,23 +2295,6 @@
         "loaded",
         "block",
         "hasContent",
-        "onSlotChange"
-      ]
-    },
-    {
-      "tag": "k3-slide-group",
-      "className": "K3SlideGroup",
-      "description": "Horizontal overflow pager for sibling controls (toolbar chips / carousel siblings).\r\n\r\nScrollport uses `.track.k3-scroll.k3-scroll--x`. Prev/next icon-buttons appear when\r\ncontent overflows; `slidePrev` / `slideNext` move by ~80% of the track clientWidth.",
-      "module": "src/components/navigation/slide-group.js",
-      "attributes": [
-        "label",
-        "canPrev",
-        "canNext",
-        "overflow",
-        "trackEl",
-        "resizeObs",
-        "onWindowResize",
-        "onScroll",
         "onSlotChange"
       ]
     },
@@ -2650,7 +2618,7 @@
     {
       "tag": "k3-table",
       "className": "K3Table",
-      "description": "M3 data table — presentation (material.io Resources) + opt-in data-grid.\r\n\r\nDefault stays a styled table. Enable features additively:\r\n- 'sortable' — client sort on generated headers\r\n- 'select' — single / multiple row selection\r\n- 'sticky-header' · 'sticky-cols' — frozen header / leading columns\r\n- 'page-size' — client pagination (+ auto 'k3-pagination' or slot 'footer')\r\n- 'virtual' — windowed rows for large generated datasets\r\n\r\n```html\r\n<k3-table columns=\"Name,Size\" rows='[[\"a\",\"1\"],[\"b\",\"2\"]]' sortable select=\"multiple\"\r\n  sticky-header sticky-cols=\"1\" page-size=\"10\"></k3-table>\r\n```",
+      "description": "M3 data table — presentation (material.io Resources) + opt-in data-grid.\r\n\r\nDefault stays a styled table. Enable features additively:\r\n- 'sortable' — client sort on generated headers\r\n- 'select' — single / multiple row selection\r\n- 'sticky-header' · 'sticky-cols' — frozen header / leading columns\r\n- 'page-size' — client pagination (+ built-in pager or slot 'footer')\r\n- 'virtual' — windowed rows for large generated datasets\r\n\r\n```html\r\n<k3-table columns=\"Name,Size\" rows='[[\"a\",\"1\"],[\"b\",\"2\"]]' sortable select=\"multiple\"\r\n  sticky-header sticky-cols=\"1\" page-size=\"10\"></k3-table>\r\n```",
       "module": "src/components/containment/table.js",
       "attributes": [
         "density",
@@ -2770,6 +2738,7 @@
         "syncSlots",
         "togglePasswordReveal",
         "clearValue",
+        "onAutofillAnimation",
         "onFocus",
         "onBlur",
         "onInput",
@@ -2842,6 +2811,7 @@
         "syncSlots",
         "togglePasswordReveal",
         "clearValue",
+        "onAutofillAnimation",
         "onFocus",
         "onBlur",
         "onInput",
@@ -2871,7 +2841,7 @@
     {
       "tag": "k3-time-picker",
       "className": "K3TimePicker",
-      "description": "Material 3 Expressive time picker — dial + keyboard, 12/24h, docked or modal.\r\n\r\nOpens empty when unset (no “now” fill-in). OK disabled until hour + minute set.\r\n'orientation' affects dial layout only; keyboard is always vertical + AM/PM beside.\r\n'mode' = initial surface; runtime dial↔keyboard is 'uiMode' (not reset by format).",
+      "description": "Material 3 Expressive time picker — dial, keyboard, or scroll wheels; 12/24h;\r\ndocked or modal.\r\n\r\nOpens empty when unset (no “now” fill-in). OK disabled until hour + minute set.\r\n'orientation' affects dial layout only; keyboard is always vertical + AM/PM beside.\r\n'mode' = initial surface; runtime dial↔keyboard or scroll↔keyboard is 'uiMode'\r\n(not reset by format). Scroll wheels use K3ScrollWheel\r\n(Compose TimeScroll / M3E).",
       "module": "src/components/pickers/time-picker.js",
       "attributes": [
         "value",
@@ -2946,6 +2916,26 @@
         "dragRect",
         "handUnwrapped",
         "onListKeydown"
+      ]
+    },
+    {
+      "tag": "k3-time-picker-scroll",
+      "className": "K3TimePickerScroll",
+      "description": "Hour / minute [/ second] scroll wheels for `k3-time-picker`.",
+      "module": "src/components/pickers/time-picker-scroll.js",
+      "attributes": [
+        "format",
+        "hour",
+        "minute",
+        "second",
+        "period",
+        "show-seconds",
+        "minute-step",
+        "second-step",
+        "disabled",
+        "onHour",
+        "onMinute",
+        "onSecond"
       ]
     },
     {

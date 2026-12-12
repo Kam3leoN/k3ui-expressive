@@ -215,8 +215,6 @@ export const PAGE_ID_ALIASES: Record<string, string> = {
   'k3-swipe-deck': 'swipe-deck',
   'photo-stack': 'photo-stack',
   'k3-photo-stack': 'photo-stack',
-  'music-toggle': 'music-toggle',
-  'k3-music-toggle': 'music-toggle',
   /* swap-panel removed — legacy bookmarks → swipe-deck */
   'swap-panel': 'swipe-deck',
   'k3-swap-panel': 'swipe-deck',
@@ -228,6 +226,27 @@ export const PAGE_ID_ALIASES: Record<string, string> = {
   'k3-wheel-picker': 'scroll-picker',
   'scroll-picker': 'scroll-picker',
   'k3-scroll-picker': 'scroll-picker',
+  /* pagination removed — built into k3-table / index-list */
+  pagination: 'table',
+  'k3-pagination': 'table',
+  'pagination-alpha': 'index-list',
+  'k3-pagination-alpha': 'index-list',
+  /* removed arcade comps */
+  'mood-calendar': 'date-picker',
+  'k3-mood-calendar': 'date-picker',
+  'emoji-reaction': 'thumbs',
+  'k3-emoji-reaction': 'thumbs',
+  'power-off-slide': 'slider',
+  'k3-power-off-slide': 'slider',
+  /* removed — not useful as standalone UI primitives */
+  'slide-group': 'chip',
+  'k3-slide-group': 'chip',
+  'adaptive-layout': 'split-pane',
+  'k3-adaptive-layout': 'split-pane',
+  'audio-player': 'sound-fx',
+  'k3-audio-player': 'sound-fx',
+  'music-toggle': 'sound-fx',
+  'k3-music-toggle': 'sound-fx',
   /* price-flow / number-animation removed — legacy bookmarks → text-bounce */
   'price-flow': 'text-bounce',
   'k3-price-flow': 'text-bounce',
@@ -876,22 +895,6 @@ export const DOC_COMPONENTS: DocComponent[] = [
     product: 'k3ux',
   },
   {
-    id: 'audio-player',
-    category: 'Feedback',
-    title: 'Audio player',
-    titleKey: 'doc.audio-player.title',
-    blurbKey: 'doc.audio-player.blurb',
-    product: 'k3ux',
-  },
-  {
-    id: 'music-toggle',
-    category: 'Feedback',
-    title: 'Music toggle',
-    titleKey: 'doc.music-toggle.title',
-    blurbKey: 'doc.music-toggle.blurb',
-    product: 'k3ux',
-  },
-  {
     id: 'qr-code',
     category: 'Feedback',
     title: 'QR code',
@@ -1008,13 +1011,6 @@ export const DOC_COMPONENTS: DocComponent[] = [
     title: 'Content pane',
     titleKey: 'doc.content-pane.title',
     blurbKey: 'doc.content-pane.blurb',
-  },
-  {
-    id: 'adaptive-layout',
-    category: 'Containment',
-    title: 'Adaptive layout',
-    titleKey: 'doc.adaptive-layout.title',
-    blurbKey: 'doc.adaptive-layout.blurb',
   },
   {
     id: 'expansion-panel',
@@ -1139,20 +1135,6 @@ export const DOC_COMPONENTS: DocComponent[] = [
     blurbKey: 'doc.index-list.blurb',
   },
   {
-    id: 'pagination',
-    category: 'Navigation',
-    title: 'Pagination',
-    titleKey: 'doc.pagination.title',
-    blurbKey: 'doc.pagination.blurb',
-  },
-  {
-    id: 'pagination-alpha',
-    category: 'Navigation',
-    title: 'Pagination Alpha',
-    titleKey: 'doc.pagination-alpha.title',
-    blurbKey: 'doc.pagination-alpha.blurb',
-  },
-  {
     id: 'prev-next',
     category: 'Navigation',
     title: 'Prev Next',
@@ -1172,13 +1154,6 @@ export const DOC_COMPONENTS: DocComponent[] = [
     title: 'Toolbar',
     titleKey: 'doc.toolbar.title',
     blurbKey: 'doc.toolbar.blurb',
-  },
-  {
-    id: 'slide-group',
-    category: 'Navigation',
-    title: 'Slide group',
-    titleKey: 'doc.slide-group.title',
-    blurbKey: 'doc.slide-group.blurb',
   },
   {
     id: 'drawer-layout',

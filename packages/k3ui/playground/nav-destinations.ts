@@ -117,8 +117,6 @@ export const COMPONENT_ITEM_ICONS: Record<string, string> = {
   'sparkle-mouse': 'flare',
   'orb-face': 'sentiment_satisfied',
   'sound-fx': 'volume_up',
-  'audio-player': 'library_music',
-  'music-toggle': 'music_note',
   'qr-code': 'qr_code_2',
   'charts-bar': 'bar_chart',
   'charts-line': 'show_chart',
@@ -159,12 +157,9 @@ export const COMPONENT_ITEM_ICONS: Record<string, string> = {
   'navigation-rail': 'view_column',
   'navigation-drawer': 'menu_open',
   'index-list': 'list',
-  pagination: 'last_page',
-  'pagination-alpha': 'match_case',
   'prev-next': 'swap_horiz',
   'scroll-to-top': 'arrow_upward',
   toolbar: 'settings',
-  'slide-group': 'view_column',
   gestures: 'gesture',
 
 

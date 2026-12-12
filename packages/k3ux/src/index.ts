@@ -142,16 +142,6 @@ export {
   type SoundFxOptions,
 } from './components/feedback/sound-fx.js';
 export {
-  AudioPlayerSpecs,
-  resolveAudioPlayerVariant,
-  type AudioTrack,
-  type AudioPlayerVariant,
-  type AudioPlayerVariantAlias,
-  type AudioPlayerView,
-  type AudioRepeatMode,
-} from './components/media/audio-player.js';
-export type { K3AudioPlayer } from './components/media/audio-player.js';
-export {
   QrCodeSpecs,
   encodeQr,
   QrCapacityError,
@@ -198,13 +188,6 @@ export {
   type QrWifiEncryption,
 } from './components/media/qr-code.payload.js';
 export type { K3QrCode } from './components/media/qr-code.js';
-export {
-  K3MusicToggle,
-  MusicToggleSpecs,
-  clampMusicProgress,
-  resolveMusicToggleBars,
-  resolveMusicToggleSize,
-} from './components/media/music-toggle.js';
 export {
   K3Chart,
   ChartSpecs,

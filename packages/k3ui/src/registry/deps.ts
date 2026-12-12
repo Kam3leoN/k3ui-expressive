@@ -23,8 +23,6 @@ export const COMPONENT_DEPS: Readonly<Record<string, readonly string[]>> = {
   'k3-field-group': ['k3-select', 'k3-text-field'],
   'k3-form-field': ['k3-text-field'],
   'k3-icon-button': ['k3-ripple'],
-  'k3-slide-group': ['k3-icon-button'],
-
   'k3-lazy': ['k3-loading-indicator', 'k3-skeleton'],
   'k3-list': ['k3-menu', 'k3-menu-item'],
   'k3-list-item': ['k3-checkbox', 'k3-radio', 'k3-switch'],
@@ -42,7 +40,7 @@ export const COMPONENT_DEPS: Readonly<Record<string, readonly string[]>> = {
   'k3-snackbar': ['k3-loading-indicator'],
   'k3-split-button': ['k3-menu'],
   'k3-split-pane': [],
-  'k3-table': ['k3-checkbox', 'k3-chip', 'k3-pagination'],
+  'k3-table': ['k3-checkbox', 'k3-chip'],
   'k3-time-picker': [
     'k3-button',
     'k3-icon-button',

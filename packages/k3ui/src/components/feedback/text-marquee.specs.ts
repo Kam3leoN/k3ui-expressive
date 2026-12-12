@@ -1,5 +1,5 @@
 /**
- * Shared AOSP-style text marquee timing (button-smart · audio-player · …).
+ * Shared AOSP-style text marquee timing (button-smart · …).
  */
 
 /** Delay before first scroll (ms). */

@@ -316,11 +316,11 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['page', 'number', '1', '1-based page (with page-size)'],
       ['page-size', 'number', '0', 'Rows per page · 0 = all'],
       ['virtual', 'boolean', 'false', 'Windowed rows for large sets'],
-      ['hide-pagination', 'boolean', 'false', 'Use slot footer instead of built-in'],
+      ['hide-pagination', 'boolean', 'false', 'Hide built-in pager (use slot footer)'],
     ],
     slots: [
       ['(default)', 'Native <table> when columns empty'],
-      ['footer', 'Custom pagination / tools'],
+      ['footer', 'Custom pager / tools'],
     ],
     events: [
       ['k3-sort-change', '{ column, direction }'],
@@ -1022,28 +1022,6 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['k3-cycle', '{ order: string[] }', 'Front card moved to the back'],
     ],
   },
-  'music-toggle': {
-    properties: [
-      ['playing', 'boolean', 'false', 'Play / pause state'],
-      ['default-playing', 'boolean', 'false', 'Start playing on connect'],
-      ['src', 'string', "''", 'Optional audio URL'],
-      ['cover', 'string', "''", 'Cover image URL'],
-      ['title', 'string', "''", 'Track title'],
-      ['artist', 'string', "''", 'Artist name'],
-      ['bars', 'number', '24', 'Waveform bar count'],
-      ['progress', 'number', '0', 'Progress 0…1'],
-      ['size', 'number', '96', 'Disc diameter (px)'],
-    ],
-    methods: [
-      ['toggle', '() => void', 'Flip play / pause'],
-      ['setPlaying', '(next) => void', 'Set playing state'],
-      ['seek', '(progress) => void', 'Seek 0…1'],
-    ],
-    events: [
-      ['k3-playing-change', '{ playing }', 'Play state changed'],
-      ['k3-seek', '{ progress }', 'Progress seeked (0…1)'],
-    ],
-  },
   snow: {
     properties: [
       ['auto-start', 'boolean', 'false', 'Start snowfall on connect'],
@@ -1339,31 +1317,6 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['list', 'Scrollable link list'],
       ['item', 'Each anchor'],
     ],
-  },
-  pagination: {
-    properties: [
-      ['page', 'number', '1', 'Current page (1-based)'],
-      ['count', 'number', '10', 'Total pages'],
-      ['sibling-count', 'number', '1', 'Neighbors around current'],
-      ['show-first', 'boolean', 'true', 'First button'],
-      ['show-last', 'boolean', 'true', 'Last button'],
-      ['show-prev', 'boolean', 'true', 'Previous button'],
-      ['show-next', 'boolean', 'true', 'Next button'],
-      ['disabled', 'boolean', 'false', 'Non-interactive'],
-    ],
-    events: [['k3-change', '{ page }', 'Page changed']],
-    methods: [['goTo', '(page) => void', 'Navigate if in range']],
-  },
-  'pagination-alpha': {
-    properties: [
-      ['items', 'string[]', '[]', 'Labels for counts'],
-      ['active-letter', 'string', 'A', 'Highlighted letter'],
-      ['size', "'sm'|'md'|'lg'", 'md', 'Hit target scale'],
-      ['orientation', "'horizontal'|'vertical'", 'horizontal', 'Layout'],
-      ['show-count', 'boolean', 'true', 'Per-letter counts'],
-      ['show-disabled', 'boolean', 'true', 'Show zero-count letters'],
-    ],
-    events: [['k3-select', '{ letter }', 'Letter chosen']],
   },
   'index-list': {
     properties: [
@@ -2509,13 +2462,6 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
     ],
     options: { na: 'Wrap in k3-accordion for exclusive open (multi attr)' },
   },
-  'slide-group': {
-    properties: [['label', 'string', "''", 'Accessible name for the region']],
-    methods: { na: 'No public methods' },
-    events: { na: 'No custom events' },
-    slots: [['(default)', 'Horizontal chips or controls']],
-    'css-parts': { na: 'No exported parts' },
-  },
   toolbar: {
     properties: [
       ['variant', "'docked'|'floating'", 'floating', 'Docked strip · floating bar'],
@@ -2600,7 +2546,7 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
     options: { na: 'attachKeyboard · bindChord(s) — see Usage & Examples' },
   },
   'keyboard-media': {
-    options: { na: 'bindMediaHotkeys — see Usage & Examples (demo may reference k3-audio-player)' },
+    options: { na: 'bindMediaHotkeys — see Usage & Examples' },
   },
   mouse: {
     options: { na: 'attachMouse · K3UI.mouse — see Usage & Examples' },

@@ -5,6 +5,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { K3Element, hasNamedSlot } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { registry } from '../../registry/register.js';
+import { buildTablePagerPages, TABLE_PAGER_ELLIPSIS } from './table-pager.js';
 import { tableStyles } from './table.styles.js';
 
 export type TableDensity = 'default' | 'compact';
@@ -43,7 +44,7 @@ function compareCells(a: string, b: string): number {
  * - 'sortable' — client sort on generated headers
  * - 'select' — single / multiple row selection
  * - 'sticky-header' · 'sticky-cols' — frozen header / leading columns
- * - 'page-size' — client pagination (+ auto 'k3-pagination' or slot 'footer')
+ * - 'page-size' — client pagination (+ built-in pager or slot 'footer')
  * - 'virtual' — windowed rows for large generated datasets
  *
  * ```html
@@ -334,9 +335,6 @@ export class K3Table extends K3Element {
     super.connectedCallback();
     void registry.register('k3-chip');
     if (this.hasSelection) void registry.register('k3-checkbox');
-    if (this.pageSize > 0 && !this.hidePagination) {
-      void registry.register('k3-pagination');
-    }
   }
 
   override firstUpdated(): void {
@@ -355,15 +353,8 @@ export class K3Table extends K3Element {
   }
 
   override updated(changed: PropertyValues): void {
-    if (
-      changed.has('select') ||
-      changed.has('pageSize') ||
-      changed.has('hidePagination')
-    ) {
-      if (this.hasSelection) void registry.register('k3-checkbox');
-      if (this.pageSize > 0 && !this.hidePagination) {
-        void registry.register('k3-pagination');
-      }
+    if (changed.has('select') && this.hasSelection) {
+      void registry.register('k3-checkbox');
     }
     if (
       this.virtual &&
@@ -576,24 +567,99 @@ export class K3Table extends K3Element {
     </table>`;
   }
 
+  private goToPage(page: number, totalPages: number): void {
+    const next = Math.min(Math.max(1, page), totalPages);
+    if (next === this.page) return;
+    this.page = next;
+    this.emitPage();
+    if (this.frameEl) this.frameEl.scrollTop = 0;
+    if (this.virtual) queueMicrotask(() => this.syncVirtualWindow());
+  }
+
   private renderPagination(totalRows: number): TemplateResult | typeof nothing {
     if (this.pageSize <= 0 || this.hidePagination || this.hasFooterSlot) return nothing;
     const totalPages = Math.max(1, Math.ceil(totalRows / this.pageSize));
     const page = Math.min(Math.max(1, this.page), totalPages);
     const from = totalRows === 0 ? 0 : (page - 1) * this.pageSize + 1;
     const to = Math.min(totalRows, page * this.pageSize);
+    const pages = buildTablePagerPages(page, totalPages);
     return html`
       <div class="page-meta" part="page-meta">${from}–${to} / ${totalRows}</div>
-      <k3-pagination
-        .page=${page}
-        .count=${totalPages}
-        @k3-change=${(e: CustomEvent<{ page: number }>) => {
-          this.page = e.detail.page;
-          this.emitPage();
-          if (this.frameEl) this.frameEl.scrollTop = 0;
-          if (this.virtual) queueMicrotask(() => this.syncVirtualWindow());
-        }}
-      ></k3-pagination>
+      <nav class="pager" part="pager" aria-label="Pagination">
+        <button
+          type="button"
+          class="pager-nav"
+          ?disabled=${page <= 1}
+          aria-label="First page"
+          @click=${() => this.goToPage(1, totalPages)}
+        >
+          <span
+            class="ms notranslate"
+            translate="no"
+            lang="zxx"
+            data-k3-icon="first_page"
+            aria-hidden="true"
+          ></span>
+        </button>
+        <button
+          type="button"
+          class="pager-nav"
+          ?disabled=${page <= 1}
+          aria-label="Previous page"
+          @click=${() => this.goToPage(page - 1, totalPages)}
+        >
+          <span
+            class="ms notranslate"
+            translate="no"
+            lang="zxx"
+            data-k3-icon="chevron_left"
+            aria-hidden="true"
+          ></span>
+        </button>
+        ${pages.map((p) =>
+          p === TABLE_PAGER_ELLIPSIS
+            ? html`<span class="pager-ellipsis" aria-hidden="true">${TABLE_PAGER_ELLIPSIS}</span>`
+            : html`<button
+                type="button"
+                class=${classMap({ 'pager-page': true, current: p === page })}
+                aria-label=${`Page ${p}`}
+                aria-current=${p === page ? 'page' : nothing}
+                @click=${() => this.goToPage(p, totalPages)}
+              >
+                ${p}
+              </button>`,
+        )}
+        <button
+          type="button"
+          class="pager-nav"
+          ?disabled=${page >= totalPages}
+          aria-label="Next page"
+          @click=${() => this.goToPage(page + 1, totalPages)}
+        >
+          <span
+            class="ms notranslate"
+            translate="no"
+            lang="zxx"
+            data-k3-icon="chevron_right"
+            aria-hidden="true"
+          ></span>
+        </button>
+        <button
+          type="button"
+          class="pager-nav"
+          ?disabled=${page >= totalPages}
+          aria-label="Last page"
+          @click=${() => this.goToPage(totalPages, totalPages)}
+        >
+          <span
+            class="ms notranslate"
+            translate="no"
+            lang="zxx"
+            data-k3-icon="last_page"
+            aria-hidden="true"
+          ></span>
+        </button>
+      </nav>
     `;
   }
 
