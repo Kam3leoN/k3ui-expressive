@@ -31,6 +31,7 @@ import {
 import { applyDockedPosition } from './time-picker.position.js';
 import { canWebAnimate, morphSize, spatialFastTiming } from '../../motion/morph.js';
 import K3TimePickerDial from './time-picker-dial.js';
+import K3TimePickerScroll from './time-picker-scroll.js';
 import K3Button from '../actions/button.js';
 import type {
   BlackoutTimesFn,
@@ -71,19 +72,25 @@ import {
 if (!customElements.get('k3-time-picker-dial')) {
   customElements.define('k3-time-picker-dial', K3TimePickerDial);
 }
+if (!customElements.get('k3-time-picker-scroll')) {
+  customElements.define('k3-time-picker-scroll', K3TimePickerScroll);
+}
 if (!customElements.get('k3-button')) {
   customElements.define('k3-button', K3Button);
 }
 
 /**
- * Material 3 Expressive time picker — dial + keyboard, 12/24h, docked or modal.
+ * Material 3 Expressive time picker — dial, keyboard, or scroll wheels; 12/24h;
+ * docked or modal.
  *
  * Opens empty when unset (no “now” fill-in). OK disabled until hour + minute set.
  * 'orientation' affects dial layout only; keyboard is always vertical + AM/PM beside.
- * 'mode' = initial surface; runtime dial↔keyboard is 'uiMode' (not reset by format).
+ * 'mode' = initial surface; runtime dial↔keyboard or scroll↔keyboard is 'uiMode'
+ * (not reset by format). Scroll wheels use {@link K3ScrollWheel}
+ * (Compose TimeScroll / M3E).
  *
  * @see https://m3.material.io/components/time-pickers
- * @see https://m3.material.io/
+ * @see https://m3e.kyralabs.dev/components/time-picker/
  *
  * @fires k3-input — draft changes
  * @fires k3-change — confirmed with OK
@@ -490,16 +497,24 @@ export class K3TimePicker extends K3Element {
     return this.resolvedVariant === 'modal' ? (this.surfaceEl ?? this) : this;
   }
 
+  /** Alternate surface for the mode toggle (dial family vs scroll family). */
+  private toggleTarget(): TimePickerUiMode {
+    if (this.mode === 'scroll') {
+      return this.uiMode === 'scroll' ? 'input' : 'scroll';
+    }
+    return this.uiMode === 'dial' ? 'input' : 'dial';
+  }
+
   /**
-   * Toggle dial ↔ keyboard while open (Noph TimePickerDialog 'setMode'):
-   * dial scales out/in + panel morphSize so the dialog does not jump.
+   * Toggle dial/scroll ↔ keyboard while open (Compose TimePickerDialog setMode):
+   * dial/scroll scales out/in + panel morphSize so the dialog does not jump.
    */
   private toggleMode(): void {
     void this.toggleModeAsync();
   }
 
   private async toggleModeAsync(): Promise<void> {
-    const next: TimePickerUiMode = this.uiMode === 'dial' ? 'input' : 'dial';
+    const next = this.toggleTarget();
     const animate = allowsExpressiveMotion();
 
     if (!animate || !this.open) {
@@ -511,7 +526,7 @@ export class K3TimePicker extends K3Element {
     }
 
     if (next === 'input') {
-      // Dial → keyboard: scale dial out, then morph panel height.
+      // Dial/scroll → keyboard: scale host out, then morph panel height.
       this.setAttribute('data-dial-leaving', '');
       await afterPaint();
       const dial = this.renderRoot.querySelector<HTMLElement>('.dial-host');
@@ -542,12 +557,11 @@ export class K3TimePicker extends K3Element {
       return;
     }
 
-    // Keyboard → dial: morph panel with dial+actions staged hidden, then reveal
-    // together (CSS spatial-fast on dial, effects-fast on .actions).
+    // Keyboard → dial/scroll: morph panel, then reveal.
     await morphSize(this.panelMorphEl(), async () => {
-      this.uiMode = 'dial';
+      this.uiMode = next;
       this.editRaw = null;
-      this.dataset.mode = 'dial';
+      this.dataset.mode = next;
       this.setAttribute('data-dial-entering', '');
       this.removeAttribute('data-dial-leaving');
       await this.updateComplete;
@@ -757,6 +771,24 @@ export class K3TimePicker extends K3Element {
     `;
   }
 
+  private modeToggleIcon(): string {
+    if (this.mode === 'scroll') {
+      return this.uiMode === 'scroll' ? 'keyboard' : 'swipe_vertical';
+    }
+    return this.uiMode === 'dial' ? 'keyboard' : 'schedule';
+  }
+
+  private modeToggleLabel(): string {
+    if (this.mode === 'scroll') {
+      return this.uiMode === 'scroll'
+        ? i18n.t('timepicker.toggleKeyboard')
+        : i18n.t('timepicker.toggleScroll');
+    }
+    return this.uiMode === 'dial'
+      ? i18n.t('timepicker.toggleKeyboard')
+      : i18n.t('timepicker.toggleDial');
+  }
+
   private renderActions(): TemplateResult {
     const fmtTarget = this.formatToggleTarget;
     const fmtLabel =
@@ -769,9 +801,7 @@ export class K3TimePicker extends K3Element {
               <button
                 type="button"
                 class="ms-btn k3-focus-ring"
-                aria-label=${this.uiMode === 'dial'
-                  ? i18n.t('timepicker.toggleKeyboard')
-                  : i18n.t('timepicker.toggleDial')}
+                aria-label=${this.modeToggleLabel()}
                 ?disabled=${this.disabled}
                 @click=${() => this.toggleMode()}
               >
@@ -779,7 +809,7 @@ export class K3TimePicker extends K3Element {
                   class="ms notranslate"
                   translate="no"
                   lang="zxx"
-                  data-k3-icon=${this.uiMode === 'dial' ? 'keyboard' : 'schedule'}
+                  data-k3-icon=${this.modeToggleIcon()}
                   aria-hidden="true"
                 ></span>
               </button>
@@ -817,7 +847,10 @@ export class K3TimePicker extends K3Element {
     const headline =
       this.uiMode === 'input'
         ? this.inputLabel || i18n.t('timepicker.inputLabel')
-        : this.dialLabel || i18n.t('timepicker.dialLabel');
+        : this.uiMode === 'scroll'
+          ? this.dialLabel || i18n.t('timepicker.scrollLabel')
+          : this.dialLabel || i18n.t('timepicker.dialLabel');
+    const showDialFields = this.uiMode === 'dial' || this.uiMode === 'input';
     return html`
       <div class="scrim" @click=${() => void this.hide(false)}></div>
       <div
@@ -832,23 +865,42 @@ export class K3TimePicker extends K3Element {
           <div class="surface-inner">
             <p class="headline" id="${this.surfaceId}-title">${headline}</p>
             <div class="body">
-              ${this.renderFields()}
+              ${showDialFields ? this.renderFields() : nothing}
               <div class="dial-host">
-                <k3-time-picker-dial
-                  .view=${this.view}
-                  .format=${this.clockFormat}
-                  .hour=${this.draft.hour}
-                  .minute=${this.draft.minute}
-                  .second=${this.draft.second}
-                  .period=${this.period}
-                  ?show-seconds=${this.showSeconds}
-                  .minuteStep=${this.minuteStep}
-                  .secondStep=${this.secondStep}
-                  .minParts=${this.minParts}
-                  .maxParts=${this.maxParts}
-                  .blackoutTimes=${this.blackoutTimes}
-                  @k3-change=${this.onDialChange}
-                ></k3-time-picker-dial>
+                ${this.uiMode === 'scroll'
+                  ? html`
+                      <k3-time-picker-scroll
+                        .format=${this.clockFormat}
+                        .hour=${this.draft.hour}
+                        .minute=${this.draft.minute}
+                        .second=${this.draft.second}
+                        .period=${this.period}
+                        ?show-seconds=${this.showSeconds}
+                        .minuteStep=${this.minuteStep}
+                        .secondStep=${this.secondStep}
+                        ?disabled=${this.disabled}
+                        @k3-change=${this.onDialChange}
+                      ></k3-time-picker-scroll>
+                    `
+                  : this.uiMode === 'dial'
+                    ? html`
+                        <k3-time-picker-dial
+                          .view=${this.view}
+                          .format=${this.clockFormat}
+                          .hour=${this.draft.hour}
+                          .minute=${this.draft.minute}
+                          .second=${this.draft.second}
+                          .period=${this.period}
+                          ?show-seconds=${this.showSeconds}
+                          .minuteStep=${this.minuteStep}
+                          .secondStep=${this.secondStep}
+                          .minParts=${this.minParts}
+                          .maxParts=${this.maxParts}
+                          .blackoutTimes=${this.blackoutTimes}
+                          @k3-change=${this.onDialChange}
+                        ></k3-time-picker-dial>
+                      `
+                    : nothing}
               </div>
             </div>
             ${this.renderActions()}

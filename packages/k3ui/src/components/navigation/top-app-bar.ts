@@ -47,6 +47,7 @@ export type TopAppBarScrollTarget = HTMLElement | Window | Document;
 
 const OFFSET = '--k3-top-app-bar-offset';
 const EXPANDED_ROW = '--k3-top-app-bar-expanded-row';
+const TITLE_GAP = '--k3-top-app-bar-title-gap';
 const COLLAPSED_ALPHA = '--k3-top-app-bar-collapsed-title-opacity';
 const EXPANDED_ALPHA = '--k3-top-app-bar-expanded-title-opacity';
 const COLOR_FRACTION = '--k3-top-app-bar-color-fraction';
@@ -66,6 +67,13 @@ function registerOffsetProperty(): void {
   } catch {
     /* Already registered. */
   }
+}
+
+/** The page itself scrolls (window / document / root / body as scroll target). */
+function isDocumentScroller(el: EventTarget): boolean {
+  return (
+    el === window || el === document || el === document.documentElement || el === document.body
+  );
 }
 
 /**
@@ -138,6 +146,13 @@ export class K3TopAppBar extends K3Element {
   @property({ type: Boolean, reflect: true, attribute: 'blur' })
   blurred = false;
 
+  /**
+   * Material 3 Expressive option: the container stays transparent on scroll
+   * and the icon buttons take a container fill so they float above the
+   * content (`--k3-top-app-bar-floating-button-container` / `-color`).
+   */
+  @property({ type: Boolean, reflect: true }) transparent = false;
+
   /** Optional subtitle (all variants — small / center-aligned / flexible). */
   @property() subtitle = '';
 
@@ -177,14 +192,27 @@ export class K3TopAppBar extends K3Element {
   private snapAnim = new SpringAnimatable(0, 1);
   private snapRaf = 0;
   private snapTarget: number | null = null;
+  /** Tied settle near the top: scrolls the content with the bar (see settleByScrolling). */
+  private scrollSnapAnim = new SpringAnimatable(0, 1);
+  private scrollSnapRaf = 0;
+  /**
+   * A finger / primary mouse button is down on the scroller. Compose settles
+   * in onPostFling — after the drag is released and its fling has ended —
+   * so the settle waits for the release (touchend / pointerup).
+   */
+  private touchActive = false;
+  private mouseActive = false;
   private resizeObs: ResizeObserver | null = null;
+  /** Two-rows: observes the expanded headline's natural size (wrapping, fonts, text). */
+  private layoutObs: ResizeObserver | null = null;
+  private observedHeadline: HTMLElement | null = null;
   private ariaHiddenCollapsed: boolean | null = null;
   /**
    * Flexible Collapsed/Expanded chip preview — drives heightOffset with the
    * snap spring without requiring a live scroll delta. Cleared on real scroll.
    */
   private collapsedPreview = false;
-  /** Frozen expanded-row height for two-rows (avoid ResizeObserver collapse feedback). */
+  /** Last measured expanded-row height (two-rows). */
   private expandedRowHeight = 0;
   /** Frozen single-row bar height (same — shrink must not rewrite the limit). */
   private singleRowHeight = 0;
@@ -231,26 +259,22 @@ export class K3TopAppBar extends K3Element {
   }
 
   private collapsibleEl(): HTMLElement {
-    return (this.twoRows ? this.expandedEl : this.renderRoot.querySelector('.bar')) as HTMLElement;
+    return (
+      this.twoRows ? this.expandedHeadlineEl : this.renderRoot.querySelector('.bar')
+    ) as HTMLElement;
   }
 
-  /** Fixée + two-rows: collapse expanded row, keep 64dp sticky. */
-  private get pinnedCollapse(): boolean {
-    return this.effectiveBehavior === 'pinned' && this.twoRows;
+  /** Spec row + title bottom padding resolved from the CSS tokens (px); null without layout. */
+  private specMetrics(): { row: number; padding: number } | null {
+    const metrics = this.renderRoot.querySelector<HTMLElement>('.metrics');
+    if (!metrics) return null;
+    const row = metrics.offsetHeight;
+    if (!(row > 0)) return null;
+    return { row, padding: metrics.offsetWidth };
   }
 
-  /** Expanded-row px (two-rows) — Flexible / Fixée / Non fixée collapse target. */
-  private measureExpandedRowHeight(): number {
-    const el = this.expandedEl;
-    /* Sample only while fully expanded — shrink layout must not zero the limit. */
-    if (el && this.scrollState.heightOffset === 0) {
-      const h = el.offsetHeight;
-      if (h > 8) this.expandedRowHeight = h;
-    }
-    if (this.expandedRowHeight > 8) {
-      this.style.setProperty(EXPANDED_ROW, `${this.expandedRowHeight}px`);
-      return this.expandedRowHeight;
-    }
+  /** Compose expandedHeight − collapsedHeight when layout is unavailable (SSR / tests). */
+  private specRowFallback(): number {
     const withSub = this.hasAttribute('data-subtitle');
     const expanded =
       this.variant === 'large-flexible'
@@ -260,43 +284,83 @@ export class K3TopAppBar extends K3Element {
         : withSub
           ? TopAppBarSpecs.mediumFlexibleWithSubtitleDp
           : TopAppBarSpecs.mediumFlexibleExpandedDp;
-    const fallback = Math.max(8, expanded - TopAppBarSpecs.collapsedHeightDp);
-    this.style.setProperty(EXPANDED_ROW, `${fallback}px`);
-    return fallback;
+    return Math.max(8, expanded - TopAppBarSpecs.collapsedHeightDp);
+  }
+
+  /** Baseline marker of the last visible expanded line (subtitle, else title). */
+  private lastBaselineProbe(): HTMLElement | null {
+    const root = this.renderRoot;
+    return (root.querySelector('.expanded .subtitle.has .baseline-probe') ??
+      root.querySelector('.expanded .title .baseline-probe')) as HTMLElement | null;
   }
 
   /**
-   * Scroll heightOffsetLimit — single-row whole bar, or two-rows expanded row.
-   * Révélé (enter-always) two-rows continues through the 64dp small bar.
+   * Expanded-row height + bottom title gap — Compose TopAppBarLayout with
+   * Arrangement.Bottom: the row is max(spec row, headline) so wrapped titles
+   * grow the bar, and the last baseline sits titleBottomPadding above the
+   * bottom when it fits (less when it does not, never below the row).
+   * Measured from the headline's natural size — never from the row itself —
+   * so a previous measurement cannot feed back (subtitle / size changes).
+   */
+  private measureExpandedRowHeight(): number {
+    const headline = this.expandedHeadlineEl;
+    const spec = this.specMetrics();
+    const content = headline?.offsetHeight ?? 0;
+    if (!headline || !spec || !(content > 0)) {
+      /* No layout (detached, display:none, jsdom): spec row, CSS gap fallback. */
+      const fallback = this.specRowFallback();
+      this.expandedRowHeight = fallback;
+      this.style.setProperty(EXPANDED_ROW, `${fallback}px`);
+      this.style.removeProperty(TITLE_GAP);
+      return fallback;
+    }
+    const rect = headline.getBoundingClientRect();
+    /* Rects are transformed (scaled previews, zoom) — bring them back to layout px. */
+    const scale = rect.height > 0 ? rect.height / content : 1;
+    const probe = this.lastBaselineProbe();
+    const baseline = probe ? (probe.getBoundingClientRect().top - rect.top) / scale : content;
+    const row = Math.max(spec.row, content);
+    const gap =
+      spec.padding > 0
+        ? Math.max(0, Math.min(row - content, spec.padding - (content - baseline)))
+        : 0;
+    this.expandedRowHeight = row;
+    this.style.setProperty(EXPANDED_ROW, `${row}px`);
+    this.style.setProperty(TITLE_GAP, `${gap}px`);
+    return row;
+  }
+
+  /**
+   * Scroll heightOffsetLimit — single-row whole 64dp row, or the two-rows
+   * expanded row (the small bar always stays, Compose TwoRowsTopAppBar).
    */
   private measureCollapsibleHeight(): number {
-    if (this.twoRows) {
-      const row = this.measureExpandedRowHeight();
-      return this.effectiveBehavior === 'enter-always'
-        ? row + TopAppBarSpecs.collapsedHeightDp
-        : row;
-    }
+    if (this.twoRows) return this.measureExpandedRowHeight();
     this.style.removeProperty(EXPANDED_ROW);
+    this.style.removeProperty(TITLE_GAP);
     if (this.scrollState.heightOffset === 0) {
-      const h = this.renderRoot.querySelector('.bar')?.offsetHeight || 0;
-      if (h > 8) this.singleRowHeight = h;
+      const bar = this.renderRoot.querySelector<HTMLElement>('.bar');
+      if (bar) {
+        /* The top window inset is not collapsible (Compose pads it outside). */
+        const inset = parseFloat(getComputedStyle(bar).paddingTop) || 0;
+        const h = bar.offsetHeight - inset;
+        if (h > 8) this.singleRowHeight = h;
+      }
     }
     if (this.singleRowHeight > 8) return this.singleRowHeight;
     return TopAppBarSpecs.collapsedHeightDp;
   }
 
-  /** Height offset drives layout (collapse / hide), including Fixée two-rows. */
+  /** Height offset drives layout (collapse / hide); pinned never moves (Compose). */
   private heightMoves(): boolean {
     if (this.collapsedPreview) return true;
     const b = this.effectiveBehavior;
-    if (b === 'none') return false;
-    if (b === 'pinned') return this.twoRows;
-    return true;
+    return b === 'enter-always' || b === 'exit-until-collapsed';
   }
 
   /**
    * Map Compose behavior → CSS data-scroll-behavior.
-   * Fixée two-rows + Flexible preview reuse exit-until-collapsed grid shrink.
+   * Flexible Collapsed/Expanded preview reuses the exit-until-collapsed shrink.
    */
   private syncScrollPaintAttr(): void {
     const b = this.effectiveBehavior;
@@ -312,21 +376,12 @@ export class K3TopAppBar extends K3Element {
       this.removeAttribute('data-scroll-behavior');
       return;
     }
-    if (this.pinnedCollapse) {
-      this.setAttribute('data-scroll-behavior', 'exit-until-collapsed');
-      return;
-    }
     this.setAttribute('data-scroll-behavior', b);
   }
 
   /** 0 = expanded · 1 = small-bar collapsed (title crossfade). */
   private twoRowsCollapsedFraction(): number {
-    if (!this.heightMoves() && this.effectiveBehavior !== 'pinned') return 0;
-    if (this.effectiveBehavior === 'enter-always') {
-      const row = this.expandedRowHeight > 8 ? this.expandedRowHeight : 1;
-      return Math.min(1, Math.max(0, -this.scrollState.heightOffset / row));
-    }
-    return collapsedFraction(this.scrollState);
+    return this.heightMoves() ? collapsedFraction(this.scrollState) : 0;
   }
 
   private paintScrollVars(): void {
@@ -345,7 +400,13 @@ export class K3TopAppBar extends K3Element {
       const frame = twoRowsFrame(this.twoRowsCollapsedFraction());
       this.style.setProperty(COLLAPSED_ALPHA, String(frame.collapsedTitleAlpha));
       this.style.setProperty(EXPANDED_ALPHA, String(frame.expandedTitleAlpha));
-      this.style.setProperty(COLOR_FRACTION, String(frame.containerColorFraction));
+      /*
+       * Collapsing bars lerp with the collapsed fraction (Compose); a pinned
+       * flexible bar stays expanded and fills once content is under it, like
+       * every app bar (Material 3 scroll state: flat → surface container).
+       */
+      const color = moves ? frame.containerColorFraction : under ? 1 : 0;
+      this.style.setProperty(COLOR_FRACTION, String(color));
       this.syncAriaHidden(frame.collapsedTitleHidden);
     } else {
       this.style.removeProperty(COLLAPSED_ALPHA);
@@ -424,10 +485,88 @@ export class K3TopAppBar extends K3Element {
   }
 
   private settle(): void {
+    /* Still dragging (finger / scrollbar thumb held): the release settles. */
+    if (this.touchActive || this.mouseActive) return;
     const moves = this.heightMoves() && !this.collapsedPreview;
-    if (!moves || this.snapTarget !== null) return;
+    if (!moves || this.snapTarget !== null || this.scrollSnapRaf) return;
     const to = settleTarget(this.scrollState);
-    if (to !== null) this.snapTo(to);
+    if (to === null) return;
+    if (this.settleByScrolling(to)) return;
+    this.snapTo(to);
+  }
+
+  private stopScrollSnap(): void {
+    if (this.scrollSnapRaf) {
+      cancelAnimationFrame(this.scrollSnapRaf);
+      this.scrollSnapRaf = 0;
+    }
+  }
+
+  private maxScrollTop(): number {
+    const el = this.scrollEl;
+    if (!el) return 0;
+    if (isDocumentScroller(el)) {
+      const root = document.scrollingElement || document.documentElement;
+      return Math.max(0, root.scrollHeight - window.innerHeight);
+    }
+    const node = el as HTMLElement;
+    return Math.max(0, node.scrollHeight - node.clientHeight);
+  }
+
+  private scrollContentTo(top: number): void {
+    const el = this.scrollEl;
+    if (!el) return;
+    const opts: ScrollToOptions = { top, behavior: 'instant' };
+    if (isDocumentScroller(el)) {
+      window.scrollTo(opts);
+      return;
+    }
+    const node = el as HTMLElement;
+    if (typeof node.scrollTo === 'function') node.scrollTo(opts);
+    else node.scrollTop = top;
+  }
+
+  /**
+   * Near the top the collapse is tied to the content offset (always for
+   * exit-until-collapsed, until the first upward scroll for enter-always),
+   * so the bar cannot settle on its own without the content drifting under
+   * it. Settle by scrolling the content to the matching end (top → expanded,
+   * collapse distance → collapsed) with the same default-effects spring: the
+   * content follows the bar like Compose's nested scroll. The user taking
+   * over the scroll cancels it. Untied (enter-always mid-list) → bar snap.
+   */
+  private settleByScrolling(to: number): boolean {
+    if (!this.scrollEl) return false;
+    const top = this.readScrollTop();
+    const limit = -this.scrollState.heightOffsetLimit;
+    if (!(limit > 0) || !(top > 0 && top < limit)) return false;
+    /* Only while tied (bar offset == −content offset). */
+    if (Math.abs(top + this.scrollState.heightOffset) > 1) return false;
+    const target = to === 0 ? 0 : limit;
+    /* Content too short to collapse fully: stay tied where it is (no jump, no loop). */
+    if (target > this.maxScrollTop() + 0.5) return true;
+    const spec = this.snapSpringSpec();
+    this.stopScrollSnap();
+    if (spec === null) {
+      this.scrollContentTo(target);
+      return true;
+    }
+    this.scrollSnapAnim.snapTo(top);
+    this.scrollSnapAnim.animateTo(target, spec, performance.now());
+    let expected = top;
+    const tick = (): void => {
+      if (Math.abs(this.readScrollTop() - expected) > 1.5) {
+        this.scrollSnapRaf = 0;
+        return;
+      }
+      const value = this.scrollSnapAnim.sample(performance.now());
+      const running = this.scrollSnapAnim.isRunning;
+      expected = running ? value : target;
+      this.scrollContentTo(expected);
+      this.scrollSnapRaf = running ? requestAnimationFrame(tick) : 0;
+    };
+    this.scrollSnapRaf = requestAnimationFrame(tick);
+    return true;
   }
 
   private settleTimer = 0;
@@ -439,14 +578,57 @@ export class K3TopAppBar extends K3Element {
     }, 80);
   }
 
+  /**
+   * Content offset clamped to the scrollable range. Elastic overscroll
+   * (iOS / macOS rubber-banding reports < 0 at the top, > max at the bottom)
+   * is not content movement — Compose's nested scroll never receives
+   * overscroll — so the bounce must not tint the bar (scrolled-under) nor
+   * collapse / reveal it. The upper bound needs a laid-out scroller.
+   */
   private readScrollTop(): number {
     const el = this.scrollEl;
     if (!el) return 0;
-    if (el === window || el === document || el === document.documentElement || el === document.body) {
-      return window.scrollY || document.documentElement.scrollTop || 0;
+    let top: number;
+    let laidOut: boolean;
+    if (isDocumentScroller(el)) {
+      top = window.scrollY || document.documentElement.scrollTop || 0;
+      laidOut = (document.scrollingElement || document.documentElement).scrollHeight > 0;
+    } else {
+      top = (el as HTMLElement).scrollTop || 0;
+      laidOut = (el as HTMLElement).scrollHeight > 0;
     }
-    return (el as HTMLElement).scrollTop || 0;
+    if (!(top > 0)) return 0;
+    if (laidOut) return Math.min(top, this.maxScrollTop());
+    return top;
   }
+
+  private onTouchStart = (): void => {
+    this.touchActive = true;
+    /* A new drag takes over: stop the content settle (Compose cancels the snap). */
+    this.stopScrollSnap();
+  };
+
+  private onTouchEnd = (e: TouchEvent): void => {
+    this.touchActive = (e.touches?.length ?? 0) > 0;
+    /* Momentum scroll events that follow push the settle back again. */
+    if (!this.touchActive) this.scheduleSettle();
+  };
+
+  private onPointerDown = (e: PointerEvent): void => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    this.mouseActive = true;
+    this.stopScrollSnap();
+    window.addEventListener('pointerup', this.onPointerRelease, true);
+    window.addEventListener('pointercancel', this.onPointerRelease, true);
+  };
+
+  private onPointerRelease = (): void => {
+    window.removeEventListener('pointerup', this.onPointerRelease, true);
+    window.removeEventListener('pointercancel', this.onPointerRelease, true);
+    if (!this.mouseActive) return;
+    this.mouseActive = false;
+    this.scheduleSettle();
+  };
 
   private onScroll = (): void => {
     const behavior = this.effectiveBehavior;
@@ -455,17 +637,17 @@ export class K3TopAppBar extends K3Element {
     const delta = this.lastScrollTop - top;
     this.lastScrollTop = top;
 
-    if (delta !== 0) this.releaseCollapsedPreview();
+    /* Pinned has no scroll-driven height: a Flexible preview survives scrolling. */
+    if (delta !== 0 && behavior !== 'pinned') this.releaseCollapsedPreview();
 
-    const opts = { pinnedCollapse: this.pinnedCollapse };
     if (this.snapTarget === 0 && delta >= 0) {
-      this.scrollState = scrollAppBar(this.scrollState, 'pinned', top, delta, opts);
+      this.scrollState = scrollAppBar(this.scrollState, 'pinned', top, delta);
     } else {
       this.stopSnap();
-      this.scrollState = scrollAppBar(this.scrollState, behavior, top, delta, opts);
+      this.scrollState = scrollAppBar(this.scrollState, behavior, top, delta);
     }
     this.paintScrollVars();
-    if (behavior !== 'pinned' || this.pinnedCollapse) this.scheduleSettle();
+    if (behavior !== 'pinned') this.scheduleSettle();
   };
 
   private findScrollParent(): Element | Window {
@@ -500,9 +682,19 @@ export class K3TopAppBar extends K3Element {
   }
 
   private detachScrollListeners(): void {
-    this.scrollEl?.removeEventListener('scroll', this.onScroll);
+    const el = this.scrollEl;
+    el?.removeEventListener('scroll', this.onScroll);
+    el?.removeEventListener('touchstart', this.onTouchStart);
+    el?.removeEventListener('touchend', this.onTouchEnd as EventListener);
+    el?.removeEventListener('touchcancel', this.onTouchEnd as EventListener);
+    el?.removeEventListener('pointerdown', this.onPointerDown as EventListener);
+    window.removeEventListener('pointerup', this.onPointerRelease, true);
+    window.removeEventListener('pointercancel', this.onPointerRelease, true);
+    this.touchActive = false;
+    this.mouseActive = false;
     this.scrollEl = null;
     this.stopSnap();
+    this.stopScrollSnap();
     if (this.settleTimer) {
       window.clearTimeout(this.settleTimer);
       this.settleTimer = 0;
@@ -546,13 +738,17 @@ export class K3TopAppBar extends K3Element {
       appBarScrollState(height),
       keepPreview ? prevOffset : 0,
     );
-    this.scrollState = scrollAppBar(this.scrollState, behavior, this.lastScrollTop, 0, {
-      pinnedCollapse: this.pinnedCollapse,
-    });
+    this.scrollState = scrollAppBar(this.scrollState, behavior, this.lastScrollTop, 0);
     target.addEventListener('scroll', this.onScroll, { passive: true });
+    /* Settle after the drag is released (touch on phones / tablets, scrollbar thumb). */
+    target.addEventListener('touchstart', this.onTouchStart, { passive: true });
+    target.addEventListener('touchend', this.onTouchEnd as EventListener, { passive: true });
+    target.addEventListener('touchcancel', this.onTouchEnd as EventListener, { passive: true });
+    target.addEventListener('pointerdown', this.onPointerDown as EventListener, { passive: true });
     this.paintScrollVars();
 
-    if (typeof ResizeObserver !== 'undefined') {
+    /* Two-rows metrics follow the expanded headline (syncLayoutObserver). */
+    if (!this.twoRows && typeof ResizeObserver !== 'undefined') {
       const collapsible = this.collapsibleEl();
       this.resizeObs = new ResizeObserver(() => {
         const next = this.measureCollapsibleHeight();
@@ -565,12 +761,47 @@ export class K3TopAppBar extends K3Element {
     }
   }
 
+  /**
+   * Two-rows: re-measure when the expanded headline's natural size changes
+   * (wrapping, font load, text) — independent of the scroll binding, so
+   * static (`none`) bars hug wrapped titles too.
+   */
+  private syncLayoutObserver(): void {
+    const target = this.isConnected && this.twoRows ? this.expandedHeadlineEl : null;
+    if (target === this.observedHeadline) return;
+    this.layoutObs?.disconnect();
+    this.layoutObs = null;
+    this.observedHeadline = null;
+    if (!target || typeof ResizeObserver === 'undefined') return;
+    this.observedHeadline = target;
+    this.layoutObs = new ResizeObserver(() => this.syncExpandedLayout());
+    this.layoutObs.observe(target);
+  }
+
+  private syncExpandedLayout(): void {
+    if (!this.twoRows) return;
+    const previous = this.expandedRowHeight;
+    const row = this.measureExpandedRowHeight();
+    if (row === previous) return;
+    if (this.scrollEl || this.collapsedPreview) {
+      this.scrollState = withHeight(this.scrollState, row);
+      this.paintScrollVars();
+    }
+  }
+
   private unbindScroll(): void {
     this.detachScrollListeners();
     this.collapsedPreview = false;
     this.removeAttribute('data-scroll-behavior');
     this.removeAttribute('data-scrolled');
-    for (const p of [OFFSET, EXPANDED_ROW, COLLAPSED_ALPHA, EXPANDED_ALPHA, COLOR_FRACTION]) {
+    for (const p of [
+      OFFSET,
+      EXPANDED_ROW,
+      TITLE_GAP,
+      COLLAPSED_ALPHA,
+      EXPANDED_ALPHA,
+      COLOR_FRACTION,
+    ]) {
       this.style.removeProperty(p);
     }
   }
@@ -597,8 +828,20 @@ export class K3TopAppBar extends K3Element {
    */
   refreshTitles(): void {
     this.syncExpandedCopy();
-    /* Title / subtitle text can change metrics — remasure on next collapse paint. */
+    /* Title / subtitle text can change metrics — re-measured after render. */
     this.expandedRowHeight = 0;
+  }
+
+  /**
+   * Height (px) of the bar before scroll-driven collapsing (a programmatic
+   * `setCollapsed()` preview counts as layout). Overlay layouts — content
+   * scrolling under the bar — use it as the content's top padding, so the
+   * content follows the bar 1:1 while it collapses, then scrolls under it.
+   */
+  get expandedHeight(): number {
+    const scrollOffset =
+      !this.collapsedPreview && this.heightMoves() ? this.scrollState.heightOffset : 0;
+    return Math.max(0, this.offsetHeight - scrollOffset);
   }
 
   /**
@@ -613,12 +856,6 @@ export class K3TopAppBar extends K3Element {
     }
 
     const from = this.scrollState.heightOffset;
-    /* Remasure only while fully expanded — collapsed clip freezes a short row. */
-    if (from === 0) {
-      this.expandedRowHeight = 0;
-      this.style.removeProperty(EXPANDED_ROW);
-    }
-
     this.collapsedPreview = true;
     const row = this.measureExpandedRowHeight();
     this.scrollState = withHeight(
@@ -659,7 +896,6 @@ export class K3TopAppBar extends K3Element {
         this.effectiveBehavior,
         this.readScrollTop(),
         0,
-        { pinnedCollapse: this.pinnedCollapse },
       );
     }
     this.paintScrollVars();
@@ -703,6 +939,7 @@ export class K3TopAppBar extends K3Element {
     queueMicrotask(() => {
       this.syncSlots();
       this.bindScroll();
+      this.syncLayoutObserver();
     });
   }
 
@@ -710,6 +947,7 @@ export class K3TopAppBar extends K3Element {
     this.removeEventListener('slotchange', this.syncSlots, true);
     this.removeEventListener('focusin', this.onFocusIn);
     this.unbindScroll();
+    this.syncLayoutObserver();
     super.disconnectedCallback();
   }
 
@@ -736,6 +974,24 @@ export class K3TopAppBar extends K3Element {
   }
 
   override updated(changed: PropertyValues): void {
+    this.syncLayoutObserver();
+    if (
+      this.twoRows &&
+      (changed.has('variant') ||
+        changed.has('subtitle') ||
+        changed.has('titleAlign') ||
+        changed.has('align') ||
+        changed.has('expandedTitle') ||
+        changed.has('expandedSubtitle'))
+    ) {
+      /* Measure now (CSS vars only) so this frame already hugs the new title. */
+      const row = this.measureExpandedRowHeight();
+      if (this.scrollEl || this.collapsedPreview) {
+        this.scrollState = withHeight(this.scrollState, row);
+        /* Repaint after the update — paint may write the reactive `scrolled`. */
+        queueMicrotask(() => this.paintScrollVars());
+      }
+    }
     if (
       changed.has('scrollTarget') ||
       changed.has('scrollBehavior') ||
@@ -785,28 +1041,34 @@ export class K3TopAppBar extends K3Element {
         </div>
         ${two
           ? html`<div class="expanded" part="expanded">
-              <div class="headline">
-                <div class="title">
-                  ${hasNamedSlot(this, 'expanded-headline')
-                    ? html`<slot name="expanded-headline"></slot>`
-                    : html`<span class="title-text">${this.expandedTitle}</span>`}
-                </div>
-                <div
-                  class=${classMap({
-                    subtitle: true,
-                    has: !!(
-                      this.expandedSubtitle || hasNamedSlot(this, 'expanded-subtitle')
-                    ),
-                  })}
-                >
-                  ${hasNamedSlot(this, 'expanded-subtitle')
-                    ? html`<slot name="expanded-subtitle"></slot>`
-                    : this.expandedSubtitle
-                      ? html`<span class="subtitle-text">${this.expandedSubtitle}</span>`
-                      : nothing}
+                <div class="headline">
+                  <div class="headline-box">
+                    <div class="title">
+                      ${hasNamedSlot(this, 'expanded-headline')
+                        ? html`<slot name="expanded-headline"></slot>`
+                        : html`<span class="title-text">${this.expandedTitle}</span>`}<span
+                        class="baseline-probe"
+                        aria-hidden="true"
+                      ></span>
+                    </div>
+                    <div
+                      class=${classMap({
+                        subtitle: true,
+                        has: !!(
+                          this.expandedSubtitle || hasNamedSlot(this, 'expanded-subtitle')
+                        ),
+                      })}
+                    >
+                      ${hasNamedSlot(this, 'expanded-subtitle')
+                        ? html`<slot name="expanded-subtitle"></slot>`
+                        : this.expandedSubtitle
+                          ? html`<span class="subtitle-text">${this.expandedSubtitle}</span>`
+                          : nothing}<span class="baseline-probe" aria-hidden="true"></span>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>`
+              <span class="metrics" aria-hidden="true"></span>`
           : nothing}
       </header>
       <div class=${classMap({ search: true, has: this.hasSearch })} part="search">

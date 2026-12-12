@@ -103,7 +103,7 @@ describe('k3-tooltip — rich M3 tokens + persistent', () => {
       expect(tip.hasAttribute('data-open')).toBe(true);
     });
 
-    it('hides transient rich (no actions) after the 1.5 s leave delay', async () => {
+    it('hides transient rich (no actions) after the leave grace', async () => {
       vi.useFakeTimers();
       host.innerHTML = `
         <k3-tooltip
@@ -126,9 +126,9 @@ describe('k3-tooltip — rich M3 tokens + persistent', () => {
       tip.dispatchEvent(
         new MouseEvent('pointerleave', { bubbles: true, relatedTarget: document.body }),
       );
-      await vi.advanceTimersByTimeAsync(1490);
+      await vi.advanceTimersByTimeAsync(90);
       expect(tip.hasAttribute('data-open')).toBe(true);
-      await vi.advanceTimersByTimeAsync(50);
+      await vi.advanceTimersByTimeAsync(30);
       await tip.updateComplete;
       expect(tip.hasAttribute('data-open')).toBe(false);
     });

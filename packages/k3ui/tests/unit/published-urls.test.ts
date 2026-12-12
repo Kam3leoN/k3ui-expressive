@@ -138,6 +138,12 @@ describe('published-urls registry', () => {
     expect(linkStatus('voice-ring')).toBe(301);
     expect(resolvePageId('voice-ring')).toBe('orb-face');
     expect(resolvePageId('k3-voice-ring')).toBe('orb-face');
+    expect(linkStatus('swap-panel')).toBe(301);
+    expect(resolvePageId('swap-panel')).toBe('swipe-deck');
+    expect(resolvePageId('k3-swap-panel')).toBe('swipe-deck');
+    expect(linkStatus('truncate')).toBe(301);
+    expect(resolvePageId('truncate')).toBe('tooltip');
+    expect(resolvePageId('k3-truncate')).toBe('tooltip');
   });
 });
 

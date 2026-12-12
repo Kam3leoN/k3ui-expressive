@@ -301,9 +301,9 @@
     "status": "porte"
   },
   {
-    "id": "wheel-picker",
+    "id": "scroll-picker",
     "v1": "WheelPicker",
-    "v2": "k3-wheel-picker",
+    "v2": "k3-scroll-picker",
     "prio": "P1",
     "status": "porte"
   },

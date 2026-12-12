@@ -310,9 +310,10 @@ export const iconButtonStyles = css`
     color: var(--k3-sys-color-on-surface-variant);
     box-shadow: inset 0 0 0 1px var(--k3-sys-color-outline-variant);
   }
+  /* Hosts (app bar) may recolor a standard button: leading icon, floating fill. */
   .btn.standard {
-    background: transparent;
-    color: var(--k3-sys-color-on-surface-variant);
+    background: var(--k3-icon-button-standard-container, transparent);
+    color: var(--k3-icon-button-standard-color, var(--k3-sys-color-on-surface-variant));
   }
 
   /*

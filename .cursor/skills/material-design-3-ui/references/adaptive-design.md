@@ -46,6 +46,18 @@ Do not destroy reading order merely to fill columns.
 
 Change navigation presentation when space and ergonomics justify it while preserving destination identity.
 
+Canonical M3 swap (width classes + applying-layout / common swappable):
+
+| Width class | Width | Panes | Navigation (scaffold) | Communication | Action |
+|-------------|------:|------:|----------------------|---------------|--------|
+| Compact | `< 600dp` | 1 | Navigation bar | Simple / full-screen dialog | Bottom sheet |
+| Medium | `600–839dp` | 1 (or 2) | Collapsed nav rail (modal expand) | Simple dialog | Menu |
+| Expanded | `840–1199dp` | 1 or 2 | Collapsed nav rail (modal or standard expand) | Simple dialog | Menu |
+| Large | `1200–1599dp` | 1 or 2 | Collapsed nav rail | Simple dialog | Menu |
+| Extra-large | `≥ 1600dp` | 1 to 3 | Collapsed nav rail | Simple dialog | Menu |
+
+Never show bar and rail simultaneously. K3ui scaffolds: Compact (`<600`) → `k3-nav-bar` ; Medium+ (`≥600`) → `k3-nav-rail layout="modal"`. Page background = `--k3-sys-color-surface`.
+
 ## Rules
 
 - Wider layouts should improve context or productivity.

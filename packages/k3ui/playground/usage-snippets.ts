@@ -444,16 +444,6 @@ if (dpb) {
 }`,
     css: defaultCss,
   },
-  'mood-calendar': {
-    components: ['k3-mood-calendar'],
-    html: `<k3-mood-calendar demo></k3-mood-calendar>`,
-    jsExtra: `const cal = document.querySelector("k3-mood-calendar");
-cal.entries = [
-  { date: "2026-10-22", mood: "excellent", icon: "music_note",
-    title: "October 22, 2026", body: "Shipped a small fix that felt huge." },
-];
-cal.addEventListener("k3-change", (e) => console.log(e.detail));`,
-  },
   'time-picker': {
     components: ['k3-time-picker', 'k3-time-picker-toggle', 'k3-text-field', 'k3-icon-button'],
     html: `<k3-text-field id="time" variant="outlined" label="Time" clearable>
@@ -464,7 +454,9 @@ cal.addEventListener("k3-change", (e) => console.log(e.detail));`,
 </k3-text-field>
 <k3-time-picker id="tp" for="time" variant="docked" mode="dial" format="auto"></k3-time-picker>
 <!-- Modal + keyboard input -->
-<k3-time-picker id="tp-kb" for="time" variant="modal" mode="input" format="12"></k3-time-picker>`,
+<k3-time-picker id="tp-kb" for="time" variant="modal" mode="input" format="12"></k3-time-picker>
+<!-- Modal + scroll wheels (Compose TimeScroll) -->
+<k3-time-picker id="tp-scroll" for="time" variant="modal" mode="scroll" format="12" value="09:45"></k3-time-picker>`,
     css: defaultCss,
   },
   progress: {
@@ -1033,10 +1025,6 @@ document.querySelector("k3-tree").loader = async (item) => [
   </k3-expansion-panel>
 </k3-accordion>`,
   },
-  truncate: {
-    components: ['k3-truncate', 'k3-tooltip'],
-    html: `<k3-truncate style="max-width:12rem">Long product name that clips</k3-truncate>`,
-  },
   'slide-group': {
     components: ['k3-slide-group', 'k3-chip'],
     html: `<k3-slide-group label="Filters">
@@ -1068,9 +1056,9 @@ document.querySelector("k3-tree").loader = async (item) => [
   options='[{"value":"fr","label":"France"},{"value":"de","label":"Germany"}]'
 ></k3-autocomplete>`,
   },
-  'wheel-picker': {
-    components: ['k3-wheel-picker'],
-    html: `<k3-wheel-picker length="3" value="K3U" show-preview show-submit-button></k3-wheel-picker>`,
+  'scroll-picker': {
+    components: ['k3-scroll-picker'],
+    html: `<k3-scroll-picker length="3" value="K3U" show-preview show-submit-button></k3-scroll-picker>`,
   },
   'buttons-segmented': {
     components: ['k3-button-segmented'],
@@ -1354,17 +1342,6 @@ face.pose = 'thinking';
 face.pose = 'speaking';
 face.pose = 'done';`,
   },
-  'emoji-reaction': {
-    components: ['k3-emoji-reaction'],
-    html: `<k3-emoji-reaction
-  show-picker
-  reactions='[{"id":"fire","emoji":"🔥","label":"Fire","count":3},{"id":"heart","emoji":"❤️","label":"Heart","count":12}]'
-></k3-emoji-reaction>`,
-    jsExtra: `const row = document.querySelector('k3-emoji-reaction');
-row.addEventListener('k3-react', (e) => {
-  console.log(e.detail); // { id, reacted }
-});`,
-  },
   'swipe-deck': {
     components: ['k3-swipe-deck', 'k3-button'],
     html: `<k3-swipe-deck
@@ -1385,13 +1362,6 @@ deck.addEventListener('k3-empty', () => console.log('empty'));`,
   console.log(e.detail.order);
 });`,
   },
-  'power-off-slide': {
-    components: ['k3-power-off-slide'],
-    html: `<k3-power-off-slide label="Slide to power off"></k3-power-off-slide>`,
-    jsExtra: `document.querySelector('k3-power-off-slide').addEventListener('k3-power-off', () => {
-  console.log('powered off');
-});`,
-  },
   'music-toggle': {
     components: ['k3-music-toggle'],
     html: `<k3-music-toggle
@@ -1402,20 +1372,6 @@ deck.addEventListener('k3-empty', () => console.log('empty'));`,
     jsExtra: `const mt = document.querySelector('k3-music-toggle');
 mt.addEventListener('k3-playing-change', (e) => console.log(e.detail.playing));
 mt.addEventListener('k3-seek', (e) => console.log(e.detail.progress));`,
-  },
-  'swap-panel': {
-    components: ['k3-swap-panel'],
-    html: `<k3-swap-panel
-  from='{"name":"Ethereum","symbol":"ETH","balance":1.2}'
-  to='{"name":"USD Coin","symbol":"USDC"}'
-  amount="0.5"
-  status="ready"
-  quote='{"output":"1820.4","rate":"1 ETH = 3640.8 USDC"}'
-></k3-swap-panel>`,
-    jsExtra: `const panel = document.querySelector('k3-swap-panel');
-panel.addEventListener('k3-amount-change', (e) => { panel.amount = e.detail.amount; });
-panel.addEventListener('k3-flip', () => { /* swap from/to in app state */ });
-panel.addEventListener('k3-submit', () => { panel.status = 'submitting'; });`,
   },
   snow: {
     components: ['k3-snow', 'k3-button'],

@@ -18,7 +18,7 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5180,
+    port: 5181,
     open: false,
   },
   css: {

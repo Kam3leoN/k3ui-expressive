@@ -163,7 +163,9 @@ export function resolveFormat(format: TimePickerFormat, locale = 'en'): '12' | '
 
 /** 'mode' prop → runtime surface ('auto' → dial). */
 export function resolveUiMode(mode: TimePickerMode): TimePickerUiMode {
-  return mode === 'input' ? 'input' : 'dial';
+  if (mode === 'input') return 'input';
+  if (mode === 'scroll') return 'scroll';
+  return 'dial';
 }
 
 export {

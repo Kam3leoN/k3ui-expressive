@@ -59,6 +59,21 @@ describe('resolveSheetAnchorSnap', () => {
   });
 });
 
+describe('k3-sheet enter/exit styles', () => {
+  it('wires bottom translateY + side translateX helpers (Compose slide)', async () => {
+    const { sheetStyles } = await import('../../src/components/containment/sheet.styles.js');
+    const text = Array.isArray(sheetStyles)
+      ? sheetStyles.map((s) => (s as { cssText?: string }).cssText ?? '').join('\n')
+      : String(sheetStyles);
+    expect(text).toContain('translateY(100%)');
+    expect(text).toContain('--k3-sheet-y');
+    expect(text).toContain('translateX(-100%)');
+    expect(text).toContain('translateX(100%)');
+    expect(text).toContain('--k3-sys-motion-duration-spatial-default');
+    expect(text).toContain('--k3-sys-motion-duration-effects-fast');
+  });
+});
+
 describe('k3-sheet', () => {
   let el: K3Sheet;
 

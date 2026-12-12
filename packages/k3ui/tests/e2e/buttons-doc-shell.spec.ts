@@ -216,7 +216,7 @@ test.describe('Buttons md3 doc shell', () => {
     expect(pin.toc1).toBeGreaterThan(pin.t1);
 
     /* Stuck geometry: pill aligns with content col; TOC outboard (≥1280) */
-    const chrome = await page.evaluate(() => {
+    const chrome = await page.evaluate(async () => {
       document.documentElement.setAttribute('data-k3-motion', 'standard');
       const sticky = document.getElementById('buttons-tabs-sticky')!;
       const tabs = document.getElementById('buttons-doc-tabs')!;
@@ -238,13 +238,15 @@ test.describe('Buttons md3 doc shell', () => {
       window.dispatchEvent(new Event('resize'));
       scroll.dispatchEvent(new Event('scroll'));
       sticky.getAnimations({ subtree: true }).forEach((a) => a.finish());
-      const before = getComputedStyle(sticky, '::before');
+      /* Let shell-tabs-cut.ts re-measure the settled pill (rAF loop). */
+      await new Promise((r) => setTimeout(r, 120));
+      const scrollRect = scroll.getBoundingClientRect();
+      const cutY = parseFloat(scroll.style.getPropertyValue('--doc-cut-y')) || 0;
       const sr = sticky.getBoundingClientRect();
       const tr = tabs.getBoundingClientRect();
       const ir = inner.getBoundingClientRect();
       const cr = content.getBoundingClientRect();
       const tor = toc.getBoundingClientRect();
-      const skirtH = parseFloat(before.height) || 0;
       return {
         stuck: sticky.hasAttribute('data-stuck'),
         stuckW: getComputedStyle(document.documentElement)
@@ -258,8 +260,8 @@ test.describe('Buttons md3 doc shell', () => {
         tocLeft: tor.left,
         gapPx: tr.top - sr.top,
         tabsMid: tr.top + tr.height / 2,
-        skirtBottom: sr.top + skirtH,
-        skirtOpacity: before.opacity,
+        cutMode: scroll.getAttribute('data-tabs-cut'),
+        cutLine: scrollRect.top + cutY,
         elev: getComputedStyle(tabs).boxShadow,
       };
     });
@@ -270,26 +272,37 @@ test.describe('Buttons md3 doc shell', () => {
     expect(chrome.tocDisplay).not.toBe('none');
     expect(chrome.tocLeft).toBeGreaterThan(chrome.contentRight - 1);
     expect(chrome.gapPx).toBeGreaterThan(12);
-    expect(chrome.skirtOpacity).toBe('1');
-    expect(Math.abs(chrome.skirtBottom - chrome.tabsMid)).toBeLessThan(2);
+    /* Content above the pill's middle is masked out of the scrollport. */
+    expect(chrome.cutMode).toBe('pill');
+    expect(Math.abs(chrome.cutLine - chrome.tabsMid)).toBeLessThan(2);
     expect(chrome.elev).not.toBe('none');
     expect(chrome.elev).toMatch(/1px/);
 
-    /* Appbar: nav-rail elev while scrolled; none at top */
+    /* Appbar (Material 3 Expressive): surface at top, surface container while scrolled — no shadow */
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     const appbarElev = await page.evaluate(async () => {
       const bar = document.getElementById('shell-appbar') as HTMLElement & {
         scrolled: boolean;
       };
       const scroll = document.querySelector('.shell-scroll') as HTMLElement;
-      /* Snap motion so shadow clears with [scrolled] (no 200ms fade) */
-      document.documentElement.setAttribute('data-k3-motion', 'standard');
+      const container = bar.shadowRoot?.querySelector('[part="container"]') as HTMLElement;
       const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+      const resolve = (token: string): string => {
+        const probe = document.createElement('div');
+        probe.style.backgroundColor = `var(${token})`;
+        document.body.append(probe);
+        const value = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return value;
+      };
       scroll.scrollTop = 500;
       scroll.dispatchEvent(new Event('scroll'));
+      await frame();
       await frame();
       const atDepth = {
         scrolled: bar.hasAttribute('scrolled'),
         shadow: getComputedStyle(bar).boxShadow,
+        fill: getComputedStyle(container).backgroundColor,
       };
       scroll.scrollTop = 0;
       scroll.dispatchEvent(new Event('scroll'));
@@ -300,17 +313,23 @@ test.describe('Buttons md3 doc shell', () => {
         atTop: {
           scrolled: bar.hasAttribute('scrolled'),
           shadow: getComputedStyle(bar).boxShadow,
+          fill: getComputedStyle(container).backgroundColor,
           scrollTop: scroll.scrollTop,
         },
+        surface: resolve('--k3-sys-color-surface'),
+        surfaceContainer: resolve('--k3-sys-color-surface-container'),
         scrollTarget: bar.getAttribute('scroll-target'),
       };
     });
+    await page.emulateMedia({ reducedMotion: null });
     expect(appbarElev.scrollTarget).toBe('.shell-scroll');
     expect(appbarElev.atDepth.scrolled).toBe(true);
-    expect(appbarElev.atDepth.shadow).toMatch(/1px/);
+    expect(appbarElev.atDepth.shadow).toBe('none');
+    expect(appbarElev.atDepth.fill).toBe(appbarElev.surfaceContainer);
     expect(appbarElev.atTop.scrollTop).toBe(0);
     expect(appbarElev.atTop.scrolled).toBe(false);
     expect(appbarElev.atTop.shadow).toBe('none');
+    expect(appbarElev.atTop.fill).toBe(appbarElev.surface);
 
     /* Expressive: stuck width transitions animate both ways */
     await page.evaluate(() => {

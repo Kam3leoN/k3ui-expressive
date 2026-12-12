@@ -1,5 +1,41 @@
 # Changelog
 
+## [Unreleased]
+
+### Removed
+
+- Dropped demo-only `k3-mood-calendar` (not a Material 3 component); companion demos `k3-emoji-reaction` and `k3-power-off-slide` leave with k3ux
+- Dropped helper-only `k3-truncate` (CSS ellipsis + conditional tooltip; not a Material 3 component)
+
+### Added
+
+- `k3-scroll-wheel` (Compose ScrollField / M3E TimeScroll column) and `k3-time-picker` `mode="scroll"` built on it; k3ux `k3-scroll-picker` uses the same wheels
+- Contributor tooling for components ported from Compose Material 3: agent skill `skills/k3ui-compose-port` (tokens / state / rendering split, Kotlin → web mapping, semantics → ARIA, touch / mouse / keyboard gaps, templates) mirrored in `.cursor/skills` with the rule `.cursor/rules/compose-port.mdc`; `npm run tokens:compose` (`scripts/compose-tokens.mjs`) turns androidx `tokens/*.kt` into K3ui CSS values and flags values Compose keeps outdated, tokens K3ui lacks and unresolved references; `tests/unit/no-kotlin-public-api.test.ts` keeps Compose vocabulary (`Modifier`, `remember*`, `Dp` / `Sp`…) out of the public API (4 shipped `*_DP` exports listed for deprecation) and holds files tagged `@source androidx` to JSDoc + no `any`; ESLint rejects `any` in `src/**`
+- `k3-top-app-bar.expandedHeight` (read-only): bar height before scroll-driven collapse — the content's top padding in overlay layouts
+- Playground: the docs app bar is a small app bar titled "K3[ui] Expressive" with the visited page as its subtitle (Home, App bars, Typography… localized). The title stays in place when the modal rail expands over it — as in Compose, only layouts that take room (collapsed rail, standard drawer or sheet) move the bar
+
+### Changed
+
+- Playground: stuck doc tabs no longer stretch the app bar down to their middle. What scrolls above the pill's middle is masked out of the scrollport instead (`shell-tabs-cut.ts`, nothing painted over the page), so the backdrop — surface, the `#home-ambient` mesh, a pattern or an image — stays whole; the pill keeps its shape, its elevation fades in under the middle, and the masked band takes no clicks. `#shell-appbar[transparent]` now lets the backdrop through the docs app bar while scrolled content stays hidden under it; `--doc-tabs-cut-fade` softens the cut edge (0 by default)
+- `k3-top-app-bar` scroll behaviors follow Compose `TopAppBarDefaults`: `pinned` never collapses (medium / large flexible included) and fills with surface container once content is under it; `enter-always` on medium / large flexible collapses to the small bar (the 64dp row stays); collapsing small bars shrink their 64dp row with the content kept centred (`SingleRowTopAppBar`) instead of translating it; near the top, settling scrolls the content with the bar (default-effects spring) so it never ends up under an expanded bar
+- Playground: the app bar sandbox uses an overlay layout (content follows the bar 1:1, same surface as the bar at rest, no overflow action); the docs app bar fills with surface container on scroll (no shadow)
+- `k3-top-app-bar` settles after the drag is released (Compose `onPostFling`): a finger held still on a phone / tablet, or a held scrollbar thumb, no longer makes the bar snap — and the content scroll under the finger — mid-gesture; a new touch stops a running settle
+- `k3-top-app-bar` `transparent` option (Material 3 Expressive): the container stays transparent on scroll and the icon buttons take a container fill (tonal by default: `--k3-top-app-bar-floating-button-container` / `-color`) so they float above the content
+- `k3-icon-button`: standard buttons read `--k3-icon-button-standard-color` / `--k3-icon-button-standard-container` (defaults unchanged) so a host can recolor them
+- `k3-top-app-bar` pads the horizontal window insets too (`env(safe-area-inset-left / right)`, Compose `TopAppBarDefaults.windowInsets` = Horizontal + Top): in landscape on notched phones the icons and title clear the cutout while the fill stays edge to edge (no change without `viewport-fit=cover`)
+
+### Fixed
+
+- `k3-top-app-bar` title layout (Compose `TopAppBarLayout`): titles start at 16dp without a navigation icon (was 8dp) and the medium / large flexible headline at 16dp (was 28dp); without subtitle the last baseline keeps `titleBottomPadding` (24 / 28dp) instead of touching the bottom edge
+- `k3-top-app-bar` flexible heights: the expanded row is measured from the headline itself — toggling the subtitle or switching medium ↔ large no longer keeps a stale height (clipped title, 136 instead of 152) — and wrapped headlines grow the bar instead of being clipped
+- `k3-top-app-bar` centered titles stay centred on the bar but never run under the navigation / actions (shift, then truncate); the collapsed row of a centered flexible bar is centred on the bar width
+- `k3-top-app-bar`: the top window inset (`env(safe-area-inset-top)`) is added outside the 64dp row instead of eating it
+- `k3-top-app-bar`: a medium / large flexible headline wraps to two lines at most, then truncates (Material 3; `--k3-top-app-bar-headline-max-lines`, default 2)
+- `k3-top-app-bar`: the navigation icon takes OnSurface and the action icons OnSurfaceVariant (Compose leading / trailing colors) — the icon button painted its own OnSurfaceVariant over the bar's color
+- `k3-top-app-bar` ignores elastic overscroll (iOS / macOS rubber-banding): bouncing at the top no longer tints the bar with the scrolled color or collapses it, and bouncing at the bottom no longer makes an `enter-always` bar peek in
+- Playground: on tablets (navigation rail shown) the docs app bar row starts beside the 96dp rail instead of under it; the fill stays full-bleed
+- Playground: the app bar demo only offers the Material 3 scrolling pairs — Fixed + Revealed (`enter-always`: hides, then reappears on scroll up) on small, Fixed + Unfixed (`exit-until-collapsed`: compresses into small until the page is back at the top) on medium and large flexible; a moving choice follows the size. The component still accepts every behavior on every variant, as Compose does
+
 ## [2.1.0] — 2026-12-09
 
 ### Changed
@@ -477,7 +513,7 @@ All notable changes to this project will be documented in this file.
 - Accessible names: `k3-switch` (slotted label or host `aria-label`), `k3-fab-menu` trigger, `k3-nav-item` (WCAG 2.5.3 label in name)
 - TypeScript errors (`npm run lint` passes), 2 wrong test fixtures, dead code
 - `npm run build` failed outside the author's machine (`D:/K3ui` hard-coded in scripts)
-- Redundant render cycles in `text-field`, `wheel-picker`, `toolbar`, `button-segmented`; external `selectedIndices` writes now apply
+- Redundant render cycles in `text-field`, `scroll-picker`, `toolbar`, `button-segmented`; external `selectedIndices` writes now apply
 - Missing / hard-coded English strings now localized (FR / EN): autocomplete, scroll-to-top, codeblock, countdown, slider, wheel-picker, button-grid, counter, breadcrumb, segmented, fab-menu
 
 ### Changed (playground / site)

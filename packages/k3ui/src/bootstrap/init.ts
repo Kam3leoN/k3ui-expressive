@@ -156,6 +156,7 @@ const SCHEMA: Schema = {
   theme: {
     seed: (v) => typeof v === 'string' && /^#?(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(v),
     mode: oneOf('light', 'dark', 'auto', 'system'),
+    /* Legacy 'fluid' accepted then coerced → expressive in theme.apply. */
     motion: oneOf('expressive', 'standard', 'fluid'),
     variant: oneOf('tonalspot', 'vibrant', 'fidelity', 'expressive', 'monochrome', 'neutral', 'rainbow', 'fruitsalad'),
     contrast: oneOf('default', 'medium', 'high', 'auto'),

@@ -16,7 +16,7 @@ describe('export-tokens — default :root values only', () => {
     const decls = parse(`
       :root { --a: 1; --b: x
         y; }
-      :root[data-k3-motion='fluid'] { --a: 2; }
+      :root[data-k3-motion='standard'] { --a: 2; }
       @media (prefers-reduced-motion: reduce) { :root { --a: 0ms; --only-reduced: none; } }
       /* :root { --a: comment; } */
       :root { --c: linear(0, 0.5 50%, 1); }

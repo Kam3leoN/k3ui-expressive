@@ -139,7 +139,7 @@ describe('k3-banner', () => {
     const { readFileSync } = await import('node:fs');
     const { resolve } = await import('node:path');
     const src = readFileSync(
-      resolve(process.cwd(), 'src/components/navigation/top-app-bar.ts'),
+      resolve(process.cwd(), 'src/components/navigation/top-app-bar.styles.ts'),
       'utf8',
     );
     expect(src).toContain('top: var(--k3-banner-offset, 0px)');

@@ -238,17 +238,6 @@ export {
   type IsoFilterLayout,
 } from './components/containment/iso-filter.js';
 export {
-  K3SwapPanel,
-  SwapPanelSpecs,
-  isSwapIconUrl,
-  parseSwapQuote,
-  parseSwapToken,
-  resolveSwapStatus,
-  type SwapQuote,
-  type SwapStatus,
-  type SwapToken,
-} from './components/containment/swap-panel.js';
-export {
   K3Countdown,
   CountdownSpecs,
   formatCountdownTime,
@@ -276,24 +265,9 @@ export {
   SignatureSpecs,
 } from './components/inputs/signature.js';
 export {
-  K3EmojiReaction,
-  EmojiReactionSpecs,
-  EmojiReactionChipDp,
-  parseEmojiReactions,
-  parsePickerEmojis,
-  resolveBurstCount,
-  resolveEmojiReactionSize,
-  type EmojiReactionItem,
-  type EmojiReactionSize,
-} from './components/inputs/emoji-reaction.js';
-export {
-  K3PowerOffSlide,
-  PowerOffSlideSpecs,
-} from './components/inputs/power-off-slide.js';
-export {
-  K3WheelPicker,
-  WheelPickerSpecs,
-} from './components/pickers/wheel-picker.js';
+  K3ScrollPicker,
+  ScrollPickerSpecs,
+} from './components/pickers/scroll-picker.js';
 
 const api = {
   version: VERSION,

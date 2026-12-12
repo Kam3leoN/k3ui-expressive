@@ -64,9 +64,9 @@
   "soundFx.statusMuted": "Effets coupés",
   "soundFx.statusOn": "Effets actifs",
   "soundFx.unmute": "Réactiver les sons d’interaction",
-  "swapPanel.ariaLabel": "Échange de jetons",
   "swipeDeck.ariaLabel": "Paquet de cartes à balayer",
-  "wheelPicker.columns": "Colonnes de sélection",
-  "wheelPicker.next": "Caractère suivant",
-  "wheelPicker.prev": "Caractère précédent"
+  "scrollPicker.column": "Colonne {n}",
+  "scrollPicker.columns": "Colonnes de sélection",
+  "scrollPicker.next": "Caractère suivant",
+  "scrollPicker.prev": "Caractère précédent"
 }

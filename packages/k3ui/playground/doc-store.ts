@@ -80,6 +80,18 @@ export const DocKeys = {
   uiSnow: 'ui.snow',
   /** Shell-wide sparkle-mouse trail (independent from Sparkle mouse demo page). */
   uiSparkle: 'ui.sparkle',
+  /** Full-surface background pattern: `tires` | `none` (extensible). */
+  uiBackground: 'ui.background',
+  /** Modal scrim opacity percent 0–100 (M3 default 32). */
+  uiScrimOpacity: 'ui.scrimOpacity',
+  /** Modal scrim style: `solid` | `blur-dark` | `blur-light`. */
+  uiScrimStyle: 'ui.scrimStyle',
+  /** Shell app bar fill: `solid` | `blur`. */
+  uiAppbarFill: 'ui.appbarFill',
+  /** Shell app bar glass tint percent when blur (maps to --k3-appbar-blur-fill). */
+  uiAppbarBlurOpacity: 'ui.appbarBlurOpacity',
+  /** Shell app bar elevation shadow (nav-rail level1). */
+  uiAppbarShadow: 'ui.appbarShadow',
   /** Docs pack: k3ui (UI) or k3ux (UX animations) */
   docProduct: 'doc.product',
 } as const;

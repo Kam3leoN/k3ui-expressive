@@ -6,7 +6,9 @@ import {
   applyAppBarScrollBehavior,
   applyAppBarSize,
   applyAppBarSubtitle,
+  scrollBehaviorsFor,
   syncFlexibleControl,
+  syncScrollOptions,
 } from '../../playground/doc-app-bar-demo.js';
 import { default as TopAppBar } from '../../src/components/navigation/top-app-bar.js';
 
@@ -320,5 +322,89 @@ describe('doc-app-bar-demo applyAppBarScrollBehavior', () => {
     await bar.updateComplete;
     expect(bar.scrollBehavior).toBe('exit-until-collapsed');
     expect(bar.querySelector('[slot="headline"]')?.textContent).toBe('Small');
+  });
+});
+
+describe('doc-app-bar-demo scroll behaviors per size (Material 3)', () => {
+  let block: HTMLElement;
+  const offered = () =>
+    [...block.querySelectorAll('.scroll-opts [data-ab-scroll-opt]')].map((el) =>
+      el.getAttribute('data-scroll'),
+    );
+  const selected = () =>
+    [...block.querySelectorAll('[data-ab-scroll-opt][selected]')].map((el) =>
+      el.getAttribute('data-scroll'),
+    );
+
+  beforeEach(async () => {
+    block = document.createElement('div');
+    block.setAttribute('data-ab-live', 'small');
+    block.innerHTML = `
+      <div class="app-bar-scroll-demo">
+        <k3-top-app-bar data-ab-live-target data-ab-scroll-target variant="small" scroll-behavior="pinned">
+          <span slot="headline">Small</span>
+        </k3-top-app-bar>
+        <div class="app-bar-scroll-demo__scroller"></div>
+      </div>
+      <k3-button data-ab-size-opt data-size="small" selected><span>Small</span></k3-button>
+      <k3-button data-ab-size-opt data-size="medium"><span>Medium</span></k3-button>
+      <k3-button data-ab-live-opt data-align="start" selected></k3-button>
+      <div class="scroll-opts">
+        <k3-button data-ab-scroll-opt data-scroll="pinned"><span>Fixed</span></k3-button>
+        <k3-button data-ab-scroll-opt data-scroll="exit-until-collapsed" hidden><span>Unfixed</span></k3-button>
+        <k3-button data-ab-scroll-opt data-scroll="enter-always" selected><span>Revealed</span></k3-button>
+      </div>
+    `;
+    document.body.append(block);
+    await customElements.whenDefined('k3-top-app-bar');
+    await (block.querySelector('k3-top-app-bar') as HTMLElement & {
+      updateComplete: Promise<boolean>;
+    }).updateComplete;
+  });
+
+  afterEach(() => block.remove());
+
+  it('small: Fixed + Revealed; medium / large: Fixed + Unfixed', () => {
+    expect(scrollBehaviorsFor('small')).toEqual(['pinned', 'enter-always']);
+    expect(scrollBehaviorsFor('medium')).toEqual(['pinned', 'exit-until-collapsed']);
+    expect(scrollBehaviorsFor('large')).toEqual(['pinned', 'exit-until-collapsed']);
+  });
+
+  it('offers only the pair of the live size; a moving choice follows the size', async () => {
+    const bar = block.querySelector('k3-top-app-bar') as HTMLElement & {
+      updateComplete: Promise<boolean>;
+      scrollBehavior: string;
+    };
+    syncScrollOptions(block);
+    expect(offered()).toEqual(['pinned', 'enter-always']);
+    expect(selected()).toEqual(['enter-always']);
+
+    applyAppBarSize(block, block.querySelector('[data-size="medium"]')!);
+    await bar.updateComplete;
+    /* Unfixed takes Revealed's place, order kept (Fixed first), shown again. */
+    expect(offered()).toEqual(['pinned', 'exit-until-collapsed']);
+    expect(selected()).toEqual(['exit-until-collapsed']);
+    expect(bar.scrollBehavior).toBe('exit-until-collapsed');
+    expect(block.querySelector<HTMLElement>('[data-scroll="exit-until-collapsed"]')!.hidden).toBe(false);
+
+    applyAppBarSize(block, block.querySelector('[data-size="small"]')!);
+    await bar.updateComplete;
+    expect(offered()).toEqual(['pinned', 'enter-always']);
+    expect(bar.scrollBehavior).toBe('enter-always');
+  });
+
+  it('keeps Fixed when the size changes', async () => {
+    const bar = block.querySelector('k3-top-app-bar') as HTMLElement & {
+      updateComplete: Promise<boolean>;
+      scrollBehavior: string;
+    };
+    const fixed = block.querySelector<HTMLElement>('[data-scroll="pinned"]')!;
+    for (const el of block.querySelectorAll('[data-ab-scroll-opt]')) el.removeAttribute('selected');
+    fixed.setAttribute('selected', '');
+    applyAppBarScrollBehavior(block, fixed);
+    applyAppBarSize(block, block.querySelector('[data-size="medium"]')!);
+    await bar.updateComplete;
+    expect(selected()).toEqual(['pinned']);
+    expect(bar.scrollBehavior).toBe('pinned');
   });
 });

@@ -14,7 +14,6 @@ import {
   TypeaheadBuffer,
   handleTypeaheadKeydown,
 } from '../../core/index.js';
-import { FluidEdgeCurve, isFluidMotionActive } from '../../motion/index.js';
 import { hostReset } from '../_shared.js';
 import type { K3MenuItem } from './menu-item.js';
 import { markMenuTreeEdges } from './menu-edges.js';
@@ -189,31 +188,6 @@ export class K3Menu extends K3Element {
   private _pointerIgnoreUntil = 0;
   private _fitListening = false;
   private _fitRo: ResizeObserver | null = null;
-  /** Fluid: free-edge curve during scaleY enter/exit (nav-rail recipe). */
-  private curve: FluidEdgeCurve | null = null;
-
-  private menuCurveEdge(): 'block-start' | 'block-end' {
-    const panel = this.panelEl();
-    if (panel?.getAttribute('data-flip') === 'above') return 'block-start';
-    if (this.position.startsWith('top')) return 'block-start';
-    return 'block-end';
-  }
-
-  private startCurve(ms = 520): void {
-    if (!isFluidMotionActive()) return;
-    this.stopCurve();
-    this.curve = new FluidEdgeCurve(this, () => this.panelEl(), {
-      measure: 'rect',
-      edge: this.menuCurveEdge(),
-    });
-    this.curve.start(ms);
-  }
-
-  private stopCurve(): void {
-    this.curve?.stop();
-    this.curve = null;
-  }
-
   // ── DOM helpers ───────────────────────────────────────────────────────────
 
   private panelEl(): HTMLElement | null {
@@ -282,13 +256,31 @@ export class K3Menu extends K3Element {
     );
   }
 
+  /**
+   * Actionable root items — includes those wrapped in gap surfaces
+   * ('[data-k3-menu-elev] > k3-menu-group') or author 'k3-menu-group'.
+   * Skips dividers, gap markers, headers, disabled, and nested submenu items.
+   */
   private rootActionableItems(): K3MenuItem[] {
-    return this.assignedRootElements().filter((el): el is K3MenuItem => {
-      if (el.localName !== 'k3-menu-item') return false;
-      const item = el as K3MenuItem;
-      if (item.isGapSep || item.isDividerLine || item.disabled) return false;
-      return item.parentElement?.localName !== 'k3-menu-item';
-    });
+    const out: K3MenuItem[] = [];
+    const visit = (el: Element): void => {
+      if (el.localName === 'k3-menu-item') {
+        const item = el as K3MenuItem;
+        if (item.isGapSep || item.isDividerLine || item.isHeader || item.disabled) return;
+        /* Nested flyout items live under a parent k3-menu-item */
+        if (item.parentElement?.localName === 'k3-menu-item') return;
+        out.push(item);
+        return;
+      }
+      if (
+        el.localName === 'k3-menu-group' ||
+        (el instanceof HTMLElement && el.hasAttribute('data-k3-menu-elev'))
+      ) {
+        for (const child of el.children) visit(child);
+      }
+    };
+    for (const el of this.assignedRootElements()) visit(el);
+    return out;
   }
 
   private levelItems(focused?: K3MenuItem): K3MenuItem[] {
@@ -387,13 +379,10 @@ export class K3Menu extends K3Element {
             this.fitPanel();
             this._enterLock = true;
             try {
-              /* After .open paint — curve tracks scaleY enter (rect measure) */
               await afterPaint();
-              this.startCurve(520);
               const panel = this.panelEl();
               if (panel) await waitForMotion(panel);
             } finally {
-              this.stopCurve();
               this._enterLock = false;
             }
           }
@@ -418,22 +407,19 @@ export class K3Menu extends K3Element {
           this.removeAttribute('data-submenu-open');
           this.openSubmenuItems().forEach((i) => i.closeSubmenu());
           /*
-           * Keep '.open' while data-closing so enterScaleY exit (fluid-out /
+           * Keep '.open' while data-closing so enterScaleY exit (spatial spring /
            * spring collapse) can play, then drop open/visible.
            */
           if (!fast && this.open) {
             this.setAttribute('data-closing', '');
             await this.updateComplete;
             await afterPaint();
-            this.startCurve(520);
             const panel = this.panelEl();
             if (panel) await waitForMotion(panel);
-            this.stopCurve();
           }
           this.open = false;
           this.visible = false;
           this.removeAttribute('data-closing');
-          this.stopCurve();
           await this.updateComplete;
           this.syncMatchWidthPopover(false);
           this.clearFit();
@@ -614,7 +600,11 @@ export class K3Menu extends K3Element {
   }
 
   private fitPanel = (): void => {
-    if (this._enterLock) return;
+    /*
+     * Do not gate on _enterLock — show() must sync-refit after open=true while
+     * the lock still holds hover-close at bay. Resize/scroll during enter also
+     * need live coords (lock only blocks scheduleHoverClose).
+     */
     if (!this.visible && !this.open) return;
     const panel = this.panelEl();
     if (!panel) return;
@@ -835,7 +825,6 @@ export class K3Menu extends K3Element {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this._typeahead.dispose();
-    this.stopCurve();
     this.clearHoverClose();
     this.clearFit();
     document.removeEventListener('pointerdown', this.onDocPointer, true);
@@ -867,7 +856,6 @@ export class K3Menu extends K3Element {
         role=${this.panelRole === 'listbox' ? 'listbox' : 'menu'}
         tabindex="-1"
       >
-        <span class="edge" aria-hidden="true"></span>
         <div class="list k3-scroll" part="list">
           <slot></slot>
         </div>

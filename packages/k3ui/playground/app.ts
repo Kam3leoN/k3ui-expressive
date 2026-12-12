@@ -45,7 +45,6 @@ import {
   TYPE_FAMILIES,
 } from '../src/tokens/meta.js';
 import {
-  catalogSearchHits,
   catalogEntryProduct,
   componentsInCategory,
   orderedComponents,
@@ -58,6 +57,8 @@ import {
 import { docRouteHash, parseDocRoute } from './doc-route.js';
 import { initToolbarScrollDemos } from './doc-toolbar-demo.js';
 import { initAppBarScrollDemos, wireAppBarOverviewLive } from './doc-app-bar-demo.js';
+import { syncShellAppBarTitle } from './shell-appbar-title.js';
+import { wireShellTabsCut } from './shell-tabs-cut.js';
 import {
   releaseButtonsDocShell,
   syncButtonsDocFromHash,
@@ -169,7 +170,6 @@ import {
   localeMenuEntry,
   mountLocaleFlags,
   playgroundToI18n,
-  syncLocaleLeadingFlag,
   type PlaygroundLocale,
 } from './locale-flags.js';
 import { armNavActive, navItemFromEvent } from '../src/components/navigation/nav-selection.js';
@@ -275,6 +275,46 @@ let animationsOn = docStore.get<boolean>(DocKeys.uiAnimations, true);
 let shellSnowOn = docStore.get<boolean>(DocKeys.uiSnow, false) === true;
 /** Shell sparkle trail (settings) — never drives #demo-sparkle-mouse on its page. */
 let shellSparkleOn = docStore.get<boolean>(DocKeys.uiSparkle, false) === true;
+
+/** Full-surface shell pattern (`tires` | `none` — more ids later). */
+type SurfacePatternId = 'tires' | 'none';
+type ScrimStyleId = 'solid' | 'blur-dark' | 'blur-light';
+type AppbarFillId = 'solid' | 'blur';
+function parseSurfacePattern(raw: unknown): SurfacePatternId {
+  return raw === 'none' ? 'none' : 'tires';
+}
+function parseScrimStyle(raw: unknown): ScrimStyleId {
+  if (raw === 'blur-dark' || raw === 'blur-light') return raw;
+  return 'solid';
+}
+function parseAppbarFill(raw: unknown): AppbarFillId {
+  return raw === 'blur' ? 'blur' : 'solid';
+}
+function parseScrimOpacity(raw: unknown): number {
+  const n = typeof raw === 'number' ? raw : Number(raw);
+  if (!Number.isFinite(n)) return 32;
+  return Math.max(0, Math.min(100, Math.round(n)));
+}
+let surfacePattern: SurfacePatternId = parseSurfacePattern(
+  docStore.get<string>(DocKeys.uiBackground, 'tires'),
+);
+let scrimOpacity = parseScrimOpacity(docStore.get<number>(DocKeys.uiScrimOpacity, 32));
+let scrimStyle: ScrimStyleId = parseScrimStyle(docStore.get<string>(DocKeys.uiScrimStyle, 'solid'));
+let appbarFill: AppbarFillId = parseAppbarFill(docStore.get<string>(DocKeys.uiAppbarFill, 'solid'));
+let appbarBlurOpacity = parseScrimOpacity(
+  docStore.get<number>(DocKeys.uiAppbarBlurOpacity, 72),
+);
+let appbarShadowOn = docStore.get<boolean>(DocKeys.uiAppbarShadow, false) === true;
+/* Sync html attrs ASAP (avoids FOUC vs persisted prefs). */
+if (typeof document !== 'undefined') {
+  const root = document.documentElement;
+  root.dataset.k3SurfacePattern = surfacePattern;
+  root.dataset.k3ScrimStyle = scrimStyle;
+  root.dataset.k3AppbarFill = appbarFill;
+  root.dataset.k3AppbarShadow = appbarShadowOn ? 'on' : 'off';
+  root.style.setProperty('--k3-sys-scrim-opacity', `${scrimOpacity}%`);
+  root.style.setProperty('--k3-appbar-blur-fill', `${appbarBlurOpacity}%`);
+}
 /** M3 motion scheme — Expressive (spring) default · Standard (utilitarian). */
 /** Material color spec — 2025 (default) · 2026 (CMF) · 2021 (legacy). */
 function parseColorSpec(raw: string | null | undefined): ColorSpecVersion {
@@ -294,7 +334,8 @@ let secondarySeed: string = (() => {
 
 let motionScheme: MotionScheme = (() => {
   const saved = docStore.get<string>(DocKeys.themeMotion, 'expressive');
-  return saved === 'standard' || saved === 'fluid' ? saved : 'expressive';
+  /* Legacy 'fluid' → expressive */
+  return saved === 'standard' ? 'standard' : 'expressive';
 })();
 const COLOR_VARIANTS: readonly ColorVariant[] = [
   'tonalspot',
@@ -703,28 +744,101 @@ function fillScrollbarDemo(): void {
 }
 
 function currentLocale(): PlaygroundLocale {
-  /* Prefer stored menu selection; coerce legacy region tags (nl-BE → …). */
-  const stored = docStore.get(DocKeys.uiLocale, 'fr') as string;
+  /* Prefer stored Settings · Languages selection; coerce legacy tags → en|fr. */
+  const stored = docStore.get(DocKeys.uiLocale, 'en') as string;
   const fromStore = coercePlaygroundLocale(stored);
   if (fromStore) return fromStore;
   const fromI18n = coercePlaygroundLocale(window.K3UI?.i18n.locale as string | undefined ?? '');
-  return fromI18n ?? 'fr';
+  return fromI18n ?? 'en';
 }
 
-/** Locale rows live in the split trail menu (shadow-adopted). */
-function localeMenuItems(): HTMLElement[] {
-  const menu = document.getElementById('locale-menu')?.shadowRoot?.querySelector('k3-menu');
-  return menu ? [...menu.querySelectorAll<HTMLElement>('[data-locale]')] : [];
-}
-
+/** Sync Settings · Languages chips to the active locale. */
 function syncLocaleMenu(): void {
   const locale = currentLocale();
-  for (const item of localeMenuItems()) {
-    const on = item.getAttribute('data-locale') === locale;
-    item.toggleAttribute('selected', on);
-    (item as HTMLElement & { selected?: boolean }).selected = on;
+  document.querySelectorAll<HTMLElement>('[data-settings-locale]').forEach((el) => {
+    syncSettingsToggle(el, el.getAttribute('data-settings-locale') === locale);
+  });
+  mountLocaleFlags(locale);
+}
+
+/** Apply + persist the shell surface pattern (`html[data-k3-surface-pattern]`). */
+function applySurfacePattern(next: SurfacePatternId = surfacePattern): void {
+  surfacePattern = next;
+  document.documentElement.dataset.k3SurfacePattern = next;
+  docStore.set(DocKeys.uiBackground, next);
+}
+
+/** Apply + persist modal scrim opacity / style (shared dialog · sheet · drawer). */
+function applyScrimChrome(
+  nextOpacity: number = scrimOpacity,
+  nextStyle: ScrimStyleId = scrimStyle,
+): void {
+  scrimOpacity = parseScrimOpacity(nextOpacity);
+  scrimStyle = nextStyle;
+  const root = document.documentElement;
+  root.dataset.k3ScrimStyle = scrimStyle;
+  root.style.setProperty('--k3-sys-scrim-opacity', `${scrimOpacity}%`);
+  docStore.set(DocKeys.uiScrimOpacity, scrimOpacity);
+  docStore.set(DocKeys.uiScrimStyle, scrimStyle);
+}
+
+/** Apply + persist shell app bar fill, glass tint, and rail-matching shadow. */
+function applyAppbarChrome(
+  nextFill: AppbarFillId = appbarFill,
+  nextShadow: boolean = appbarShadowOn,
+  nextBlurOpacity: number = appbarBlurOpacity,
+): void {
+  appbarFill = nextFill;
+  appbarShadowOn = nextShadow;
+  appbarBlurOpacity = parseScrimOpacity(nextBlurOpacity);
+  const root = document.documentElement;
+  root.dataset.k3AppbarFill = appbarFill;
+  root.dataset.k3AppbarShadow = appbarShadowOn ? 'on' : 'off';
+  root.style.setProperty('--k3-appbar-blur-fill', `${appbarBlurOpacity}%`);
+  const bar = document.getElementById('shell-appbar');
+  if (bar) {
+    bar.toggleAttribute('blur', appbarFill === 'blur');
+    bar.style.setProperty('--k3-appbar-blur-fill', `${appbarBlurOpacity}%`);
   }
-  syncLocaleLeadingFlag(locale);
+  docStore.set(DocKeys.uiAppbarFill, appbarFill);
+  docStore.set(DocKeys.uiAppbarBlurOpacity, appbarBlurOpacity);
+  docStore.set(DocKeys.uiAppbarShadow, appbarShadowOn);
+}
+
+/** Sync Settings · Background chips / slider / switches. */
+function syncBackgroundMenu(): void {
+  document.querySelectorAll<HTMLElement>('[data-settings-bg]').forEach((el) => {
+    syncSettingsToggle(el, el.getAttribute('data-settings-bg') === surfacePattern);
+  });
+  document.querySelectorAll<HTMLElement>('[data-settings-scrim-style]').forEach((el) => {
+    syncSettingsToggle(el, el.getAttribute('data-settings-scrim-style') === scrimStyle);
+  });
+  document.querySelectorAll<HTMLElement>('[data-settings-appbar-fill]').forEach((el) => {
+    syncSettingsToggle(el, el.getAttribute('data-settings-appbar-fill') === appbarFill);
+  });
+  const opacityEl = document.getElementById('settings-scrim-opacity') as
+    | (HTMLElement & { value?: number })
+    | null;
+  if (opacityEl) opacityEl.value = scrimOpacity;
+  const opacityLabel = document.getElementById('settings-scrim-opacity-value');
+  if (opacityLabel) opacityLabel.textContent = `${scrimOpacity}%`;
+  const appbarOpacityEl = document.getElementById('settings-appbar-blur-opacity') as
+    | (HTMLElement & { value?: number; disabled?: boolean })
+    | null;
+  if (appbarOpacityEl) {
+    appbarOpacityEl.value = appbarBlurOpacity;
+    appbarOpacityEl.disabled = appbarFill !== 'blur';
+    appbarOpacityEl.toggleAttribute('disabled', appbarFill !== 'blur');
+  }
+  const appbarOpacityLabel = document.getElementById('settings-appbar-blur-opacity-value');
+  if (appbarOpacityLabel) appbarOpacityLabel.textContent = `${appbarBlurOpacity}%`;
+  const shadowSw = document.getElementById('settings-appbar-shadow') as
+    | (HTMLElement & { selected?: boolean })
+    | null;
+  if (shadowSw) {
+    shadowSw.toggleAttribute('selected', appbarShadowOn);
+    shadowSw.selected = appbarShadowOn;
+  }
 }
 
 /** Set a Material Symbol without a text node (Chrome Translate-safe). */
@@ -811,6 +925,9 @@ function syncSettingsSheet(): void {
   document.querySelectorAll<HTMLElement>('[data-settings-theme]').forEach((el) => {
     syncSettingsToggle(el, el.getAttribute('data-settings-theme') === themeMode);
   });
+
+  syncLocaleMenu();
+  syncBackgroundMenu();
 
   document.querySelectorAll<HTMLElement>('[data-settings-spec]').forEach((el) => {
     syncSettingsToggle(el, el.getAttribute('data-settings-spec') === colorSpec);
@@ -2216,7 +2333,7 @@ function buildNavSheet(destId: string): void {
     }
     if (ul.childElementCount) nav.append(ul);
   } else if (openDest.id === 'actions') {
-    /* Compact bar Actions — credits + GitHub (replaces floating FABs on phone). */
+    /* Compact bar Actions — settings + credits + GitHub (rail chrome is desktop). */
     const ul = document.createElement('ul');
     ul.className = 'shell-sheet-nav';
     const actions: Array<{
@@ -2224,6 +2341,16 @@ function buildNavSheet(destId: string): void {
       labelKey: string;
       run: () => void;
     }> = [
+      {
+        icon: 'settings',
+        labelKey: 'playground.ctrl.settings',
+        run: () => {
+          closeShellNavMenu();
+          void openSettingsDialog(
+            document.getElementById('btn-settings') as HTMLElement | null,
+          );
+        },
+      },
       {
         icon: 'info',
         labelKey: 'playground.nav.actions.credits',
@@ -2651,7 +2778,6 @@ const K3UX_PAGES = new Set([
   'card-scratch',
   'swipe-deck',
   'photo-stack',
-  'swap-panel',
   'countdown',
   'marquee',
   'sound-fx',
@@ -2663,10 +2789,8 @@ const K3UX_PAGES = new Set([
   'charts-other',
   'rating',
   'thumbs',
-  'emoji-reaction',
-  'power-off-slide',
   'signature',
-  'wheel-picker',
+  'scroll-picker',
   'masonry',
   'iso-filter',
 ]);
@@ -2790,109 +2914,6 @@ function syncPageProductBadge(pageId: string): void {
 
 function wireProductSwitch(): void {
   /* Product switch removed — unified catalog. */
-}
-
-/** Fill `#doc-search` suggestions — both packs, with k3ui/k3ux chips + auto switch. */
-async function updateDocSearchSuggestions(query: string): Promise<void> {
-  const search = document.getElementById('doc-search') as
-    | (HTMLElement & {
-        openSuggestions?: () => void;
-        closeSuggestions?: () => void;
-      })
-    | null;
-  if (!search) return;
-
-  const clearSuggestions = (): void => {
-    search.querySelectorAll('[slot="suggestions"]').forEach((n) => n.remove());
-    search.closeSuggestions?.();
-  };
-
-  const q = query.trim();
-  if (!q) {
-    clearSuggestions();
-    return;
-  }
-
-  await registry.registerAll(['k3-list', 'k3-list-item', 'k3-chip']);
-  const hits = catalogSearchHits(t, q, 12, 'all');
-  if (!hits.length) {
-    clearSuggestions();
-    return;
-  }
-
-  let host = document.getElementById('doc-search-suggestions');
-  if (!host) {
-    host = document.createElement('div');
-    host.id = 'doc-search-suggestions';
-    host.slot = 'suggestions';
-    host.className = 'k3-scroll doc-search-suggestions';
-    host.style.setProperty(
-      '--k3-scroll-track-inset',
-      'var(--k3-sys-shape-corner-large, 1rem)',
-    );
-    search.append(host);
-  }
-
-  const list = document.createElement('k3-list');
-  list.setAttribute('variant', 'segmented');
-  list.setAttribute('emphasized', '');
-  list.setAttribute('selection', 'single');
-  list.setAttribute('hide-selection-indicator', '');
-
-  for (const c of hits) {
-    const pack = catalogEntryProduct(c);
-    const item = document.createElement('k3-list-item');
-    item.setAttribute('interactive', '');
-    item.setAttribute('emphasized', '');
-    item.setAttribute('lines', 'two');
-    item.setAttribute('value', c.id);
-    item.setAttribute('data-nav', c.id);
-    item.setAttribute('data-product', pack);
-
-    const iconName = iconForComponent(c.id, c.category) || 'widgets';
-    const icon = document.createElement('span');
-    icon.slot = 'leading';
-    icon.className = 'ms notranslate';
-    icon.setAttribute('translate', 'no');
-    icon.setAttribute('lang', 'zxx');
-    icon.setAttribute('data-k3-icon', iconName);
-    icon.setAttribute('aria-hidden', 'true');
-    item.append(icon);
-
-    const headline = document.createElement('span');
-    headline.slot = 'headline';
-    headline.textContent = t(c.titleKey);
-    item.append(headline);
-
-    const supporting = document.createElement('span');
-    supporting.slot = 'supporting';
-    supporting.textContent = t(c.blurbKey);
-    item.append(supporting);
-
-    const chip = document.createElement('k3-chip');
-    chip.slot = 'trailing';
-    chip.setAttribute('variant', 'suggestion');
-    if (pack === 'k3ux') chip.setAttribute('selected', '');
-    chip.setAttribute('data-product-chip', pack);
-    chip.classList.add('doc-search-product-chip');
-    chip.textContent = pack === 'k3ux' ? 'k3ux' : 'k3ui';
-    chip.setAttribute('aria-label', pack === 'k3ux' ? 'K3ux' : 'K3ui');
-    chip.style.pointerEvents = 'none';
-    item.append(chip);
-
-    item.addEventListener('k3-click', () => {
-      clearSuggestions();
-      const input = search as HTMLElement & { value?: string };
-      if (input) input.value = '';
-      if (pack === 'k3ux') void ensureK3ux();
-      location.hash = `#/${c.id}`;
-    });
-
-    list.append(item);
-  }
-
-  host.replaceChildren(list);
-  search.openSuggestions?.();
 }
 
 /** Shell FAB menu — open GitHub repo / profile in a new tab. */
@@ -3086,6 +3107,8 @@ function showPage(id: string): void {
   /* Rebuild menu contents (closed) — rail click opens via buildNavMenu({ open: true }) */
   buildNavMenu();
   syncDocNav(resolvedId);
+  /* App bar subtitle = the visited page (K3[ui] Expressive · Home / App bars / …). */
+  syncShellAppBarTitle(resolvedId, { titleKeyFor: (id) => findComponent(id)?.titleKey, t });
   syncPageProductBadge(resolvedId);
   if (resolvedId === 'buttons') syncButtonsDocFromHash();
   if (resolvedId === 'buttons-grid') syncButtonsGridDocFromHash();
@@ -4497,6 +4520,8 @@ async function boot(): Promise<void> {
     buildNavMenu();
     await yieldToMain();
     void mountHomeAmbient();
+    /* Stuck doc tabs: mask the scrollport above the pill's middle (no extended bar). */
+    wireShellTabsCut();
     /* CTA buttons only — not `.app[data-nav=rail|bar]` shell chrome.
        Listen to `k3-click` (composed) — plain `click` can miss the host. */
     document.querySelectorAll<HTMLElement>('k3-button[data-nav]').forEach((btn) => {
@@ -4514,6 +4539,9 @@ async function boot(): Promise<void> {
     rebuildGridOverlay();
     setDocumentDir(docStore.get(DocKeys.uiDir, 'ltr'));
     applyAnimationsPreference();
+    applySurfacePattern();
+    applyScrimChrome();
+    applyAppbarChrome();
     /* Re-apply persisted theme (seed already restored into seeds[seedIdx]) */
     applyThemePersist();
     await yieldToMain();
@@ -4759,8 +4787,6 @@ async function boot(): Promise<void> {
       if (articleId === 'sparkle-mouse') wireSparkleMouseDemo();
       if (articleId === 'orb-face') wireOrbFaceDemo();
       if (articleId === 'swipe-deck') wireSwipeDeckDemo();
-      if (articleId === 'swap-panel') wireSwapPanelDemo();
-      if (articleId === 'emoji-reaction') wireEmojiReactionDemo();
       if (articleId === 'command-palette') wireCommandPaletteDemo();
       if (articleId === 'index-list') wireIndexListDemo();
       if (articleId === 'card-holo') {
@@ -5218,13 +5244,8 @@ async function boot(): Promise<void> {
   void applyShellSparkle(bootPage);
 }
 
-/** App-bar chrome — locale + settings sheet (theme / motion / layout / seed). */
+/** Shell chrome — rail settings + hub dialog (theme / motion / layout / language). */
 function wireShellChrome(): void {
-  document.getElementById('locale-menu')?.addEventListener('k3-select', (e) => {
-    const v = (e as CustomEvent<{ value?: string }>).detail?.value;
-    if (typeof v === 'string' && isPlaygroundLocale(v)) setLocale(v);
-  });
-
   containerOn = docStore.get(DocKeys.uiContainer, true);
   gridOn = docStore.get(DocKeys.uiGrid, false);
   const overlay = document.getElementById('grid-overlay');
@@ -5251,6 +5272,93 @@ function wireShellChrome(): void {
       }),
     );
   };
+
+  document.getElementById('settings-lang-group')?.addEventListener('k3-change', (e) => {
+    const chip = settingsChangeTarget(e, 'data-settings-locale');
+    const next = chip?.getAttribute('data-settings-locale') ?? chip?.getAttribute('value');
+    if (typeof next === 'string' && isPlaygroundLocale(next)) {
+      setLocale(next);
+      void showFlash(
+        t('playground.settings.flash.lang', {
+          value: t(`playground.ctrl.lang.${next}`),
+        }),
+      );
+    }
+  });
+
+  document.getElementById('settings-background-group')?.addEventListener('k3-change', (e) => {
+    const chip = settingsChangeTarget(e, 'data-settings-bg');
+    const next = chip?.getAttribute('data-settings-bg') ?? chip?.getAttribute('value');
+    if (next !== 'tires' && next !== 'none') return;
+    if (next === surfacePattern) return;
+    applySurfacePattern(next);
+    syncBackgroundMenu();
+    void showFlash(
+      t('playground.settings.flash.background', {
+        value: t(`playground.ctrl.settings.background.${next}`),
+      }),
+    );
+  });
+
+  document.getElementById('settings-scrim-style-group')?.addEventListener('k3-change', (e) => {
+    const chip = settingsChangeTarget(e, 'data-settings-scrim-style');
+    const next = chip?.getAttribute('data-settings-scrim-style') ?? chip?.getAttribute('value');
+    if (next !== 'solid' && next !== 'blur-dark' && next !== 'blur-light') return;
+    if (next === scrimStyle) return;
+    applyScrimChrome(scrimOpacity, next);
+    syncBackgroundMenu();
+    void showFlash(
+      t('playground.settings.flash.scrimStyle', {
+        value: t(`playground.ctrl.settings.scrim.style.${next === 'blur-dark' ? 'blurDark' : next === 'blur-light' ? 'blurLight' : 'solid'}`),
+      }),
+    );
+  });
+
+  const scrimOpacitySlider = document.getElementById('settings-scrim-opacity');
+  const onScrimOpacity = (e: Event): void => {
+    const tEl = e.target as HTMLElement & { value?: number };
+    if (tEl?.localName !== 'k3-slider') return;
+    const next = parseScrimOpacity(tEl.value);
+    if (next === scrimOpacity) return;
+    applyScrimChrome(next, scrimStyle);
+    syncBackgroundMenu();
+  };
+  scrimOpacitySlider?.addEventListener('k3-input', onScrimOpacity);
+  scrimOpacitySlider?.addEventListener('k3-change', onScrimOpacity);
+
+  document.getElementById('settings-appbar-fill-group')?.addEventListener('k3-change', (e) => {
+    const chip = settingsChangeTarget(e, 'data-settings-appbar-fill');
+    const next = chip?.getAttribute('data-settings-appbar-fill') ?? chip?.getAttribute('value');
+    if (next !== 'solid' && next !== 'blur') return;
+    if (next === appbarFill) return;
+    applyAppbarChrome(next, appbarShadowOn, appbarBlurOpacity);
+    syncBackgroundMenu();
+    void showFlash(
+      t('playground.settings.flash.appbarFill', {
+        value: t(`playground.ctrl.settings.appbar.fill.${next}`),
+      }),
+    );
+  });
+
+  const appbarBlurOpacitySlider = document.getElementById('settings-appbar-blur-opacity');
+  const onAppbarBlurOpacity = (e: Event): void => {
+    const tEl = e.target as HTMLElement & { value?: number };
+    if (tEl?.localName !== 'k3-slider') return;
+    const next = parseScrimOpacity(tEl.value);
+    if (next === appbarBlurOpacity) return;
+    applyAppbarChrome(appbarFill, appbarShadowOn, next);
+    syncBackgroundMenu();
+  };
+  appbarBlurOpacitySlider?.addEventListener('k3-input', onAppbarBlurOpacity);
+  appbarBlurOpacitySlider?.addEventListener('k3-change', onAppbarBlurOpacity);
+
+  document.getElementById('settings-appbar-shadow')?.addEventListener('k3-change', (e) => {
+    const selected = (e as CustomEvent<{ selected?: boolean }>).detail?.selected;
+    if (typeof selected !== 'boolean' || selected === appbarShadowOn) return;
+    applyAppbarChrome(appbarFill, selected, appbarBlurOpacity);
+    syncBackgroundMenu();
+    flashToggle('playground.ctrl.settings.appbar.shadow', selected);
+  });
 
   document.getElementById('settings-theme-group')?.addEventListener('k3-change', (e) => {
     const btn = (e as CustomEvent<{ selected?: HTMLElement }>).detail?.selected;
@@ -5330,7 +5438,7 @@ function wireShellChrome(): void {
     (e: Event) => {
       const chip = settingsChangeTarget(e, attr);
       const scheme = chip?.getAttribute(attr) ?? chip?.getAttribute('value');
-      if (scheme === 'expressive' || scheme === 'standard' || scheme === 'fluid') {
+      if (scheme === 'expressive' || scheme === 'standard') {
         setMotionScheme(scheme);
         refreshMotionSpringChart();
         void showFlash(
@@ -5472,19 +5580,6 @@ function wireShellChrome(): void {
     },
     true,
   );
-
-  const docSearch = document.getElementById('doc-search') as HTMLElement & {
-    value?: string;
-    placeholder?: string;
-  } | null;
-  if (docSearch) docSearch.placeholder = t('playground.search.placeholder');
-  docSearch?.addEventListener('k3-input', ((e: CustomEvent<{ value: string }>) => {
-    const q = e.detail?.value ?? '';
-    void updateDocSearchSuggestions(q);
-  }) as EventListener);
-  docSearch?.addEventListener('k3-clear', () => {
-    void updateDocSearchSuggestions('');
-  });
 
   wireCommandPalette();
 }
@@ -5786,7 +5881,15 @@ function escapeAttr(value: string): string {
     .replace(/</g, '&lt;');
 }
 
-const SETTINGS_TAB_IDS = ['color', 'type', 'icons', 'motion', 'sound'] as const;
+const SETTINGS_TAB_IDS = [
+  'color',
+  'type',
+  'icons',
+  'motion',
+  'sound',
+  'background',
+  'lang',
+] as const;
 
 function syncSettingsTabsI18n(): void {
   const tabs = document.getElementById('settings-tabs') as
@@ -5799,8 +5902,10 @@ function syncSettingsTabsI18n(): void {
     t('playground.ctrl.settings.tab.icons'),
     t('playground.ctrl.settings.tab.motion'),
     t('playground.ctrl.settings.tab.sound'),
+    t('playground.ctrl.settings.tab.background'),
+    t('playground.ctrl.settings.tab.lang'),
   ].join(',');
-  tabs.icons = 'palette,title,apps,animation,volume_up';
+  tabs.icons = 'palette,title,apps,animation,volume_up,image,language';
 }
 
 function showSettingsTab(index: number): void {
@@ -7849,99 +7954,6 @@ function wireSwipeDeckDemo(): void {
   page.querySelector('#demo-swipe-deck-reset')?.addEventListener('k3-click', () => {
     deck()?.reset?.();
   });
-}
-
-/** Swap panel playground — lightly sync amount / quote / flip. */
-function wireSwapPanelDemo(): void {
-  const page = document.getElementById('page-swap-panel');
-  if (!page || page.dataset.swapPanelWired) return;
-  page.dataset.swapPanelWired = '1';
-
-  type SwapHost = HTMLElement & {
-    amount?: string;
-    from?: unknown;
-    to?: unknown;
-    quote?: unknown;
-    status?: string;
-  };
-
-  const panel = () => document.getElementById('demo-swap-panel') as SwapHost | null;
-
-  const refreshQuote = (amountStr: string, fromSym: string, toSym: string): void => {
-    const el = panel();
-    if (!el) return;
-    const amt = Number(amountStr);
-    const rate = fromSym === 'ETH' ? 3640.8 : 1 / 3640.8;
-    const safe = Number.isFinite(amt) ? Math.max(0, amt) : 0;
-    const output = (safe * rate).toFixed(fromSym === 'ETH' ? 1 : 6);
-    el.quote = {
-      output,
-      rate: `1 ${fromSym} = ${rate.toFixed(fromSym === 'ETH' ? 1 : 6)} ${toSym}`,
-      fee: '0.30%',
-    };
-  };
-
-  const tokenSym = (raw: unknown): string => {
-    if (raw && typeof raw === 'object' && 'symbol' in raw) {
-      return String((raw as { symbol: string }).symbol || '');
-    }
-    if (typeof raw === 'string' && raw.trim()) {
-      try {
-        const parsed = JSON.parse(raw) as { symbol?: string };
-        return String(parsed.symbol || '');
-      } catch {
-        return '';
-      }
-    }
-    return '';
-  };
-
-  page.addEventListener('k3-amount-change', ((e: Event) => {
-    const el = panel();
-    if (!el) return;
-    const amount = String((e as CustomEvent).detail?.amount ?? '');
-    el.amount = amount;
-    refreshQuote(amount, tokenSym(el.from) || 'ETH', tokenSym(el.to) || 'USDC');
-  }) as EventListener);
-
-  page.addEventListener('k3-flip', (() => {
-    const el = panel();
-    if (!el) return;
-    const prevFrom = el.from;
-    const prevTo = el.to;
-    el.from = prevTo;
-    el.to = prevFrom;
-    refreshQuote(String(el.amount ?? ''), tokenSym(el.from) || 'USDC', tokenSym(el.to) || 'ETH');
-  }) as EventListener);
-
-  page.addEventListener('k3-submit', (() => {
-    const el = panel();
-    if (!el) return;
-    el.status = 'submitting';
-    window.setTimeout(() => {
-      if (el.isConnected) el.status = 'ready';
-    }, 900);
-  }) as EventListener);
-}
-
-/** Emoji reaction playground — keep reactions attribute in sync. */
-function wireEmojiReactionDemo(): void {
-  const page = document.getElementById('page-emoji-reaction');
-  if (!page || page.dataset.emojiReactionWired) return;
-  page.dataset.emojiReactionWired = '1';
-
-  const host = () =>
-    document.getElementById('demo-emoji-reaction') as
-      | (HTMLElement & { reactions?: unknown })
-      | null;
-
-  page.addEventListener('k3-react', (() => {
-    const el = host();
-    if (!el) return;
-    const raw = el.reactions;
-    const json = typeof raw === 'string' ? raw : JSON.stringify(raw ?? []);
-    el.setAttribute('reactions', json);
-  }) as EventListener);
 }
 
 /** Orb face playground — pose buttons + scripted turn. */

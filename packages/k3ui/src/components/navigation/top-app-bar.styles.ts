@@ -1,12 +1,14 @@
-import { css, type CSSResultGroup } from 'lit';
+import { css } from 'lit';
 
 /**
  * Top app bar styles — m3epg / Compose Material3 Expressive (COMPONENT_SPEC §11).
  * Scroll behaviors write `--k3-top-app-bar-offset` and two-rows title/color fractions.
+ * Two-rows bars also get `--k3-top-app-bar-expanded-row` / `--k3-top-app-bar-title-gap`
+ * from the measured expanded headline (Compose TopAppBarLayout, Arrangement.Bottom).
  *
  * @see https://m3epg.kyralabs.dev/components/top-app-bar/
  */
-export const topAppBarStyles: CSSResultGroup = [
+export const topAppBarStyles = [
   css`
     :host {
       /* Specs (dp → rem @ 16) */
@@ -81,10 +83,18 @@ export const topAppBarStyles: CSSResultGroup = [
       align-items: center;
       box-sizing: border-box;
       inline-size: 100%;
-      min-block-size: var(--k3-top-app-bar-collapsed-height);
+      /* 64dp row below the top window inset (Compose pads insets outside the row). */
+      min-block-size: calc(
+        var(--k3-top-app-bar-collapsed-height) + env(safe-area-inset-top, 0px)
+      );
       margin: 0;
       padding: 0;
+      /* Compose TopAppBarDefaults.windowInsets: system bars, Horizontal + Top —
+         a landscape notch / side navigation bar pads the row, the fill stays
+         edge to edge (0 unless the page uses viewport-fit=cover). */
       padding-top: env(safe-area-inset-top, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
       border-radius: 0;
       background-color: var(--k3-top-app-bar-bg);
       color: var(--k3-top-app-bar-fg);
@@ -104,61 +114,36 @@ export const topAppBarStyles: CSSResultGroup = [
     }
 
     /*
-     * Enter-always / exit-until-collapsed (Compose / m3epg) — single-row:
-     * Host height shrinks with the offset (no blank gap). The .bar stays 64dp
-     * with centered title/actions and translates up so rest state matches pinned
-     * (flex-end previously parked the title too low).
-     * Two-rows: expanded row → 0, leaving the 64dp small bar.
+     * Enter-always / exit-until-collapsed — single-row (Compose SingleRowTopAppBar):
+     * the 64dp row height follows the offset and its content stays vertically
+     * centred while it shrinks (clipped top and bottom), the window inset stays.
      */
-    :host([data-scroll-behavior='enter-always']:not([data-two-rows])),
-    :host([data-scroll-behavior='exit-until-collapsed']:not([data-two-rows])) {
-      block-size: max(
-        0px,
-        calc(var(--k3-top-app-bar-collapsed-height) + var(--k3-top-app-bar-offset))
-      );
-      min-block-size: 0;
-    }
     :host([data-scroll-behavior='enter-always']:not([data-two-rows])) .bar,
     :host([data-scroll-behavior='exit-until-collapsed']:not([data-two-rows])) .bar {
-      min-block-size: var(--k3-top-app-bar-collapsed-height);
-      block-size: var(--k3-top-app-bar-collapsed-height);
-      max-block-size: var(--k3-top-app-bar-collapsed-height);
+      min-block-size: 0;
+      block-size: calc(
+        env(safe-area-inset-top, 0px) +
+          max(0px, calc(var(--k3-top-app-bar-collapsed-height) + var(--k3-top-app-bar-offset)))
+      );
+      overflow: clip;
       align-items: center;
-      translate: 0 var(--k3-top-app-bar-offset);
     }
     :host([data-two-rows]) {
+      /* Spec row; the component writes the measured row (hugs wrapped titles). */
       --k3-top-app-bar-expanded-row: calc(
         var(--k3-top-app-bar-expanded-height) - var(--k3-top-app-bar-collapsed-height)
       );
     }
-    /* Two-rows: expanded row shrinks; 64dp small bar stays (Fixée / Non fixée). */
+    /*
+     * Two-rows (Fixée preview / Non fixée / Révélé): only the expanded row
+     * collapses — the 64dp small bar always stays (Compose TwoRowsTopAppBar).
+     */
     :host([data-scroll-behavior='exit-until-collapsed'][data-two-rows]) .bar,
     :host([data-scroll-behavior='enter-always'][data-two-rows]) .bar {
-      block-size: auto;
-      min-block-size: var(--k3-top-app-bar-collapsed-height);
-      max-block-size: var(--k3-top-app-bar-expanded-height);
       overflow: clip;
       grid-template-rows:
         var(--k3-top-app-bar-collapsed-height)
         max(0px, calc(var(--k3-top-app-bar-expanded-row) + var(--k3-top-app-bar-offset)));
-    }
-    /* Révélé: after expanded row is gone, hide the 64dp bar with content. */
-    :host([data-scroll-behavior='enter-always'][data-two-rows]) {
-      block-size: max(
-        0px,
-        calc(
-          var(--k3-top-app-bar-collapsed-height) + var(--k3-top-app-bar-expanded-row) +
-            var(--k3-top-app-bar-offset)
-        )
-      );
-      min-block-size: 0;
-    }
-    :host([data-scroll-behavior='enter-always'][data-two-rows]) .bar {
-      translate: 0
-        min(
-          0px,
-          calc(var(--k3-top-app-bar-offset) + var(--k3-top-app-bar-expanded-row, 0px))
-        );
     }
 
     .navigation,
@@ -170,6 +155,8 @@ export const topAppBarStyles: CSSResultGroup = [
     }
     .navigation {
       grid-area: 1 / 1;
+      /* Compose TopAppBarLayout: title starts at max(TopAppBarTitleInset, navigation). */
+      min-inline-size: var(--k3-top-app-bar-title-inset);
       padding-inline-start: var(--k3-top-app-bar-pad-inline);
       color: var(--k3-top-app-bar-leading-fg);
     }
@@ -188,6 +175,33 @@ export const topAppBarStyles: CSSResultGroup = [
     .actions ::slotted(k3-icon-button) {
       color: var(--k3-top-app-bar-trailing-fg);
     }
+    /* Standard icon buttons paint their own color: hand it over (wrappers too). */
+    .navigation ::slotted(*) {
+      --k3-icon-button-standard-color: var(--k3-top-app-bar-leading-fg);
+    }
+    .actions ::slotted(*) {
+      --k3-icon-button-standard-color: var(--k3-top-app-bar-trailing-fg);
+    }
+    /*
+     * Transparent option (Material 3 Expressive): the container stays clear on
+     * scroll so the icon buttons float above the content — they take a
+     * container fill (tonal by default) while content is under the bar.
+     */
+    :host([transparent]) {
+      --k3-top-app-bar-bg: transparent;
+      --k3-top-app-bar-bg-scrolled: transparent;
+    }
+    :host([transparent][scrolled]) .navigation ::slotted(*),
+    :host([transparent][scrolled]) .actions ::slotted(*) {
+      --k3-icon-button-standard-container: var(
+        --k3-top-app-bar-floating-button-container,
+        var(--k3-sys-color-secondary-container)
+      );
+      --k3-icon-button-standard-color: var(
+        --k3-top-app-bar-floating-button-color,
+        var(--k3-sys-color-on-secondary-container)
+      );
+    }
 
     .headline {
       display: flex;
@@ -196,9 +210,6 @@ export const topAppBarStyles: CSSResultGroup = [
       justify-content: center;
       min-inline-size: 0;
       padding-inline: var(--k3-top-app-bar-pad-inline);
-    }
-    .headline:first-child {
-      margin-inline-start: var(--k3-top-app-bar-title-inset);
     }
 
     .title,
@@ -226,32 +237,74 @@ export const topAppBarStyles: CSSResultGroup = [
       display: none;
     }
 
-    /* Two-rows (+ optional center single-row) use grid */
+    /* Two-rows and centered titles use grid */
     :host([data-two-rows]) .bar,
-    :host([data-title-align='center']:not([data-two-rows])) .bar {
+    :host([data-title-align='center']) .bar {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
       grid-template-rows: minmax(var(--k3-top-app-bar-collapsed-height), auto);
     }
 
     /*
-     * Compose Medium/LargeFlexible: expandedHeight is fixed
-     * (112/136 medium · 120/152 large) — with vs without subtitle.
-     * Cap the bar; do not let auto grid rows keep the taller size
-     * after the subtitle is removed.
+     * Centered (center-aligned / title-align="center", small and flexible rows):
+     * Compose centres the title on the whole bar width, then shifts it so it never
+     * overlaps the navigation (≥ TopAppBarTitleInset) or the actions, and it
+     * truncates when it cannot fit. Equal flexible side tracks that never shrink
+     * below their content give exactly that.
+     */
+    :host([data-title-align='center']) .bar {
+      position: relative;
+      align-items: center;
+      grid-template-columns:
+        minmax(max-content, 1fr)
+        minmax(0, max-content)
+        minmax(max-content, 1fr);
+    }
+    :host([data-title-align='center']) .bar > .navigation {
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: start;
+      margin-inline-start: 0;
+    }
+    :host([data-title-align='center']) .bar > .actions {
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: end;
+      margin-inline-start: 0;
+    }
+    :host([data-title-align='center']) .bar > .headline {
+      grid-column: 2;
+      grid-row: 1;
+      align-items: center;
+      text-align: center;
+      margin: 0;
+    }
+    :host([data-title-align='center']) .bar > .headline .title,
+    :host([data-title-align='center']) .bar > .headline .subtitle {
+      max-inline-size: 100%;
+      text-align: center;
+    }
+    :host([data-title-align='center']) .bar > .headline ::slotted(*) {
+      text-align: center;
+    }
+    /* Shrinking centered single-row keeps its content centred (see SingleRowTopAppBar). */
+    :host([data-scroll-behavior='enter-always'][data-title-align='center']:not([data-two-rows]))
+      .bar,
+    :host([data-scroll-behavior='exit-until-collapsed'][data-title-align='center']:not([data-two-rows]))
+      .bar {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    /*
+     * Compose Medium/LargeFlexible: 64dp collapsed row + expanded row. The
+     * expanded row is the spec height (112/136 medium · 120/152 large minus 64)
+     * or taller when the headline wraps — the bar hugs its text.
      */
     :host([data-two-rows]) .bar {
-      block-size: var(--k3-top-app-bar-expanded-height);
-      min-block-size: var(--k3-top-app-bar-expanded-height);
-      max-block-size: var(--k3-top-app-bar-expanded-height);
+      position: relative;
       grid-template-rows:
         var(--k3-top-app-bar-collapsed-height)
-        minmax(
-          0,
-          calc(
-            var(--k3-top-app-bar-expanded-height) - var(--k3-top-app-bar-collapsed-height)
-          )
-        );
+        var(--k3-top-app-bar-expanded-row);
       /* Oklab lerp like Compose Color.lerp + FastOutLinearIn */
       background-color: color-mix(
         in oklab,
@@ -261,63 +314,21 @@ export const topAppBarStyles: CSSResultGroup = [
       );
       transition: none;
     }
+    /* Pinned flexible bars stay expanded and fill on scroll like single-row bars. */
+    :host([data-two-rows][data-scroll-behavior='pinned']) .bar {
+      transition: background-color
+        var(--k3-sys-motion-spring-default-effects-duration, 200ms)
+        var(
+          --k3-sys-motion-spring-default-effects-easing,
+          var(--k3-sys-motion-easing-effects-default, cubic-bezier(0.34, 0.8, 0.34, 1))
+        );
+    }
     :host([data-two-rows]) .bar > * {
       translate: none;
     }
 
     .bar > .headline {
       grid-area: 1 / 2;
-    }
-
-    /*
-     * Center-aligned (Compose CenterAlignedTopAppBar / M3E “centered” on small):
-     * Title spans the full 64dp row and is optically centered; leading/trailing
-     * overlay the sides (z-index). Flat container = surface (same as medium/large).
-     */
-    :host([data-title-align='center']:not([data-two-rows])) .bar {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-    }
-    :host([data-title-align='center']:not([data-two-rows])) .bar > .navigation {
-      grid-column: 1;
-      grid-row: 1;
-      justify-self: start;
-      z-index: 1;
-      margin-inline-start: 0;
-    }
-    :host([data-title-align='center']:not([data-two-rows])) .bar > .actions {
-      grid-column: 3;
-      grid-row: 1;
-      justify-self: end;
-      z-index: 1;
-      margin-inline-start: 0;
-    }
-    /* Span ALL columns — absolute in a single grid cell was only “centered” in col 2. */
-    :host([data-title-align='center']:not([data-two-rows])) .bar > .headline {
-      grid-column: 1 / -1;
-      grid-row: 1;
-      justify-self: stretch;
-      align-self: stretch;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      margin: 0;
-      padding-inline: var(--k3-top-app-bar-pad-inline);
-      z-index: 0;
-      pointer-events: none;
-    }
-    :host([data-title-align='center']:not([data-two-rows])) .bar > .headline .title,
-    :host([data-title-align='center']:not([data-two-rows])) .bar > .headline .subtitle {
-      max-inline-size: 100%;
-      text-align: center;
-    }
-    :host([data-title-align='center']:not([data-two-rows])) .bar > .headline ::slotted(*) {
-      text-align: center;
     }
 
     /* Two-rows expanded row */
@@ -328,25 +339,26 @@ export const topAppBarStyles: CSSResultGroup = [
       display: flex;
       grid-area: 2 / 1 / 3 / -1;
       flex-direction: column;
-      align-self: stretch;
+      /* Bottom-anchored: the title rides the shrinking bottom edge, clipped at the top. */
       justify-content: flex-end;
+      align-self: stretch;
       min-inline-size: 0;
-      padding-inline-end: var(--k3-top-app-bar-pad-inline);
+      min-block-size: 0;
+      /* Compose title bottom padding, measured from the last baseline (JS). */
+      padding-block-end: var(--k3-top-app-bar-title-gap, 0.75rem);
       overflow: clip;
       contain: inline-size;
     }
-    :host([data-two-rows]) .expanded::after {
-      content: '';
-      flex: 1 0 0;
-      max-block-size: var(--k3-top-app-bar-title-bottom-padding);
-    }
     :host([data-two-rows]) .expanded > .headline {
+      display: grid;
       flex: none;
-      /* Empty nav slot → title starts at TopAppBarTitleInset */
-      padding-inline-start: calc(
-        var(--k3-top-app-bar-title-inset) + var(--k3-top-app-bar-pad-inline)
-      );
-      margin-block-end: calc(var(--k3-top-app-bar-title-bottom-padding) * -1);
+      /* Empty navigation / actions: title box from TopAppBarTitleInset to the end padding. */
+      grid-template-columns:
+        var(--k3-top-app-bar-title-inset)
+        minmax(0, 1fr)
+        var(--k3-top-app-bar-pad-inline);
+      margin: 0;
+      padding-inline: 0;
       opacity: var(--k3-top-app-bar-expanded-title-opacity, 1);
       /*
        * Do NOT translate with --k3-top-app-bar-offset: the grid row already
@@ -356,18 +368,46 @@ export const topAppBarStyles: CSSResultGroup = [
       translate: none;
       color: var(--k3-top-app-bar-fg);
     }
+    :host([data-two-rows]) .expanded .headline-box {
+      display: flex;
+      grid-column: 2;
+      flex-direction: column;
+      min-inline-size: 0;
+      padding-inline: var(--k3-top-app-bar-pad-inline);
+    }
     :host([data-two-rows]) .expanded .title,
     :host([data-two-rows]) .expanded .title-text {
       color: var(--k3-top-app-bar-fg);
+    }
+    /* Flexible headline wraps to two lines at most (Material 3), then truncates. */
+    :host([data-two-rows]) .expanded .title {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: var(--k3-top-app-bar-headline-max-lines, 2);
+      overflow: hidden;
     }
     :host([data-two-rows]) .expanded .subtitle,
     :host([data-two-rows]) .expanded .subtitle-text {
       color: var(--k3-top-app-bar-subtitle-fg);
     }
-    :host([data-two-rows]) .expanded > .headline > :last-child::after {
-      content: '';
+    /* Zero-size marker on the last baseline (measured, never painted). */
+    .baseline-probe {
       display: inline-block;
-      vertical-align: calc(var(--k3-top-app-bar-title-bottom-padding) * -1);
+      inline-size: 0;
+      block-size: 0;
+      vertical-align: baseline;
+    }
+    /* Resolves the spec row / title bottom padding tokens to px for the JS layout. */
+    .metrics {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      inline-size: var(--k3-top-app-bar-title-bottom-padding);
+      block-size: calc(
+        var(--k3-top-app-bar-expanded-height) - var(--k3-top-app-bar-collapsed-height)
+      );
+      visibility: hidden;
+      pointer-events: none;
     }
     :host([data-two-rows]) .bar > .headline {
       align-self: stretch;
@@ -409,35 +449,22 @@ export const topAppBarStyles: CSSResultGroup = [
       line-height: var(--k3-sys-typescale-title-medium-line-height, 1.5rem);
     }
 
-    /* Centered titles — medium / large / two-rows (expanded + collapsed row) */
-    :host([data-title-align='center'][data-two-rows]) .expanded {
-      align-items: center;
-      padding-inline: 0;
-    }
+    /* Centered titles — medium / large / two-rows expanded row */
     :host([data-title-align='center'][data-two-rows]) .expanded > .headline {
-      align-items: center;
-      justify-content: flex-end;
+      /* Centred on the bar, kept between TopAppBarTitleInset and the end padding. */
+      grid-template-columns:
+        minmax(var(--k3-top-app-bar-title-inset), 1fr)
+        minmax(0, max-content)
+        minmax(var(--k3-top-app-bar-pad-inline), 1fr);
       text-align: center;
-      margin-inline: 0;
-      /* Beat start-aligned TopAppBarTitleInset padding */
-      padding-inline: var(--k3-top-app-bar-pad-inline);
-      padding-inline-start: var(--k3-top-app-bar-pad-inline);
-      inline-size: 100%;
-      box-sizing: border-box;
+    }
+    :host([data-title-align='center'][data-two-rows]) .expanded .headline-box {
+      align-items: center;
     }
     :host([data-title-align='center'][data-two-rows]) .expanded .title,
     :host([data-title-align='center'][data-two-rows]) .expanded .subtitle,
     :host([data-title-align='center'][data-two-rows]) .expanded .title-text,
     :host([data-title-align='center'][data-two-rows]) .expanded .subtitle-text {
-      text-align: center;
-      margin-inline: auto;
-    }
-    :host([data-title-align='center'][data-two-rows]) .bar > .headline {
-      align-items: center;
-      text-align: center;
-      margin-inline: 0;
-    }
-    :host([data-title-align='center'][data-two-rows]) .bar > .headline ::slotted(*) {
       text-align: center;
     }
 
@@ -497,7 +524,8 @@ export const topAppBarStyles: CSSResultGroup = [
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .bar {
+      .bar,
+      :host([data-two-rows][data-scroll-behavior='pinned']) .bar {
         transition-duration: 0.01ms;
       }
     }

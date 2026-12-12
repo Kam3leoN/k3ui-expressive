@@ -62,7 +62,7 @@ export class K3TextField extends K3Element {
   }
   @property() placeholder = '';
   @property() type: TextFieldType = 'text';
-  @property({ reflect: true }) variant: TextFieldVariant = 'filled';
+  @property({ reflect: true }) variant: TextFieldVariant = 'outlined';
   /** Prefer 'k3-textarea' for multi-line. */
   @property({ type: Boolean, reflect: true }) multiline = false;
   /** Auto-grow multiline via `field-sizing: content`. */
@@ -439,6 +439,44 @@ export class K3TextField extends K3Element {
     super.disconnectedCallback();
   }
 
+  /**
+   * Chrome autofill sets the native input value without a trusted 'input'
+   * event — sync Lit 'value' + float the label (k3-tf-autofill keyframes).
+   */
+  private onAutofillAnimation = (e: AnimationEvent): void => {
+    if (e.animationName !== 'k3-tf-autofill') return;
+    this.syncValueFromControl();
+  };
+
+  /** Poll briefly after mount — Safari / delayed autofill. */
+  private armAutofillWatch(): void {
+    let n = 0;
+    const tick = (): void => {
+      this.syncValueFromControl();
+      if (++n < 12) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  private syncValueFromControl(): void {
+    const el = this.controlEl;
+    if (!el) return;
+    const next = el.value ?? '';
+    if (next === this.value) {
+      this.syncHostState();
+      return;
+    }
+    const was = this.prevFloated;
+    this.value = next;
+    this.writeFormValue(next || null);
+    const floatedNow = this.floated;
+    if (was !== undefined && was !== floatedNow && !this.isStandard && this.label) {
+      this.armFloatAnimation(floatedNow);
+    }
+    this.prevFloated = floatedNow;
+    this.syncHostState();
+  }
+
   private valueChangedFloated(prev: string | undefined): boolean {
     const was =
       this.focused ||
@@ -483,6 +521,7 @@ export class K3TextField extends K3Element {
     });
     this.syncHostState();
     this.prevFloated = this.floated;
+    this.armAutofillWatch();
   }
 
   override willUpdate(changed: PropertyValues): void {
@@ -661,6 +700,7 @@ export class K3TextField extends K3Element {
           @change=${this.onChange}
           @focus=${this.onFocus}
           @blur=${this.onBlur}
+          @animationstart=${this.onAutofillAnimation}
         ></textarea>
       `;
     }
@@ -694,6 +734,7 @@ export class K3TextField extends K3Element {
         @keydown=${this.onKeyDown}
         @focus=${this.onFocus}
         @blur=${this.onBlur}
+        @animationstart=${this.onAutofillAnimation}
       />
     `;
   }

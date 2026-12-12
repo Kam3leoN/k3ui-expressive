@@ -13,8 +13,6 @@ import { css, type CSSResultGroup } from 'lit';
  * Collapsed baseline = compact-track inset (same X as expand / morph). Toggle,
  * FAB, and destinations stay pinned to that inset at rest so settle never
  * re-centers. The rail grows on expand; row labels reveal beside the pill.
- * Fluid scheme: the opening edge curves during the width flight (see
- * nav-rail-curve.ts).
  *
  * @see https://m3.material.io/components/navigation-rail/guidelines
  * @see https://m3.material.io/styles/motion/overview/how-it-works
@@ -487,45 +485,6 @@ export const navRailStyles: CSSResultGroup = css`
     width: 100%;
   }
 
-  /*
-   * Fluid curved edge — all layouts (standard / modal / xr contained /
-   * xr spatialized). During the width flight (data-morphing in / out,
-   * data-curve set by nav-rail-curve.ts) the opening edge stays anchored at
-   * its end corners and its middle leads: outward on expand, inward on
-   * collapse. Outward = .edge lens (inherits the surface background); inward =
-   * clip-path on the surface. Nothing is set at rest.
-   */
-  /*
-   * .edge stays in the tree (no display toggle → no paint flash). Hidden via
-   * opacity until data-curve; room always past inline-end (RTL flips via
-   * inset-inline-start).
-   */
-  .edge {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    width: calc(100% + 3rem); /* FLUID_EDGE_CURVE.room */
-    z-index: -1;
-    background: inherit;
-    pointer-events: none;
-    opacity: 0;
-    clip-path: inset(50%);
-  }
-  :host([data-curve]) .rail,
-  :host([data-curve]) .xr-shell {
-    position: relative;
-    isolation: isolate;
-    overflow: visible;
-  }
-  /* Modal: .rail is always absolute + clipped — keep that under fluid curve */
-  :host([data-curve]:is([layout='modal'], [appearance='modal'])) .rail {
-    position: absolute;
-    overflow: hidden;
-  }
-  :host([data-curve]) .edge {
-    opacity: 1;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     :host,
     .rail,
@@ -536,10 +495,6 @@ export const navRailStyles: CSSResultGroup = css`
     }
     :host(:is([layout='modal'], [appearance='modal'])) .rail {
       transition: none !important;
-    }
-    .edge {
-      opacity: 0 !important;
-      clip-path: inset(50%) !important;
     }
     ::slotted(k3-fab),
     ::slotted(.rail-fab-compact),

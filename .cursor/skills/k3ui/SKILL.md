@@ -21,6 +21,23 @@ For Material 3 system design / review, also load **`material-design-3-ui`**
 (`.cursor/skills/material-design-3-ui/`) and **`k3ui-playground.md`** when
 editing playground layout (overlay grid tracks).
 
+## LLM — premières créations (obligatoire)
+
+Lire **[LLM.md](LLM.md)** avant tout scaffold d’app / écran :
+
+1. **Toujours** `.k3-container` + `.k3-layout-grid` dès la première création.
+2. **Breakpoints M3** : Compact `<600` · Medium `600–839` · Expanded `840–1199` ·
+   Large `1200–1599` · Extra-large `≥1600`.
+3. **Nav (swappable M3)** : Compact → `k3-nav-bar` ; Medium+ (`≥600`) →
+   `k3-nav-rail layout="modal"`.
+4. **App bar jamais au-dessus du rail** (`≥600`) — inset start = colonne compacte **seule**.
+5. **App bar 16dp** : `--k3-top-app-bar-pad-inline: 1rem` (titre / trailing).
+6. **Thème** : `variant: 'tonalspot'`, seed **`#0099ff`**.
+7. **Fond page** : `--k3-sys-color-surface` (pas de canvas hardcodé).
+8. **Toujours** une `<k3-top-app-bar>`.
+9. **Cards** : `filled` sans elevation · média `bleed` (vertical + horizontal) ·
+   actions uniquement en `slot="actions"`.
+
 ## Quick start (consumer app)
 
 ```bash
@@ -36,9 +53,9 @@ await K3UI.init({
   locale: 'fr-FR',
   direction: 'ltr',
   theme: {
-    seed: '#00639B',
+    seed: '#0099ff',
     mode: 'system',       // light | dark | system | auto
-    variant: 'expressive',
+    variant: 'tonalspot', // défaut scaffolds — pas expressive
     contrast: 'auto',
     specVersion: '2025',
     motion: 'expressive',
@@ -46,7 +63,7 @@ await K3UI.init({
   motion: { reduce: 'system' },
   interaction: { ripple: true },
   overlays: { scrollLock: false },
-  components: 'all',      // or 'auto' | ['k3-button', 'k3-dialog']
+  components: 'auto',     // or 'all' | ['k3-button', 'k3-dialog']
 });
 ```
 
@@ -131,9 +148,10 @@ FAB icon-only uses `default` · `medium` · `large` (separate ladder).
 
 ## Theming
 
-- Seed + `variant` (`expressive` default) + `specVersion` (`2025` default).
+- Scaffolds : seed **`#0099ff`** + `variant: 'tonalspot'` + `specVersion: '2025'`.
 - Runtime: `K3UI.theme` / `<k3-theme>`. Prefer `theme.apply` path for dynamic color.
 - CSS roles live under `--k3-sys-color-*`. Elevation: `--k3-sys-elevation-level0…5`.
+- Voir [LLM.md](LLM.md) pour les défauts projet.
 
 ## Progressive disclosure
 

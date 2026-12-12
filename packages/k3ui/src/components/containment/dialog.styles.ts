@@ -4,8 +4,8 @@ import { enterDialogMotion } from '../../motion/enter.js';
 /**
  * Styles for 'k3-dialog'.
  *
- * Enter motion (Material 3 Expressive within-bounds · expressive overshoot):
- * - Basic: 'enterDialogMotion' — scaleY from center + spatial-fast spring
+ * Enter motion (Compose Material 3 Expressive within-bounds):
+ * - Basic: 'enterDialogMotion' — scaleY from center + spatial-fast (FastSpatial)
  *   (same bounce as menus). Not uniform scale / z-axis.
  * - Fullscreen: translateY + fade · spatial default (mild overshoot).
  */
@@ -19,7 +19,13 @@ export const dialogStyles: CSSResultGroup = [
       .backdrop {
         position: fixed;
         inset: 0;
-        background: rgb(0 0 0 / 0.32); /* M3 scrim 32% */
+        /* Shared M3 scrim recipe — --k3-sys-color-scrim @ opacity (+ optional blur) */
+        background: var(
+          --k3-sys-scrim-fill,
+          color-mix(in srgb, var(--k3-sys-color-scrim, #000) 32%, transparent)
+        );
+        -webkit-backdrop-filter: blur(var(--k3-sys-scrim-blur, 0px));
+        backdrop-filter: blur(var(--k3-sys-scrim-blur, 0px));
         opacity: 0;
         pointer-events: none;
         /* Same band as k3-sheet — above fixed FAB chrome (≤1100). */

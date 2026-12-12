@@ -270,13 +270,25 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['close-on-select', 'boolean', 'true', 'Hide after item select'],
       ['connected', 'boolean', 'false', 'Join items into one surface'],
       ['checkable', 'boolean', 'false', 'On k3-menu-item — leading check when selected'],
+      [
+        'header',
+        'boolean',
+        'false',
+        'On k3-menu-item — section title (no hover / state layer)',
+      ],
+      [
+        'divider',
+        "boolean | 'gap'",
+        'false',
+        'On k3-menu-item — hairline or gap surface split',
+      ],
     ],
     methods: [
       ['show', '() => Promise<boolean>', 'Open'],
       ['hide', "(source?) => Promise<boolean>", 'Close'],
     ],
     slots: [
-      ['(default)', 'k3-menu-item / k3-menu-group'],
+      ['(default)', 'k3-menu-item (item · divider · header) / k3-menu-group'],
       ['trigger', 'Optional opener'],
       [
         'item › supporting-text',
@@ -529,13 +541,14 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['k3-toggle', '{ open }', 'Panel visibility'],
     ],
   },
-  'wheel-picker': {
+  'scroll-picker': {
     properties: [
       ['length', 'number', '3', 'Column count'],
       ['value', 'string', 'AAA', 'Initial string'],
+      ['size', 'xs|sm|md|lg|xl', 'xl', 'Column size (TimeScroll = xl)'],
       ['allowed-chars', 'string', 'A–Z', 'Per-column charset'],
-      ['show-preview', 'boolean', 'true', 'Live preview label'],
-      ['show-submit-button', 'boolean', 'true', 'Confirm button'],
+      ['show-preview', 'boolean', 'false', 'Live preview label'],
+      ['show-submit-button', 'boolean', 'false', 'Confirm button'],
     ],
     events: [
       ['k3-change', '{ value }', 'Value updated'],
@@ -983,21 +996,6 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['cue', 'Status / waveform bubble'],
     ],
   },
-  'emoji-reaction': {
-    properties: [
-      ['reactions', 'string | EmojiReactionItem[]', '[]', 'JSON chips: id · emoji · label · count · reacted'],
-      ['size', "'sm'|'md'|'lg'", 'md', 'Chip optical size'],
-      ['allow-multiple', 'boolean', 'false', 'Allow several reacted chips at once'],
-      ['burst', 'boolean', 'true', 'Spawn particles on react'],
-      ['burst-count', 'number', '10', 'Particle count per burst'],
-      ['show-picker', 'boolean', 'false', 'Show add-reaction control'],
-      ['picker-emojis', 'string | string[]', '🎉🔥…', 'JSON emoji list for the picker'],
-      ['default-picker-open', 'boolean', 'false', 'Open picker on connect'],
-    ],
-    events: [
-      ['k3-react', '{ id, reacted }', 'Chip toggled or added from picker'],
-    ],
-  },
   'swipe-deck': {
     properties: [
       ['items', 'string | SwipeDeckItem[]', '[]', 'JSON cards: id · title · image · body'],
@@ -1024,17 +1022,6 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['k3-cycle', '{ order: string[] }', 'Front card moved to the back'],
     ],
   },
-  'power-off-slide': {
-    properties: [
-      ['label', 'string', 'Slide to power off', 'Shimmer track label'],
-      ['duration', 'number', '2000', 'Shutting-down / reset delay (ms)'],
-      ['shutting-down', 'string', 'Shutting down…', 'Copy while powered off'],
-      ['disabled', 'boolean', 'false', 'Blocks drag'],
-    ],
-    events: [
-      ['k3-power-off', '—', 'Thumb crossed the threshold'],
-    ],
-  },
   'music-toggle': {
     properties: [
       ['playing', 'boolean', 'false', 'Play / pause state'],
@@ -1055,26 +1042,6 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
     events: [
       ['k3-playing-change', '{ playing }', 'Play state changed'],
       ['k3-seek', '{ progress }', 'Progress seeked (0…1)'],
-    ],
-  },
-  'swap-panel': {
-    properties: [
-      ['from', 'string | SwapToken | null', 'null', 'Pay token JSON'],
-      ['to', 'string | SwapToken | null', 'null', 'Receive token JSON'],
-      ['amount', 'string', "''", 'Pay amount'],
-      ['quote', 'string | SwapQuote | null', 'null', 'Quote JSON: output · rate · fee?'],
-      ['status', "'idle'|'quoting'|'ready'|'submitting'|'error'", 'idle', 'Form status'],
-      ['slippage', 'number', '—', 'Optional slippage %'],
-      ['error', 'string', "''", 'Error message when status=error'],
-      ['pay-label', 'string', 'You pay', 'Pay field label'],
-      ['receive-label', 'string', 'You receive', 'Receive field label'],
-      ['submit-label', 'string', 'Swap', 'Submit button label'],
-    ],
-    events: [
-      ['k3-amount-change', '{ amount }', 'Amount edited'],
-      ['k3-flip', '—', 'Flip control activated'],
-      ['k3-select-token', "{ side: 'from'|'to' }", 'Token selector pressed'],
-      ['k3-submit', '—', 'Submit pressed'],
     ],
   },
   snow: {
@@ -1763,20 +1730,6 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['value-indicator', 'Drag bubble'],
     ],
   },
-  'mood-calendar': {
-    properties: [
-      ['year', 'number', 'current', 'Active year tab'],
-      ['years', 'number[]', 'n−1 · current', 'Year tabs (property)'],
-      ['entries', 'MoodEntry[]', 'null', 'App data; null + demo → generated'],
-      ['legend', 'MoodMeta[]', 'DEFAULT_MOOD_LEGEND', 'Colors + labels (property)'],
-      ['demo', 'boolean', 'true', 'Generate fake year when entries empty'],
-    ],
-    events: [
-      ['k3-change', '{ date, entry }', 'Day selected → opens k3-dialog'],
-      ['k3-year-change', '{ year }', 'Year tab changed'],
-      ['k3-filter-change', '{ mood }', 'Legend filter (null = clear)'],
-    ],
-  },
   'date-picker': {
     properties: [
       ['value', 'string', "''", 'yyyy-MM-dd'],
@@ -1820,7 +1773,7 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['value', 'string', "''", 'HH:mm or HH:mm:ss'],
       ['for', 'string', "''", 'Id of field to sync on OK'],
       ['variant', "'docked'|'modal'|'auto'", 'docked', 'Docked anchors to `for` field'],
-      ['mode', "'dial'|'input'|'auto'", 'dial', 'Default selection mode'],
+      ['mode', "'dial'|'input'|'scroll'|'auto'", 'dial', 'Default selection mode (scroll = TimeScroll wheels)'],
       ['format', "'12'|'24'|'auto'", '12', 'Hour cycle'],
       ['orientation', "'vertical'|'horizontal'|'auto'", 'vertical', 'Dial layout only'],
       ['min-time', 'string', "''", 'Earliest selectable time'],
@@ -2556,15 +2509,6 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
     ],
     options: { na: 'Wrap in k3-accordion for exclusive open (multi attr)' },
   },
-  truncate: {
-    properties: [
-      ['position', "'top'|'bottom'|'start'|'end'", 'top', 'Tooltip placement when truncated'],
-    ],
-    methods: { na: 'No public methods' },
-    events: { na: 'No custom events' },
-    slots: [['(default)', 'Single-line text']],
-    'css-parts': [['text', 'Clipped text span']],
-  },
   'slide-group': {
     properties: [['label', 'string', "''", 'Accessible name for the region']],
     methods: { na: 'No public methods' },
@@ -2729,7 +2673,7 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
         'MCU scheme (Content = Noph default)',
       ],
       ['theme.contrast', "'default'|'medium'|'high'", 'default', 'MCU contrastLevel 0 / 0.5 / 1'],
-      ['theme.motion', "'expressive'|'standard'|'fluid'", 'expressive', 'Motion scheme'],
+      ['theme.motion', "'expressive'|'standard'", 'expressive', 'Motion scheme'],
     ],
     options: [
       ['locale', 'LocaleCode', 'detect', 'i18n locale'],
@@ -2844,7 +2788,7 @@ export const INIT_SECTION: DocTableSection = {
       'MCU scheme variant',
     ],
     ['theme.contrast', "'default'|'medium'|'high'", 'default', 'MCU contrastLevel 0 / 0.5 / 1'],
-    ['theme.motion', "'expressive'|'standard'|'fluid'", 'expressive', 'Motion tokens'],
+    ['theme.motion', "'expressive'|'standard'", 'expressive', 'Motion tokens'],
     ['components', "'all'|string[]", 'all', 'Which CE to register'],
     ['debug', 'boolean|{level}', 'false', 'Verbose logger'],
     ['haptic', 'boolean', 'true', 'Mobile vibrate'],

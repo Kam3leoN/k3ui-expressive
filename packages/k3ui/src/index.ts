@@ -113,16 +113,6 @@ export {
 } from './syntax/index.js';
 export type { CodeBlockTheme } from './components/containment/codeblock.js';
 export {
-  DEFAULT_MOOD_LEGEND,
-  DEFAULT_MOOD_YEARS,
-  defaultMoodYears,
-  MOOD_ORDER,
-  type MoodEntry,
-  type MoodId,
-  type MoodMeta,
-} from './components/pickers/mood-calendar.types.js';
-export { generateDemoYear, countByMood } from './components/pickers/mood-calendar.demo-data.js';
-export {
   M2_PALETTES,
   M2_PALETTE_NAMES,
   M2_TONES,
@@ -132,25 +122,7 @@ export {
   type M2PaletteName,
   type M2Tone,
 } from './theme/m2-palettes.js';
-export {
-  fluidTokens,
-  restPose,
-  restShape,
-  shapeSpring,
-  targetStretch,
-  leanFor,
-  clampStretch,
-  poseTransform,
-  readFluidTokens,
-  isFluidMotionActive,
-  attachFluidPress,
-  FluidPressController,
-  type FluidTokens,
-  type FluidPose,
-  type FluidShape,
-  type FluidPressHandle,
-  morphSize,
-} from './motion/index.js';
+export { morphSize } from './motion/index.js';
 export {
   SpringAnimatable,
   SPRING_MAX_SETTLE_MS,

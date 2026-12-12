@@ -141,12 +141,10 @@ export const fabMenuItemStyles = css`
    * Spatial + effects in parallel (Compose expandHorizontally + fadeIn).
    * Overshoot lives in scheme spatial-fast easing — NOT mid-keyframes
    * (double-bounce). Effects easing never overshoots (opacity).
-   * Fluid: jelly open (thin+tall droplet → settle) via alternate keyframes.
    * @see https://m3.material.io/styles/motion/overview/specs (web conversion)
    */
   :host([data-phase='opening']) .item {
     opacity: 1;
-    /* Fluid remaps via --k3-fab-menu-item-* (applyMotionSchemeVars / _motion.scss) */
     transform: var(--k3-fab-menu-item-open-transform, scaleX(1));
     animation:
       var(--k3-fab-menu-item-in-spatial, k3-fab-menu-item-in-spatial)
@@ -181,15 +179,6 @@ export const fabMenuItemStyles = css`
       transform: scaleX(1);
     }
   }
-  /* Droplet: start thin + tall, settle to rest (soft spring supplies wobble). */
-  @keyframes k3-fab-menu-item-in-spatial-fluid {
-    from {
-      transform: scale(0.001, 1.12);
-    }
-    to {
-      transform: scale(1, 1);
-    }
-  }
   @keyframes k3-fab-menu-item-in-fade {
     from {
       opacity: 0;
@@ -204,14 +193,6 @@ export const fabMenuItemStyles = css`
     }
     to {
       transform: scaleX(0.8);
-    }
-  }
-  @keyframes k3-fab-menu-item-out-spatial-fluid {
-    from {
-      transform: scale(1, 1);
-    }
-    to {
-      transform: scale(0.72, 1.06);
     }
   }
   @keyframes k3-fab-menu-item-out-fade {

@@ -35,8 +35,10 @@ describe('shell nav — Actions + compact sheet labels', () => {
     expect(css).toMatch(/k3-nav-rail\.shell-rail::part\(trailing\)/);
     expect(css).not.toMatch(/\.rail-ver-chip|\.rail-foot-divider/);
     expect(ui).toMatch(/mountTriggerInRailFoot/);
-    expect(ui).toMatch(/replaceChildren/);
+    expect(ui).toMatch(/shell-credits-trigger/);
+    expect(ui).toMatch(/btn-settings/);
     expect(ui).toMatch(/k3-dialog/);
+    expect(html).toMatch(/class="rail-foot"[\s\S]*?id="btn-settings"/);
     expect(ui).toMatch(/shell-credits-dialog/);
     expect(ui).toMatch(/k3-orb-face/);
     expect(ui).toMatch(/gaze\s*=\s*true/);
@@ -75,12 +77,14 @@ describe('shell nav — Actions + compact sheet labels', () => {
     expect(css).toMatch(/\.shell-sheet-link\s+\.label-secondary/);
   });
 
-  it('builds Actions overflow in the compact sheet (credits + GitHub)', () => {
+  it('builds Actions overflow in the compact sheet (settings + credits + GitHub)', () => {
     const app = fs.readFileSync(
       path.resolve(__dirname, '../../playground/app.ts'),
       'utf8',
     );
     expect(app).toMatch(/openDest\.id === ['"]actions['"]/);
+    expect(app).toMatch(/playground\.ctrl\.settings/);
+    expect(app).toMatch(/openSettingsDialog/);
     expect(app).toMatch(/playground\.nav\.actions\.credits/);
     expect(app).toMatch(/playground\.nav\.actions\.githubRepo/);
     expect(app).toMatch(/playground\.nav\.actions\.githubProfile/);

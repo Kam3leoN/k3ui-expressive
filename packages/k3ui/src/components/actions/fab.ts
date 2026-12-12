@@ -9,7 +9,6 @@ import {
   forcedColorsInteractiveStyles,
   emitLifecycle,
 } from '../../core/index.js';
-import { FluidPressController } from '../../motion/fluid-press-controller.js';
 import { hostReset } from '../_shared.js';
 import { fabHide, fabShow, fabVisibilityCss } from './fab-visibility.js';
 
@@ -264,13 +263,6 @@ export class K3Fab extends K3Element {
   /** Soft → circle spring morph (FAB menu open). */
   @property({ type: Boolean, reflect: true }) round = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
-
-  constructor() {
-    super();
-    new FluidPressController(this, () =>
-      this.shadowRoot?.querySelector<HTMLElement>('.fab'),
-    );
-  }
 
   private visibilityGen = 0;
 

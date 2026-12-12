@@ -50,8 +50,6 @@ Bibliothèque (profite à toutes les applications) :
 - `k3-list` : rôle et nom sur le conteneur qui contient les éléments (le menu
   d'actions n'est plus un enfant invalide de la liste) ; indicateur de sélection
   `inert` (case à cocher focalisable sous `aria-hidden`).
-- `k3-mood-calendar` : `row` / `gridcell` (en `display: contents`) dans la grille,
-  années en `group`.
 - `k3-alert` : conteneur `div` (le rôle `status` n'est pas permis sur `aside`).
 - `k3-text-bounce` : texte lisible en `sr-only` (pas d'`aria-label` sur `<p>`).
 - `k3-quote` : attribut `job-title` (l'attribut `role` reste accepté).

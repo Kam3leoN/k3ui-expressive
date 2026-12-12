@@ -43,4 +43,12 @@ export default tseslint.config(
       'no-constant-condition': 'off',
     },
   },
+  {
+    /* Library source: zero `any` (skills/k3ui-compose-port) — tests and the
+     * playground keep the escape hatch. */
+    files: ['packages/k3ui/src/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+    },
+  },
 );

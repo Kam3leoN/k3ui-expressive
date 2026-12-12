@@ -3,61 +3,56 @@
  * - `1x1` → icon slots (square + 4dp radius)
  * - `4x3` → wider surfaces elsewhere
  *
- * Menu entries are language choices; incomplete catalogs fall back to English.
+ * Settings · Languages: English (default) + Français only.
  */
 /// <reference types="vite/client" />
 
 import type { LocaleCode } from '../src/i18n/index.js';
 
-import de1x1 from 'flag-icons/flags/1x1/de.svg?raw';
-import de4x3 from 'flag-icons/flags/4x3/de.svg?raw';
 import en1x1 from 'flag-icons/flags/1x1/gb.svg?raw';
 import en4x3 from 'flag-icons/flags/4x3/gb.svg?raw';
-import es1x1 from 'flag-icons/flags/1x1/es.svg?raw';
-import es4x3 from 'flag-icons/flags/4x3/es.svg?raw';
 import fr1x1 from 'flag-icons/flags/1x1/fr.svg?raw';
 import fr4x3 from 'flag-icons/flags/4x3/fr.svg?raw';
-import it1x1 from 'flag-icons/flags/1x1/it.svg?raw';
-import it4x3 from 'flag-icons/flags/4x3/it.svg?raw';
-import pt1x1 from 'flag-icons/flags/1x1/pt.svg?raw';
-import pt4x3 from 'flag-icons/flags/4x3/pt.svg?raw';
 
 export type FlagRatio = '1x1' | '4x3';
 
-/** Playground menu id — language codes only (short list, no scroll). */
-export type PlaygroundLocale = 'fr' | 'en' | 'de' | 'it' | 'es' | 'pt';
+/** Playground language choice — English (default) · Français. */
+export type PlaygroundLocale = 'en' | 'fr';
 
 export type LocaleMenuEntry = {
   /** `data-locale` / storage key */
   code: PlaygroundLocale;
   /** flag-icons ISO 3166-1 alpha-2 (gb for English) */
   flag: string;
-  /** Native endonym in the menu */
+  /** Native endonym */
   label: string;
-  /** Bundled i18n catalog (falls back to English when empty) */
+  /** Bundled i18n catalog */
   i18n: LocaleCode;
   /** BCP 47 for `<html lang>` */
   htmlLang: string;
+  /** Shown as the default option in Settings · Languages */
+  isDefault?: boolean;
 };
 
-/** Ordered locale menu — six languages only. */
+/** Ordered Settings · Languages options — English first (default). */
 export const LOCALE_MENU: readonly LocaleMenuEntry[] = [
+  { code: 'en', flag: 'gb', label: 'English', i18n: 'en', htmlLang: 'en', isDefault: true },
   { code: 'fr', flag: 'fr', label: 'Français', i18n: 'fr', htmlLang: 'fr' },
-  { code: 'en', flag: 'gb', label: 'English', i18n: 'en', htmlLang: 'en' },
-  { code: 'de', flag: 'de', label: 'Deutsch', i18n: 'de', htmlLang: 'de' },
-  { code: 'it', flag: 'it', label: 'Italiano', i18n: 'it', htmlLang: 'it' },
-  { code: 'es', flag: 'es', label: 'Español', i18n: 'es', htmlLang: 'es' },
-  { code: 'pt', flag: 'pt', label: 'Português', i18n: 'pt', htmlLang: 'pt' },
 ] as const;
 
 const MENU_BY_CODE: Record<PlaygroundLocale, LocaleMenuEntry> = Object.fromEntries(
   LOCALE_MENU.map((e) => [e.code, e]),
 ) as Record<PlaygroundLocale, LocaleMenuEntry>;
 
-/** Old region tags → current menu codes (stored prefs). */
+/** Old / removed tags → English (default) or Français. */
 const LEGACY_LOCALE: Record<string, PlaygroundLocale> = {
-  'de-at': 'de',
-  'de-ch': 'de',
+  'de-at': 'en',
+  'de-ch': 'en',
+  de: 'en',
+  it: 'en',
+  es: 'en',
+  pt: 'en',
+  'pt-br': 'en',
   'nl-be': 'fr',
   nl: 'fr',
   sv: 'en',
@@ -78,26 +73,18 @@ const FLAG_SVG: Record<FlagRatio, Record<string, string>> = {
   '1x1': {
     fr: fr1x1,
     gb: en1x1,
-    de: de1x1,
-    it: it1x1,
-    es: es1x1,
-    pt: pt1x1,
   },
   '4x3': {
     fr: fr4x3,
     gb: en4x3,
-    de: de4x3,
-    it: it4x3,
-    es: es4x3,
-    pt: pt4x3,
   },
 };
 
 export function isPlaygroundLocale(value: string): value is PlaygroundLocale {
-  return Object.hasOwn(MENU_BY_CODE, value);
+  return value === 'en' || value === 'fr';
 }
 
-/** Resolve a stored / legacy tag to a menu locale (or null). */
+/** Resolve a stored / legacy tag to a playground locale (or null). */
 export function coercePlaygroundLocale(value: string): PlaygroundLocale | null {
   const raw = String(value ?? '').trim();
   if (!raw) return null;
@@ -105,7 +92,9 @@ export function coercePlaygroundLocale(value: string): PlaygroundLocale | null {
   const key = raw.toLowerCase();
   if (Object.hasOwn(LEGACY_LOCALE, key)) return LEGACY_LOCALE[key]!;
   const lang = key.split(/[-_]/)[0] ?? '';
-  return isPlaygroundLocale(lang) ? lang : null;
+  if (isPlaygroundLocale(lang)) return lang;
+  if (Object.hasOwn(LEGACY_LOCALE, lang)) return LEGACY_LOCALE[lang]!;
+  return null;
 }
 
 export function localeMenuEntry(locale: PlaygroundLocale): LocaleMenuEntry {
@@ -158,39 +147,18 @@ export function setLocaleFlagEl(
   el.innerHTML = flagSvg(flag, ratio);
 }
 
-/**
- * Flag hosts — light DOM + items adopted into `k3-split-button` shadow menus
- * (`adoptMenuItems` moves `slot="menu"` out of `document` reach).
- */
 function localeFlagHosts(): HTMLElement[] {
-  const seen = new Set<HTMLElement>();
-  const add = (el: HTMLElement): void => {
-    if (!seen.has(el)) seen.add(el);
-  };
-  document.querySelectorAll<HTMLElement>('[data-locale-flag]').forEach(add);
-  document.querySelectorAll('k3-split-button').forEach((split) => {
-    const menu = split.shadowRoot?.querySelector('k3-menu');
-    menu?.querySelectorAll<HTMLElement>('[data-locale-flag]').forEach(add);
-  });
-  return [...seen];
+  return [...document.querySelectorAll<HTMLElement>('[data-locale-flag]')];
 }
 
-/** Wire menu item flags + leading split icon. */
+/** Wire Settings · Languages flag hosts. */
 export function mountLocaleFlags(locale: PlaygroundLocale): void {
   for (const el of localeFlagHosts()) {
     const code = el.getAttribute('data-locale-flag');
     if (!code) continue;
     const ratioAttr = el.getAttribute('data-flag-ratio');
     const ratio: FlagRatio = ratioAttr === '4x3' ? '4x3' : '1x1';
-    /* data-locale-flag holds the ISO flag code (fr, gb, de, …) */
     setLocaleFlagEl(el, code, ratio);
-    const item = el.closest('k3-menu-item') as { syncSlots?: () => void } | null;
-    item?.syncSlots?.();
   }
-  syncLocaleLeadingFlag(locale);
-}
-
-/** Update the split-button leading flag to the active locale (1×1 icon). */
-export function syncLocaleLeadingFlag(locale: PlaygroundLocale): void {
-  setLocaleFlagEl(document.getElementById('locale-menu-flag'), locale, '1x1');
+  void locale;
 }

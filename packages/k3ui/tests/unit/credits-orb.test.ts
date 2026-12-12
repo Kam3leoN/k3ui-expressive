@@ -6,10 +6,12 @@ describe('credits orb', () => {
     document.body.innerHTML = '';
   });
 
-  it('mounts the orb in the rail foot and opens a credits dialog', () => {
+  it('mounts the orb in the rail foot below settings and opens a credits dialog', () => {
     document.body.innerHTML = `
       <div id="nav-rail">
-        <div class="rail-foot"></div>
+        <div class="rail-foot">
+          <k3-icon-button id="btn-settings" class="rail-settings"></k3-icon-button>
+        </div>
       </div>
     `;
 
@@ -26,7 +28,8 @@ describe('credits orb', () => {
     const foot = document.querySelector('.rail-foot');
     expect(trigger).toBeTruthy();
     expect(dialog).toBeTruthy();
-    expect(foot?.firstElementChild).toBe(trigger);
+    expect(foot?.querySelector('#btn-settings')).toBeTruthy();
+    expect(foot?.lastElementChild).toBe(trigger);
     expect(dialog!.querySelector('k3-list.shell-credits-list')).toBeTruthy();
     expect(dialog!.querySelectorAll('k3-list-item').length).toBe(4);
     expect(dialog!.textContent).toMatch(/Kam3leoN/);

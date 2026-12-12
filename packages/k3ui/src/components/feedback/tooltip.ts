@@ -6,6 +6,7 @@ import {
   runOpenClose,
   hasNamedSlot,
   afterPaint,
+  waitForMotion,
   attachOutsideDismiss,
   type OutsideDismissController,
 } from '../../core/index.js';
@@ -85,9 +86,13 @@ export type TooltipVariant = 'plain' | 'rich';
 /**
  * M3 tooltip — plain or rich (subhead + supporting text + action buttons).
  *
- * Transient tips hide 1.5 s after the pointer leaves (m3.material.io /
- * m3e). Rich tips with actions are persistent by default (non-modal dialog):
- * they stay until outside click or Escape so the action can be reached.
+ * Transient tips dismiss promptly on leave (short grace) and auto-dismiss
+ * after 1.5 s while still hovered (m3.material.io show cap). Rich tips with
+ * actions are persistent by default: outside click / Escape until the action
+ * can be reached.
+ *
+ * Visual open state is `.open` only — `:popover-open` is top-layer escape,
+ * not a second enter trigger (avoids mid-flight anim restart).
  *
  * @see https://m3.material.io/components/tooltips/overview
  * @see https://m3epg.kyralabs.dev/components/tooltip/
@@ -184,7 +189,7 @@ export class K3Tooltip extends K3Element {
             calc(var(--k3-tooltip-ay) * var(--k3-tooltip-slide) * var(--k3-tooltip-enter))
           )
           scale(var(--k3-tooltip-scale));
-        /* Exit — effects / spatial aliases follow data-k3-motion (incl. fluid) */
+        /* Exit — Compose FastEffects (α) + FastSpatial (scale); scheme via data-k3-motion */
         transition:
           opacity var(--k3-sys-motion-duration-effects-fast, 150ms)
             var(--k3-sys-motion-easing-effects-fast, var(--k3-sys-motion-easing-effects)),
@@ -448,10 +453,9 @@ export class K3Tooltip extends K3Element {
       /*
        * Open — only --enter / scale / opacity change (ax/ay stay).
        * @starting-style keeps --enter:1 so the slide actually runs.
-       * :popover-open = top-layer escape (same paint as .open).
+       * Drive paint from .open only — popover is elevation, not a 2nd enter.
        */
-      :host .tip.open,
-      :host .tip:popover-open {
+      :host .tip.open {
         opacity: 1;
         visibility: visible;
         --k3-tooltip-enter: 0;
@@ -464,8 +468,7 @@ export class K3Tooltip extends K3Element {
           visibility 0ms linear 0ms;
       }
       @starting-style {
-        :host .tip.open,
-        :host .tip:popover-open {
+        :host .tip.open {
           opacity: 0;
           --k3-tooltip-enter: 1;
           --k3-tooltip-scale: 0.8;
@@ -474,8 +477,7 @@ export class K3Tooltip extends K3Element {
 
       @media (prefers-reduced-motion: reduce) {
         .tip,
-        :host .tip.open,
-        :host .tip:popover-open {
+        :host .tip.open {
           transition: none !important;
         }
       }
@@ -507,7 +509,10 @@ export class K3Tooltip extends K3Element {
   @state() private hasContentSlot = false;
   @state() private hasActionsSlot = false;
 
+  /** Leave / focus-out grace before hide (not the 1.5s show cap). */
   private hideTimer = 0;
+  /** Auto-dismiss while still hovered (m3.material.io · 1.5s). */
+  private showDurationTimer = 0;
   /** Guards overlapping show() while the enter paint settles. */
   private _opening = false;
   /**
@@ -590,15 +595,18 @@ export class K3Tooltip extends K3Element {
     }
   }
 
+  /**
+   * Fixed coords + popover top-layer while still closed (no `.open` yet).
+   * Enter then paints once in the escaped layer — no mid-flight elevate jump.
+   */
   private armFloatingTip(): void {
+    this.syncFloatingTip();
+    this.bindFloatingReposition(true);
     const tip = this.tipEl();
     if (!tip) return;
-    this.syncFloatingTip();
     openPopoverLayer(tip);
     this.syncFloatingTip();
-    /* Second frame — layout/popover settle (connected groups / flex) */
     requestAnimationFrame(() => this.syncFloatingTip());
-    this.bindFloatingReposition(true);
   }
 
   private disarmFloatingTip(): void {
@@ -638,6 +646,7 @@ export class K3Tooltip extends K3Element {
     this.cancelHide();
     if (this.open) {
       this.armFloatingTip();
+      this.armShowDuration();
       return;
     }
     if (this._opening) return; /* in-flight — completes only if still wanted */
@@ -652,9 +661,16 @@ export class K3Tooltip extends K3Element {
           await afterPaint();
           if (!this._wantOpen) return; /* left during open — do not stick */
           if (this.open) return;
+          /* Escape overflow first; `.open` then runs a single enter in top-layer */
+          this.armFloatingTip();
           this.open = true;
           await this.updateComplete;
-          if (this._wantOpen) this.armFloatingTip();
+          if (this._wantOpen) {
+            this.armShowDuration();
+          } else {
+            this.cancelShowDuration();
+            this.disarmFloatingTip();
+          }
         },
         { source: 'user' },
       );
@@ -662,9 +678,10 @@ export class K3Tooltip extends K3Element {
       this._opening = false;
       /* Leave raced the open sequence — ensure closed */
       if (!this._wantOpen && this.open) {
-        this.disarmFloatingTip();
+        this.cancelShowDuration();
         this.open = false;
         await this.updateComplete;
+        this.disarmFloatingTip();
       }
     }
   }
@@ -673,6 +690,7 @@ export class K3Tooltip extends K3Element {
     this._wantOpen = false;
     if (!this.open) this.toggleAttribute('data-open', false);
     this.cancelHide();
+    this.cancelShowDuration();
     if (!this.open) {
       this.disarmFloatingTip();
       return;
@@ -681,9 +699,16 @@ export class K3Tooltip extends K3Element {
       this,
       'close',
       async () => {
-        this.disarmFloatingTip();
+        /*
+         * Keep fixed/popover through fade-out. Cap wait at effects-fast —
+         * waiting full spatial-fast left an invisible tip stuck ~200ms.
+         */
         this.open = false;
+        this.toggleAttribute('data-open', false);
         await this.updateComplete;
+        const tip = this.tipEl();
+        if (tip) await waitForMotion(tip, 180);
+        this.disarmFloatingTip();
       },
       { source: 'user' },
     );
@@ -696,10 +721,26 @@ export class K3Tooltip extends K3Element {
     }
   };
 
+  private cancelShowDuration = (): void => {
+    if (this.showDurationTimer) {
+      window.clearTimeout(this.showDurationTimer);
+      this.showDurationTimer = 0;
+    }
+  };
+
+  /** Cap visible time while still hovered (m3.material.io · 1.5s). */
+  private armShowDuration = (): void => {
+    this.cancelShowDuration();
+    if (this.isPersistent || this.disabled) return;
+    this.showDurationTimer = window.setTimeout(() => {
+      this.showDurationTimer = 0;
+      void this.hide();
+    }, 1500);
+  };
+
   /**
-   * Hide after leave — M3 / m3e: 1.5 s after navigating away.
-   * Persistent rich (actions) does not auto-hide on leave; outside click /
-   * Escape dismisses (blocking until then).
+   * Hide soon after leave — short grace so nested gaps do not flicker.
+   * Persistent rich (actions) stays until outside click / Escape.
    */
   private scheduleHide = (): void => {
     if (this.isPersistent) {
@@ -708,11 +749,11 @@ export class K3Tooltip extends K3Element {
     }
     this._wantOpen = false;
     this.cancelHide();
-    /* m3.material.io — disappear 1.5 s after leaving the target region */
+    this.cancelShowDuration();
     this.hideTimer = window.setTimeout(() => {
       this.hideTimer = 0;
       if (!this._wantOpen) void this.hide();
-    }, 1500);
+    }, 100);
   };
 
   /** Host-level leave — catches nav-rail / nested button gaps mouseleave can miss. */
@@ -845,6 +886,7 @@ export class K3Tooltip extends K3Element {
   override disconnectedCallback(): void {
     this._wantOpen = false;
     this.cancelHide();
+    this.cancelShowDuration();
     this.disarmFloatingTip();
     this.removeEventListener('pointerenter', this.onHostPointerEnter);
     this.removeEventListener('pointerleave', this.onHostPointerLeave);

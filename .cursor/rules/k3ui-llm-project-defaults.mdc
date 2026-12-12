@@ -1,0 +1,24 @@
+# k3ui — défauts LLM (nouveaux projets)
+
+Quand tu **crées** une app / un écran consumer avec k3ui, appliquer **dès le premier
+scaffold** (détail : `packages/k3ui/skills/k3ui/LLM.md`) :
+
+1. **Container + grille** : `.k3-container` + `.k3-layout-grid` (tracks
+   `--k3-layout-columns`, gap `--k3-layout-gutter`) — pas de flex/gutters inventés.
+2. **Breakpoints M3** : Compact `<600` · Medium `600–839` · Expanded `840–1199` ·
+   Large `1200–1599` · Extra-large `≥1600`.
+3. **Navigation (swappable M3)** : Compact → `k3-nav-bar` ; Medium+ (`≥600`) →
+   `k3-nav-rail layout="modal"` (collapsed ; expand modal) — **jamais** les deux.
+4. **App bar jamais au-dessus du rail** (`≥600`) : rail fixed pleine hauteur ;
+   `::part(container)` inset start = **seulement** `--k3-nav-rail-compact`.
+5. **App bar 16dp** : `--k3-top-app-bar-pad-inline: var(--k3-sys-spacing-space200, 1rem)`.
+6. **Thème** : `variant: 'tonalspot'`, seed **`#0099ff`**.
+7. **Fond page** : `--k3-sys-color-surface` (+ on-surface) — **pas** de canvas
+   hardcodé (`#0b1220`, etc.) sur hub / shell.
+8. **App bar** : toujours `<k3-top-app-bar>` ; leading icon → `k3-icon-button`.
+9. **Cards** : `variant="filled"` ; `media-layout="bleed"` V/H ; actions via
+   `slot="actions"` uniquement.
+10. Fields : `outlined` par défaut.
+
+Ne pas démarrer en `expressive` / rail permanent / app bar full-bleed au-dessus
+du rail / sans grille / sans pad 16dp / cards elevated / fond navy hardcodé.

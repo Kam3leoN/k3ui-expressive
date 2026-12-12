@@ -69,7 +69,6 @@ declare namespace JSX {
     'k3-menu': any;
     'k3-menu-group': any;
     'k3-menu-item': any;
-    'k3-mood-calendar': any;
     'k3-nav-bar': any;
     'k3-nav-drawer': any;
     'k3-nav-item': any;
@@ -121,7 +120,6 @@ declare namespace JSX {
     'k3-top-app-bar': any;
     'k3-tree': any;
     'k3-tree-item': any;
-    'k3-truncate': any;
   }
 }
 

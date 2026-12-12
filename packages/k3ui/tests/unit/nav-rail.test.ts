@@ -428,8 +428,9 @@ describe('k3-nav-rail', () => {
   });
 
   it.each(['modal', 'standard', 'xr'] as const)(
-    'expand/collapse morph works for layout=%s under fluid scheme',
+    'expand/collapse morph works for layout=%s (legacy fluid attr coerced)',
     async (layout) => {
+      /* Legacy attr must not crash — scheme remaps no longer apply. */
       document.documentElement.setAttribute('data-k3-motion', 'fluid');
       el.collapsible = true;
       el.layout = layout;

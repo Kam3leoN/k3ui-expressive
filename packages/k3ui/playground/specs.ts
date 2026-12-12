@@ -365,14 +365,6 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'a11y', value: 'role=grid · aria-pressed · aria-current=date' },
     { token: 'ref', value: 'Material 3 date pickers guidelines (calendar + datepicker)' },
   ],
-  'mood-calendar': [
-    { token: 'journal', value: 'k3-dialog modal on day select' },
-    { token: 'years', value: 'current · n−1 (defaultMoodYears)' },
-    { token: 'grid', value: '12 months × 31 days' },
-    { token: 'legend', value: '8 moods · k3-shape-chip Cookie7Sided · size xs' },
-    { token: 'data', value: 'entries property · demo year generator' },
-    { token: 'events', value: 'k3-change · k3-year-change · k3-filter-change' },
-  ],
   'time-picker': [
     { token: 'variant', value: 'docked · modal · auto' },
     { token: 'mode', value: 'dial · input · auto' },

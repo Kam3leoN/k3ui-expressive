@@ -15,7 +15,6 @@ import {
   type FormSubmitterType,
 } from '../../core/index.js';
 import { slotHasContent } from '../../core/slots.js';
-import { FluidPressController } from '../../motion/fluid-press-controller.js';
 import { hostReset } from '../_shared.js';
 import K3Progress from '../feedback/progress.js';
 import { buttonStyles } from './button.styles.js';
@@ -65,13 +64,6 @@ export class K3Button extends K3Element {
   static override styles = [hostReset, focusRingStyles, forcedColorsInteractiveStyles, buttonStyles];
 
   internals = attachInternals(this);
-
-  constructor() {
-    super();
-    new FluidPressController(this, () =>
-      this.shadowRoot?.querySelector<HTMLElement>('.container'),
-    );
-  }
 
   @property({ reflect: true }) variant: ButtonVariant = 'filled';
   @property({ reflect: true }) size: ButtonSize = 'sm';

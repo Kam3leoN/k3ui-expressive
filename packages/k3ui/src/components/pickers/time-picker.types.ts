@@ -4,8 +4,11 @@ export type {
   ResolvedSurfaceVariant as TimePickerResolvedVariant,
 } from '../../core/surface-variant.js';
 
-/** Selection surface — dial clock · keyboard fields · auto. */
-export type TimePickerMode = 'dial' | 'input' | 'auto';
+/**
+ * Selection surface — dial clock · keyboard fields · scroll wheels · auto.
+ * `scroll` matches Compose TimeScroll / M3E `m3e-time-scroll`.
+ */
+export type TimePickerMode = 'dial' | 'input' | 'scroll' | 'auto';
 
 /** Dial layout only — keyboard always uses the vertical field layout. */
 export type TimePickerOrientation = 'vertical' | 'horizontal' | 'auto';
@@ -19,7 +22,7 @@ export type TimePickerView = 'hour' | 'minute' | 'second';
 /** 12-hour meridiem. */
 export type TimePickerPeriod = 'am' | 'pm';
 
-export type TimePickerUiMode = 'dial' | 'input';
+export type TimePickerUiMode = 'dial' | 'input' | 'scroll';
 
 export type TimePickerResolvedOrientation = 'vertical' | 'horizontal';
 

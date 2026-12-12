@@ -271,6 +271,10 @@ export class K3Dialog extends K3Element {
       this,
       'close',
       async () => {
+        /*
+         * Drop enter WAAPI fill so CSS closed scaleY can transition
+         * (Compose FastSpatial collapse). Keep panel centered via translate(-50%,-50%).
+         */
         this.clearPanelMotion();
         this.visible = false;
         this.open = false;

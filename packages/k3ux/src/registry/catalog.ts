@@ -35,10 +35,7 @@ export const catalog: ComponentDef[] = [
   { tag: 'k3-rating', load: () => import('../components/inputs/rating.js') },
   { tag: 'k3-thumbs', load: () => import('../components/inputs/thumbs.js') },
   { tag: 'k3-signature', load: () => import('../components/inputs/signature.js') },
-  { tag: 'k3-emoji-reaction', load: () => import('../components/inputs/emoji-reaction.js') },
-  { tag: 'k3-power-off-slide', load: () => import('../components/inputs/power-off-slide.js') },
-  { tag: 'k3-wheel-picker', load: () => import('../components/pickers/wheel-picker.js') },
+  { tag: 'k3-scroll-picker', load: () => import('../components/pickers/scroll-picker.js') },
   { tag: 'k3-masonry', load: () => import('../components/containment/masonry.js') },
   { tag: 'k3-iso-filter', load: () => import('../components/containment/iso-filter.js') },
-  { tag: 'k3-swap-panel', load: () => import('../components/containment/swap-panel.js') },
 ];

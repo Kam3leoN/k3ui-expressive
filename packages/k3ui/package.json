@@ -103,6 +103,7 @@
     "build:showcase": "vite build --config apps/showcase/vite.config.ts",
     "build:tokens": "node scripts/export-tokens.mjs",
     "gen:motion": "node scripts/gen-motion-tokens.mjs",
+    "tokens:compose": "node scripts/compose-tokens.mjs",
     "budget:bundle": "node scripts/budget-bundle.mjs",
     "check:consumer": "node scripts/check-consumer-import.mjs",
     "version:bump": "node scripts/bump-version.mjs",

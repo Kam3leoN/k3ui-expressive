@@ -38,12 +38,17 @@ function isLineDivider(n: Element): boolean {
   );
 }
 
+function isHeaderItem(n: Element): boolean {
+  return n.localName === 'k3-menu-item' && n.hasAttribute('header');
+}
+
 function isActionableItem(n: Element): n is HTMLElement {
   return (
     n instanceof HTMLElement &&
     n.localName === 'k3-menu-item' &&
     !isGapSep(n) &&
-    !isLineDivider(n)
+    !isLineDivider(n) &&
+    !isHeaderItem(n)
   );
 }
 

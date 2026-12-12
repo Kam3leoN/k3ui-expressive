@@ -72,9 +72,9 @@ export function isScrolledUnder(state: AppBarScrollState): boolean {
  * Applies a scroll position change. `delta` is previousTop − newTop
  * (positive when content is pulled down, like Compose `available.y`).
  *
- * `pinnedCollapse` — Fixée + two-rows: collapse the expanded row like
- * exit-until-collapsed while the small bar stays sticky (Compose pinned
- * keeps heightOffset at 0; flexible Fixée still collapses).
+ * `pinnedCollapse` — opt-in: treat pinned like exit-until-collapsed (the
+ * component no longer uses it — Compose PinnedScrollBehavior keeps
+ * heightOffset at 0, so a pinned flexible bar stays expanded).
  */
 export function scrollAppBar(
   state: AppBarScrollState,

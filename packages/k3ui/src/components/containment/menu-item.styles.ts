@@ -9,9 +9,11 @@ import { enterScaleY } from '../../motion/enter.js';
  * Flyout enter via shared 'enterScaleY' (Material 3 Expressive scaleY + spatial spring).
  */
 export const menuItemStyles: CSSResultGroup = [
-  enterScaleY('.flyout', ':host([submenu-open]) .flyout[data-placed]', {
-    origin: 'top left',
-  }),
+  /*
+   * Origin is set per flyout via [data-origin] after geometry place — do not
+   * hardcode 'top left' here (RTL / flip-to-start would scale from the wrong edge).
+   */
+  enterScaleY('.flyout', ':host([submenu-open]) .flyout[data-placed]'),
   css`
   :host {
     position: relative;
@@ -66,8 +68,31 @@ export const menuItemStyles: CSSResultGroup = [
   }
 
   :host([divider]),
-  :host([gap]) {
+  :host([gap]),
+  :host([header]) {
     pointer-events: none;
+  }
+
+  /*
+   * Section header — Compose DropdownMenuGroupLabel.
+   * No state layer, no hover fill, no focus ring.
+   */
+  .header {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--k3-menu-item-h, 3rem);
+    padding: var(--k3-menu-item-pad-block, 0) var(--k3-menu-item-pad-inline, 0.75rem);
+    color: var(--k3-sys-color-on-surface-variant);
+    font-family: var(--k3-ref-typeface-plain, inherit);
+    font-size: var(--k3-sys-typescale-label-large-size, 0.875rem);
+    font-weight: var(--k3-sys-typescale-label-large-weight, 500);
+    letter-spacing: var(--k3-sys-typescale-label-large-tracking, 0.00625rem);
+    line-height: var(--k3-sys-typescale-label-large-line-height, 1.25rem);
+    text-align: start;
+    user-select: none;
+    cursor: default;
   }
 
   /* Divider — 1dp line · band 8 (vertical) · baseline overrides band to 1px */
@@ -332,17 +357,23 @@ export const menuItemStyles: CSSResultGroup = [
   .flyout.k3-scroll {
     overflow-y: auto;
   }
-  .flyout[data-origin='end'] {
+  /* Beat enterScaleY('.flyout') transform-origin so flip/RTL matches geometry */
+  .flyout[data-origin='end'],
+  :host([submenu-open]) .flyout[data-origin='end'],
+  :host([data-closing]) .flyout[data-origin='end'] {
     transform-origin: top right;
   }
-  .flyout[data-origin='start'] {
+  .flyout[data-origin='start'],
+  :host([submenu-open]) .flyout[data-origin='start'],
+  :host([data-closing]) .flyout[data-origin='start'] {
     transform-origin: top left;
   }
-  :host([submenu-open]) .flyout {
+  :host([submenu-open]) .flyout,
+  :host([data-closing]) .flyout[data-placed] {
     visibility: visible;
     transition: visibility 0s;
   }
-  :host([submenu-open]) .flyout[data-placed] {
+  :host([submenu-open]:not([data-closing])) .flyout[data-placed] {
     pointer-events: auto;
   }
 `,

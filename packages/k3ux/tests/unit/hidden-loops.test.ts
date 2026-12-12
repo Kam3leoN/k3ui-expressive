@@ -76,20 +76,4 @@ describe('hidden hosts do not keep rAF loops alive', () => {
     expect(rafSpy).toHaveBeenCalled();
   });
 
-  it('k3-power-off-slide stops its label shimmer while hidden', async () => {
-    await import('../../src/components/inputs/power-off-slide.js');
-    const el = document.createElement('k3-power-off-slide') as HTMLElement & {
-      updateComplete: Promise<unknown>;
-    };
-    host.append(el);
-    await el.updateComplete;
-    FakeIO.last!.report(el, false);
-    await vi.advanceTimersByTimeAsync(0);
-    rafSpy.mockClear();
-    await vi.advanceTimersByTimeAsync(500);
-    expect(rafSpy).not.toHaveBeenCalled();
-    FakeIO.last!.report(el, true);
-    await vi.advanceTimersByTimeAsync(0);
-    expect(rafSpy).toHaveBeenCalled();
-  });
 });

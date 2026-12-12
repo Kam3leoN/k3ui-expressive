@@ -70,7 +70,6 @@ declare global {
     'k3-menu': import('../dist/types/components/containment/menu.js').default;
     'k3-menu-group': import('../dist/types/components/containment/menu-group.js').default;
     'k3-menu-item': import('../dist/types/components/containment/menu-item.js').default;
-    'k3-mood-calendar': import('../dist/types/components/pickers/mood-calendar.js').default;
     'k3-nav-bar': import('../dist/types/components/navigation/nav-bar.js').default;
     'k3-nav-drawer': import('../dist/types/components/navigation/nav-drawer.js').default;
     'k3-nav-item': import('../dist/types/components/navigation/nav-item.js').default;
@@ -122,7 +121,6 @@ declare global {
     'k3-top-app-bar': import('../dist/types/components/navigation/top-app-bar.js').default;
     'k3-tree': import('../dist/types/components/containment/tree.js').default;
     'k3-tree-item': import('../dist/types/components/containment/tree-item.js').default;
-    'k3-truncate': import('../dist/types/components/feedback/truncate.js').default;
   }
 }
 

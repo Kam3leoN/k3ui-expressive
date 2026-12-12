@@ -72,8 +72,8 @@ Importing a module defines the custom element; registry deps pull children
 | Tag | Notes |
 | --- | --- |
 | `k3-date-picker` / `k3-calendar` | Dates |
-| `k3-time-picker` / dial / toggle | Time |
-| `k3-mood-calendar` | Mood grid |
+| `k3-time-picker` / dial / scroll / toggle | Time (`mode="scroll"` = TimeScroll wheels) |
+| `k3-scroll-wheel` | Single ScrollField column (shared by time + scroll-picker) |
 
 ## Theme / media
 

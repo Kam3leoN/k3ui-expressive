@@ -17,9 +17,6 @@ import {
   type ArmNavHandle,
 } from './nav-selection.js';
 import { navRailStyles } from './nav-rail.styles.js';
-import { NavRailCurve } from './nav-rail-curve.js';
-import { isFluidMotionActive } from '../../motion/fluid.js';
-
 /** Width / destination layout */
 export type NavRailSize = 'compact' | 'large';
 /**
@@ -113,14 +110,12 @@ export class K3NavRail extends K3Element {
   /** True while expand width spring is in flight ('data-morphing=in'). */
   private expanding = false;
   private collapseTimer = 0;
-  /** Fluid: curved opening edge during the width flight (all layouts). */
-  private readonly curve = new NavRailCurve(this, () => this.curveSurface());
   /** Slot 'fab' content — tracked via slotchange (hasSlot is false on first paint). */
   @state() private hasFab = false;
   /** Slot 'trailing' / deprecated 'foot'. */
   @state() private hasTrailing = false;
 
-  /** Width spring ms for the active motion scheme (+ buffer). Covers fluid 610ms. */
+  /** Width spring ms for the active motion scheme (+ buffer). */
   private morphSettleMs(): number {
     const raw = getComputedStyle(this).getPropertyValue('--k3-nav-rail-motion').trim();
     const ms = Number.parseFloat(raw);
@@ -148,9 +143,16 @@ export class K3NavRail extends K3Element {
     return this.resolvedLayout() === 'modal';
   }
 
+  /** Element painting the rail surface — '.xr-shell' when spatialized, else '.rail'. */
+  private railSurface(): HTMLElement | null {
+    const spatialized =
+      this.resolvedLayout() === 'xr' && this.fabPlacement === 'spatialized';
+    return this.renderRoot.querySelector<HTMLElement>(spatialized ? '.xr-shell' : '.rail');
+  }
+
   /** Width that springs on expand/collapse — overlay '.rail' when modal. */
   private morphWidthSurface(): HTMLElement {
-    return (this.isModalLayout() ? this.curveSurface() : null) ?? this;
+    return (this.isModalLayout() ? this.railSurface() : null) ?? this;
   }
 
   private clearCollapseTimer(): void {
@@ -187,7 +189,7 @@ export class K3NavRail extends K3Element {
     else if (this.expanding) this.settleExpand();
   };
 
-  /** End expand flight — drop fluid jelly / morph flags after width spring. */
+  /** End expand flight — drop morph flags after width spring. */
   private settleExpand(): void {
     if (!this.expanding) return;
     this.removeEventListener('transitionend', this.onWidthTransitionEnd);
@@ -308,19 +310,6 @@ export class K3NavRail extends K3Element {
     void this.waitNavItemsPainted();
   }
 
-  /** Element painting the rail surface — '.xr-shell' when spatialized, else '.rail'. */
-  private curveSurface(): HTMLElement | null {
-    const spatialized =
-      this.resolvedLayout() === 'xr' && this.fabPlacement === 'spatialized';
-    return this.renderRoot.querySelector<HTMLElement>(spatialized ? '.xr-shell' : '.rail');
-  }
-
-  /** Fluid scheme: opening edge curves (outward on expand, inward on collapse). */
-  private startCurve(): void {
-    if (!isFluidMotionActive()) return;
-    this.curve.start(this.morphSettleMs() + 200);
-  }
-
   /** Flip collapsed ↔ expanded (collapsible toggle). */
   private setExpanded(next: boolean): void {
     if (this.isExpanded() === next) return;
@@ -344,7 +333,6 @@ export class K3NavRail extends K3Element {
       if (this.mode === 'expanded') this.mode = 'compact';
       this.armCollapseSettle();
     }
-    this.startCurve();
     emitLifecycle(this, 'change-end', { source: 'user', expanded: next });
     this.emit('k3-expand', { expanded: next });
   }
@@ -479,7 +467,6 @@ export class K3NavRail extends K3Element {
   override disconnectedCallback(): void {
     this.arm?.cancel();
     this.clearCollapseArm();
-    this.curve.stop();
     super.disconnectedCallback();
   }
 
@@ -530,14 +517,12 @@ export class K3NavRail extends K3Element {
         <slot name="fab" @slotchange=${this.syncFabSlot}></slot>
       </div>
     `;
-    /* Fluid curved edge — lives in the element that paints the surface */
-    const edge = html`<span class="edge" aria-hidden="true"></span>`;
     /* Spatialized: FAB orbiter above the pill; toggle stays inside the shell. */
     const body = spatialized
-      ? html`${fab}<div class="xr-shell" part="xr-shell">${edge}${toggle}${destinations}</div>`
+      ? html`${fab}<div class="xr-shell" part="xr-shell">${toggle}${destinations}</div>`
       : xr
-        ? html`${edge}${toggle}${fab}<div class="xr-shell" part="xr-shell">${destinations}</div>`
-        : html`${edge}${toggle}${fab}${destinations}`;
+        ? html`${toggle}${fab}<div class="xr-shell" part="xr-shell">${destinations}</div>`
+        : html`${toggle}${fab}${destinations}`;
     return html`<nav
       class="rail"
       part="container"

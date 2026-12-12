@@ -6,8 +6,8 @@ import { enterSheetBottom, enterSheetSide } from '../../motion/enter.js';
  *
  * Enter / exit: translateY (bottom) · translateX (side) via
  * {@link enterSheetBottom} / {@link enterSheetSide}
- * (open: spatial-default · close: effects-fast).
- * Fluid adds free-edge curve only — no height/width jelly squash.
+ * (open: spatial-default · close: effects-fast — Compose DefaultSpatial /
+ * FastEffects). Edge curve is optional chrome, not the slide recipe.
  */
 export const sheetStyles: CSSResultGroup = [
   enterSheetBottom('.sheet.bottom'),
@@ -20,7 +20,12 @@ export const sheetStyles: CSSResultGroup = [
         position: fixed;
         /* Leave the fixed banner band clear (pushed / retracted with --k3-banner-offset) */
         inset: var(--k3-banner-offset, 0px) 0 0 0;
-        background: rgb(0 0 0 / 0.32);
+        background: var(
+          --k3-sys-scrim-fill,
+          color-mix(in srgb, var(--k3-sys-color-scrim, #000) 32%, transparent)
+        );
+        -webkit-backdrop-filter: blur(var(--k3-sys-scrim-blur, 0px));
+        backdrop-filter: blur(var(--k3-sys-scrim-blur, 0px));
         opacity: 0;
         pointer-events: none;
         /*
@@ -65,56 +70,6 @@ export const sheetStyles: CSSResultGroup = [
       }
       .sheet.open {
         pointer-events: auto;
-      }
-      /*
-       * Fluid free-edge lens (nav-rail recipe) — always positioned (no flash).
-       * Room extends past the free edge; coords match fluid-edge-curve.
-       */
-      .edge {
-        position: absolute;
-        z-index: -1;
-        background: inherit;
-        pointer-events: none;
-        opacity: 0;
-        clip-path: inset(50%);
-      }
-      :host([data-curve]) .sheet {
-        position: fixed;
-        isolation: isolate;
-        overflow: visible;
-      }
-      :host([data-curve]) .edge {
-        opacity: 1;
-      }
-      :host([data-curve-edge='inline-end']) .edge {
-        inset-block: 0;
-        inset-inline-start: 0;
-        width: calc(100% + 3rem);
-        height: auto;
-      }
-      :host([data-curve-edge='inline-start']) .edge {
-        inset-block: 0;
-        inset-inline-end: 0;
-        width: calc(100% + 3rem);
-        height: auto;
-      }
-      :host([data-curve-edge='block-end']) .edge {
-        inset-inline: 0;
-        inset-block-start: 0;
-        width: auto;
-        height: calc(100% + 3rem);
-      }
-      :host([data-curve-edge='block-start']) .edge {
-        inset-inline: 0;
-        inset-block-end: 0;
-        width: auto;
-        height: calc(100% + 3rem);
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .edge {
-          opacity: 0 !important;
-          clip-path: inset(50%) !important;
-        }
       }
       .sheet.dragging {
         /* Inline translate owns transform — kill scale transition morph */

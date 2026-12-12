@@ -153,6 +153,37 @@ describe('fitMenuPanel', () => {
     expect(panel.style.left).toBe('auto');
   });
 
+  it('flips below → above near the bottom and sets data-flip', () => {
+    vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
+      top: 500,
+      bottom: 540,
+      left: 20,
+      right: 60,
+      width: 40,
+      height: 40,
+      x: 20,
+      y: 500,
+      toJSON: () => ({}),
+    });
+    Object.defineProperty(panel, 'offsetHeight', { configurable: true, value: 400 });
+    Object.defineProperty(panel, 'scrollHeight', { configurable: true, value: 400 });
+    vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      bottom: 400,
+      left: 0,
+      right: 160,
+      width: 160,
+      height: 400,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    const { top } = fitMenuPanel(panel, trigger, 'bottom-start', false);
+    expect(panel.getAttribute('data-flip')).toBe('above');
+    expect(top).toBeLessThan(500);
+    expect(panel.style.position).toBe('fixed');
+  });
+
   it('clearMenuPanelFit removes fixed styles', () => {
     fitMenuPanel(panel, trigger, 'top-start', false);
     clearMenuPanelFit(panel);
@@ -180,6 +211,9 @@ describe('fitMenuPanel', () => {
   });
 
   it('end-start near the top stays glued on an inflated first measure', () => {
+    const list = document.createElement('div');
+    list.className = 'list';
+    panel.append(list);
     Object.defineProperty(panel, 'offsetHeight', { configurable: true, value: 520 });
     Object.defineProperty(panel, 'scrollHeight', { configurable: true, value: 520 });
     vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue({
@@ -208,6 +242,9 @@ describe('fitMenuPanel', () => {
     /* Stay on trigger — do not yank to EDGE then snap back */
     expect(top).toBe(100);
     expect(Number.parseFloat(panel.style.maxHeight)).toBe(600 - 8 - 100);
+    /* Cap also lands on the scrollable .list (panel overflow is visible) */
+    expect(list.style.maxHeight).toBe(panel.style.maxHeight);
+    expect(list.style.getPropertyValue('--k3-menu-list-max-h')).toBe(panel.style.maxHeight);
   });
 
   it('end-start from Composants band keeps the normal MENU_GAP', () => {

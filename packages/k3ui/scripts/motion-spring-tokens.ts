@@ -10,21 +10,8 @@ import { springLinearEasing } from '../src/motion/spring-physics.js';
 
 const SPEEDS = ['fast', 'default', 'slow'] as const;
 const KINDS = ['spatial', 'effects'] as const;
-/** Material motion schemes with published springs (fluid keeps its own tokens). */
+/** Material motion schemes with published springs. */
 const SCHEMES = ['expressive', 'standard'] as const;
-
-const FLUID_EASING: Record<(typeof KINDS)[number], Record<(typeof SPEEDS)[number], string>> = {
-  spatial: {
-    fast: 'var(--k3-sys-motion-easing-fluid-spatial-fast)',
-    default: 'var(--k3-sys-motion-easing-fluid-spatial)',
-    slow: 'var(--k3-sys-motion-easing-fluid-spatial-slow)',
-  },
-  effects: {
-    fast: 'var(--k3-sys-motion-easing-fluid-effects)',
-    default: 'var(--k3-sys-motion-easing-fluid-effects)',
-    slow: 'var(--k3-sys-motion-easing-fluid-effects)',
-  },
-};
 
 /** linear() stops per token: worst error 0.2 % of the travel, ~20 % lighter than 40. */
 const TOKEN_STOPS = 32;
@@ -114,19 +101,6 @@ export function motionSpringTokensScss(): string {
       for (const suffix of ['easing', 'duration', 'bezier', 'bezier-duration']) {
         out(`  ${alias(speed, kind, suffix)}: var(${name('standard', speed, kind, suffix)});`);
       }
-    }
-  }
-  out('}');
-  out();
-  out('/* Fluid — soft springs already sampled in _motion.scss (k3 extension, not Material). */');
-  out(":root[data-k3-motion='fluid'] {");
-  for (const speed of SPEEDS) {
-    for (const kind of KINDS) {
-      const duration = `var(--k3-sys-motion-duration-${kind}-${speed})`;
-      out(`  ${alias(speed, kind, 'easing')}: ${FLUID_EASING[kind][speed]};`);
-      out(`  ${alias(speed, kind, 'duration')}: ${duration};`);
-      out(`  ${alias(speed, kind, 'bezier')}: ${FLUID_EASING[kind][speed]};`);
-      out(`  ${alias(speed, kind, 'bezier-duration')}: ${duration};`);
     }
   }
   out('}');

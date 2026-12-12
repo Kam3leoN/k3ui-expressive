@@ -1,17 +1,18 @@
 /**
- * Material 3 Expressive enter helpers (Lit 'css') — matched to component recipes:
+ * Material 3 Expressive enter helpers (Lit 'css') — matched to Compose recipes:
  *
  * | Surface | Motion | Spring / easing |
  * |---|---|---|
- * | Menu / flyout / date·time picker | scaleY expand | spatial-fast (all schemes; no fluid droplet) |
+ * | Menu / flyout / date·time picker | scaleY expand | spatial-fast (expressive / standard) |
  * | FAB menu items (separate) | scaleX + stagger | same FastSpatial tokens — not this helper |
  * | Snackbar | scaleY from bottom | standard (no bounce) — Material 3 Expressive |
- * | Dialog basic | scaleY from center | spatial-fast; fluid = swell/squash keyframes |
+ * | Dialog basic | scaleY from center | spatial-fast (Compose FastSpatial) |
  * | Dialog fullscreen | translateY | spatial default (mild overshoot) |
- * | Sheet bottom | translateY slide | open: spatial-default · close: effects-fast (scheme-aware) |
- * | Sheet side | translateX from docked edge | open: spatial-default · close: effects-fast (m3epg) |
+ * | Sheet bottom | translateY slide | open: spatial-default · close: effects-fast |
+ * | Sheet side | translateX from docked edge | open: spatial-default · close: effects-fast |
  *
- * Under 'data-k3-motion=fluid', soft springs remap via CSS vars + gooey keyframes.
+ * Schemes: expressive (default) · standard. Prefer spatial/effects CSS aliases so
+ * `data-k3-motion` remaps springs — do not depend on fluid droplet keyframes.
  *
  * @see https://m3.material.io/styles/motion/transitions
  * @see https://m3.material.io/styles/motion/overview/how-it-works
@@ -53,9 +54,8 @@ export const motionSheetEnter = motionSpatialFast;
 export const motionSheetExit = motionSpatialFast;
 
 /**
- * Sheet open (m3epg) — default spatial spring.
- * Remaps with the motion scheme: expressive / fluid / standard via CSS vars.
- * Milder than spatial-fast (avoids the hard edge-lift of FastSpatial on translate).
+ * Sheet open (m3epg / Compose DefaultSpatial) — milder than spatial-fast
+ * so translate from the edge does not hard-lift. Scheme remaps via CSS vars.
  */
 export const motionSheetSlideEnter = motionSpatialDefault;
 
@@ -77,7 +77,7 @@ export const motionDialogExit = motionSpatialFast;
 /** Dialog surface height collapse — effects fast (no overshoot). */
 export const motionDialogSurfaceExit = motionEffectsFast;
 
-/** Basic dialog — scaleY + centering translate (overshoot from spatial-fast). */
+/** Basic dialog — scaleY + centering translate (Compose FastSpatial overshoot). */
 export const enterDialogBasicKeyframes = css`
   @keyframes k3-dialog-enter-basic {
     from {
@@ -87,21 +87,12 @@ export const enterDialogBasicKeyframes = css`
       transform: translate(-50%, -50%) scaleY(1);
     }
   }
-  /* Fluid — swell from slightly below, soft squash (droplet arrival). */
-  @keyframes k3-dialog-enter-fluid {
-    from {
-      transform: translate(-50%, calc(-50% + 0.75rem)) scale(0.94, 0.78);
-    }
-    to {
-      transform: translate(-50%, -50%) scale(1, 1);
-    }
-  }
 `;
 
 /**
  * Shared keyframe — spring easing supplies the bounce (no mid stops).
- * Menus / flyouts / docked pickers use this for all schemes (incl. fluid):
- * gooey droplet open/close looked wrong; spatial tokens still remap under fluid.
+ * Menus / flyouts / docked pickers: scaleY for expressive + standard
+ * (spatial tokens remap via `data-k3-motion`).
  */
 export const enterScaleYKeyframes = css`
   @keyframes k3-enter-scale-y {
@@ -134,7 +125,7 @@ export interface EnterScaleYOptions {
 /**
  * Closed → open scaleY enter (menus, flyouts, dropdown panels).
  *
- * Same recipe under expressive / fluid / standard (scheme remaps spatial tokens).
+ * Same recipe under expressive / standard (scheme remaps spatial tokens).
  *
  * @example
  * ```ts
@@ -376,15 +367,11 @@ export function enterDialogMotion(
     }
     ${unsafeCSS(openSelector)} {
       opacity: 1;
-      /* Fluid remaps via --k3-dialog-enter-name / --k3-dialog-enter-transform */
-      transform: var(
-        --k3-dialog-enter-transform,
-        translate(-50%, -50%) scaleY(1)
-      );
+      /* Settled center + scaleY(1) — Compose FastSpatial; no fluid droplet */
+      transform: translate(-50%, -50%) scaleY(1);
       /* Animation owns enter transform — no transition fight / stutter */
       transition: opacity ${motionEffectsFast};
-      animation: var(--k3-dialog-enter-name, k3-dialog-enter-basic) ${motionDialogEnter}
-        backwards;
+      animation: k3-dialog-enter-basic ${motionDialogEnter} backwards;
     }
     @media (prefers-reduced-motion: reduce) {
       ${unsafeCSS(panelSelector)},

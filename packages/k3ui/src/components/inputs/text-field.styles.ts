@@ -48,11 +48,15 @@ export const textFieldStyles = css`
   }
 
   /* ── Color roles ───────────────────────────────────────────────────────── */
-  :host([variant='outlined']) {
+  :host(:is([variant='outlined'], :not([variant]))) {
     --k3-tf-outline-width: 2px;
     margin-block-start: 0.5rem; /* room for stroke label */
+    --k3-tf-autofill-bg: var(--k3-sys-color-surface);
   }
-  :host([variant='outlined'][data-floated]:not([data-focused]):not([data-error])) {
+  :host([variant='standard']) {
+    --k3-tf-autofill-bg: var(--k3-sys-color-surface);
+  }
+  :host(:is([variant='outlined'], :not([variant]))[data-floated]:not([data-focused]):not([data-error])) {
     --k3-tf-label: var(--k3-sys-color-on-surface);
   }
   :host([data-focused]) {
@@ -96,7 +100,7 @@ export const textFieldStyles = css`
   }
 
   /* ── Filled — fixed 56dp (float must not grow height) ───────────────────── */
-  :host(:is([variant='filled'], :not([variant]))) .field {
+  :host([variant='filled']) .field {
     align-items: stretch;
     min-height: var(--k3-tf-h);
     padding-block: 0;
@@ -104,18 +108,18 @@ export const textFieldStyles = css`
     border-radius: var(--k3-tf-radius) var(--k3-tf-radius) 0 0;
     box-shadow: inset 0 -2px 0 var(--k3-sys-color-on-surface-variant);
   }
-  :host(:is([variant='filled'], :not([variant])):not([multiline])) .field {
+  :host([variant='filled']:not([multiline])) .field {
     height: var(--k3-tf-h);
   }
-  :host(:is([variant='filled'], :not([variant]))[data-focused]) .field {
+  :host([variant='filled'][data-focused]) .field {
     box-shadow: inset 0 -2px 0 var(--k3-tf-outline);
   }
-  :host(:is([variant='filled'], :not([variant]))[data-error]) .field,
-  :host(:is([variant='filled'], :not([variant]))[data-error][data-focused]) .field {
+  :host([variant='filled'][data-error]) .field,
+  :host([variant='filled'][data-error][data-focused]) .field {
     box-shadow: inset 0 -2px 0 var(--k3-sys-color-error);
   }
   :host(
-      :is([variant='filled'], :not([variant])):hover:not([data-focused]):not([disabled]):not(
+      [variant='filled']:hover:not([data-focused]):not([disabled]):not(
           [data-error]
         )
     )
@@ -152,7 +156,7 @@ export const textFieldStyles = css`
   }
 
   /* ── Outlined — 3-part outline (Material Web) · no fill unless filled variant ── */
-  :host([variant='outlined']) .field {
+  :host(:is([variant='outlined'], :not([variant]))) .field {
     background: transparent;
     padding-block: 0.25rem;
   }
@@ -511,7 +515,7 @@ export const textFieldStyles = css`
     align-items: stretch;
     padding-block-start: 0.75rem;
   }
-  :host([multiline]:is([variant='filled'], :not([variant]))) .field {
+  :host([multiline][variant='filled']) .field {
     align-items: stretch;
   }
 
@@ -568,22 +572,22 @@ export const textFieldStyles = css`
     transform-origin: top right;
   }
 
-  :host(:not([variant='outlined'])) .label.floating {
+  :host(:is([variant='filled'], [variant='standard'])) .label.floating {
     position: absolute;
     inset-inline-start: var(--k3-tf-pad-inline);
     top: 0.5rem; /* 8 */
     padding-inline: 0;
   }
-  :host(:not([variant='outlined'])[data-has-leading]) .label.floating {
+  :host(:is([variant='filled'], [variant='standard'])[data-has-leading]) .label.floating {
     inset-inline-start: calc(
       var(--k3-tf-pad-inline) + var(--k3-tf-icon) + var(--k3-tf-icon-gap)
     );
   }
 
-  :host(:is([variant='filled'], :not([variant])):not([multiline])) .body {
+  :host([variant='filled']:not([multiline])) .body {
     align-items: center;
   }
-  :host([data-floated]:not([variant='outlined']):not([multiline])) .body {
+  :host([data-floated]:is([variant='filled'], [variant='standard']):not([multiline])) .body {
     align-items: flex-end;
     padding-block-end: 0.5rem; /* 8 — value band, no height jump */
   }
@@ -658,6 +662,41 @@ export const textFieldStyles = css`
     -webkit-appearance: none;
     margin: 0;
   }
+  /*
+   * Browser autofill paints a hard yellow/blue fill that fights M3 tokens and
+   * often leaves the floating label resting (value set without 'input').
+   * Keep theme colors + fire a micro-animation so the host can sync/float.
+   */
+  @keyframes k3-tf-autofill {
+    from {
+      opacity: 0.99;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .control:-webkit-autofill,
+  .control:-webkit-autofill:hover,
+  .control:-webkit-autofill:focus,
+  .control:-webkit-autofill:active {
+    animation: k3-tf-autofill 0.001s both;
+    -webkit-text-fill-color: var(--k3-tf-input) !important;
+    caret-color: var(--k3-tf-caret);
+    /* Paint over Chrome’s autofill wash with the field surface */
+    box-shadow: inset 0 0 0 100vmax
+      var(--k3-tf-autofill-bg, var(--k3-tf-container, var(--k3-sys-color-surface))) !important;
+    transition: background-color 99999s ease-out 0s;
+    filter: none;
+  }
+  .control:autofill,
+  .control:-moz-autofill {
+    -webkit-text-fill-color: var(--k3-tf-input);
+    caret-color: var(--k3-tf-caret);
+    box-shadow: inset 0 0 0 100vmax
+      var(--k3-tf-autofill-bg, var(--k3-tf-container, var(--k3-sys-color-surface)));
+    filter: none;
+  }
+
   .control::placeholder {
     color: var(--k3-sys-color-on-surface-variant);
     opacity: 1;

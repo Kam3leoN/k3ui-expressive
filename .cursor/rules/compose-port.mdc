@@ -1,0 +1,48 @@
+---
+description: Composants K3ui depuis Compose Material 3 (androidx .kt) — tokens / états / rendu, TS strict, zéro vocabulaire Kotlin dans l'API web
+globs: packages/k3ui/src/components/**/*.ts, packages/k3ui/src/core/**/*.ts
+alwaysApply: true
+---
+
+# Portage Compose → web (k3ui-compose-port)
+
+Pour toute **création** de composant `k3-*`, tout alignement sur Compose ou sur
+m3.material.io, et toute revue : charger le skill
+`.cursor/skills/k3ui-compose-port/SKILL.md` (+ `reference/`).
+
+## Règles dures
+
+1. **Trois couches** : `x.tokens.ts` (généré : `npm run tokens:compose -- --androidx ../androidx XTokens --ts`)
+   · `x.state.ts` (pur : unions, `reduce(state, event)`, géométrie en px, sans DOM)
+   · `x.ts` + `x.styles.ts` (Lit : attributs, ARIA, événements, adaptateurs pointeur / clavier).
+2. **Jamais de valeur recopiée à la main** depuis un `.kt` : générer, puis trancher chaque note
+   (outdated / not in K3ui tokens / unresolved). Spec > token Compose « outdated » > défaut Compose.
+3. **TypeScript** : interfaces strictes, unions littérales explicites + `switch` exhaustif (`never`),
+   **zéro `any`** (ESLint en erreur sur `src/**`), **JSDoc** sur fonctions exportées, méthodes
+   publiques, propriétés à attribut ; `@fires` / `@slot` / `@csspart` / `@cssprop` sur l'élément.
+4. **API publique = vocabulaire web** : pas de `Modifier`, `remember*`, `Dp` / `Sp`, `Composable`,
+   `MutableState`, `LaunchedEffect`, `InteractionSource`, `PaddingValues`, `WindowInsets`,
+   `*Spec`, callbacks `onXxxChange` → px / rem, attributs, custom properties, parts, événements
+   `k3-*`. Garde-fou : `tests/unit/no-kotlin-public-api.test.ts` (liste `KNOWN` : ne fait que rétrécir).
+5. **En-tête de provenance** sur tout fichier porté — `@source androidx compose/material3 @ <commit>
+   — Fichier.kt (…), tokens/XTokens.kt (VERSION …)` + `@see` m3.material.io + écarts. Il active
+   les contrôles stricts (JSDoc, pas de `any`).
+6. **Clavier** : Compose ne gère les touches que pour Slider, pickers, SearchBar, ExposedDropdownMenu,
+   NavigationDrawer, FAB menu, WideNavigationRail, tooltips → pour tabs, radios, chips, segmented,
+   menus, listes, arbres : motif WAI-ARIA APG (`core/focus-nav.ts`, `core/typeahead.ts`), flèches
+   inversées en RTL.
+7. **Écarts de plateforme** (checklist `reference/platform-gaps.md`) : hover seulement pour pointeur
+   fin, press pointeur + clavier, `pointercancel`, focus visible, seuils de drag Compose + alternative
+   clavier, cible 48px, insets, RTL, reduced motion, forced colors.
+8. **Popups / dialogs / back / strings / couleur dynamique** sont `expect` (Android `actual`) :
+   top layer (popover / dialog), Escape, i18n K3ui, MCU — jamais une copie du code Android.
+
+```ts
+// ❌ BAD — Kotlin transposé
+@property({ type: Number }) heightDp = 64;
+onValueChange?: (v: number) => void;
+
+// ✅ GOOD — web
+@property({ type: Number }) value = 0; // + événement k3-change
+// hauteur : CSS --k3-x-height (2.5rem), valeur issue de x.tokens.ts
+```

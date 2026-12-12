@@ -48,7 +48,21 @@
   --k3-sys-color-outline: #7a7a84;
   --k3-sys-color-outline-variant: #b2b1bc;
   --k3-sys-color-shadow: #000000;
+  /* Opaque scrim role (MCU / ColorScheme.scrim) — never store alpha here */
   --k3-sys-color-scrim: #000000;
+  /*
+   * Modal scrim recipe (m3.material.io/styles/elevation — scrim @ 32%).
+   * Components use --k3-sys-scrim-fill (+ optional --k3-sys-scrim-blur).
+   * Playground Settings may override opacity / tint / blur on :root.
+   */
+  --k3-sys-scrim-opacity: 32%;
+  --k3-sys-scrim-blur: 0px;
+  --k3-sys-scrim-tint: var(--k3-sys-color-scrim);
+  --k3-sys-scrim-fill: color-mix(
+    in srgb,
+    var(--k3-sys-scrim-tint) var(--k3-sys-scrim-opacity),
+    transparent
+  );
   --k3-sys-color-inverse-surface: #0d0e12;
   --k3-sys-color-inverse-on-surface: #9e9ca2;
   --k3-sys-color-inverse-primary: #bfc6fd;

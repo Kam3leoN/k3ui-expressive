@@ -1,5 +1,12 @@
 <!doctype html>
-<html lang="fr" data-k3-booting>
+<html
+  lang="fr"
+  data-k3-booting
+  data-k3-surface-pattern="tires"
+  data-k3-scrim-style="solid"
+  data-k3-appbar-fill="solid"
+  data-k3-appbar-shadow="off"
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -162,6 +169,32 @@
           <span data-i18n="playground.rail.home">Accueil</span>
         </k3-extended-fab>
         <div slot="trailing" class="rail-foot">
+          <k3-tooltip
+            id="tip-settings"
+            data-k3-sound="off"
+            position="end"
+            content="Settings"
+            data-i18n-content="playground.ctrl.settings"
+          >
+            <k3-icon-button
+              id="btn-settings"
+              class="rail-settings"
+              data-k3-sound="off"
+              size="sm"
+              variant="standard"
+              label="Settings"
+              data-i18n-label="playground.ctrl.settings"
+            >
+              <span
+                class="ms notranslate"
+                id="btn-settings-icon"
+                translate="no"
+                lang="zxx"
+                data-k3-icon="settings"
+                aria-hidden="true"
+              ></span>
+            </k3-icon-button>
+          </k3-tooltip>
           <!-- Credits orb mounted here by credits-orb.ts -->
         </div>
       </k3-nav-rail>
@@ -174,102 +207,12 @@
           scroll-behavior="pinned"
           scroll-target=".shell-scroll"
         >
-          <k3-search
-            id="doc-search"
-            class="shell-search"
-            slot="headline"
-            data-i18n-placeholder="playground.search.placeholder"
-          ></k3-search>
-          <div slot="trailing" class="shell-appbar-actions">
-            <k3-split-button
-              id="locale-menu"
-              class="shell-split"
-              size="sm"
-              variant="tonal"
-              label="Language"
-              data-i18n-label="playground.ctrl.lang"
-            >
-              <span
-                id="locale-menu-flag"
-                class="flag-icon flag-icon--1x1"
-                slot="icon"
-                aria-hidden="true"
-              ></span>
-              <k3-menu-item id="btn-fr" slot="menu" data-locale="fr" value="fr">
-                <span
-                  class="flag-icon flag-icon--1x1"
-                  slot="icon"
-                  data-locale-flag="fr"
-                  aria-hidden="true"
-                ></span>
-                Français
-              </k3-menu-item>
-              <k3-menu-item id="btn-en" slot="menu" data-locale="en" value="en">
-                <span
-                  class="flag-icon flag-icon--1x1"
-                  slot="icon"
-                  data-locale-flag="gb"
-                  aria-hidden="true"
-                ></span>
-                English
-              </k3-menu-item>
-              <k3-menu-item id="btn-de" slot="menu" data-locale="de" value="de">
-                <span
-                  class="flag-icon flag-icon--1x1"
-                  slot="icon"
-                  data-locale-flag="de"
-                  aria-hidden="true"
-                ></span>
-                Deutsch
-              </k3-menu-item>
-              <k3-menu-item id="btn-it" slot="menu" data-locale="it" value="it">
-                <span
-                  class="flag-icon flag-icon--1x1"
-                  slot="icon"
-                  data-locale-flag="it"
-                  aria-hidden="true"
-                ></span>
-                Italiano
-              </k3-menu-item>
-              <k3-menu-item id="btn-es" slot="menu" data-locale="es" value="es">
-                <span
-                  class="flag-icon flag-icon--1x1"
-                  slot="icon"
-                  data-locale-flag="es"
-                  aria-hidden="true"
-                ></span>
-                Español
-              </k3-menu-item>
-              <k3-menu-item id="btn-pt" slot="menu" data-locale="pt" value="pt">
-                <span
-                  class="flag-icon flag-icon--1x1"
-                  slot="icon"
-                  data-locale-flag="pt"
-                  aria-hidden="true"
-                ></span>
-                Português
-              </k3-menu-item>
-            </k3-split-button>
-            <k3-tooltip id="tip-settings" data-k3-sound="off" position="bottom" content="Settings">
-              <k3-icon-button
-                id="btn-settings"
-                data-k3-sound="off"
-                size="sm"
-                variant="standard"
-                label="Settings"
-                data-i18n-label="playground.ctrl.settings"
-              >
-                <span
-                  class="ms notranslate"
-                  id="btn-settings-icon"
-                  translate="no"
-                  lang="zxx"
-                  data-k3-icon="settings"
-                  aria-hidden="true"
-                ></span>
-              </k3-icon-button>
-            </k3-tooltip>
-          </div>
+          <!-- Small app bar title + subtitle: brand over the visited page (app.ts) -->
+          <span slot="headline" class="shell-brand-title"
+            ><span class="shell-brand-k3" translate="no">K3</span
+            ><span class="shell-brand-rest">[ui] Expressive</span></span
+          >
+          <span slot="subtitle" id="shell-page-title" data-i18n="playground.rail.home">Home</span>
         </k3-top-app-bar>
 
         <!-- Scrollport only — keeps app bar above sheet/scrim (fixed) -->
@@ -11040,77 +10983,8 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
         </article>
 
         <!-- EMOJI REACTION -->
-        <article class="comp-page" data-page="emoji-reaction" id="page-emoji-reaction" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.inputs">Inputs</p>
-            <h1 data-i18n="doc.emoji-reaction.title">Emoji reaction</h1>
-            <p data-i18n="doc.emoji-reaction.blurb">
-              Reaction chips with counts, optional picker, and burst particles.
-            </p>
-            <p class="doc-intro" data-i18n="doc.emoji-reaction.intro">
-              k3-emoji-reaction shows a row of emoji chips people can toggle. Counts update on react, an optional picker adds new emojis, and burst particles celebrate a press. Keep labels short and meaningful for assistive tech.
-            </p>
-          </header>
-          <div class="demo-block">
-            <h2 data-i18n="doc.emoji-reaction.section.demo">Demo</h2>
-            <p data-i18n="doc.emoji-reaction.section.demo.blurb">
-              Toggle a reaction or open the picker to add one.
-            </p>
-            <div
-              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1 items-end"
-              data-demo-enhance="off"
-              style="overflow: visible"
-            >
-              <div class="demo-case k3-col-full">
-                <div class="demo-case-stage" style="overflow: visible">
-                  <k3-emoji-reaction
-                    id="demo-emoji-reaction"
-                    show-picker
-                    reactions='[{"id":"fire","emoji":"🔥","label":"Fire","count":3},{"id":"heart","emoji":"❤️","label":"Heart","count":12},{"id":"thumb","emoji":"👍","label":"Like","count":5}]'
-                  ></k3-emoji-reaction>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- POWER OFF SLIDE -->
-        <article class="comp-page" data-page="power-off-slide" id="page-power-off-slide" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.inputs">Inputs</p>
-            <h1 data-i18n="doc.power-off-slide.title">Power off slide</h1>
-            <p data-i18n="doc.power-off-slide.blurb">
-              Slide-to-confirm power-off control with shimmer label.
-            </p>
-            <p class="doc-intro" data-i18n="doc.power-off-slide.intro">
-              k3-power-off-slide asks for an intentional gesture before powering off. Drag the thumb past the threshold to fire k3-power-off; the control then shows a shutting-down message and resets after duration.
-            </p>
-          </header>
-          <div class="demo-block">
-            <h2 data-i18n="doc.power-off-slide.section.demo">Demo</h2>
-            <p data-i18n="doc.power-off-slide.section.demo.blurb">
-              Slide the thumb all the way to confirm.
-            </p>
-            <div
-              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1 items-end"
-              data-demo-enhance="off"
-              style="overflow: visible"
-            >
-              <div class="demo-case k3-col-full">
-                <div class="demo-case-stage" style="display: flex; justify-content: center; overflow: visible">
-                  <k3-power-off-slide
-                    id="demo-power-off-slide"
-                    label="Slide to power off"
-                  ></k3-power-off-slide>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- DATE PICKER -->
+<!-- POWER OFF SLIDE -->
+<!-- DATE PICKER -->
         <article class="comp-page" data-page="date-picker" id="page-date-picker" hidden>
           <header class="section-head">
             <p class="comp-category" data-i18n="doc.nav.inputs">Inputs</p>
@@ -11513,43 +11387,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
         </article>
 
         <!-- MOOD CALENDAR -->
-        <article class="comp-page" data-page="mood-calendar" id="page-mood-calendar" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.inputs">Inputs</p>
-            <h1 data-i18n="doc.mood-calendar.title">Mood Calendar</h1>
-            <p data-i18n="doc.mood-calendar.blurb">
-              Year grid · legend · journal (dialog) · stats — current year + n−1.
-            </p>
-            <p class="doc-intro" data-i18n="doc.mood-calendar.intro">
-              Mood Calendar visualizes a year of journal days as a color grid. Tap a day to open the
-              journal in a modal dialog, filter via the legend, and read yearly stats. Demo tabs
-              cover the current year and the previous year; pass your own entries from the app.
-            </p>
-          </header>
-          <div class="surface surface-flush stack gap-lg" data-doc-examples>
-            <header class="section-head sub">
-              <h2 data-i18n="doc.section.examples">Examples</h2>
-            </header>
-            <header class="section-head sub">
-              <h3 data-i18n="doc.mood-calendar.option.demo">demo</h3>
-              <p data-i18n="doc.mood-calendar.option.demo.desc">
-                Generates a fake year when entries are empty — turn off for real data.
-              </p>
-            </header>
-            <div class="demo-block">
-              <div class="demo-frame demo-frame--stack" data-demo-enhance="off">
-                <div class="demo-case k3-col-full">
-                  <div class="demo-case-stage">
-                    <k3-mood-calendar demo></k3-mood-calendar>
-                  </div>
-                  <span class="demo-case-num" aria-hidden="true">1</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- TIME PICKER -->
+<!-- TIME PICKER -->
         <article class="comp-page" data-page="time-picker" id="page-time-picker" hidden>
           <header class="section-head">
             <p class="comp-category" data-i18n="doc.nav.inputs">Inputs</p>
@@ -11666,6 +11504,35 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                   </div>
                   <span class="demo-case-num" aria-hidden="true">3</span>
                 </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-text-field
+                      id="tp-field-scroll"
+                      variant="outlined"
+                      label="Time"
+                      supporting-text="Scroll wheels"
+                      clearable
+                      style="max-width: 16rem"
+                    >
+                      <k3-icon-button
+                        slot="trailing-icon"
+                        variant="tonal"
+                        width="default"
+                        label="Open scroll time picker"
+                      >
+                        <span
+                          class="ms notranslate"
+                          translate="no"
+                          lang="zxx"
+                          data-k3-icon="swipe_vertical"
+                          aria-hidden="true"
+                        ></span>
+                        <k3-time-picker-toggle for="tp-scroll"></k3-time-picker-toggle>
+                      </k3-icon-button>
+                    </k3-text-field>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">4</span>
+                </div>
               </div>
               <ol class="variant-guide">
                 <li>
@@ -11684,6 +11551,12 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                   <span class="pill-num">3</span
                   ><span class="variant-label" data-i18n="doc.time-picker.variant.input"
                     >Modal · input (keyboard)</span
+                  >
+                </li>
+                <li>
+                  <span class="pill-num">4</span
+                  ><span class="variant-label" data-i18n="doc.time-picker.variant.scroll"
+                    >Modal · scroll wheels</span
                   >
                 </li>
               </ol>
@@ -11711,6 +11584,14 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               variant="modal"
               mode="input"
               format="12"
+            ></k3-time-picker>
+            <k3-time-picker
+              id="tp-scroll"
+              for="tp-field-scroll"
+              variant="modal"
+              mode="scroll"
+              format="12"
+              value="09:45"
             ></k3-time-picker>
           </div>
           </div>
@@ -15493,7 +15374,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               Small · center-aligned · medium/large flexible · two-rows — Compose scroll behaviors.
             </p>
             <p class="doc-intro" data-i18n="doc.app-bar.intro">
-              Top app bars frame a screen with navigation and actions (Material 3 Expressive). Variants match Compose: small, center-aligned, medium and large flexible, and two-rows. Scroll behaviors: pinned (color), enter-always, and exit-until-collapsed with a default-effects snap spring when scrolling stops.
+              Top app bars frame a screen with navigation and actions (Material 3 Expressive). Variants match Compose: small, center-aligned, medium and large flexible, and two-rows. Scroll behaviors (Material 3): pinned (color) on every size; enter-always (hides, then reappears) on small; exit-until-collapsed (compresses into small until the top) on medium and large flexible — with a default-effects snap spring when scrolling stops.
             </p>
           </header>
 
@@ -15533,8 +15414,8 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                         <k3-icon-button slot="trailing" variant="standard" label="Search"
                           ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="search" aria-hidden="true"></span></k3-icon-button
                         >
-                        <k3-icon-button slot="trailing" variant="standard" label="More"
-                          ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="more_vert" aria-hidden="true"></span></k3-icon-button
+                        <k3-icon-button slot="trailing" variant="standard" label="Calendar"
+                          ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="event" aria-hidden="true"></span></k3-icon-button
                         >
                       </k3-top-app-bar>
                       <div class="app-bar-scroll-demo__scroller k3-scroll">
@@ -15663,7 +15544,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                   <k3-button data-ab-scroll-opt data-scroll="pinned" size="sm" selected>
                     <span data-i18n="doc.app-bar.scroll.fixed">Fixed</span>
                   </k3-button>
-                  <k3-button data-ab-scroll-opt data-scroll="exit-until-collapsed" size="sm">
+                  <k3-button data-ab-scroll-opt data-scroll="exit-until-collapsed" size="sm" hidden>
                     <span data-i18n="doc.app-bar.scroll.scroll">Unfixed</span>
                   </k3-button>
                   <k3-button data-ab-scroll-opt data-scroll="enter-always" size="sm">
@@ -16818,32 +16699,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
           </div>
         </article>
 
-        <!-- TRUNCATE (stub — catalog + route) -->
-        <article class="comp-page" data-page="truncate" id="page-truncate" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.feedback">Feedback</p>
-            <h1 data-i18n="doc.truncate.title">Truncate</h1>
-            <p data-i18n="doc.truncate.blurb">Single-line ellipsis with a tooltip only when the text is clipped.</p>
-            <p class="doc-intro" data-i18n="doc.truncate.intro">Single-line ellipsis that only shows a tooltip when text actually clips.</p>
-          </header>
-          <div class="surface surface-flush stack gap-lg" data-doc-examples>
-            <header class="section-head sub">
-              <h2 data-i18n="doc.section.examples">Examples</h2>
-            </header>
-            <div class="demo-block">
-              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
-                <div class="demo-case">
-                  <div class="demo-case-stage">
-                    <k3-truncate style="max-inline-size:12rem">Long product name that clips with an ellipsis</k3-truncate>
-                  </div>
-                  <span class="demo-case-num" aria-hidden="true">1</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- SEARCH-VIEW (stub — catalog + route) -->
+<!-- SEARCH-VIEW (stub — catalog + route) -->
         <article class="comp-page" data-page="search-view" id="page-search-view" hidden>
           <header class="section-head">
             <p class="comp-category" data-i18n="doc.nav.inputs">Inputs</p>
@@ -17171,6 +17027,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             <div class="row wrap gap-md items-start">
               <k3-menu variant="vertical" color="standard">
                 <k3-button slot="trigger" variant="tonal" size="sm">Menu Standard</k3-button>
+                <k3-menu-item header>Clipboard</k3-menu-item>
                 <k3-menu-item value="cut" shortcut="⌘X"
                   ><span slot="icon" class="ms">content_cut</span>Cut</k3-menu-item
                 >
@@ -17181,6 +17038,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                   ><span slot="icon" class="ms">content_paste</span>Paste</k3-menu-item
                 >
                 <k3-menu-item divider="gap"></k3-menu-item>
+                <k3-menu-item header>Selection</k3-menu-item>
                 <k3-menu-item value="select-all"
                   ><span slot="icon" class="ms">select_all</span>Select all</k3-menu-item
                 >
@@ -18709,15 +18567,15 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
         </article>
 
         <!-- INPUTS: WHEEL PICKER -->
-        <article class="comp-page" data-page="wheel-picker" id="page-wheel-picker" hidden>
+        <article class="comp-page" data-page="scroll-picker" id="page-scroll-picker" hidden>
           <header class="section-head">
             <p class="comp-category" data-i18n="doc.nav.inputs">Inputs</p>
-            <h1 data-i18n="doc.wheel-picker.title">Wheel picker</h1>
-            <p data-i18n="doc.wheel-picker.blurb">
+            <h1 data-i18n="doc.scroll-picker.title">Scroll picker</h1>
+            <p data-i18n="doc.scroll-picker.blurb">
               Arcade-style rotating columns — initials · submit · preview.
             </p>
-            <p class="doc-intro" data-i18n="doc.wheel-picker.intro">
-              Wheel picker spins independent character columns for arcade-style entry. Set length and
+            <p class="doc-intro" data-i18n="doc.scroll-picker.intro">
+              Scroll picker spins independent character columns for arcade-style entry. Set length and
               allowed characters, optionally show a live preview and submit button. Listen for
               k3-change while spinning and k3-submit when the user confirms.
             </p>
@@ -18726,25 +18584,107 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
             <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2" data-demo-enhance="off">
               <div class="demo-case">
                 <div class="demo-case-stage">
-                  <k3-wheel-picker length="3" value="K3U" show-preview show-submit-button></k3-wheel-picker>
+                  <k3-scroll-picker
+                    length="3"
+                    value="K3U"
+                    size="lg"
+                    show-preview
+                    show-submit-button
+                  ></k3-scroll-picker>
                 </div>
                 <span class="demo-case-num" aria-hidden="true">1</span>
               </div>
               <div class="demo-case">
                 <div class="demo-case-stage">
-                  <k3-wheel-picker
+                  <k3-scroll-picker
                     length="4"
                     value="PLAY"
+                    size="xl"
                     allowed-chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
                     show-preview
-                  ></k3-wheel-picker>
+                    show-submit-button
+                  ></k3-scroll-picker>
                 </div>
                 <span class="demo-case-num" aria-hidden="true">2</span>
               </div>
             </div>
             <ol class="variant-guide">
-              <li><span class="pill-num">1</span><span class="variant-label">Submit · preview</span></li>
-              <li><span class="pill-num">2</span><span class="variant-label">4 columns · A–Z</span></li>
+              <li>
+                <span class="pill-num">1</span
+                ><span class="variant-label" data-i18n="doc.scroll-picker.demo.submit"
+                  >Submit · preview · LG</span
+                >
+              </li>
+              <li>
+                <span class="pill-num">2</span
+                ><span class="variant-label" data-i18n="doc.scroll-picker.demo.play"
+                  >4 columns · A–Z · XL</span
+                >
+              </li>
+            </ol>
+          </div>
+          <div class="demo-block">
+            <h3 data-i18n="doc.scroll-picker.option.size">Size</h3>
+            <p data-i18n="doc.scroll-picker.option.size.desc">
+              XS · SM · MD · LG · XL — same ladder as scroll wheels (XL = TimeScroll).
+            </p>
+            <div
+              class="demo-frame demo-frame--cases demo-case-row"
+              data-demo-enhance="off"
+              style="overflow: visible"
+            >
+              <div class="demo-case">
+                <div class="demo-case-stage">
+                  <k3-scroll-picker length="1" value="A" size="xs"></k3-scroll-picker>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">1</span>
+              </div>
+              <div class="demo-case">
+                <div class="demo-case-stage">
+                  <k3-scroll-picker length="1" value="B" size="sm"></k3-scroll-picker>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">2</span>
+              </div>
+              <div class="demo-case">
+                <div class="demo-case-stage">
+                  <k3-scroll-picker length="1" value="C" size="md"></k3-scroll-picker>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">3</span>
+              </div>
+              <div class="demo-case">
+                <div class="demo-case-stage">
+                  <k3-scroll-picker length="1" value="D" size="lg"></k3-scroll-picker>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">4</span>
+              </div>
+              <div class="demo-case">
+                <div class="demo-case-stage">
+                  <k3-scroll-picker length="1" value="E" size="xl"></k3-scroll-picker>
+                </div>
+                <span class="demo-case-num" aria-hidden="true">5</span>
+              </div>
+            </div>
+            <ol class="variant-guide">
+              <li>
+                <span class="pill-num">1</span
+                ><span class="variant-label" data-i18n="doc.scroll-picker.size.xs">XS · 84</span>
+              </li>
+              <li>
+                <span class="pill-num">2</span
+                ><span class="variant-label" data-i18n="doc.scroll-picker.size.sm">SM · 100</span>
+              </li>
+              <li>
+                <span class="pill-num">3</span
+                ><span class="variant-label" data-i18n="doc.scroll-picker.size.md">MD · 120</span>
+              </li>
+              <li>
+                <span class="pill-num">4</span
+                ><span class="variant-label" data-i18n="doc.scroll-picker.size.lg">LG · 136</span>
+              </li>
+              <li>
+                <span class="pill-num">5</span
+                ><span class="variant-label" data-i18n="doc.scroll-picker.size.xl">XL · 152</span>
+              </li>
             </ol>
           </div>
         </article>
@@ -20356,46 +20296,7 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
           </div>
         </article>
 
-        <!-- CONTAINMENT: SWAP PANEL -->
-        <article class="comp-page" data-page="swap-panel" id="page-swap-panel" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
-            <h1 data-i18n="doc.swap-panel.title">Swap panel</h1>
-            <p data-i18n="doc.swap-panel.blurb">
-              Controlled token swap — amount, quote meta, flip, and submit.
-            </p>
-            <p class="doc-intro" data-i18n="doc.swap-panel.intro">
-              k3-swap-panel is a controlled swap form: from/to tokens, amount, quote, and status. Listen for amount, flip, select-token, and submit events; keep quote and balances in your app state.
-            </p>
-          </header>
-          <div class="demo-block">
-            <h2 data-i18n="doc.swap-panel.section.demo">Demo</h2>
-            <p data-i18n="doc.swap-panel.section.demo.blurb">
-              Edit the amount, flip tokens, or submit the sample quote.
-            </p>
-            <div
-              class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-1 items-end"
-              data-demo-enhance="off"
-              style="overflow: visible"
-            >
-              <div class="demo-case k3-col-full">
-                <div class="demo-case-stage" style="display: flex; justify-content: center; overflow: visible">
-                  <k3-swap-panel
-                    id="demo-swap-panel"
-                    from='{"name":"Ethereum","symbol":"ETH","balance":1.2,"icon":"Ξ"}'
-                    to='{"name":"USD Coin","symbol":"USDC","balance":2400,"icon":"$"}'
-                    amount="0.5"
-                    status="ready"
-                    quote='{"output":"1820.4","rate":"1 ETH = 3640.8 USDC","fee":"0.30%"}'
-                  ></k3-swap-panel>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- CHARTS: BAR -->
+<!-- CHARTS: BAR -->
         <article class="comp-page" data-page="charts-bar" id="page-charts-bar" hidden>
           <header class="section-head">
             <p class="comp-category" data-i18n="doc.nav.charts">Charts</p>
@@ -23887,7 +23788,7 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
             <p class="comp-category" data-i18n="doc.nav.styles">Styles</p>
             <h1 data-i18n="doc.motion.title">Motion</h1>
             <p data-i18n="doc.motion.blurb">
-              Expressive · Standard · Fluid — springs, durations, easings, reduced-motion.
+              Expressive · Standard — springs, durations, easings, reduced-motion.
             </p>
             <p class="doc-intro" data-i18n="doc.motion.intro">
               Motion is physics: springs instead of fixed durations. Spatial springs move things and
@@ -23918,9 +23819,6 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
                 </k3-button>
                 <k3-button data-motion-scheme="expressive" size="xs" variant="tonal">
                   <span data-i18n="playground.ctrl.motion.expressive">Expressive</span>
-                </k3-button>
-                <k3-button data-motion-scheme="fluid" size="xs" variant="tonal">
-                  <span data-i18n="playground.ctrl.motion.fluid">Fluid</span>
                 </k3-button>
               </k3-button-group>
             </div>
@@ -24089,73 +23987,6 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
                 </div>
               </div>
             </div>
-          </div>
-
-          <div class="demo-block">
-            <h2 data-i18n="doc.motion.section.fluid">Fluid</h2>
-            <p data-i18n="doc.motion.section.fluid.blurb">
-              Fluid treats elements like droplets: stretch with speed, press jelly, touch
-              response, gooey arrivals. Flip a switch to compare schemes — fluid elongates
-              the handle along travel then wobbles back.
-            </p>
-            <div
-              id="motion-fluid-demo"
-              class="motion-fluid-demo"
-              data-demo-enhance="off"
-            >
-              <div class="motion-fluid-row" data-fluid-scheme="expressive">
-                <span class="motion-fluid-label" data-i18n="playground.ctrl.motion.expressive"
-                  >expressive</span
-                >
-                <button
-                  type="button"
-                  class="motion-fluid-stage"
-                  role="switch"
-                  aria-checked="false"
-                  aria-label="Expressive switch"
-                  data-i18n-aria-label="doc.motion.fluid.aria.expressive"
-                >
-                  <span class="motion-fluid-handle" aria-hidden="true"></span>
-                </button>
-              </div>
-              <div class="motion-fluid-row" data-fluid-scheme="standard">
-                <span class="motion-fluid-label" data-i18n="playground.ctrl.motion.standard"
-                  >standard</span
-                >
-                <button
-                  type="button"
-                  class="motion-fluid-stage"
-                  role="switch"
-                  aria-checked="false"
-                  aria-label="Standard switch"
-                  data-i18n-aria-label="doc.motion.fluid.aria.standard"
-                >
-                  <span class="motion-fluid-handle" aria-hidden="true"></span>
-                </button>
-              </div>
-              <div class="motion-fluid-row" data-fluid-scheme="fluid">
-                <span class="motion-fluid-label">
-                  <span data-i18n="playground.ctrl.motion.fluid">fluid</span>
-                  <span class="motion-fluid-label-sub" data-i18n="doc.motion.fluid.motion"
-                    >· motion</span
-                  >
-                </span>
-                <button
-                  type="button"
-                  class="motion-fluid-stage"
-                  role="switch"
-                  aria-checked="false"
-                  aria-label="Fluid switch"
-                  data-i18n-aria-label="doc.motion.fluid.aria.fluid"
-                >
-                  <span class="motion-fluid-handle" aria-hidden="true"></span>
-                </button>
-              </div>
-            </div>
-            <p class="hint" data-i18n="doc.motion.fluid.momentum">
-              Momentum carries over: flip a switch back mid-motion and the handle turns around
-              smoothly instead of restarting.
-            </p>
           </div>
 
           <div class="surface surface-flush stack gap-lg">
@@ -24341,7 +24172,7 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
       disable-for-reduced-motion
     ></k3-sparkle-mouse>
 
-    <!-- Settings hub dialog — Personalize-style (controls + live preview) -->
+    <!-- Settings hub dialog -->
     <k3-dialog
       id="settings-dialog"
       class="settings-dialog"
@@ -24366,11 +24197,65 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
           id="settings-tabs"
           class="settings-tabs"
           variant="primary"
-          labels="Color,Type,Icons,Motion,Sound"
-          icons="palette,title,apps,animation,volume_up"
+          labels="Color,Type,Icons,Motion,Sound,Background,Languages"
+          icons="palette,title,apps,animation,volume_up,image,language"
           aria-label="Settings sections"
           data-i18n-aria-label="playground.ctrl.settings.tabs"
         ></k3-tabs>
+
+        <div
+          class="settings-tab-panel"
+          data-settings-tab="lang"
+          id="settings-tab-lang"
+          role="tabpanel"
+          hidden
+        >
+          <section class="settings-section" aria-labelledby="settings-lang-title">
+            <h3
+              id="settings-lang-title"
+              class="settings-section-title"
+              data-i18n="playground.ctrl.settings.tab.lang"
+            >
+              Languages
+            </h3>
+            <p class="settings-hint" data-i18n="playground.ctrl.settings.lang.blurb">
+              Choose the playground UI language. English is the default; French is available.
+            </p>
+            <k3-card variant="filled" class="settings-card">
+              <div class="settings-card-body">
+                <k3-chip-set
+                  id="settings-lang-group"
+                  class="settings-group settings-chip-set settings-group--lang"
+                  selection="single"
+                  aria-label="Language"
+                  data-i18n-aria-label="playground.ctrl.lang"
+                >
+                  <k3-chip variant="filter" value="en" data-settings-locale="en">
+                    <span
+                      slot="icon"
+                      class="flag-icon flag-icon--1x1 settings-lang-flag"
+                      data-locale-flag="gb"
+                      aria-hidden="true"
+                    ></span>
+                    <span data-i18n="playground.ctrl.lang.en">English</span>
+                    <span class="settings-lang-default" data-i18n="playground.ctrl.lang.default"
+                      >Default</span
+                    >
+                  </k3-chip>
+                  <k3-chip variant="filter" value="fr" data-settings-locale="fr">
+                    <span
+                      slot="icon"
+                      class="flag-icon flag-icon--1x1 settings-lang-flag"
+                      data-locale-flag="fr"
+                      aria-hidden="true"
+                    ></span>
+                    <span data-i18n="playground.ctrl.lang.fr">Français</span>
+                  </k3-chip>
+                </k3-chip-set>
+              </div>
+            </k3-card>
+          </section>
+        </div>
 
         <div
           class="settings-tab-panel"
@@ -24389,9 +24274,9 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
             </h3>
             <p class="settings-hint" data-i18n="playground.ctrl.settings.font.blurb">
               Google Sans Flex is the variable face of Material 3 Expressive. Every axis below is
-              live here and in the preview, and reaches the whole playground once you apply. Weight
-              and width shift every style together, so headings stay heavier than body text when
-              weight is left at the default.
+              live and reaches the whole playground once you apply. Weight and width shift every
+              style together, so headings stay heavier than body text when weight is left at the
+              default.
             </p>
             <k3-card variant="filled" class="settings-card">
               <div class="settings-card-body">
@@ -25173,9 +25058,6 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
                 >
                   <span data-i18n="playground.ctrl.motion.expressive">Expressive</span>
                 </k3-chip>
-                <k3-chip variant="filter" value="fluid" data-settings-motion="fluid">
-                  <span data-i18n="playground.ctrl.motion.fluid">Fluid</span>
-                </k3-chip>
               </k3-chip-set>
             </div>
           </k3-card>
@@ -25358,86 +25240,201 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
           >Reset sound</k3-button
         >
         </div>
+
+        <div
+          class="settings-tab-panel"
+          data-settings-tab="background"
+          id="settings-tab-background"
+          role="tabpanel"
+          hidden
+        >
+          <section class="settings-section" aria-labelledby="settings-background-title">
+            <h3
+              id="settings-background-title"
+              class="settings-section-title"
+              data-i18n="playground.ctrl.settings.tab.background"
+            >
+              Background
+            </h3>
+            <p class="settings-hint" data-i18n="playground.ctrl.settings.background.blurb">
+              Surface pattern, modal scrim (Material scrim role), and shell app bar chrome.
+            </p>
+            <k3-card variant="filled" class="settings-card">
+              <div class="settings-card-body">
+                <span class="settings-label" data-i18n="playground.ctrl.settings.background.pattern"
+                  >Pattern</span
+                >
+                <k3-chip-set
+                  id="settings-background-group"
+                  class="settings-group settings-chip-set settings-group--background"
+                  selection="single"
+                  aria-label="Pattern"
+                  data-i18n-aria-label="playground.ctrl.settings.background.pattern"
+                >
+                  <k3-chip variant="filter" value="none" data-settings-bg="none">
+                    <span
+                      slot="icon"
+                      class="settings-bg-swatch settings-bg-swatch--none"
+                      aria-hidden="true"
+                    ></span>
+                    <span data-i18n="playground.ctrl.settings.background.none">None</span>
+                  </k3-chip>
+                  <k3-chip variant="filter" value="tires" data-settings-bg="tires">
+                    <span
+                      slot="icon"
+                      class="settings-bg-swatch settings-bg-swatch--tires"
+                      aria-hidden="true"
+                    ></span>
+                    <span data-i18n="playground.ctrl.settings.background.tires">Tires</span>
+                  </k3-chip>
+                </k3-chip-set>
+              </div>
+            </k3-card>
+          </section>
+
+          <section class="settings-section" aria-labelledby="settings-scrim-title">
+            <h3
+              id="settings-scrim-title"
+              class="settings-section-title"
+              data-i18n="playground.ctrl.settings.scrim"
+            >
+              Scrim
+            </h3>
+            <p class="settings-hint" data-i18n="playground.ctrl.settings.scrim.blurb">
+              Shared dimmer for dialog, sheet and modal drawer — color role
+              <span class="notranslate" translate="no">scrim</span> at the opacity below. Optional
+              blur tints black or white.
+            </p>
+            <k3-card variant="filled" class="settings-card">
+              <div class="settings-card-body stack gap-md">
+                <label class="settings-scrim-opacity">
+                  <span class="settings-scrim-opacity__head">
+                    <span data-i18n="playground.ctrl.settings.scrim.opacity">Opacity</span>
+                    <span
+                      class="settings-scrim-opacity__value notranslate"
+                      translate="no"
+                      id="settings-scrim-opacity-value"
+                      >32%</span
+                    >
+                  </span>
+                  <k3-slider
+                    id="settings-scrim-opacity"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="32"
+                    value-indicator
+                    aria-label="Scrim opacity"
+                    data-i18n-aria-label="playground.ctrl.settings.scrim.opacity"
+                  ></k3-slider>
+                </label>
+                <div>
+                  <span class="settings-label" data-i18n="playground.ctrl.settings.scrim.style"
+                    >Style</span
+                  >
+                  <k3-chip-set
+                    id="settings-scrim-style-group"
+                    class="settings-group settings-chip-set"
+                    selection="single"
+                    aria-label="Scrim style"
+                    data-i18n-aria-label="playground.ctrl.settings.scrim.style"
+                  >
+                    <k3-chip variant="filter" value="solid" data-settings-scrim-style="solid">
+                      <span data-i18n="playground.ctrl.settings.scrim.style.solid">Solid</span>
+                    </k3-chip>
+                    <k3-chip
+                      variant="filter"
+                      value="blur-dark"
+                      data-settings-scrim-style="blur-dark"
+                    >
+                      <span data-i18n="playground.ctrl.settings.scrim.style.blurDark"
+                        >Blur · dark</span
+                      >
+                    </k3-chip>
+                    <k3-chip
+                      variant="filter"
+                      value="blur-light"
+                      data-settings-scrim-style="blur-light"
+                    >
+                      <span data-i18n="playground.ctrl.settings.scrim.style.blurLight"
+                        >Blur · light</span
+                      >
+                    </k3-chip>
+                  </k3-chip-set>
+                </div>
+              </div>
+            </k3-card>
+          </section>
+
+          <section class="settings-section" aria-labelledby="settings-appbar-chrome-title">
+            <h3
+              id="settings-appbar-chrome-title"
+              class="settings-section-title"
+              data-i18n="playground.ctrl.settings.appbar"
+            >
+              App bar
+            </h3>
+            <p class="settings-hint" data-i18n="playground.ctrl.settings.appbar.blurb">
+              Shell top app bar fill and optional elevation matching the navigation rail shadow.
+            </p>
+            <k3-card variant="filled" class="settings-card">
+              <div class="settings-card-body stack gap-md">
+                <div>
+                  <span class="settings-label" data-i18n="playground.ctrl.settings.appbar.fill"
+                    >Fill</span
+                  >
+                  <k3-chip-set
+                    id="settings-appbar-fill-group"
+                    class="settings-group settings-chip-set"
+                    selection="single"
+                    aria-label="App bar fill"
+                    data-i18n-aria-label="playground.ctrl.settings.appbar.fill"
+                  >
+                    <k3-chip variant="filter" value="solid" data-settings-appbar-fill="solid">
+                      <span data-i18n="playground.ctrl.settings.appbar.fill.solid">Solid</span>
+                    </k3-chip>
+                    <k3-chip variant="filter" value="blur" data-settings-appbar-fill="blur">
+                      <span data-i18n="playground.ctrl.settings.appbar.fill.blur">Blur</span>
+                    </k3-chip>
+                  </k3-chip-set>
+                </div>
+                <label class="settings-scrim-opacity" id="settings-appbar-blur-opacity-wrap">
+                  <span class="settings-scrim-opacity__head">
+                    <span data-i18n="playground.ctrl.settings.appbar.opacity">Blur opacity</span>
+                    <span
+                      class="settings-scrim-opacity__value notranslate"
+                      translate="no"
+                      id="settings-appbar-blur-opacity-value"
+                      >72%</span
+                    >
+                  </span>
+                  <k3-slider
+                    id="settings-appbar-blur-opacity"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="72"
+                    value-indicator
+                    aria-label="App bar blur opacity"
+                    data-i18n-aria-label="playground.ctrl.settings.appbar.opacity"
+                  ></k3-slider>
+                </label>
+                <div class="settings-row settings-row--switch">
+                  <span class="settings-label" data-i18n="playground.ctrl.settings.appbar.shadow"
+                    >Rail shadow</span
+                  >
+                  <k3-switch
+                    id="settings-appbar-shadow"
+                    aria-label="App bar rail shadow"
+                    data-i18n-aria-label="playground.ctrl.settings.appbar.shadow"
+                  ></k3-switch>
+                </div>
+              </div>
+            </k3-card>
+          </section>
+        </div>
           </div>
         </div>
-        <aside
-          class="settings-hub__pane settings-hub__pane--preview k3-scroll"
-          aria-labelledby="settings-preview-title"
-        >
-          <p
-            id="settings-preview-title"
-            class="settings-hub__preview-title"
-            data-i18n="playground.ctrl.settings.preview"
-          >
-            Preview
-          </p>
-          <div class="settings-hub__preview-card settings-hub__preview-card--hero">
-            <span class="settings-hub__preview-k" aria-hidden="true">K</span>
-            <div class="settings-hub__preview-copy">
-              <strong data-i18n="playground.ctrl.settings.previewBrand">Material K3ui</strong>
-              <small data-i18n="playground.ctrl.settings.previewBlurb"
-                >Live theme · components follow your seeds</small
-              >
-            </div>
-            <div class="settings-hub__preview-actions">
-              <k3-button variant="filled" size="sm" tabindex="-1">
-                <span data-i18n="playground.home.lift.start">Get started</span>
-              </k3-button>
-              <k3-button variant="tonal" size="sm" tabindex="-1">GitHub</k3-button>
-            </div>
-          </div>
-          <div class="settings-hub__preview-card">
-            <span class="settings-hub__preview-label" data-i18n="playground.ctrl.settings.previewControls"
-              >Controls</span
-            >
-            <div class="settings-hub__preview-row">
-              <k3-chip tabindex="-1">
-                <span
-                  slot="icon"
-                  class="ms notranslate"
-                  translate="no"
-                  lang="zxx"
-                  data-k3-icon="palette"
-                  aria-hidden="true"
-                ></span>
-                Expressive
-              </k3-chip>
-            </div>
-            <k3-text-field
-              class="settings-hub__preview-field"
-              variant="outlined"
-              type="email"
-              tabindex="-1"
-              data-i18n-label="playground.ctrl.settings.previewEmail"
-              label="Email"
-            ></k3-text-field>
-            <div class="settings-hub__preview-row settings-hub__preview-row--fab">
-              <span
-                class="settings-hub__preview-notif"
-                data-i18n="playground.ctrl.settings.previewNotifications"
-                >Notifications</span
-              >
-              <k3-switch selected tabindex="-1" aria-hidden="true"></k3-switch>
-              <k3-fab
-                class="settings-hub__preview-fab"
-                size="default"
-                variant="primary"
-                tabindex="-1"
-                aria-hidden="true"
-                aria-label="Add"
-              >
-                <span
-                  slot="icon"
-                  class="ms notranslate"
-                  translate="no"
-                  lang="zxx"
-                  data-k3-icon="add"
-                  aria-hidden="true"
-                ></span>
-              </k3-fab>
-            </div>
-          </div>
-        </aside>
       </div>
     </k3-dialog>
 

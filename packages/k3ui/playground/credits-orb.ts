@@ -38,7 +38,10 @@ function creditRow(label: string, value: string, valueNoTranslate = true): strin
 function mountTriggerInRailFoot(trigger: HTMLElement): void {
   const foot = document.querySelector('#nav-rail .rail-foot');
   if (foot) {
-    foot.replaceChildren(trigger);
+    /* Keep #btn-settings (above the bot); only replace a prior orb trigger. */
+    const existing = foot.querySelector('#shell-credits-trigger');
+    if (existing) existing.replaceWith(trigger);
+    else foot.append(trigger);
     return;
   }
   document.body.append(trigger);

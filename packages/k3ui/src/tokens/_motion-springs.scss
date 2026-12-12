@@ -139,34 +139,6 @@
   --k3-sys-motion-spring-slow-effects-bezier-duration: var(--k3-sys-motion-spring-standard-slow-effects-bezier-duration);
 }
 
-/* Fluid — soft springs already sampled in _motion.scss (k3 extension, not Material). */
-:root[data-k3-motion='fluid'] {
-  --k3-sys-motion-spring-fast-spatial-easing: var(--k3-sys-motion-easing-fluid-spatial-fast);
-  --k3-sys-motion-spring-fast-spatial-duration: var(--k3-sys-motion-duration-spatial-fast);
-  --k3-sys-motion-spring-fast-spatial-bezier: var(--k3-sys-motion-easing-fluid-spatial-fast);
-  --k3-sys-motion-spring-fast-spatial-bezier-duration: var(--k3-sys-motion-duration-spatial-fast);
-  --k3-sys-motion-spring-fast-effects-easing: var(--k3-sys-motion-easing-fluid-effects);
-  --k3-sys-motion-spring-fast-effects-duration: var(--k3-sys-motion-duration-effects-fast);
-  --k3-sys-motion-spring-fast-effects-bezier: var(--k3-sys-motion-easing-fluid-effects);
-  --k3-sys-motion-spring-fast-effects-bezier-duration: var(--k3-sys-motion-duration-effects-fast);
-  --k3-sys-motion-spring-default-spatial-easing: var(--k3-sys-motion-easing-fluid-spatial);
-  --k3-sys-motion-spring-default-spatial-duration: var(--k3-sys-motion-duration-spatial-default);
-  --k3-sys-motion-spring-default-spatial-bezier: var(--k3-sys-motion-easing-fluid-spatial);
-  --k3-sys-motion-spring-default-spatial-bezier-duration: var(--k3-sys-motion-duration-spatial-default);
-  --k3-sys-motion-spring-default-effects-easing: var(--k3-sys-motion-easing-fluid-effects);
-  --k3-sys-motion-spring-default-effects-duration: var(--k3-sys-motion-duration-effects-default);
-  --k3-sys-motion-spring-default-effects-bezier: var(--k3-sys-motion-easing-fluid-effects);
-  --k3-sys-motion-spring-default-effects-bezier-duration: var(--k3-sys-motion-duration-effects-default);
-  --k3-sys-motion-spring-slow-spatial-easing: var(--k3-sys-motion-easing-fluid-spatial-slow);
-  --k3-sys-motion-spring-slow-spatial-duration: var(--k3-sys-motion-duration-spatial-slow);
-  --k3-sys-motion-spring-slow-spatial-bezier: var(--k3-sys-motion-easing-fluid-spatial-slow);
-  --k3-sys-motion-spring-slow-spatial-bezier-duration: var(--k3-sys-motion-duration-spatial-slow);
-  --k3-sys-motion-spring-slow-effects-easing: var(--k3-sys-motion-easing-fluid-effects);
-  --k3-sys-motion-spring-slow-effects-duration: var(--k3-sys-motion-duration-effects-slow);
-  --k3-sys-motion-spring-slow-effects-bezier: var(--k3-sys-motion-easing-fluid-effects);
-  --k3-sys-motion-spring-slow-effects-bezier-duration: var(--k3-sys-motion-duration-effects-slow);
-}
-
 /* Reduced motion — same policy as the other duration tokens: no animation. */
 @media (prefers-reduced-motion: reduce) {
   :root {

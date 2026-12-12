@@ -1135,13 +1135,6 @@
               }
             },
             {
-              "name": "curve",
-              "description": "Fluid: free-edge curve during slide enter/exit (nav-rail recipe).",
-              "value": {
-                "type": "FluidEdgeCurve | null"
-              }
-            },
-            {
               "name": "onKey",
               "description": "Standard (non-modal) sheets — modal ones go through the overlay stack.",
               "value": {
@@ -4841,7 +4834,7 @@
         },
         {
           "name": "k3-dialog",
-          "description": "Material 3 Dialog — basic + fullscreen (adaptive).\r\n\r\nFixed **header** · scrollable **body** (edge scrollbar) · fixed **footer**.\r\nOptional 1dp dividers appear when the body can scroll past the edges.\r\n\r\nOpen dialogs elevate to 'document.body' so they stack above chrome\r\n(nav-rail, app bar) — same pattern as 'k3-sheet'.\r\n\r\n```html\r\n<k3-dialog variant=\"basic\">\r\n  <span slot=\"headline\">Title</span>\r\n  Body\r\n  <k3-button slot=\"actions\" variant=\"text\">OK</k3-button>\r\n</k3-dialog>\r\n\r\n<k3-dialog variant=\"fullscreen\">\r\n  <span slot=\"headline\">New event</span>\r\n  <k3-button slot=\"header-actions\" variant=\"text\">Save</k3-button>\r\n  Form fields…\r\n</k3-dialog>\r\n```",
+          "description": "Material 3 Dialog — basic + fullscreen (adaptive).\n\nFixed **header** · scrollable **body** (edge scrollbar) · fixed **footer**.\nOptional 1dp dividers appear when the body can scroll past the edges.\n\nOpen dialogs elevate to 'document.body' so they stack above chrome\n(nav-rail, app bar) — same pattern as 'k3-sheet'.\n\n```html\n<k3-dialog variant=\"basic\">\n  <span slot=\"headline\">Title</span>\n  Body\n  <k3-button slot=\"actions\" variant=\"text\">OK</k3-button>\n</k3-dialog>\n\n<k3-dialog variant=\"fullscreen\">\n  <span slot=\"headline\">New event</span>\n  <k3-button slot=\"header-actions\" variant=\"text\">Save</k3-button>\n  Form fields…\n</k3-dialog>\n```",
           "attributes": [
             {
               "name": "variant",
@@ -4852,7 +4845,7 @@
             },
             {
               "name": "size",
-              "description": "Width tier for the centered (non-fullscreen) panel.\r\n'hub' unlocks viewport-scale dialogs (Personalize-style); override further\r\nwith '--k3-dialog-hub-max-width' / '--k3-dialog-hub-max-height'.",
+              "description": "Width tier for the centered (non-fullscreen) panel.\n'hub' unlocks viewport-scale dialogs (Personalize-style); override further\nwith '--k3-dialog-hub-max-width' / '--k3-dialog-hub-max-height'.",
               "value": {
                 "type": "DialogSize"
               }
@@ -4866,14 +4859,14 @@
             },
             {
               "name": "adaptive",
-              "description": "When 'variant=\"fullscreen\"' or 'size=\"hub\"', swap to the large centered\r\nsurface past the adaptive breakpoint (600dp / 905dp for hub).\r\nSet 'adaptive=\"false\"' to force edge-to-edge on all breakpoints\r\n(still elevates to body so the rail is covered — do not offset under it).",
+              "description": "When 'variant=\"fullscreen\"' or 'size=\"hub\"', swap to the large centered\nsurface past the adaptive breakpoint (600dp / 905dp for hub).\nSet 'adaptive=\"false\"' to force edge-to-edge on all breakpoints\n(still elevates to body so the rail is covered — do not offset under it).",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "close-action",
-              "description": "Append a text Close action in the footer (basic / adapted).\r\nResolved fullscreen uses the header X instead.",
+              "description": "Append a text Close action in the footer (basic / adapted).\nResolved fullscreen uses the header X instead.",
               "value": {
                 "type": "boolean"
               }
@@ -5386,7 +5379,7 @@
         },
         {
           "name": "k3-fab",
-          "description": "FAB — M3 Expressive sizes: default 56 / medium 80 / large 96.\r\n'small' (40) is deprecated and no longer recommended.\r\n\r\nVisibility: show / hide (scale + fade, like Android FAB).",
+          "description": "FAB — M3 Expressive sizes: default 56 / medium 80 / large 96.\n'small' (40) is deprecated and no longer recommended.\n\nVisibility: show / hide (scale + fade, like Android FAB).",
           "attributes": [
             {
               "name": "size",
@@ -6491,7 +6484,7 @@
         },
         {
           "name": "k3-icon-button",
-          "description": "Material 3 Expressive icon button.\r\n\r\nFour variants (filled default) · five sizes · round/square · narrow/default/wide\r\n· toggle with optional 'selected-icon' · ≥48dp target on XS/S.",
+          "description": "Material 3 Expressive icon button.\n\nFour variants (filled default) · five sizes · round/square · narrow/default/wide\n· toggle with optional 'selected-icon' · ≥48dp target on XS/S.",
           "attributes": [
             {
               "name": "formAssociated",
@@ -6543,7 +6536,7 @@
             },
             {
               "name": "disabled-interactive",
-              "description": "With 'disabled': stay focusable (tabindex 0) + 'aria-disabled' so tooltips\r\ncan explain why — activation is still blocked. Without this attr, native\r\ndisabled (not focusable).",
+              "description": "With 'disabled': stay focusable (tabindex 0) + 'aria-disabled' so tooltips\ncan explain why — activation is still blocked. Without this attr, native\ndisabled (not focusable).",
               "value": {
                 "type": "boolean"
               }
@@ -6613,7 +6606,7 @@
             },
             {
               "name": "ownsToggle",
-              "description": "Group ('data-bg') owns selection — do not self-toggle.\r\nStandalone 'toggle' flips 'selected' on click.",
+              "description": "Group ('data-bg') owns selection — do not self-toggle.\nStandalone 'toggle' flips 'selected' on click.",
               "value": {
                 "type": "boolean"
               }
@@ -7678,7 +7671,7 @@
         },
         {
           "name": "k3-menu",
-          "description": "M3 Menu — vertical Expressive (default) + baseline.\r\n\r\n## Separators\r\n- '<k3-menu-item divider>' → 1dp hairline (band 8 · baseline band 1px)\r\n- '<k3-menu-item divider=\"gap\">' → elevated surfaces (vertical only; not baseline)\r\n\r\n## Keyboard\r\n- Open: click · ↓ ↑ Enter Space on trigger → focus panel (no item highlight)\r\n- Navigate: ↓ ↑ Tab Shift+Tab · Home End (wrap within level)\r\n- Typeahead: letter keys jump to matching labels (prefix, ~500 ms buffer)\r\n- Submenu: → / Enter opens + focuses first child · ← / Escape steps out\r\n\r\n## Modules\r\n- 'menu.styles.ts' — chrome / tokens\r\n- 'menu-geometry.ts' — layout rects + submenu flyout place\r\n- 'menu-fit.ts' — root panel viewport edge flip (LTR/RTL)\r\n- 'menu-gaps.ts' — 'divider=\"gap\"' → elev groups\r\n- 'menu-edges.ts' — first/last hover radii\r\n- 'menu-item.ts' / 'menu-group.ts' — children",
+          "description": "M3 Menu — vertical Expressive (default) + baseline.\n\n## Separators\n- '<k3-menu-item divider>' → 1dp hairline (band 8 · baseline band 1px)\n- '<k3-menu-item divider=\"gap\">' → elevated surfaces (vertical only; not baseline)\n\n## Keyboard\n- Open: click · ↓ ↑ Enter Space on trigger → focus panel (no item highlight)\n- Navigate: ↓ ↑ Tab Shift+Tab · Home End (wrap within level)\n- Typeahead: letter keys jump to matching labels (prefix, ~500 ms buffer)\n- Submenu: → / Enter opens + focuses first child · ← / Escape steps out\n\n## Modules\n- 'menu.styles.ts' — chrome / tokens\n- 'menu-geometry.ts' — layout rects + submenu flyout place\n- 'menu-fit.ts' — root panel viewport edge flip (LTR/RTL)\n- 'menu-gaps.ts' — 'divider=\"gap\"' → elev groups\n- 'menu-edges.ts' — first/last hover radii\n- 'menu-item.ts' / 'menu-group.ts' — children",
           "attributes": [
             {
               "name": "variant",
@@ -7703,7 +7696,7 @@
             },
             {
               "name": "density",
-              "description": "M3 density: '0' (default) · '-1' · '-2' · '-3'.\r\nShortens item height (padding) — label size stays label-large.",
+              "description": "M3 density: '0' (default) · '-1' · '-2' · '-3'.\nShortens item height (padding) — label size stays label-large.",
               "value": {
                 "type": "MenuDensity"
               }
@@ -7724,7 +7717,7 @@
             },
             {
               "name": "match-width",
-              "description": "Stretch the panel to the trigger / positioningAnchor width (select field).\r\nNoph-style exposed dropdown: menu flush with the field + elastic scaleY.",
+              "description": "Stretch the panel to the trigger / positioningAnchor width (select field).\nNoph-style exposed dropdown: menu flush with the field + elastic scaleY.",
               "value": {
                 "type": "boolean"
               }
@@ -7745,28 +7738,28 @@
             },
             {
               "name": "dismiss-ignore",
-              "description": "Comma-separated selectors — pointerdown on these does not auto-dismiss.\r\nUse for owner hosts that toggle the menu themselves (e.g. '#nav-rail,#nav-bar').",
+              "description": "Comma-separated selectors — pointerdown on these does not auto-dismiss.\nUse for owner hosts that toggle the menu themselves (e.g. '#nav-rail,#nav-bar').",
               "value": {
                 "type": "string"
               }
             },
             {
               "name": "open-on",
-              "description": "Trigger interaction: 'click' (default) or 'hover'.\r\nHover needs '(hover: hover) and (pointer: fine)' — else click fallback.",
+              "description": "Trigger interaction: 'click' (default) or 'hover'.\nHover needs '(hover: hover) and (pointer: fine)' — else click fallback.",
               "value": {
                 "type": "MenuOpenOn"
               }
             },
             {
               "name": "positioningAnchor",
-              "description": "Live fit target when there is no slotted trigger (shell nav, context menus).\r\nRe-read on every fit / resize — never snapshot a DOMRect at open time.",
+              "description": "Live fit target when there is no slotted trigger (shell nav, context menus).\nRe-read on every fit / resize — never snapshot a DOMRect at open time.",
               "value": {
                 "type": "HTMLElement | null"
               }
             },
             {
               "name": "positioningEdge",
-              "description": "Side positions ('end-*' / 'start-*'): use this host’s content-facing edge as\r\nthe horizontal origin (e.g. '#nav-rail') while 'positioningAnchor' supplies\r\nthe vertical band. Avoids gaps when the pill is narrower than the rail.",
+              "description": "Side positions ('end-*' / 'start-*'): use this host’s content-facing edge as\nthe horizontal origin (e.g. '#nav-rail') while 'positioningAnchor' supplies\nthe vertical band. Avoids gaps when the pill is narrower than the rail.",
               "value": {
                 "type": "HTMLElement | null"
               }
@@ -7848,13 +7841,6 @@
               }
             },
             {
-              "name": "curve",
-              "description": "Fluid: free-edge curve during scaleY enter/exit (nav-rail recipe).",
-              "value": {
-                "type": "FluidEdgeCurve | null"
-              }
-            },
-            {
               "name": "toggle",
               "value": {
                 "type": "string"
@@ -7931,7 +7917,7 @@
         },
         {
           "name": "k3-menu-item",
-          "description": "M3 menu item — leading icon, shortcut, supporting text, selected,\r\ndivider / gap separators, nested submenu flyout.\r\n\r\n## Separators\r\n- 'divider' / 'divider=\"\"' → 1dp hairline\r\n- 'divider=\"gap\"' → surface split (vertical menus only; baseline → line)\r\n- boolean 'gap' kept for compat (prefer 'divider=\"gap\"')\r\n\r\n## Submenu\r\nSlot 'submenu' + optional 'has-submenu'. Open mode follows the root\r\n'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed'\r\n('menu-geometry'). Never put 'filter'/'transform' on flyout ancestors.",
+          "description": "M3 menu item — leading icon, shortcut, supporting text, selected,\ndivider / gap separators, nested submenu flyout.\n\n## Separators\n- 'divider' / 'divider=\"\"' → 1dp hairline\n- 'divider=\"gap\"' → surface split (vertical menus only; baseline → line)\n- boolean 'gap' kept for compat (prefer 'divider=\"gap\"')\n\n## Submenu\nSlot 'submenu' + optional 'has-submenu'. Open mode follows the root\n'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed'\n('menu-geometry'). Never put 'filter'/'transform' on flyout ancestors.",
           "attributes": [
             {
               "name": "value",
@@ -7956,7 +7942,7 @@
             },
             {
               "name": "checkable",
-              "description": "Select / single-choice menus — show a leading 'check' when 'selected'.\r\nUsed by 'k3-select' (auto) or set manually on menu items.",
+              "description": "Select / single-choice menus — show a leading 'check' when 'selected'.\nUsed by 'k3-select' (auto) or set manually on menu items.",
               "value": {
                 "type": "boolean"
               }
@@ -8089,75 +8075,6 @@
               "name": "onItemKeydown",
               "value": {
                 "type": "string"
-              }
-            }
-          ]
-        },
-        {
-          "name": "k3-mood-calendar",
-          "description": "Mood Calendar — year grid + legend + journal ('k3-dialog') + stats.\r\n\r\nSelecting a day opens the journal in a modal dialog.\r\nWithout 'entries', ships deterministic demo data for the selected year.\r\nDefault year tabs: current year + n−1.",
-          "attributes": [
-            {
-              "name": "year",
-              "description": "Active year (tabs).",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "entries",
-              "description": "Journal entries. When empty, demo data is generated for 'year'.\r\nAssign via property (array) — not a serialized attribute.",
-              "value": {
-                "type": "MoodEntry[] | null"
-              }
-            },
-            {
-              "name": "legend",
-              "description": "Mood legend (colors + labels). Defaults to 8-mood Dartegnian set.",
-              "value": {
-                "type": "MoodMeta[]"
-              }
-            },
-            {
-              "name": "years",
-              "description": "Years shown in tabs. Defaults to current year + previous year.",
-              "value": {
-                "type": "number[]"
-              }
-            },
-            {
-              "name": "demo",
-              "description": "Use built-in demo generator when entries is null/empty.",
-              "value": {
-                "type": "boolean"
-              }
-            },
-            {
-              "name": "_filter",
-              "description": "MoodId | null",
-              "value": {
-                "type": "MoodId | null"
-              }
-            },
-            {
-              "name": "_selected",
-              "description": "string | null",
-              "value": {
-                "type": "string | null"
-              }
-            },
-            {
-              "name": "_resolved",
-              "description": "MoodEntry[]",
-              "value": {
-                "type": "MoodEntry[]"
-              }
-            },
-            {
-              "name": "_dialog",
-              "description": "K3Dialog | undefined",
-              "value": {
-                "type": "K3Dialog | undefined"
               }
             }
           ]
@@ -8511,13 +8428,6 @@
               "description": "(() => void) | null",
               "value": {
                 "type": "(() => void) | null"
-              }
-            },
-            {
-              "name": "curve",
-              "description": "Fluid: free-edge curve during slide enter/exit (nav-rail recipe).",
-              "value": {
-                "type": "FluidEdgeCurve | null"
               }
             },
             {
@@ -8895,7 +8805,7 @@
         },
         {
           "name": "k3-nav-rail",
-          "description": "Navigation rail — mid/expanded windows (≥600dp).\r\n\r\n- **size** 'compact' (96dp Material 3 Expressive, icon above label) · 'large' (280dp rows, 220–360)\r\n- **expanded** mirrors large — toggle via **collapsible** ('menu' / 'menu_open')\r\n- **layout** 'modal' (default) · 'standard' · 'xr' (spatial floating pill)\r\n- **fab-placement** 'contained' · 'spatialized' (XR only)\r\n- **position** 'start' · 'center' · 'bottom' — leading destinations group\r\n- Slots **leading** (or default) · **trailing** (bottom + divider) · **fab**\r\n\r\nCompact + expanded use elevation level 1 (no end border); XR uses surface\r\ncolor + full pill corners (no 2D shadow — XR elevation is Z-depth / color).\r\nExpand/collapse: dual-label crossfade + spatial width spring (modal on\r\noverlay '.rail', standard/xr on host). Items stay 'layout=horizontal'\r\nduring collapse flight, then settle vertical. Extended FAB via\r\n'data-rail-collapsed' (modal defers pill until overlay release).",
+          "description": "Navigation rail — mid/expanded windows (≥600dp).\n\n- **size** 'compact' (96dp Material 3 Expressive, icon above label) · 'large' (280dp rows, 220–360)\n- **expanded** mirrors large — toggle via **collapsible** ('menu' / 'menu_open')\n- **layout** 'modal' (default) · 'standard' · 'xr' (spatial floating pill)\n- **fab-placement** 'contained' · 'spatialized' (XR only)\n- **position** 'start' · 'center' · 'bottom' — leading destinations group\n- Slots **leading** (or default) · **trailing** (bottom + divider) · **fab**\n\nCompact + expanded use elevation level 1 (no end border); XR uses surface\ncolor + full pill corners (no 2D shadow — XR elevation is Z-depth / color).\nExpand/collapse: dual-label crossfade + spatial width spring (modal on\noverlay '.rail', standard/xr on host). Items stay 'layout=horizontal'\nduring collapse flight, then settle vertical. Extended FAB via\n'data-rail-collapsed' (modal defers pill until overlay release).",
           "attributes": [
             {
               "name": "active",
@@ -8913,14 +8823,14 @@
             },
             {
               "name": "narrow",
-              "description": "Collapsed only — use the narrow 80dp token instead of 96dp\r\n('md.comp.nav-rail.collapsed.narrow.container.width').",
+              "description": "Collapsed only — use the narrow 80dp token instead of 96dp\n('md.comp.nav-rail.collapsed.narrow.container.width').",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "layout",
-              "description": "Chrome: 'modal' (default) · 'standard' · 'xr' (spatial floating pill).\r\nAlias attribute value 'spatial' maps to 'xr'.",
+              "description": "Chrome: 'modal' (default) · 'standard' · 'xr' (spatial floating pill).\nAlias attribute value 'spatial' maps to 'xr'.",
               "value": {
                 "type": "NavRailLayout"
               }
@@ -8948,7 +8858,7 @@
             },
             {
               "name": "expanded",
-              "description": "Expanded rail (large destinations + extended FAB).\r\nSynced with 'size=\"large\"' / deprecated 'mode=\"expanded\"'.",
+              "description": "Expanded rail (large destinations + extended FAB).\nSynced with 'size=\"large\"' / deprecated 'mode=\"expanded\"'.",
               "value": {
                 "type": "boolean"
               }
@@ -9000,13 +8910,6 @@
               "description": "number",
               "value": {
                 "type": "number"
-              }
-            },
-            {
-              "name": "curve",
-              "description": "Fluid: curved opening edge during the width flight (all layouts).",
-              "value": {
-                "type": "string"
               }
             },
             {
@@ -10404,7 +10307,7 @@
         },
         {
           "name": "k3-search",
-          "description": "Google-style search — pill (shape full) · leading icon · clearable.\r\n\r\nOptional 'trailing' slot (after a divider) for mic / lens / actions.\r\nSuggestions panel via 'suggestions' slot.",
+          "description": "Google-style search — pill (shape full) · leading icon · clearable.\n\nOptional 'trailing' slot (after a divider) for mic / lens / actions.\nSuggestions panel via 'suggestions' slot.",
           "attributes": [
             {
               "name": "value",
@@ -10534,7 +10437,7 @@
             },
             {
               "name": "onSuggestionsWheel",
-              "description": "Wheel over slotted list items must scroll the suggestions host — not\r\n'.shell-scroll' behind the overlay (shadow scrollports + slots are flaky).",
+              "description": "Wheel over slotted list items must scroll the suggestions host — not\n'.shell-scroll' behind the overlay (shadow scrollports + slots are flaky).",
               "value": {
                 "type": "string"
               }
@@ -11154,13 +11057,6 @@
               }
             },
             {
-              "name": "curve",
-              "description": "Fluid: free-edge curve during slide enter/exit (nav-rail recipe).",
-              "value": {
-                "type": "FluidEdgeCurve | null"
-              }
-            },
-            {
               "name": "onKey",
               "description": "Standard (non-modal) sheets — modal ones go through the overlay stack.",
               "value": {
@@ -11471,13 +11367,6 @@
               "description": "(() => void) | null",
               "value": {
                 "type": "(() => void) | null"
-              }
-            },
-            {
-              "name": "curve",
-              "description": "Fluid: free-edge curve during slide enter/exit (nav-rail recipe).",
-              "value": {
-                "type": "FluidEdgeCurve | null"
               }
             },
             {
@@ -11955,11 +11844,11 @@
         },
         {
           "name": "k3-snackbar",
-          "description": "Material 3 Expressive Snackbar — short process updates on a screen edge.\r\n\r\n'mode=\"expressive\"' (default): an icon button rises from the edge, its icon\r\n(or a brand mark) scales in, then it stretches from the center into a full\r\nradius pill. 'mode=\"standard\"': the M3 bar slides in at full width.\r\nStack mode ('snackbarQueue.setStack(3)'): up to 3 visible in vertical\r\nperspective, the rest queued.",
+          "description": "Material 3 Expressive Snackbar — short process updates on a screen edge.\n\n'mode=\"expressive\"' (default): an icon button rises from the edge, its icon\n(or a brand mark) scales in, then it stretches from the center into a full\nradius pill. 'mode=\"standard\"': the M3 bar slides in at full width.\nStack mode ('snackbarQueue.setStack(3)'): up to 3 visible in vertical\nperspective, the rest queued.",
           "attributes": [
             {
               "name": "duration",
-              "description": "Auto-dismiss — 'short' (4s) · 'long' (10s) · 'indefinite' / '0'.\r\nWith an action and no duration set, defaults to indefinite.",
+              "description": "Auto-dismiss — 'short' (4s) · 'long' (10s) · 'indefinite' / '0'.\nWith an action and no duration set, defaults to indefinite.",
               "value": {
                 "type": "SnackbarDuration"
               }
@@ -11994,7 +11883,7 @@
             },
             {
               "name": "stacked",
-              "description": "Force stacked layout (action on its own row). Also auto when action\r\n&gt; 128 dp. A stacked snackbar always uses the standard motion.",
+              "description": "Force stacked layout (action on its own row). Also auto when action\n&gt; 128 dp. A stacked snackbar always uses the standard motion.",
               "value": {
                 "type": "boolean"
               }
@@ -12036,7 +11925,7 @@
             },
             {
               "name": "icon",
-              "description": "Leading Material Symbol. Names in SNACKBAR_ICONS render as SVG (pixel\r\ncentered on iOS); others use the ligature font. Expressive falls back to\r\n'check_circle' when nothing else is set.",
+              "description": "Leading Material Symbol. Names in SNACKBAR_ICONS render as SVG (pixel\ncentered on iOS); others use the ligature font. Expressive falls back to\n'check_circle' when nothing else is set.",
               "value": {
                 "type": "string"
               }
@@ -12057,7 +11946,7 @@
             },
             {
               "name": "brand-icon",
-              "description": "Brand mark in the circle (expressive only), original colors. Shown at\r\nopening only: it scales into the circle, then yields to the icon / avatar.",
+              "description": "Brand mark in the circle (expressive only), original colors. Shown at\nopening only: it scales into the circle, then yields to the icon / avatar.",
               "value": {
                 "type": "string"
               }
@@ -12078,7 +11967,7 @@
             },
             {
               "name": "loading",
-              "description": "M3 Expressive loading indicator in place of the icon (k3-loading-indicator\r\nshape morph). The timer waits; when set back to false the icon pops in and\r\nthe timer starts.",
+              "description": "M3 Expressive loading indicator in place of the icon (k3-loading-indicator\nshape morph). The timer waits; when set back to false the icon pops in and\nthe timer starts.",
               "value": {
                 "type": "boolean"
               }
@@ -12203,13 +12092,6 @@
               }
             },
             {
-              "name": "goo",
-              "description": "Fluid gooey layer (fluid scheme + expressive, front, not reduced).",
-              "value": {
-                "type": "boolean"
-              }
-            },
-            {
               "name": "barEl",
               "description": "HTMLElement | undefined",
               "value": {
@@ -12231,13 +12113,6 @@
               }
             },
             {
-              "name": "gooEl",
-              "description": "SVGSVGElement | undefined",
-              "value": {
-                "type": "SVGSVGElement | undefined"
-              }
-            },
-            {
               "name": "portal",
               "value": {
                 "type": "string"
@@ -12245,12 +12120,6 @@
             },
             {
               "name": "dismissTimer",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "gooFx",
               "value": {
                 "type": "string"
               }
@@ -12285,9 +12154,9 @@
             },
             {
               "name": "drag",
-              "description": "{\r\n    id: number;\r\n    x0: number;\r\n    y0: number;\r\n    axis: 'x' | 'y' | null;\r\n    lastX: number;\r\n    lastY: number;\r\n    lastT: number;\r\n    vx: number;\r\n    vy: number;\r\n    width: number;\r\n  } | null",
+              "description": "{\n    id: number;\n    x0: number;\n    y0: number;\n    axis: 'x' | 'y' | null;\n    lastX: number;\n    lastY: number;\n    lastT: number;\n    vx: number;\n    vy: number;\n    width: number;\n  } | null",
               "value": {
-                "type": "{\r\n    id: number;\r\n    x0: number;\r\n    y0: number;\r\n    axis: 'x' | 'y' | null;\r\n    lastX: number;\r\n    lastY: number;\r\n    lastT: number;\r\n    vx: number;\r\n    vy: number;\r\n    width: number;\r\n  } | null"
+                "type": "{\n    id: number;\n    x0: number;\n    y0: number;\n    axis: 'x' | 'y' | null;\n    lastX: number;\n    lastY: number;\n    lastT: number;\n    vx: number;\n    vy: number;\n    width: number;\n  } | null"
               }
             },
             {
@@ -15425,6 +15294,27 @@
               }
             },
             {
+              "name": "expandProgress",
+              "description": "Expand / fold progress (m3epg FloatingToolbarDefaults.animationSpec =\nexpressive fast spatial). Interruptible — reverse keeps velocity.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "expandProgressRaf",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "expandProgressReady",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
               "name": "bar",
               "description": "The element with role=\"toolbar\".",
               "value": {
@@ -15450,6 +15340,13 @@
               "description": "string",
               "value": {
                 "type": "string"
+              }
+            },
+            {
+              "name": "isFloating",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
               }
             },
             {
@@ -15486,7 +15383,7 @@
         },
         {
           "name": "k3-tooltip",
-          "description": "M3 tooltip — plain or rich (subhead + supporting text + action buttons).\n\nTransient tips hide 1.5 s after the pointer leaves (m3.material.io /\nm3e). Rich tips with actions are persistent by default (non-modal dialog):\nthey stay until outside click or Escape so the action can be reached.",
+          "description": "M3 tooltip — plain or rich (subhead + supporting text + action buttons).\n\nTransient tips dismiss promptly on leave (short grace) and auto-dismiss\nafter 1.5 s while still hovered (m3.material.io show cap). Rich tips with\nactions are persistent by default: outside click / Escape until the action\ncan be reached.\n\nVisual open state is `.open` only — `:popover-open` is top-layer escape,\nnot a second enter trigger (avoids mid-flight anim restart).",
           "attributes": [
             {
               "name": "content",
@@ -15524,6 +15421,13 @@
               }
             },
             {
+              "name": "disabled",
+              "description": "When true, hover / focus do not open the tip (e.g. disabled-control help only).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
               "name": "open",
               "description": "boolean",
               "value": {
@@ -15553,7 +15457,14 @@
             },
             {
               "name": "hideTimer",
-              "description": "number",
+              "description": "Leave / focus-out grace before hide (not the 1.5s show cap).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "showDurationTimer",
+              "description": "Auto-dismiss while still hovered (m3.material.io · 1.5s).",
               "value": {
                 "type": "number"
               }
@@ -15607,8 +15518,21 @@
               }
             },
             {
+              "name": "cancelShowDuration",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "armShowDuration",
+              "description": "Cap visible time while still hovered (m3.material.io · 1.5s).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
               "name": "scheduleHide",
-              "description": "Hide after leave — M3 / m3e: 1.5 s after navigating away.\nPersistent rich (actions) does not auto-hide on leave; outside click /\nEscape dismisses (blocking until then).",
+              "description": "Hide soon after leave — short grace so nested gaps do not flicker.\nPersistent rich (actions) stays until outside click / Escape.",
               "value": {
                 "type": "string"
               }
@@ -15661,20 +15585,34 @@
         },
         {
           "name": "k3-top-app-bar",
-          "description": "Top app bar — small · medium flexible · large flexible (M3 Expressive).\r\n'sticky' pins to the top of the scrollport.\r\n'blur' (property 'blurred') — translucent fill + backdrop blur.\r\n'scrolled' elevates the fill — set manually or via auto scroll tracking.\r\nSlot 'search' — M3 Expressive integrated search row under the title strip.",
+          "description": "Material 3 Expressive Top app bar — small · center-aligned · medium/large\nflexible · two-rows, with Compose scroll behaviors + default-effects snap\nspring (m3epg / COMPONENT_SPEC §11).\n\n```html\n<k3-top-app-bar variant=\"medium-flexible\" scroll-behavior=\"exit-until-collapsed\">\n  <k3-icon-button slot=\"leading\" label=\"Menu\">…</k3-icon-button>\n  <span slot=\"headline\">Inbox</span>\n  <k3-icon-button slot=\"trailing\" label=\"Search\">…</k3-icon-button>\n</k3-top-app-bar>\n```",
           "attributes": [
             {
+              "name": "variant",
+              "description": "Expressive variant (Compose TopAppBar / CenterAligned / MediumFlexible /\nLargeFlexible / TwoRows).",
+              "value": {
+                "type": "TopAppBarVariant"
+              }
+            },
+            {
               "name": "size",
-              "description": "AppBarSize",
+              "description": "Legacy size API — maps to variant.",
               "value": {
                 "type": "AppBarSize"
               }
             },
             {
               "name": "align",
-              "description": "AppBarAlign",
+              "description": "Legacy title alignment — `center` forces center-aligned on small bars.",
               "value": {
                 "type": "AppBarAlign"
+              }
+            },
+            {
+              "name": "title-align",
+              "description": "Title horizontal alignment (any variant; center-aligned is always centered).",
+              "value": {
+                "type": "TopAppBarTitleAlign"
               }
             },
             {
@@ -15693,37 +15631,44 @@
             },
             {
               "name": "blur",
-              "description": "Translucent surface + backdrop blur (HTML attribute: 'blur').\r\nNamed 'blurred' so it does not override 'HTMLElement.blur()'.",
+              "description": "Translucent surface + backdrop blur (HTML attribute: 'blur').\nNamed 'blurred' so it does not override 'HTMLElement.blur()'.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "transparent",
+              "description": "Material 3 Expressive option: the container stays transparent on scroll\nand the icon buttons take a container fill so they float above the\ncontent (`--k3-top-app-bar-floating-button-container` / `-color`).",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "subtitle",
-              "description": "Optional subtitle (medium / large flexible)",
+              "description": "Optional subtitle (all variants — small / center-aligned / flexible).",
               "value": {
                 "type": "string"
               }
             },
             {
               "name": "scrolled",
-              "description": "Elevated / collapsed surface after the scrollport moves.\r\nAuto-managed when 'scroll-behavior' is on (default).",
+              "description": "Elevated / scrolled surface after content moves under the bar.\nDriven by scroll behavior (pinned / single-row) — also settable manually.",
               "value": {
                 "type": "boolean"
               }
             },
             {
-              "name": "scroll-target",
-              "description": "Track a scrollport and toggle 'scrolled'.\r\n- 'auto' (default) — nearest scrollable ancestor, else 'document'\r\n- CSS selector / id — explicit target\r\n- 'off' / 'manual' — do not listen (set 'scrolled' yourself)",
+              "name": "scroll-behavior",
+              "description": "Compose scroll behavior. Default `pinned`. Use `none` / `off` to disable.",
               "value": {
-                "type": "string"
+                "type": "TopAppBarScrollBehavior"
               }
             },
             {
-              "name": "scroll-threshold",
-              "description": "Pixels before 'scrolled' flips on (default 1).",
+              "name": "scroll-target",
+              "description": "Scrollport for behaviors.\n- 'auto' (default) — nearest scrollable ancestor, else window\n- CSS selector / id — explicit target\n- 'off' / 'manual' / 'none' — do not listen\n- assign an `HTMLElement` | `Window` via the property",
               "value": {
-                "type": "number"
+                "type": "string | TopAppBarScrollTarget"
               }
             },
             {
@@ -15734,10 +15679,208 @@
               }
             },
             {
+              "name": "expandedTitle",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "expandedSubtitle",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "expandedEl",
+              "description": "HTMLElement | null",
+              "value": {
+                "type": "HTMLElement | null"
+              }
+            },
+            {
+              "name": "collapsedHeadlineEl",
+              "description": "HTMLElement | null",
+              "value": {
+                "type": "HTMLElement | null"
+              }
+            },
+            {
+              "name": "expandedHeadlineEl",
+              "description": "HTMLElement | null",
+              "value": {
+                "type": "HTMLElement | null"
+              }
+            },
+            {
               "name": "scrollEl",
               "description": "EventTarget | null",
               "value": {
                 "type": "EventTarget | null"
+              }
+            },
+            {
+              "name": "lastScrollTop",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "scrollState",
+              "description": "AppBarScrollState",
+              "value": {
+                "type": "AppBarScrollState"
+              }
+            },
+            {
+              "name": "snapAnim",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "snapRaf",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "snapTarget",
+              "description": "number | null",
+              "value": {
+                "type": "number | null"
+              }
+            },
+            {
+              "name": "scrollSnapAnim",
+              "description": "Tied settle near the top: scrolls the content with the bar (see settleByScrolling).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "scrollSnapRaf",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "touchActive",
+              "description": "A finger / primary mouse button is down on the scroller. Compose settles\nin onPostFling — after the drag is released and its fling has ended —\nso the settle waits for the release (touchend / pointerup).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "mouseActive",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "resizeObs",
+              "description": "ResizeObserver | null",
+              "value": {
+                "type": "ResizeObserver | null"
+              }
+            },
+            {
+              "name": "layoutObs",
+              "description": "Two-rows: observes the expanded headline's natural size (wrapping, fonts, text).",
+              "value": {
+                "type": "ResizeObserver | null"
+              }
+            },
+            {
+              "name": "observedHeadline",
+              "description": "HTMLElement | null",
+              "value": {
+                "type": "HTMLElement | null"
+              }
+            },
+            {
+              "name": "ariaHiddenCollapsed",
+              "description": "boolean | null",
+              "value": {
+                "type": "boolean | null"
+              }
+            },
+            {
+              "name": "collapsedPreview",
+              "description": "Flexible Collapsed/Expanded chip preview — drives heightOffset with the\nsnap spring without requiring a live scroll delta. Cleared on real scroll.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "expandedRowHeight",
+              "description": "Last measured expanded-row height (two-rows).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "singleRowHeight",
+              "description": "Frozen single-row bar height (same — shrink must not rewrite the limit).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "twoRows",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "effectiveBehavior",
+              "description": "AppBarScrollBehavior | 'none'",
+              "value": {
+                "type": "AppBarScrollBehavior | 'none'"
+              }
+            },
+            {
+              "name": "centerTitle",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "settleTimer",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "onTouchStart",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onTouchEnd",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onPointerDown",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onPointerRelease",
+              "value": {
+                "type": "string"
               }
             },
             {
@@ -15747,9 +15890,22 @@
               }
             },
             {
-              "name": "syncSearch",
+              "name": "onFocusIn",
               "value": {
                 "type": "string"
+              }
+            },
+            {
+              "name": "syncSlots",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "expandedHeight",
+              "description": "Height (px) of the bar before scroll-driven collapsing (a programmatic\n`setCollapsed()` preview counts as layout). Overlay layouts — content\nscrolling under the bar — use it as the content's top padding, so the\ncontent follows the bar 1:1 while it collapses, then scrolls under it.",
+              "value": {
+                "type": "number"
               }
             }
           ]
@@ -16270,53 +16426,6 @@
             },
             {
               "name": "onIconError",
-              "value": {
-                "type": "string"
-              }
-            }
-          ]
-        },
-        {
-          "name": "k3-truncate",
-          "description": "Single-line ellipsis — plain tooltip with full text when clipped.\r\n\r\n```html\r\n<k3-truncate style=\"max-width:12rem\">Long product name…</k3-truncate>\r\n```",
-          "attributes": [
-            {
-              "name": "position",
-              "description": "Tooltip placement when truncated.",
-              "value": {
-                "type": "'top' | 'bottom' | 'start' | 'end'"
-              }
-            },
-            {
-              "name": "truncated",
-              "description": "boolean",
-              "value": {
-                "type": "boolean"
-              }
-            },
-            {
-              "name": "tipLabel",
-              "description": "string",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "clipEl",
-              "description": "HTMLElement",
-              "value": {
-                "type": "HTMLElement"
-              }
-            },
-            {
-              "name": "stopResize",
-              "description": "(() => void) | null",
-              "value": {
-                "type": "(() => void) | null"
-              }
-            },
-            {
-              "name": "measure",
               "value": {
                 "type": "string"
               }

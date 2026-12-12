@@ -68,7 +68,6 @@ export const catalog: ComponentDef[] = [
   { tag: 'k3-badge', load: () => import('../components/feedback/badge.js') },
   { tag: 'k3-status', load: () => import('../components/feedback/status.js') },
   { tag: 'k3-headline', load: () => import('../components/feedback/headline.js') },
-  { tag: 'k3-truncate', load: () => import('../components/feedback/truncate.js') },
   { tag: 'k3-kbd', load: () => import('../components/feedback/kbd.js') },
   // UX extras (countdown, marquee, sound-fx, chart, audio, qr, …) → package `k3ux`
   // containment
@@ -191,12 +190,16 @@ export const catalog: ComponentDef[] = [
     load: () => import('../components/pickers/time-picker-dial.js'),
   },
   {
-    tag: 'k3-time-picker-toggle',
-    load: () => import('../components/pickers/time-picker-toggle.js'),
+    tag: 'k3-time-picker-scroll',
+    load: () => import('../components/pickers/time-picker-scroll.js'),
   },
   {
-    tag: 'k3-mood-calendar',
-    load: () => import('../components/pickers/mood-calendar.js'),
+    tag: 'k3-scroll-wheel',
+    load: () => import('../components/pickers/scroll-wheel.js'),
+  },
+  {
+    tag: 'k3-time-picker-toggle',
+    load: () => import('../components/pickers/time-picker-toggle.js'),
   },
   // theme
   { tag: 'k3-theme', load: () => import('../components/theme/theme.js') },

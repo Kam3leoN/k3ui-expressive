@@ -97,7 +97,12 @@ export const drawerLayoutStyles = [
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: rgb(0 0 0 / 0.32);
+      background: var(
+        --k3-sys-scrim-fill,
+        color-mix(in srgb, var(--k3-sys-color-scrim, #000) 32%, transparent)
+      );
+      -webkit-backdrop-filter: blur(var(--k3-sys-scrim-blur, 0px));
+      backdrop-filter: blur(var(--k3-sys-scrim-blur, 0px));
       opacity: 0;
       pointer-events: none;
       transition: opacity var(--k3-sys-motion-duration-effects-default, 200ms)

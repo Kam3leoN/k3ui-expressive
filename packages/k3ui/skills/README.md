@@ -4,8 +4,9 @@ Playbooks for AI coding agents (Cursor Agent Skills). **Not** an MCP server.
 
 | Skill | Path | Use when |
 | --- | --- | --- |
-| `k3ui` | [`k3ui/SKILL.md`](k3ui/SKILL.md) | Install, configure, or build UI with k3ui / k3ux |
+| `k3ui` | [`k3ui/SKILL.md`](k3ui/SKILL.md) + [`LLM.md`](k3ui/LLM.md) | Install / build UI ; LLM.md = défauts scaffolds (container, grid, rail/bar, tonal `#0099ff`, app bar) |
 | `k3ui-doc-m3-page` | [`k3ui-doc-m3-page/SKILL.md`](k3ui-doc-m3-page/SKILL.md) | Clone the Buttons M3 tabbed playground doc shell |
+| `k3ui-compose-port` | [`k3ui-compose-port/SKILL.md`](k3ui-compose-port/SKILL.md) | Build / audit a component from Compose Material 3 sources (androidx .kt): tokens / state / rendering, strict TS, no Kotlin vocabulary in the web API, touch / mouse / keyboard gaps |
 | `material-design-3-ui` | [`material-design-3-ui/SKILL.md`](material-design-3-ui/SKILL.md) | M3 / Material You / Expressive design, review, adaptive layout — [upstream](https://github.com/Kam3leoN/material-design-3-ui-skill) |
 
 ## Install in Cursor

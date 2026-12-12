@@ -103,15 +103,13 @@ const ICON_HERO_PAGES: ReadonlySet<string> = new Set([
   'card-scratch',
   'swipe-deck',
   'photo-stack',
-  'swap-panel',
   'iso-filter',
   'masonry',
   'marquee',
   'countdown',
   'date-picker',
   'time-picker',
-  'mood-calendar',
-  'wheel-picker',
+  'scroll-picker',
   'signature',
   'search-view',
   'index-list',
@@ -124,7 +122,6 @@ const ICON_HERO_PAGES: ReadonlySet<string> = new Set([
   'fab-dial',
   'ripple',
   'toc',
-  'power-off-slide',
 ]);
 
 /** Never clone these into the hero (portals, fixed position, page wiring). */

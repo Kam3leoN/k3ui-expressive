@@ -31,7 +31,17 @@ Do not style an action as navigation or navigation as an action merely to achiev
 
 Changing from bottom navigation to rail/drawer is a presentation change, not permission to redefine the app architecture.
 
-Test: - compact, - breakpoint boundaries, - landscape, - resizable windows, - keyboard/pointer navigation, - restoration after resize.
+M3 width classes ([breakpoints](https://m3.material.io/foundations/layout/breakpoints)):
+
+- **Compact** `<600dp` → navigation bar
+- **Medium** `600–839dp` → collapsed navigation rail (modal expanded)
+- **Expanded** `840–1199dp` → collapsed navigation rail (modal or standard expanded)
+- **Large** `1200–1599dp` → collapsed navigation rail
+- **Extra-large** `≥1600dp` → collapsed navigation rail
+
+Never show bar and rail at once. K3ui: Compact → `k3-nav-bar` ; `≥600` → `k3-nav-rail layout="modal"`.
+
+Test: - compact, - medium (599/600), - expanded (839/840), - large (1200), - extra-large (1600), - landscape, - resizable windows, - keyboard/pointer navigation, - restoration after resize.
 
 ## Review questions
 

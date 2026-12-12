@@ -64,9 +64,9 @@
   "soundFx.statusMuted": "SFX off",
   "soundFx.statusOn": "SFX on",
   "soundFx.unmute": "Unmute interaction sounds",
-  "swapPanel.ariaLabel": "Token swap",
   "swipeDeck.ariaLabel": "Swipe card deck",
-  "wheelPicker.columns": "Selection columns",
-  "wheelPicker.next": "Next character",
-  "wheelPicker.prev": "Previous character"
+  "scrollPicker.column": "Column {n}",
+  "scrollPicker.columns": "Selection columns",
+  "scrollPicker.next": "Next character",
+  "scrollPicker.prev": "Previous character"
 }

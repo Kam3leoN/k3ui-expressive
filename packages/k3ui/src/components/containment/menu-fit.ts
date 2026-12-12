@@ -155,6 +155,24 @@ export function sideAnchorRect(
 }
 
 /**
+ * Apply viewport height cap on the panel and the scrollable '.list'.
+ * Scroll lives on '.list' ('overflow' visible on '.panel') — capping only the
+ * panel leaves the list overflowing the viewport.
+ */
+function applyPanelMaxHeight(panel: HTMLElement, maxHeightPx: string): void {
+  panel.style.maxHeight = maxHeightPx;
+  const list = panel.querySelector('.list') as HTMLElement | null;
+  if (!list) return;
+  if (maxHeightPx) {
+    list.style.maxHeight = maxHeightPx;
+    list.style.setProperty('--k3-menu-list-max-h', maxHeightPx);
+  } else {
+    list.style.maxHeight = '';
+    list.style.removeProperty('--k3-menu-list-max-h');
+  }
+}
+
+/**
  * Cap panel height when the preferred dock overflows the viewport.
  * Prefer maxHeight over shifting 'top' alone — keeps side menus glued to the
  * trigger band (nav-rail) and avoids a gap on flip-above near the bottom.
@@ -171,16 +189,22 @@ function dockTopWithMaxHeight(
 ): number {
   if (preferredTop < EDGE) {
     if (shrinkFrom != null) {
-      panel.style.maxHeight = `${Math.round(Math.max(MIN_H, shrinkFrom - EDGE))}px`;
+      applyPanelMaxHeight(
+        panel,
+        `${Math.round(Math.max(MIN_H, shrinkFrom - EDGE))}px`,
+      );
     } else {
-      panel.style.maxHeight = '';
+      applyPanelMaxHeight(panel, '');
     }
     return EDGE;
   }
   if (preferredTop + ph > vh - EDGE) {
-    panel.style.maxHeight = `${Math.round(Math.max(MIN_H, vh - EDGE - preferredTop))}px`;
+    applyPanelMaxHeight(
+      panel,
+      `${Math.round(Math.max(MIN_H, vh - EDGE - preferredTop))}px`,
+    );
   } else {
-    panel.style.maxHeight = '';
+    applyPanelMaxHeight(panel, '');
   }
   return Math.round(preferredTop);
 }
@@ -221,7 +245,7 @@ function placeSide(
   vh: number,
 ): { top: number; left: number } {
   panel.removeAttribute('data-flip');
-  panel.style.maxHeight = '';
+  applyPanelMaxHeight(panel, '');
 
   /*
    * Always MENU_GAP — never 0. A flush dock (old Démarrage sideGap 0) lets the
@@ -343,7 +367,7 @@ export function clearMenuPanelFit(panel: HTMLElement): void {
   panel.style.left = '';
   panel.style.right = '';
   panel.style.bottom = '';
-  panel.style.maxHeight = '';
+  applyPanelMaxHeight(panel, '');
   panel.style.width = '';
   panel.style.minWidth = '';
   panel.style.maxWidth = '';

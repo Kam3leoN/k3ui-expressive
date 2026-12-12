@@ -73,8 +73,6 @@ Importing a module defines the custom element; registry deps pull children
 | --- | --- |
 | `k3-date-picker` / `k3-calendar` | Dates |
 | `k3-time-picker` / dial / toggle | Time |
-| `k3-mood-calendar` | Mood grid |
-
 ## Theme / media
 
 | Tag | Notes |

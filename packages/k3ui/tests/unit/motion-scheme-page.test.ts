@@ -19,7 +19,7 @@ describe('motion page scheme toggle', () => {
     expect(page).toContain('variant="connected"');
     expect(page).toContain('data-motion-scheme="standard"');
     expect(page).toContain('data-motion-scheme="expressive"');
-    expect(page).toContain('data-motion-scheme="fluid"');
+    expect(page).not.toContain('data-motion-scheme="fluid"');
     /* Not duplicated outside Settings + motion page */
     const matches = html.match(/id="motion-scheme-group"/g) ?? [];
     expect(matches).toHaveLength(1);

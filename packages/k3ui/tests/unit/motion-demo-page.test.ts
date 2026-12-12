@@ -20,7 +20,7 @@ describe('motion page Expressive-like demos', () => {
     'utf8',
   );
 
-  it('ships springs chart + fluid switch comparison markup', () => {
+  it('ships springs chart markup without fluid switch demo', () => {
     const pageStart = html.indexOf('data-page="motion"');
     const page = html.slice(pageStart, pageStart + 14000);
     expect(page).toContain('id="motion-springs-chart"');
@@ -31,42 +31,26 @@ describe('motion page Expressive-like demos', () => {
     expect(page).toContain('motion-springs-track');
     expect(page).toContain('data-motion-replay');
     expect(page).toContain('viewBox="-4 -16 328 152"');
-    expect(page).toContain('id="motion-fluid-demo"');
-    expect(page).toContain('data-fluid-scheme="expressive"');
-    expect(page).toContain('data-fluid-scheme="standard"');
-    expect(page).toContain('data-fluid-scheme="fluid"');
-    expect(page).toContain('motion-fluid-stage');
-    expect(page).toContain('role="switch"');
+    expect(page).not.toContain('id="motion-fluid-demo"');
+    expect(page).not.toContain('data-fluid-scheme=');
+    expect(page).not.toContain('data-motion-scheme="fluid"');
     expect(page).toContain('motion-springs-case');
     expect(page).toContain('data-spring-kind="spatial"');
     expect(page).toContain('data-spring-kind="effects"');
   });
 
-  it('samples fluid spatial springs with mild overshoot like the docs chart', () => {
-    const spring = springPhysics.fluid.spatial.fast;
-    const dur = springDuration(spring) / 1000;
-    let max = 0;
-    for (let i = 0; i <= 40; i++) {
-      max = Math.max(max, springAt(spring, (i / 40) * dur));
-    }
-    expect(max).toBeGreaterThan(1);
-    expect(springDuration(spring)).toBe(405);
-  });
-
-  it('wires Expressive-like spring beads + fluid switches', () => {
+  it('wires Expressive-like spring beads only', () => {
     expect(demo).toContain('springPhysics');
     expect(demo).toContain('springPolylinePoints');
     expect(demo).toContain('springToLinear');
     expect(demo).toContain('k3-spring-demo');
     expect(demo).toContain('wireMotionDemos');
-    expect(demo).toContain('targetStretch');
-    expect(demo).toContain('tickSwitchRows');
-    expect(demo).toContain('FLUID_DWELL_MS');
-    expect(demo).toContain('fluidSharedTarget');
-    expect(demo).toContain('flipAllSwitches');
-    expect(demo).toContain('FLUID_MORPH_BY');
+    expect(demo).not.toContain('targetStretch');
+    expect(demo).not.toContain('fluidSharedTarget');
+    expect(demo).not.toContain('wireFluidDemo');
     expect(css).toContain('@keyframes k3-spring-demo');
     expect(css).toContain('motion-springs-track__bead');
+    expect(css).not.toContain('.motion-fluid-demo');
   });
 
   it('shared time axis fans fast/default/slow into distinct curves', () => {
@@ -80,12 +64,10 @@ describe('motion page Expressive-like demos', () => {
     expect(durs[0]).toBeLessThan(durs[2]);
   });
 
-  it('matches Expressive documented durations for expressive + fluid', () => {
+  it('matches Expressive documented durations', () => {
     expect(springDuration(springPhysics.expressive.spatial.fast)).toBe(360);
     expect(springDuration(springPhysics.expressive.spatial.default)).toBe(435);
     expect(springDuration(springPhysics.expressive.spatial.slow)).toBe(600);
-    expect(springDuration(springPhysics.fluid.spatial.fast)).toBe(405);
-    expect(springDuration(springPhysics.fluid.spatial.default)).toBe(610);
-    expect(springDuration(springPhysics.fluid.spatial.slow)).toBe(836);
+    expect(springPhysics).not.toHaveProperty('fluid');
   });
 });

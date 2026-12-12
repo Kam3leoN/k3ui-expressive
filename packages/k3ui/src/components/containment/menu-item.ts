@@ -27,12 +27,15 @@ import { canHoverOpen } from './menu.types.js';
 
 /**
  * M3 menu item — leading icon, shortcut, supporting text, selected,
- * divider / gap separators, nested submenu flyout.
+ * divider / gap separators, section headers, nested submenu flyout.
  *
- * ## Separators
- * - 'divider' / 'divider=""' → 1dp hairline
- * - 'divider="gap"' → surface split (vertical menus only; baseline → line)
- * - boolean 'gap' kept for compat (prefer 'divider="gap"')
+ * ## Children (Compose DropdownMenu triad)
+ * - Item (default) — actionable row with state layers
+ * - Divider — 'divider' / 'divider=""' → 1dp hairline;
+ *   'divider="gap"' → surface split (vertical only; baseline → line);
+ *   boolean 'gap' kept for compat (prefer 'divider="gap"')
+ * - Header — 'header' → non-interactive section label (no hover/selected)
+ *   · Compose 'MenuDefaults.DropdownMenuGroupLabel'
  *
  * ## Submenu
  * Slot 'submenu' + optional 'has-submenu'. Open mode follows the root
@@ -55,6 +58,12 @@ export class K3MenuItem extends K3Element {
    */
   @property({ type: Boolean, reflect: true }) checkable = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
+
+  /**
+   * Section title — Compose DropdownMenuGroupLabel.
+   * Non-focusable, no state layer / hover / selected chrome.
+   */
+  @property({ type: Boolean, reflect: true }) header = false;
 
   /**
    * Separator: 'divider' / 'divider=""' → 1dp line · 'divider="gap"' → surface split.
@@ -103,19 +112,26 @@ export class K3MenuItem extends K3Element {
 
   /** Surface-split separator — vertical only (ignored on baseline). */
   get isGapSep(): boolean {
+    if (this.header) return false;
     if (this.inBaselineMenu) return false;
     return this.gap || this.divider === 'gap';
   }
 
   /** 1dp hairline separator (baseline maps divider="gap" → line). */
   get isDividerLine(): boolean {
+    if (this.header) return false;
     if (this.divider === true) return true;
     if (this.inBaselineMenu && (this.gap || this.divider === 'gap')) return true;
     return false;
   }
 
+  /** Non-interactive section label (Compose group label). */
+  get isHeader(): boolean {
+    return this.header;
+  }
+
   private get showSub(): boolean {
-    return this.hasSubmenu || this._hasSubSlot;
+    return !this.header && (this.hasSubmenu || this._hasSubSlot);
   }
 
   // ── Slot sync ─────────────────────────────────────────────────────────────
@@ -148,7 +164,7 @@ export class K3MenuItem extends K3Element {
   /** Direct actionable children in the submenu slot. */
   submenuActionableItems(): K3MenuItem[] {
     return [...this.querySelectorAll<K3MenuItem>(':scope > k3-menu-item')].filter(
-      (i) => !i.isGapSep && !i.isDividerLine && !i.disabled,
+      (i) => !i.isGapSep && !i.isDividerLine && !i.isHeader && !i.disabled,
     );
   }
 
@@ -318,26 +334,34 @@ export class K3MenuItem extends K3Element {
 
   /** Close nested submenu and any deeper open children. */
   closeSubmenu(): void {
-    if (!this.submenuOpen) return;
+    if (!this.submenuOpen || this.hasAttribute('data-closing')) return;
     this.querySelectorAll<K3MenuItem>(':scope > k3-menu-item[submenu-open]').forEach((el) => {
       el.closeSubmenu();
     });
     this._placeScheduled = false;
-    /* data-closing + keep [data-placed] so enterScaleY fluid-out / spring exit runs */
+    /*
+     * Keep 'submenu-open' while 'data-closing' so flyout stays visible and
+     * enterScaleY exit (:host([data-closing]) .flyout[data-placed]) can play —
+     * dropping submenu-open immediately forced visibility:hidden mid-spring.
+     */
     this.setAttribute('data-closing', '');
-    this.submenuOpen = false;
     this.emit('k3-submenu', { value: this.value, open: false });
     const flyout = this.flyoutEl();
-    void waitForMotion(flyout ?? this).then(() => {
+    void (async () => {
+      await afterFrames(1);
+      if (!this.hasAttribute('data-closing')) return;
+      if (flyout) await waitForMotion(flyout);
+      if (!this.hasAttribute('data-closing')) return;
+      this.submenuOpen = false;
       if (flyout) clearFlyoutPlace(flyout);
       this.removeAttribute('data-closing');
-    });
+    })();
   }
 
   // ── Interaction ───────────────────────────────────────────────────────────
 
   private onClick = (e: Event): void => {
-    if (this.disabled || this.isGapSep || this.isDividerLine) return;
+    if (this.disabled || this.isGapSep || this.isDividerLine || this.isHeader) return;
     if (this.showSub) {
       e.stopPropagation();
       if (this.submenuOpen) this.closeSubmenu();
@@ -411,6 +435,11 @@ export class K3MenuItem extends K3Element {
     }
     if (this.isDividerLine) {
       return html`<hr class="divider" part="divider" role="separator" />`;
+    }
+    if (this.isHeader) {
+      return html`<div class="header" part="header" role="presentation">
+        <slot></slot>
+      </div>`;
     }
 
     const showSub = this.showSub;

@@ -550,20 +550,6 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     a11y: 'doc.date-picker.a11y',
     versions: 'doc.date-picker.versions.blurb',
   },
-  'mood-calendar': {
-    theming: [
-      ['legend colors', 'MoodMeta[]', 'Per-mood swatches'],
-      ['day cells', 'grid', 'Year heatmap'],
-    ],
-    keyboard: [
-      ['Tab', 'Move between year tabs / legend / days'],
-      ['Enter / Space', 'Open journal dialog for focused day'],
-    ],
-    focus: 'doc.mood-calendar.focus',
-    motion: { na: 'No host spring — dialog uses standard overlay motion' },
-    a11y: 'doc.mood-calendar.a11y',
-    versions: { na: 'Single year-grid layout with year tabs' },
-  },
   'time-picker': {
     theming: [
       ['dial', 'clock face', 'Hour / minute rings'],
@@ -582,7 +568,7 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     a11y: 'doc.time-picker.a11y',
     versions: 'doc.time-picker.versions.blurb',
   },
-  'wheel-picker': {
+  'scroll-picker': {
     theming: { na: "Pending gabarit migration" },
     keyboard: { na: "Pending gabarit migration" },
     focus: { na: "Pending gabarit migration" },
@@ -874,22 +860,6 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     a11y: { na: "Pending gabarit migration" },
     versions: { na: "Pending gabarit migration" },
   },
-  'emoji-reaction': {
-    theming: { na: "Pending gabarit migration" },
-    keyboard: { na: "Pending gabarit migration" },
-    focus: { na: "Pending gabarit migration" },
-    motion: { na: "Pending gabarit migration" },
-    a11y: { na: "Pending gabarit migration" },
-    versions: { na: "Pending gabarit migration" },
-  },
-  'power-off-slide': {
-    theming: { na: "Pending gabarit migration" },
-    keyboard: { na: "Pending gabarit migration" },
-    focus: { na: "Pending gabarit migration" },
-    motion: { na: "Pending gabarit migration" },
-    a11y: { na: "Pending gabarit migration" },
-    versions: { na: "Pending gabarit migration" },
-  },
   'swipe-deck': {
     theming: { na: "Pending gabarit migration" },
     keyboard: { na: "Pending gabarit migration" },
@@ -899,14 +869,6 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     versions: { na: "Pending gabarit migration" },
   },
   'photo-stack': {
-    theming: { na: "Pending gabarit migration" },
-    keyboard: { na: "Pending gabarit migration" },
-    focus: { na: "Pending gabarit migration" },
-    motion: { na: "Pending gabarit migration" },
-    a11y: { na: "Pending gabarit migration" },
-    versions: { na: "Pending gabarit migration" },
-  },
-  'swap-panel': {
     theming: { na: "Pending gabarit migration" },
     keyboard: { na: "Pending gabarit migration" },
     focus: { na: "Pending gabarit migration" },
@@ -1520,14 +1482,6 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     motion: [['expand', 'grid 0fr→1fr', 'Shared expandCollapseStyles']],
     a11y: 'doc.expansion-panel.a11y',
     versions: 'doc.expansion-panel.versions.blurb',
-  },
-  truncate: {
-    theming: [['position', 'top|bottom|start|end', 'Plain tooltip when clipped']],
-    keyboard: { na: 'Tooltip via nested k3-tooltip when truncated' },
-    focus: { na: 'Non-interactive text host' },
-    motion: { na: 'No host motion' },
-    a11y: { na: 'Full string in plain tooltip when overflow' },
-    versions: { na: 'Single-line ellipsis + auto tooltip' },
   },
   'slide-group': {
     theming: [['label', 'string', 'Accessible name for the scroll region']],

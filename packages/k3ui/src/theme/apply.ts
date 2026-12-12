@@ -27,7 +27,17 @@ export {
  * - 'system' — 'prefers-color-scheme' (OS)
  */
 export type ColorMode = 'light' | 'dark' | 'auto' | 'system';
-export type MotionScheme = 'expressive' | 'standard' | 'fluid';
+export type MotionScheme = 'expressive' | 'standard';
+
+/**
+ * Coerce legacy 'fluid' (and unknown) → expressive.
+ * Prefer this when reading prefs / attributes so old stores do not crash.
+ */
+export function resolveMotionScheme(
+  motion: string | undefined | null,
+): MotionScheme {
+  return motion === 'standard' ? 'standard' : 'expressive';
+}
 
 /** Auto mode daylight window (local hours, inclusive start / exclusive end). */
 /** 'auto' mode: light from 07:00 (inclusive) to 18:00 (exclusive), local time. */
@@ -80,7 +90,8 @@ export interface ThemeOptions {
    */
   secondarySeed?: string;
   mode?: ColorMode;
-  motion?: MotionScheme;
+  /** Legacy `'fluid'` is coerced to `'expressive'`. */
+  motion?: MotionScheme | 'fluid';
   variant?: ColorVariant;
   /** 'auto' follows 'prefers-contrast: more' (→ 'high') and updates live. */
   contrast?: ContrastPreference;
@@ -428,7 +439,7 @@ export const themeApi = {
     const seed = merged.seed ?? DEFAULT_SEED;
     const secondarySeed = merged.secondarySeed;
     const mode = merged.mode ?? 'auto';
-    const motion = merged.motion ?? 'expressive';
+    const motion = resolveMotionScheme(merged.motion);
     const variant = merged.variant ?? 'tonalspot';
     const contrastPref = merged.contrast ?? 'default';
     const contrast = resolveContrast(contrastPref);

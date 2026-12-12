@@ -28,17 +28,21 @@ describe('doc sticky tabs — stuck chrome contract', () => {
     );
   });
 
-  it('skirt = sticky-gap + upper half of tabs; gap via padding-block-start', () => {
+  it('cut = sticky-gap + upper half of tabs; gap via padding-block-start', () => {
     expect(css).toMatch(
-      /--doc-tabs-stuck-skirt-h:\s*calc\(\s*var\(--doc-tabs-sticky-gap[^)]*\)\s*\+\s*var\(--doc-sticky-tabs-h[^)]*\)\s*\/\s*2\s*\)/s,
+      /--doc-tabs-stuck-cut-h:\s*calc\(\s*var\(--doc-tabs-sticky-gap[^)]*\)\s*\+\s*var\(--doc-sticky-tabs-h[^)]*\)\s*\/\s*2\s*\)/s,
     );
     expect(css).toMatch(
       /\.doc-page-tabs-sticky\[data-stuck\]\s*\{[^}]*padding-block-start:\s*var\(--doc-tabs-sticky-gap/s,
     );
+    /* The band above the pill's middle is masked out of .shell-scroll
+       (shell-tabs-cut.ts); ::before paints nothing, it only keeps clicks. */
     expect(css).toMatch(
-      /\.doc-page-tabs-sticky\[data-stuck\]::before\s*\{[^}]*height:\s*var\(--doc-tabs-stuck-skirt-h/s,
+      /\.doc-page-tabs-sticky\[data-stuck\]::before\s*\{[^}]*height:\s*var\(--doc-tabs-stuck-cut-h/s,
     );
     expect(css).toMatch(/\.doc-page-tabs-sticky::before\s*\{[^}]*top:\s*0/s);
+    expect(css).not.toMatch(/\.doc-page-tabs-sticky::before\s*\{[^}]*background/s);
+    expect(css).toMatch(/\.shell-scroll\[data-tabs-cut='pill'\]\s*\{[^}]*mask-image:/s);
   });
 
   it('stuck pill uses nav-rail elevation (level1)', () => {

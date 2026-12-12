@@ -179,9 +179,7 @@ export class K3Search extends K3Element {
   private onSuggestionsWheel = (e: WheelEvent): void => {
     const path = e.composedPath();
     const scrollHost = path.find(
-      (n): n is HTMLElement =>
-        n instanceof HTMLElement &&
-        (n.slot === 'suggestions' || n.id === 'doc-search-suggestions'),
+      (n): n is HTMLElement => n instanceof HTMLElement && n.slot === 'suggestions',
     );
     const el =
       scrollHost ??

@@ -15,7 +15,7 @@ const EXTERNAL_PREFIXES = [
   'signature.',
   'scratchCard.',
   'lenticularCard.',
-  'wheelPicker.',
+  'scrollPicker.',
   'parallax.',
   'snow.',
   'firework.',

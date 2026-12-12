@@ -14,7 +14,6 @@ import {
   scheduleFormSubmitterAction,
   type FormSubmitterType,
 } from '../../core/index.js';
-import { FluidPressController } from '../../motion/fluid-press-controller.js';
 import { hostReset } from '../_shared.js';
 import K3Ripple from './ripple.js';
 import {
@@ -64,13 +63,6 @@ export class K3IconButton extends K3Element {
   ];
 
   internals = attachInternals(this);
-
-  constructor() {
-    super();
-    new FluidPressController(this, () =>
-      this.shadowRoot?.querySelector<HTMLElement>('.container'),
-    );
-  }
 
   @property({ reflect: true }) variant: IconButtonVariant =
     IconButtonSpecs.defaultVariant;

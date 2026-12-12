@@ -51,7 +51,6 @@
 /#/dnd
 /#/drawer-layout
 /#/elevation
-/#/emoji-reaction
 /#/expansion-panel
 /#/fab
 /#/fab-dial
@@ -81,7 +80,6 @@
 /#/masonry
 /#/material-symbols
 /#/menu
-/#/mood-calendar
 /#/motion
 /#/mouse
 /#/music-toggle
@@ -98,7 +96,6 @@
 /#/parallax
 /#/photo-stack
 /#/pin-field
-/#/power-off-slide
 /#/prev-next
 /#/price-flow
 /#/progress
@@ -157,7 +154,7 @@
 /#/truncate
 /#/typography
 /#/voice-ring
-/#/wheel-picker
+/#/scroll-picker
 /#/accessibility
 /#/accordion
 /#/accueil
@@ -223,7 +220,6 @@
 /#/k3-coverflow-item
 /#/k3-date-picker-toggle
 /#/k3-doc-nav
-/#/k3-emoji-reaction
 /#/k3-expansion-panel
 /#/k3-extended-fab
 /#/k3-fab-dial
@@ -247,7 +243,6 @@
 /#/k3-number-animation
 /#/k3-orb-face
 /#/k3-photo-stack
-/#/k3-power-off-slide
 /#/k3-price-flow
 /#/k3-search
 /#/k3-search-view
@@ -293,3 +288,6 @@
 /#/time-picker-toggle
 /#/top-app-bar
 /#/tree-item
+
+/#/wheel-picker
+/#/k3-wheel-picker

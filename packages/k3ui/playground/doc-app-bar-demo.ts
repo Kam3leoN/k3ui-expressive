@@ -1,6 +1,11 @@
 /**
  * App bar doc page — scroll sandboxes + live size / align / subtitle +
- * live scroll-behavior (Fixed / Unfixed / Revealed).
+ * live scroll-behavior (Fixed + Revealed on small, Fixed + Unfixed on
+ * medium / large — the Material 3 scrolling pairs).
+ *
+ * Sandboxes use an overlay layout: the scroller sits under the bar and its
+ * content starts below `k3-top-app-bar.expandedHeight`, so a collapsing bar
+ * never moves the scroller and the content follows it 1:1.
  *
  * Wiring uses event delegation on `#page-app-bar` so it survives M3 shell
  * restructure (nodes move / reconnect after stamp). Call
@@ -12,19 +17,42 @@ import { type TopAppBarScrollBehavior } from '../src/components/navigation/top-a
 type ScrollAppBar = HTMLElement & {
   scrollTarget: HTMLElement | Window | Document | string | null;
   scrollBehavior: TopAppBarScrollBehavior;
+  updateComplete: Promise<boolean>;
+  expandedHeight?: number;
 };
 
 type LiveSize = 'small' | 'medium' | 'large';
 type FlexMode = 'collapsed' | 'expanded';
 
+const OVERLAY_PAD = '--app-bar-scroll-demo-bar-h';
+const overlayBars = new WeakSet<Element>();
+
+/** Content top padding = bar height before scroll collapse (overlay sandbox). */
+function syncOverlayPadding(bar: ScrollAppBar, demo: HTMLElement): void {
+  const h = bar.expandedHeight ?? 0;
+  if (!(h > 0)) return;
+  const next = `${Math.round(h * 100) / 100}px`;
+  if (demo.style.getPropertyValue(OVERLAY_PAD) !== next) {
+    demo.style.setProperty(OVERLAY_PAD, next);
+  }
+}
+
+function wireOverlayPadding(bar: ScrollAppBar, demo: HTMLElement): void {
+  syncOverlayPadding(bar, demo);
+  if (overlayBars.has(bar) || typeof ResizeObserver === 'undefined') return;
+  overlayBars.add(bar);
+  /* Size / subtitle / Flexible preview change the height — scroll collapse does not. */
+  new ResizeObserver(() => syncOverlayPadding(bar, demo)).observe(bar);
+}
+
 function wireAppBarScrollDemos(): void {
   document
     .querySelectorAll<ScrollAppBar>('k3-top-app-bar[data-app-bar-scroll]')
     .forEach((bar) => {
-      const scroller = bar
-        .closest('.app-bar-scroll-demo')
-        ?.querySelector<HTMLElement>('.app-bar-scroll-demo__scroller');
+      const demo = bar.closest<HTMLElement>('.app-bar-scroll-demo');
+      const scroller = demo?.querySelector<HTMLElement>('.app-bar-scroll-demo__scroller');
       if (scroller) bar.scrollTarget = scroller;
+      if (demo) wireOverlayPadding(bar, demo);
     });
 }
 
@@ -235,6 +263,7 @@ export function applyAppBarSize(block: HTMLElement, chip: HTMLElement): void {
     block.querySelector<HTMLElement>('[data-ab-live-opt]');
   if (alignChip) applyAppBarAlign(block, alignChip);
   else applyAppBarSubtitle(block, subtitleSwitchOn(block));
+  syncScrollOptions(block);
 }
 
 /** Refresh title when Flexible is toggled (no-op on small — switch is disabled). */
@@ -322,6 +351,71 @@ function parseScrollBehavior(raw: string | null): TopAppBarScrollBehavior {
   return 'pinned';
 }
 
+/**
+ * Material 3 scrolling: every app bar can stay in place (pinned); a small
+ * bar can hide and reappear (enter-always); medium / large flexible compress
+ * into a small bar that stays small until the page is back at the top
+ * (exit-until-collapsed). The component accepts any pair (as Compose does);
+ * the docs only offer the ones the guidelines describe.
+ */
+export function scrollBehaviorsFor(size: LiveSize): TopAppBarScrollBehavior[] {
+  return size === 'small' ? ['pinned', 'enter-always'] : ['pinned', 'exit-until-collapsed'];
+}
+
+/** Every scroll option of a live block, parked ones included (first sync sees all). */
+const scrollOptsByBlock = new WeakMap<HTMLElement, HTMLElement[]>();
+/** Placeholder of an option parked for the current size (keeps its group slot). */
+const parkedScrollOpt = new WeakMap<HTMLElement, Comment>();
+
+function scrollOpts(block: HTMLElement): HTMLElement[] {
+  let opts = scrollOptsByBlock.get(block);
+  if (!opts) {
+    opts = [...block.querySelectorAll<HTMLElement>('[data-ab-scroll-opt]')];
+    if (opts.length) scrollOptsByBlock.set(block, opts);
+  }
+  return opts;
+}
+
+/**
+ * Offer only the two behaviors of the live size. Options are parked (not
+ * hidden) so the connected group re-shapes its first / last segments; a
+ * moving choice follows the size (Revealed ↔ Unfixed), Fixed stays Fixed.
+ */
+export function syncScrollOptions(block: HTMLElement): void {
+  const opts = scrollOpts(block);
+  if (!opts.length) return;
+  const allowed = scrollBehaviorsFor(parseLiveSize(block.getAttribute('data-ab-live')));
+  const behaviorOf = (el: HTMLElement): TopAppBarScrollBehavior =>
+    parseScrollBehavior(el.getAttribute('data-scroll'));
+  const isOn = (el: HTMLElement): boolean =>
+    el.hasAttribute('selected') || !!(el as HTMLElement & { selected?: boolean }).selected;
+  const current = opts.find(isOn);
+  const was = current ? behaviorOf(current) : 'pinned';
+  const next = allowed.includes(was) ? was : allowed[1]!;
+  for (const el of opts) {
+    const keep = allowed.includes(behaviorOf(el));
+    const mark = parkedScrollOpt.get(el);
+    /* The markup ships the small pair (Unfixed hidden) until the first sync. */
+    if (keep) el.hidden = false;
+    if (keep && mark) {
+      mark.replaceWith(el);
+      parkedScrollOpt.delete(el);
+    } else if (!keep && !mark && el.isConnected) {
+      const placeholder = document.createComment(`scroll-opt ${behaviorOf(el)}`);
+      el.replaceWith(placeholder);
+      parkedScrollOpt.set(el, placeholder);
+    }
+    const on = behaviorOf(el) === next;
+    if (on) el.setAttribute('selected', '');
+    else el.removeAttribute('selected');
+    (el as HTMLElement & { selected?: boolean }).selected = on;
+  }
+  if (next !== was) {
+    const chip = opts.find((el) => behaviorOf(el) === next);
+    if (chip) applyAppBarScrollBehavior(block, chip);
+  }
+}
+
 /** Apply Fixée / Non fixée / Révélé (merged live cadre or legacy scroll-only block). */
 export function applyAppBarScrollBehavior(block: HTMLElement, chip: HTMLElement): void {
   const bar = (scrollLiveBar(block) ?? liveBar(block)) as ScrollAppBar | null;
@@ -382,6 +476,7 @@ function syncAllLiveAlign(root: HTMLElement): void {
 
 function syncAllLiveScroll(root: HTMLElement): void {
   root.querySelectorAll<HTMLElement>('[data-ab-live]').forEach((block) => {
+    syncScrollOptions(block);
     const chip = selectedOpt(block, '[data-ab-scroll-opt]');
     if (chip) applyAppBarScrollBehavior(block, chip);
   });

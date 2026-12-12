@@ -17,7 +17,6 @@ import {
 } from '../../src/components/actions/fab-menu.specs.js';
 import { fabMenuItemStyles } from '../../src/components/actions/fab-menu-item.styles.js';
 import { fabMenuStyles } from '../../src/components/actions/fab-menu.styles.js';
-import { springs } from '../../src/motion/springs.js';
 
 describe('fab-menu specs', () => {
   it('parses presentation list|menu (default list)', () => {
@@ -77,25 +76,20 @@ describe('fab-menu specs', () => {
     expect(ms).toBe(Math.max(itemsOnly, FabMenuSpecs.closeTriggerMs + 16));
   });
 
-  it('uses fluid spatial-fast duration when data-k3-motion=fluid', () => {
+  it('legacy data-k3-motion=fluid falls back to expressive spatial-fast', () => {
     document.documentElement.setAttribute('data-k3-motion', 'fluid');
-    expect(fabMenuSpatialMs('opening')).toBe(springs.fluid.spatial.fast.durationMs);
-    const ms = fabMenuMaxDurationMs('opening', 3);
-    expect(ms).toBe(
-      2 * 35 + Math.max(springs.fluid.spatial.fast.durationMs, springs.fluid.effects.fast.durationMs) + 16,
-    );
+    expect(fabMenuSpatialMs('opening')).toBe(FabMenuSpecs.spatialEnterMs);
     document.documentElement.removeAttribute('data-k3-motion');
   });
 
-  it('ships jelly open/close keyframes for fluid fab-menu items', () => {
+  it('ships scaleX open/close keyframes for fab-menu items', () => {
     const text = String((fabMenuItemStyles as { cssText?: string }).cssText ?? fabMenuItemStyles);
-    expect(text).toContain('k3-fab-menu-item-in-spatial-fluid');
-    expect(text).toContain('k3-fab-menu-item-out-spatial-fluid');
-    /* Fluid picks alternate keyframes via CSS var remap (not :host-context) */
+    expect(text).toContain('k3-fab-menu-item-in-spatial');
+    expect(text).toContain('k3-fab-menu-item-out-spatial');
+    expect(text).not.toContain('k3-fab-menu-item-in-spatial-fluid');
+    expect(text).not.toContain('k3-fab-menu-item-out-spatial-fluid');
     expect(text).toContain('--k3-fab-menu-item-in-spatial');
     expect(text).toContain('--k3-fab-menu-item-out-spatial');
-    expect(text).toContain('scale(0.001, 1.12)');
-    expect(text).toContain('scale(0.72, 1.06)');
   });
 
   it('maps trailing edge for LTR / RTL', () => {

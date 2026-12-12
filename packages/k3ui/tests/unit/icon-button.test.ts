@@ -215,3 +215,16 @@ describe('k3-icon-button', () => {
     sub.dispose();
   });
 });
+
+describe('k3-icon-button standard color hooks', () => {
+  it('standard buttons read host-provided color / container (defaults unchanged)', async () => {
+    const { iconButtonStyles } = await import('../../src/components/actions/icon-button.styles.js');
+    const sheets = (Array.isArray(iconButtonStyles) ? iconButtonStyles : [iconButtonStyles]) as Array<{
+      cssText?: string;
+    }>;
+    const cssText = sheets.map((s) => s.cssText ?? '').join('\n');
+    expect(cssText).toMatch(
+      /\.btn\.standard \{\s*background: var\(--k3-icon-button-standard-container, transparent\);\s*color: var\(--k3-icon-button-standard-color, var\(--k3-sys-color-on-surface-variant\)\);/,
+    );
+  });
+});

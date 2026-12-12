@@ -8,6 +8,9 @@
 
 ## Unreleased
 
+- Removed demo-only `k3-emoji-reaction` and `k3-power-off-slide` (not real library components).
+- Removed demo-only `k3-swap-panel` (crypto swap form demo; not a real library component).
+- `k3-scroll-picker` now uses peer `k3-scroll-wheel` (same Material 3 Expressive scroll wheels as the time picker).
 - `k3-chart`: recreates its chart and resize observer after being moved in the DOM (disconnect →
   reconnect left an empty canvas).
 - `k3-voice-ring`: a first frame stamped before `start()` no longer extrapolates the level

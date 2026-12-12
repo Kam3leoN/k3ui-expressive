@@ -547,6 +547,13 @@ export const timePickerStyles: CSSResultGroup = [
     gap: 0;
   }
 
+  /* TimeScroll wheels — wider than the 256dp dial face. */
+  :host([data-mode='scroll']) .dial-host {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+  }
+
   :host([disabled]) {
     pointer-events: none;
     opacity: 0.38;

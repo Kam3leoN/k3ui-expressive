@@ -31,7 +31,6 @@ const PAGE_TAGS: Record<string, string[]> = {
   autocomplete: ['k3-autocomplete'],
   slider: ['k3-slider'],
   'date-picker': ['k3-date-picker'],
-  'mood-calendar': ['k3-mood-calendar'],
   'time-picker': ['k3-time-picker'],
   'buttons-icon': ['k3-icon-button'],
   'buttons-grid': ['k3-button-grid'],
@@ -100,15 +99,12 @@ const PAGE_TAGS: Record<string, string[]> = {
   'scroll-to-top': ['k3-scroll-to-top'],
   toolbar: ['k3-toolbar'],
   'slide-group': ['k3-slide-group'],
-  truncate: ['k3-truncate'],
   'search-view': ['k3-search-view'],
 
-  'emoji-reaction': ['k3-emoji-reaction'],
   'swipe-deck': ['k3-swipe-deck'],
   'photo-stack': ['k3-photo-stack'],
-  'power-off-slide': ['k3-power-off-slide'],
   'music-toggle': ['k3-music-toggle'],
-  'swap-panel': ['k3-swap-panel'],
+  'scroll-picker': ['k3-scroll-picker'],
   /* extend as pages leave PENDING_PAGES */
 };
 
@@ -140,7 +136,6 @@ export const PENDING_PAGES: string[] = CATALOG_IDS.filter(
     id !== 'autocomplete' &&
     id !== 'slider' &&
     id !== 'date-picker' &&
-    id !== 'mood-calendar' &&
     id !== 'time-picker' &&
     id !== 'buttons-icon' &&
     id !== 'buttons-grid' &&

@@ -28,7 +28,6 @@ import {
   type SheetDragAnchor,
 } from '../../core/drag.js';
 import { overlayStack } from '../../core/overlay-stack.js';
-import { FluidEdgeCurve, isFluidMotionActive } from '../../motion/index.js';
 import { i18n } from '../../i18n/index.js';
 import { hostReset } from '../_shared.js';
 import {
@@ -175,30 +174,6 @@ export class K3Sheet extends K3Element {
   /** Modal behaviours (focus trap, Escape stack, scroll lock) are live. */
   private modalActive = false;
   private _invokerDispose: (() => void) | null = null;
-  /** Fluid: free-edge curve during slide enter/exit (nav-rail recipe). */
-  private curve: FluidEdgeCurve | null = null;
-
-  private curveEdge(): 'block-start' | 'inline-end' | 'inline-start' {
-    if (this.placement === 'bottom') return 'block-start';
-    /* Side: free edge faces the page (opposite the docked screen edge). */
-    return this.side === 'start' ? 'inline-end' : 'inline-start';
-  }
-
-  private startCurve(ms = 600): void {
-    if (!isFluidMotionActive()) return;
-    this.stopCurve();
-    this.curve = new FluidEdgeCurve(this, () => this.sheetEl ?? null, {
-      measure: 'rect',
-      edge: this.curveEdge(),
-    });
-    this.curve.start(ms);
-  }
-
-  private stopCurve(): void {
-    this.curve?.stop();
-    this.curve = null;
-  }
-
   /**
    * Modal sheet: focus enters the panel, Tab cycles inside it (slotted
    * controls included) and only the top-most modal answers Escape.
@@ -368,8 +343,6 @@ export class K3Sheet extends K3Element {
         this.visible = false;
         return;
       }
-      /* Curve with the slide — must start the same frame .open paints */
-      this.startCurve(620);
     })().finally(() => {
       this.enterPromise = null;
     });
@@ -430,7 +403,6 @@ export class K3Sheet extends K3Element {
           await waitForMotion(this.sheetEl, 620);
         }
         if (token !== this.lifeToken) return;
-        this.stopCurve();
         this.activateModal();
         /* Rest anchor already applied in playEnter — keep it, no post-drop. */
         this.syncBottomRestAnchor();
@@ -491,7 +463,6 @@ export class K3Sheet extends K3Element {
         await this.updateComplete;
         if (token !== this.lifeToken) return;
         if (this.sheetEl) {
-          if (isFluidMotionActive()) this.startCurve(620);
           await waitForMotion(this.sheetEl, 620);
         }
         if (token !== this.lifeToken) return;
@@ -607,9 +578,8 @@ export class K3Sheet extends K3Element {
     this.backdropEl.style.removeProperty('transition');
   }
 
-  /** Stop fluid curve + reset rest/inline transforms after close. */
+  /** Reset rest/inline transforms after close. */
   private teardownPanelMotion(): void {
-    this.stopCurve();
     this.clearRestAnchor();
     this.clearInlineDragTransform();
   }
@@ -1056,7 +1026,6 @@ export class K3Sheet extends K3Element {
     this.drag = null;
     /* Reparent to body fires disconnect — keep host + home markers */
     if (!this.elevating) {
-      this.stopCurve();
       this.deactivateModal(true);
       unregisterSheetChromeHost(this);
       this.homeParent = null;
@@ -1178,7 +1147,6 @@ export class K3Sheet extends K3Element {
         data-draggable=${this.draggable ? 'true' : 'false'}
         data-value=${this.value}
       >
-        <span class="edge" aria-hidden="true"></span>
         ${isBottom && this.draggable
           ? html`<button
               type="button"

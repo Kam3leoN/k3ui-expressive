@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-10T14:34:25.896Z",
-  "count": 120,
+  "generatedAt": "2026-12-11T15:32:37.013Z",
+  "count": 118,
   "components": [
     {
       "tag": "k3-accordion",
@@ -243,7 +243,6 @@
         "trap",
         "modalActive",
         "_invokerDispose",
-        "curve",
         "onKey",
         "onFocusIn"
       ]
@@ -979,7 +978,7 @@
     {
       "tag": "k3-dialog",
       "className": "K3Dialog",
-      "description": "Material 3 Dialog — basic + fullscreen (adaptive).\r\n\r\nFixed **header** · scrollable **body** (edge scrollbar) · fixed **footer**.\r\nOptional 1dp dividers appear when the body can scroll past the edges.\r\n\r\nOpen dialogs elevate to 'document.body' so they stack above chrome\r\n(nav-rail, app bar) — same pattern as 'k3-sheet'.\r\n\r\n```html\r\n<k3-dialog variant=\"basic\">\r\n  <span slot=\"headline\">Title</span>\r\n  Body\r\n  <k3-button slot=\"actions\" variant=\"text\">OK</k3-button>\r\n</k3-dialog>\r\n\r\n<k3-dialog variant=\"fullscreen\">\r\n  <span slot=\"headline\">New event</span>\r\n  <k3-button slot=\"header-actions\" variant=\"text\">Save</k3-button>\r\n  Form fields…\r\n</k3-dialog>\r\n```",
+      "description": "Material 3 Dialog — basic + fullscreen (adaptive).\n\nFixed **header** · scrollable **body** (edge scrollbar) · fixed **footer**.\nOptional 1dp dividers appear when the body can scroll past the edges.\n\nOpen dialogs elevate to 'document.body' so they stack above chrome\n(nav-rail, app bar) — same pattern as 'k3-sheet'.\n\n```html\n<k3-dialog variant=\"basic\">\n  <span slot=\"headline\">Title</span>\n  Body\n  <k3-button slot=\"actions\" variant=\"text\">OK</k3-button>\n</k3-dialog>\n\n<k3-dialog variant=\"fullscreen\">\n  <span slot=\"headline\">New event</span>\n  <k3-button slot=\"header-actions\" variant=\"text\">Save</k3-button>\n  Form fields…\n</k3-dialog>\n```",
       "module": "src/components/containment/dialog.js",
       "attributes": [
         "variant",
@@ -1102,7 +1101,7 @@
     {
       "tag": "k3-fab",
       "className": "K3Fab",
-      "description": "FAB — M3 Expressive sizes: default 56 / medium 80 / large 96.\r\n'small' (40) is deprecated and no longer recommended.\r\n\r\nVisibility: show / hide (scale + fade, like Android FAB).",
+      "description": "FAB — M3 Expressive sizes: default 56 / medium 80 / large 96.\n'small' (40) is deprecated and no longer recommended.\n\nVisibility: show / hide (scale + fade, like Android FAB).",
       "module": "src/components/actions/fab.js",
       "attributes": [
         "size",
@@ -1356,7 +1355,7 @@
     {
       "tag": "k3-icon-button",
       "className": "K3IconButton",
-      "description": "Material 3 Expressive icon button.\r\n\r\nFour variants (filled default) · five sizes · round/square · narrow/default/wide\r\n· toggle with optional 'selected-icon' · ≥48dp target on XS/S.",
+      "description": "Material 3 Expressive icon button.\n\nFour variants (filled default) · five sizes · round/square · narrow/default/wide\n· toggle with optional 'selected-icon' · ≥48dp target on XS/S.",
       "module": "src/components/actions/icon-button.js",
       "attributes": [
         "formAssociated",
@@ -1580,7 +1579,7 @@
     {
       "tag": "k3-menu",
       "className": "K3Menu",
-      "description": "M3 Menu — vertical Expressive (default) + baseline.\r\n\r\n## Separators\r\n- '<k3-menu-item divider>' → 1dp hairline (band 8 · baseline band 1px)\r\n- '<k3-menu-item divider=\"gap\">' → elevated surfaces (vertical only; not baseline)\r\n\r\n## Keyboard\r\n- Open: click · ↓ ↑ Enter Space on trigger → focus panel (no item highlight)\r\n- Navigate: ↓ ↑ Tab Shift+Tab · Home End (wrap within level)\r\n- Typeahead: letter keys jump to matching labels (prefix, ~500 ms buffer)\r\n- Submenu: → / Enter opens + focuses first child · ← / Escape steps out\r\n\r\n## Modules\r\n- 'menu.styles.ts' — chrome / tokens\r\n- 'menu-geometry.ts' — layout rects + submenu flyout place\r\n- 'menu-fit.ts' — root panel viewport edge flip (LTR/RTL)\r\n- 'menu-gaps.ts' — 'divider=\"gap\"' → elev groups\r\n- 'menu-edges.ts' — first/last hover radii\r\n- 'menu-item.ts' / 'menu-group.ts' — children",
+      "description": "M3 Menu — vertical Expressive (default) + baseline.\n\n## Separators\n- '<k3-menu-item divider>' → 1dp hairline (band 8 · baseline band 1px)\n- '<k3-menu-item divider=\"gap\">' → elevated surfaces (vertical only; not baseline)\n\n## Keyboard\n- Open: click · ↓ ↑ Enter Space on trigger → focus panel (no item highlight)\n- Navigate: ↓ ↑ Tab Shift+Tab · Home End (wrap within level)\n- Typeahead: letter keys jump to matching labels (prefix, ~500 ms buffer)\n- Submenu: → / Enter opens + focuses first child · ← / Escape steps out\n\n## Modules\n- 'menu.styles.ts' — chrome / tokens\n- 'menu-geometry.ts' — layout rects + submenu flyout place\n- 'menu-fit.ts' — root panel viewport edge flip (LTR/RTL)\n- 'menu-gaps.ts' — 'divider=\"gap\"' → elev groups\n- 'menu-edges.ts' — first/last hover radii\n- 'menu-item.ts' / 'menu-group.ts' — children",
       "module": "src/components/containment/menu.js",
       "attributes": [
         "variant",
@@ -1607,7 +1606,6 @@
         "_pointerIgnoreUntil",
         "_fitListening",
         "_fitRo",
-        "curve",
         "toggle",
         "onTriggerClick",
         "onHostPointerEnter",
@@ -1632,7 +1630,7 @@
     {
       "tag": "k3-menu-item",
       "className": "K3MenuItem",
-      "description": "M3 menu item — leading icon, shortcut, supporting text, selected,\r\ndivider / gap separators, nested submenu flyout.\r\n\r\n## Separators\r\n- 'divider' / 'divider=\"\"' → 1dp hairline\r\n- 'divider=\"gap\"' → surface split (vertical menus only; baseline → line)\r\n- boolean 'gap' kept for compat (prefer 'divider=\"gap\"')\r\n\r\n## Submenu\r\nSlot 'submenu' + optional 'has-submenu'. Open mode follows the root\r\n'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed'\r\n('menu-geometry'). Never put 'filter'/'transform' on flyout ancestors.",
+      "description": "M3 menu item — leading icon, shortcut, supporting text, selected,\ndivider / gap separators, nested submenu flyout.\n\n## Separators\n- 'divider' / 'divider=\"\"' → 1dp hairline\n- 'divider=\"gap\"' → surface split (vertical menus only; baseline → line)\n- boolean 'gap' kept for compat (prefer 'divider=\"gap\"')\n\n## Submenu\nSlot 'submenu' + optional 'has-submenu'. Open mode follows the root\n'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed'\n('menu-geometry'). Never put 'filter'/'transform' on flyout ancestors.",
       "module": "src/components/containment/menu-item.js",
       "attributes": [
         "value",
@@ -1658,23 +1656,6 @@
         "repositionFlyout",
         "onClick",
         "onItemKeydown"
-      ]
-    },
-    {
-      "tag": "k3-mood-calendar",
-      "className": "K3MoodCalendar",
-      "description": "Mood Calendar — year grid + legend + journal ('k3-dialog') + stats.\r\n\r\nSelecting a day opens the journal in a modal dialog.\r\nWithout 'entries', ships deterministic demo data for the selected year.\r\nDefault year tabs: current year + n−1.",
-      "module": "src/components/pickers/mood-calendar.js",
-      "attributes": [
-        "year",
-        "entries",
-        "legend",
-        "years",
-        "demo",
-        "_filter",
-        "_selected",
-        "_resolved",
-        "_dialog"
       ]
     },
     {
@@ -1740,7 +1721,6 @@
         "trap",
         "modalActive",
         "_invokerDispose",
-        "curve",
         "onKey",
         "onFocusIn"
       ]
@@ -1822,7 +1802,7 @@
     {
       "tag": "k3-nav-rail",
       "className": "K3NavRail",
-      "description": "Navigation rail — mid/expanded windows (≥600dp).\r\n\r\n- **size** 'compact' (96dp Material 3 Expressive, icon above label) · 'large' (280dp rows, 220–360)\r\n- **expanded** mirrors large — toggle via **collapsible** ('menu' / 'menu_open')\r\n- **layout** 'modal' (default) · 'standard' · 'xr' (spatial floating pill)\r\n- **fab-placement** 'contained' · 'spatialized' (XR only)\r\n- **position** 'start' · 'center' · 'bottom' — leading destinations group\r\n- Slots **leading** (or default) · **trailing** (bottom + divider) · **fab**\r\n\r\nCompact + expanded use elevation level 1 (no end border); XR uses surface\r\ncolor + full pill corners (no 2D shadow — XR elevation is Z-depth / color).\r\nExpand/collapse: dual-label crossfade + spatial width spring (modal on\r\noverlay '.rail', standard/xr on host). Items stay 'layout=horizontal'\r\nduring collapse flight, then settle vertical. Extended FAB via\r\n'data-rail-collapsed' (modal defers pill until overlay release).",
+      "description": "Navigation rail — mid/expanded windows (≥600dp).\n\n- **size** 'compact' (96dp Material 3 Expressive, icon above label) · 'large' (280dp rows, 220–360)\n- **expanded** mirrors large — toggle via **collapsible** ('menu' / 'menu_open')\n- **layout** 'modal' (default) · 'standard' · 'xr' (spatial floating pill)\n- **fab-placement** 'contained' · 'spatialized' (XR only)\n- **position** 'start' · 'center' · 'bottom' — leading destinations group\n- Slots **leading** (or default) · **trailing** (bottom + divider) · **fab**\n\nCompact + expanded use elevation level 1 (no end border); XR uses surface\ncolor + full pill corners (no 2D shadow — XR elevation is Z-depth / color).\nExpand/collapse: dual-label crossfade + spatial width spring (modal on\noverlay '.rail', standard/xr on host). Items stay 'layout=horizontal'\nduring collapse flight, then settle vertical. Extended FAB via\n'data-rail-collapsed' (modal defers pill until overlay release).",
       "module": "src/components/navigation/nav-rail.js",
       "attributes": [
         "active",
@@ -1840,7 +1820,6 @@
         "collapsing",
         "expanding",
         "collapseTimer",
-        "curve",
         "hasFab",
         "hasTrailing",
         "onWidthTransitionEnd",
@@ -2123,7 +2102,7 @@
     {
       "tag": "k3-search",
       "className": "K3Search",
-      "description": "Google-style search — pill (shape full) · leading icon · clearable.\r\n\r\nOptional 'trailing' slot (after a divider) for mic / lens / actions.\r\nSuggestions panel via 'suggestions' slot.",
+      "description": "Google-style search — pill (shape full) · leading icon · clearable.\n\nOptional 'trailing' slot (after a divider) for mic / lens / actions.\nSuggestions panel via 'suggestions' slot.",
       "module": "src/components/inputs/search.js",
       "attributes": [
         "value",
@@ -2264,7 +2243,6 @@
         "trap",
         "modalActive",
         "_invokerDispose",
-        "curve",
         "onKey",
         "onFocusIn"
       ]
@@ -2317,7 +2295,6 @@
         "trap",
         "modalActive",
         "_invokerDispose",
-        "curve",
         "onKey",
         "onFocusIn"
       ]
@@ -2413,7 +2390,7 @@
     {
       "tag": "k3-snackbar",
       "className": "K3Snackbar",
-      "description": "Material 3 Expressive Snackbar — short process updates on a screen edge.\r\n\r\n'mode=\"expressive\"' (default): an icon button rises from the edge, its icon\r\n(or a brand mark) scales in, then it stretches from the center into a full\r\nradius pill. 'mode=\"standard\"': the M3 bar slides in at full width.\r\nStack mode ('snackbarQueue.setStack(3)'): up to 3 visible in vertical\r\nperspective, the rest queued.",
+      "description": "Material 3 Expressive Snackbar — short process updates on a screen edge.\n\n'mode=\"expressive\"' (default): an icon button rises from the edge, its icon\n(or a brand mark) scales in, then it stretches from the center into a full\nradius pill. 'mode=\"standard\"': the M3 bar slides in at full width.\nStack mode ('snackbarQueue.setStack(3)'): up to 3 visible in vertical\nperspective, the rest queued.",
       "module": "src/components/feedback/snackbar.js",
       "attributes": [
         "duration",
@@ -2451,14 +2428,11 @@
         "dragX",
         "dragY",
         "dragOpacity",
-        "goo",
         "barEl",
         "labelEl",
         "actionEl",
-        "gooEl",
         "portal",
         "dismissTimer",
-        "gooFx",
         "chromeRo",
         "onWinResize",
         "reduced",
@@ -3071,10 +3045,14 @@
         "scrollAccum",
         "boundScrollTarget",
         "activeItem",
+        "expandProgress",
+        "expandProgressRaf",
+        "expandProgressReady",
         "bar",
         "overflowButton",
         "effectiveScrollBehavior",
         "accessibleName",
+        "isFloating",
         "syncSlots",
         "onScroll",
         "onFocusin",
@@ -3085,7 +3063,7 @@
     {
       "tag": "k3-tooltip",
       "className": "K3Tooltip",
-      "description": "M3 tooltip — plain or rich (subhead + supporting text + action buttons).\n\nTransient tips hide 1.5 s after the pointer leaves (m3.material.io /\nm3e). Rich tips with actions are persistent by default (non-modal dialog):\nthey stay until outside click or Escape so the action can be reached.",
+      "description": "M3 tooltip — plain or rich (subhead + supporting text + action buttons).\n\nTransient tips dismiss promptly on leave (short grace) and auto-dismiss\nafter 1.5 s while still hovered (m3.material.io show cap). Rich tips with\nactions are persistent by default: outside click / Escape until the action\ncan be reached.\n\nVisual open state is `.open` only — `:popover-open` is top-layer escape,\nnot a second enter trigger (avoids mid-flight anim restart).",
       "module": "src/components/feedback/tooltip.js",
       "attributes": [
         "content",
@@ -3093,11 +3071,13 @@
         "variant",
         "position",
         "persistent",
+        "disabled",
         "open",
         "hasHeadlineSlot",
         "hasContentSlot",
         "hasActionsSlot",
         "hideTimer",
+        "showDurationTimer",
         "_opening",
         "_wantOpen",
         "_floatingBound",
@@ -3105,6 +3085,8 @@
         "isPersistent",
         "syncFloatingTip",
         "cancelHide",
+        "cancelShowDuration",
+        "armShowDuration",
         "scheduleHide",
         "onHostPointerLeave",
         "onHostPointerEnter",
@@ -3118,22 +3100,56 @@
     {
       "tag": "k3-top-app-bar",
       "className": "K3TopAppBar",
-      "description": "Top app bar — small · medium flexible · large flexible (M3 Expressive).\r\n'sticky' pins to the top of the scrollport.\r\n'blur' (property 'blurred') — translucent fill + backdrop blur.\r\n'scrolled' elevates the fill — set manually or via auto scroll tracking.\r\nSlot 'search' — M3 Expressive integrated search row under the title strip.",
+      "description": "Material 3 Expressive Top app bar — small · center-aligned · medium/large\nflexible · two-rows, with Compose scroll behaviors + default-effects snap\nspring (m3epg / COMPONENT_SPEC §11).\n\n```html\n<k3-top-app-bar variant=\"medium-flexible\" scroll-behavior=\"exit-until-collapsed\">\n  <k3-icon-button slot=\"leading\" label=\"Menu\">…</k3-icon-button>\n  <span slot=\"headline\">Inbox</span>\n  <k3-icon-button slot=\"trailing\" label=\"Search\">…</k3-icon-button>\n</k3-top-app-bar>\n```",
       "module": "src/components/navigation/top-app-bar.js",
       "attributes": [
+        "variant",
         "size",
         "align",
+        "title-align",
         "elevated",
         "sticky",
         "blur",
+        "transparent",
         "subtitle",
         "scrolled",
+        "scroll-behavior",
         "scroll-target",
-        "scroll-threshold",
         "hasSearch",
+        "expandedTitle",
+        "expandedSubtitle",
+        "expandedEl",
+        "collapsedHeadlineEl",
+        "expandedHeadlineEl",
         "scrollEl",
+        "lastScrollTop",
+        "scrollState",
+        "snapAnim",
+        "snapRaf",
+        "snapTarget",
+        "scrollSnapAnim",
+        "scrollSnapRaf",
+        "touchActive",
+        "mouseActive",
+        "resizeObs",
+        "layoutObs",
+        "observedHeadline",
+        "ariaHiddenCollapsed",
+        "collapsedPreview",
+        "expandedRowHeight",
+        "singleRowHeight",
+        "twoRows",
+        "effectiveBehavior",
+        "centerTitle",
+        "settleTimer",
+        "onTouchStart",
+        "onTouchEnd",
+        "onPointerDown",
+        "onPointerRelease",
         "onScroll",
-        "syncSearch"
+        "onFocusIn",
+        "syncSlots",
+        "expandedHeight"
       ]
     },
     {
@@ -3225,20 +3241,6 @@
         "onCheckboxClick",
         "onToggleClick",
         "onIconError"
-      ]
-    },
-    {
-      "tag": "k3-truncate",
-      "className": "K3Truncate",
-      "description": "Single-line ellipsis — plain tooltip with full text when clipped.\r\n\r\n```html\r\n<k3-truncate style=\"max-width:12rem\">Long product name…</k3-truncate>\r\n```",
-      "module": "src/components/feedback/truncate.js",
-      "attributes": [
-        "position",
-        "truncated",
-        "tipLabel",
-        "clipEl",
-        "stopResize",
-        "measure"
       ]
     }
   ]
