@@ -2,8 +2,27 @@
 
 ## [Unreleased]
 
+## [2.3.0] — 2026-12-14
+
+### Added
+
+- `k3-timetable` — weekly class schedule grid (day-count 5|7, week-start, locale clock, category filters, AAA event ink, auto-expanding hour axis)
+- `k3-divider` middle-title pattern (Shop Now): `label` / default slot, `size` sm|md|lg|xl, `align`
+
+### Changed
+
+- `k3-divider` labeled type ladder: sm 24 · md 32 · lg 45 · xl 57 (display scale)
+
+## [2.2.1] — 2026-12-12
+
+Same as the staged 2.2.0 (npm rejected republish of that version).
+
+## [2.2.0] — 2026-12-12 (staged / unpublished)
+
 ### Removed
 
+- Dropped standalone `k3-pagination` / `k3-pagination-alpha` (paging lives in `k3-table` via the built-in pager)
+- Dropped `k3-slide-group` and `k3-adaptive-layout` (not useful as standalone UI primitives)
 - Dropped demo-only `k3-mood-calendar` (not a Material 3 component); companion demos `k3-emoji-reaction` and `k3-power-off-slide` leave with k3ux
 - Dropped helper-only `k3-truncate` (CSS ellipsis + conditional tooltip; not a Material 3 component)
 

@@ -1140,6 +1140,19 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     a11y: 'doc.list.a11y',
     versions: { na: 'Single list host — standard/segmented are options' },
   },
+  divider: {
+    theming: [
+      ['--k3-divider-gap', '16dp', 'Space between lines and title'],
+      ['--k3-divider-thickness', '1px', 'Hairline weight'],
+      ['--k3-divider-line', 'outline', 'Labeled line color'],
+      ['size', 'sm…xl', 'Title typescale (xl = display-small)'],
+    ],
+    keyboard: { na: 'Presentational separator — not focusable' },
+    focus: 'doc.divider.focus',
+    motion: { na: 'Static separator' },
+    a11y: 'doc.divider.a11y',
+    versions: { na: 'Plain hairline or middle-title horizontal pattern' },
+  },
   'iso-filter': {
     theming: { na: "Pending gabarit migration" },
     keyboard: { na: "Pending gabarit migration" },
@@ -1167,6 +1180,22 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     motion: { na: 'Static data table' },
     a11y: 'doc.table.a11y',
     versions: { na: 'Single table — outlined/filled and density are options' },
+  },
+  timetable: {
+    theming: [
+      ['--k3-timetable-row-h', '72dp / 56dp', 'Hour row height (default / compact)'],
+      ['--k3-timetable-time-col', '5.5rem', 'Sticky hour rail width'],
+      ['variant', 'outlined|filled', 'Frame'],
+      ['category color', 'JSON / event.color', 'Event fill'],
+    ],
+    keyboard: [
+      ['Tab', 'Move across filter tabs and event links'],
+      ['Enter / Space', 'Activate filter tab or event link'],
+    ],
+    focus: 'doc.timetable.focus',
+    motion: { na: 'Static schedule grid — filter press uses short color transition' },
+    a11y: 'doc.timetable.a11y',
+    versions: { na: 'Single CE — days / hours / filter are options' },
   },
   'sheet': {
     theming: [

@@ -30,15 +30,8 @@ export default defineConfig({
     cssCodeSplit: false,
     assetsInlineLimit: 0,
     rollupOptions: {
-      external: [
-        'k3ui',
-        'lit',
-        'lit/decorators.js',
-        /^lit\//,
-        'chart.js',
-        /^chart\.js\//,
-        '@material/material-color-utilities',
-      ],
+      /* Browser drop-in (Blog /vendor) : bundle lit + chart ; seul peer = k3ui (import map). */
+      external: ['k3ui'],
       output: {
         inlineDynamicImports: true,
         assetFileNames: (assetInfo) => {

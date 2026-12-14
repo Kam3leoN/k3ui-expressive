@@ -240,6 +240,7 @@ export {
 export {
   K3Thumbs,
   ThumbsSpecs,
+  formatThumbsCount,
   type ThumbsSize,
   type ThumbsVote,
 } from './components/inputs/thumbs.js';

@@ -73,7 +73,16 @@ export const bannerStyles = css`
     min-height: var(--k3-banner-min-height, 4rem);
     padding-top: var(--k3-banner-pad-block);
     padding-bottom: var(--k3-banner-pad-block);
-    padding-inline: var(--k3-banner-pad-inline);
+    /*
+     * Full-bleed fill (inset-inline: 0 on fixed) · content clears shell chrome.
+     * Drawer: --k3-shell-chrome-inset-start · rail: --k3-shell-rail-inline-size
+     * (set the unused one to 0 — do not double-count). Pad-inline stays separate.
+     */
+    padding-inline-end: var(--k3-banner-pad-inline);
+    padding-inline-start: calc(
+      var(--k3-shell-chrome-inset-start, 0px) +
+        var(--k3-shell-rail-inline-size, 0px) + var(--k3-banner-pad-inline)
+    );
     background: var(--k3-banner-container);
     color: var(--k3-banner-on-container);
     /*
@@ -215,4 +224,5 @@ export const bannerStyles = css`
     --k3-banner-container: var(--k3-sys-color-inverse-surface);
     --k3-banner-on-container: var(--k3-sys-color-inverse-on-surface);
   }
+
 `;

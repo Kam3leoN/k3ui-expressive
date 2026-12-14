@@ -1,0 +1,30 @@
+---
+description: build:lib doit toujours republier dist/fonts (consommateurs Blog/Stories)
+globs: packages/k3ui/**/*
+alwaysApply: false
+---
+
+# build k3ui — fonts dans dist
+
+`vite build` vide `dist/` → sans `build:fonts`, les apps file: (Blog admin, Stories)
+cassent sur `@kam3leon/k3ui/fonts-ui.css`.
+
+## Règles
+
+1. **Ne jamais** lancer un rebuild lib sans fonts. Le script
+   `build:lib` = `vite build && npm run build:fonts` — ne pas le contourner.
+2. Après un build manuel / script custom → `npm run build:fonts` dans
+   `packages/k3ui` **dans la même tâche**.
+3. Exports canoniques : `./fonts-ui.css` → `dist/fonts/fonts-ui.css`
+   (faces en chemins relatifs `./google-sans-flex/…` — ne pas déplacer le CSS
+   à la racine de `dist/`).
+
+```bash
+# ❌ BAD
+vite build   # ou build:lib sans fonts
+
+# ✅ GOOD
+npm run build:lib   # enchaîne fonts
+# ou
+npm run build:fonts
+```

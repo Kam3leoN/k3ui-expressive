@@ -21,7 +21,11 @@ export const navRailStyles: CSSResultGroup = css`
   :host {
     display: block;
     height: 100%;
-    /* Under fixed k3-banner — sticky hosts sit below; tall hosts retract */
+    /*
+     * Default host metrics. Product fixed modal rails: inset-block: 0 +
+     * z-index > --k3-banner-z so the rail paints over the banner; app bars
+     * use top: var(--k3-banner-offset) instead.
+     */
     top: var(--k3-banner-offset, 0px);
     max-height: calc(100dvh - var(--k3-banner-offset, 0px));
     width: var(--k3-nav-rail-width);

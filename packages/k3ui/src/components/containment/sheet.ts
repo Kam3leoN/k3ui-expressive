@@ -627,15 +627,6 @@ export class K3Sheet extends K3Element {
     this.settling = false;
   }
 
-  private applyAnchorOffset(offset: number): void {
-    if (!this.sheetEl) return;
-    this.anchorOffset = offset;
-    this.dragOffset = offset;
-    setAxisTranslate(this.sheetEl, 'y', offset, 1);
-    const size = this.measureExpandedHeight();
-    this.syncBackdrop(offset, size);
-  }
-
   private async settleToValue(v: SheetValue, animate: boolean): Promise<void> {
     if (!this.usesBottomAnchors() || !this.sheetEl) {
       this.clearInlineDragTransform();

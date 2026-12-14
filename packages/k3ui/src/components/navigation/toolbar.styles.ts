@@ -1,4 +1,4 @@
-import { css, type CSSResultGroup } from 'lit';
+import { css, type CSSResult } from 'lit';
 
 /**
  * Material 3 Expressive Toolbar styles — docked / floating · standard / vibrant · H/V.
@@ -6,7 +6,7 @@ import { css, type CSSResultGroup } from 'lit';
  * Tokens live as host CSS vars so layout variants can override gaps/pads.
  * Floating + FAB: 'expanded' folds the bar into the FAB (56 ↔ 80) like m3epg.
  */
-export const toolbarStyles: CSSResultGroup = [
+export const toolbarStyles: CSSResult[] = [
   css`
     :host {
       /* Specs — 64 · 12/8 · 4 · 16 · 32 */
@@ -519,12 +519,25 @@ export const toolbarStyles: CSSResultGroup = [
     .overflow-btn {
       flex: 0 0 auto;
     }
+    /*
+     * Vibrant remaps — also on k3-tooltip hosts so nested icon-buttons inherit
+     * (CSS vars pierce; ::slotted(k3-icon-button) alone misses tooltip wraps).
+     * Invert primary-container so [selected] stays on-chrome, not seed primary.
+     */
+    :host([color='vibrant']) {
+      --k3-toolbar-vibrant-fg: var(--k3-sys-color-on-primary-container);
+      --k3-toolbar-vibrant-bg: var(--k3-sys-color-primary-container);
+    }
     :host([color='vibrant']) .overflow-btn,
     :host([color='vibrant']) ::slotted(k3-icon-button),
-    :host([color='vibrant']) ::slotted(k3-button) {
-      --k3-sys-color-primary: var(--k3-sys-color-on-primary-container);
-      --k3-sys-color-on-surface: var(--k3-sys-color-on-primary-container);
-      --k3-sys-color-on-surface-variant: var(--k3-sys-color-on-primary-container);
+    :host([color='vibrant']) ::slotted(k3-button),
+    :host([color='vibrant']) ::slotted(k3-tooltip) {
+      --k3-sys-color-primary: var(--k3-toolbar-vibrant-fg);
+      --k3-sys-color-on-primary: var(--k3-toolbar-vibrant-bg);
+      --k3-sys-color-on-surface: var(--k3-toolbar-vibrant-fg);
+      --k3-sys-color-on-surface-variant: var(--k3-toolbar-vibrant-fg);
+      --k3-sys-color-primary-container: var(--k3-toolbar-vibrant-fg);
+      --k3-sys-color-on-primary-container: var(--k3-toolbar-vibrant-bg);
     }
 
     @media (prefers-reduced-motion: reduce) {

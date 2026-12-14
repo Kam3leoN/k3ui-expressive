@@ -115,16 +115,22 @@ function contrastRatio(a: string, b: string): number {
 
 /**
  * Pick white or neutral dark for content on 'bg'.
- * Prefer white only when it meets AA (4.5:1); otherwise dark ink
+ * Prefer white when it meets 'minRatio' (default AA 4.5:1); otherwise dark ink
  * (bright warning / note fills keep their seed and use dark on*).
+ * Pass '7' for WCAG AAA normal text.
  */
-export function onColorFor(bgHex: string): string {
+export function onColorFor(bgHex: string, minRatio = 4.5): string {
   const bg = normalizeSeed(bgHex);
   const rWhite = contrastRatio(bg, ON_LIGHT);
   const rDark = contrastRatio(bg, ON_DARK);
-  if (rWhite >= 4.5) return ON_LIGHT;
-  if (rDark >= 4.5) return ON_DARK;
+  if (rWhite >= minRatio) return ON_LIGHT;
+  if (rDark >= minRatio) return ON_DARK;
   return rWhite >= rDark ? ON_LIGHT : ON_DARK;
+}
+
+/** WCAG contrast ratio between two hex colors (1…21). */
+export function contrastRatioHex(a: string, b: string): number {
+  return contrastRatio(normalizeSeed(a), normalizeSeed(b));
 }
 
 /** CSS vars for success / warning / info / note (+ on* / *Container). */

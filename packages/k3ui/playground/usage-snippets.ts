@@ -336,16 +336,16 @@ document.querySelector("k3-button-pad")?.addEventListener("k3-navigate", (e) => 
   },
   thumbs: {
     components: ['k3-thumbs'],
-    html: `<!-- Counter · exclusive toggle vote -->
-<k3-thumbs value="17" label="Was this helpful?"></k3-thumbs>
+    html: `<!-- Connected button-group · dislike count before thumb_down -->
+<k3-thumbs up-count="17" down-count="3" label="Votre avis" up-label="J’aime" down-label="Je n’aime pas"></k3-thumbs>
 
 <!-- Pre-selected upvote -->
-<k3-thumbs value="42" vote="up" size="lg"></k3-thumbs>
+<k3-thumbs up-count="42" down-count="1" vote="up" size="lg"></k3-thumbs>
 
-<!-- Clamped · readonly · disabled -->
-<k3-thumbs value="0" min="0" max="100"></k3-thumbs>
-<k3-thumbs value="12" readonly></k3-thumbs>
-<k3-thumbs value="3" disabled></k3-thumbs>`,
+<!-- Legacy net value · readonly · disabled -->
+<k3-thumbs value="12"></k3-thumbs>
+<k3-thumbs up-count="12" down-count="0" readonly></k3-thumbs>
+<k3-thumbs up-count="3" down-count="1" disabled></k3-thumbs>`,
   },
   slider: {
     components: ['k3-slider', 'k3-icon-button'],
@@ -718,6 +718,13 @@ palette.addEventListener('k3-command-select', (e) => console.log(e.detail.value)
   </k3-card>
 </k3-card-set>`,
   },
+  divider: {
+    components: ['k3-divider'],
+    html: `<k3-divider></k3-divider>
+<k3-divider inset></k3-divider>
+<k3-divider size="lg">Shop Now</k3-divider>
+<k3-divider label="Browse" size="xl" align="center"></k3-divider>`,
+  },
   list: {
     components: [
       'k3-list',
@@ -832,6 +839,26 @@ tags.addEventListener('k3-change', () => console.log(tags.value));`,
   sticky-cols="1"
   page-size="10"
 ></k3-table>`,
+  },
+  timetable: {
+    components: ['k3-timetable'],
+    html: `<k3-timetable
+  day-count="5"
+  week-start="monday"
+  start-hour="5"
+  end-hour="13"
+  time-format="auto"
+  filter="tabs"
+  categories='[
+    {"id":"bodybuilding","label":"Bodybuilding","color":"#ffe082"},
+    {"id":"yoga","label":"Yoga","color":"#c8e6c9"},
+    {"id":"fitness","label":"Fitness","color":"#f8bbd0"}
+  ]'
+  events='[
+    {"title":"Yoga","day":"monday","start":"5:00","end":"6:00","category":"yoga","instructor":"Dr. Becca Adkins"},
+    {"title":"Fitness","day":"monday","start":"6:00","end":"7:00","category":"fitness","instructor":"Dr. Sandra Rusell"}
+  ]'
+></k3-timetable>`,
   },
   menu: {
     components: ['k3-menu', 'k3-menu-item', 'k3-button'],

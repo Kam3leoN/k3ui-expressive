@@ -149,6 +149,8 @@ export const PAGE_ID_ALIASES: Record<string, string> = {
   'k3-time-picker-toggle': 'time-picker',
   'time-picker-dial': 'time-picker',
   'k3-time-picker-dial': 'time-picker',
+  'k3-timetable': 'timetable',
+  'k3-divider': 'divider',
   /* Styles / misc */
   colors: 'color-roles',
   'colors-roles': 'color-roles',
@@ -992,6 +994,13 @@ export const DOC_COMPONENTS: DocComponent[] = [
     blurbKey: 'doc.list.blurb',
   },
   {
+    id: 'divider',
+    category: 'Containment',
+    title: 'Divider',
+    titleKey: 'doc.divider.title',
+    blurbKey: 'doc.divider.blurb',
+  },
+  {
     id: 'tree',
     category: 'Containment',
     title: 'Tree',
@@ -1048,6 +1057,14 @@ export const DOC_COMPONENTS: DocComponent[] = [
     title: 'Tables',
     titleKey: 'doc.table.title',
     blurbKey: 'doc.table.blurb',
+  },
+  {
+    id: 'timetable',
+    category: 'Containment',
+    title: 'Timetable',
+    titleKey: 'doc.timetable.title',
+    blurbKey: 'doc.timetable.blurb',
+    custom: true,
   },
   {
     id: 'sheet',

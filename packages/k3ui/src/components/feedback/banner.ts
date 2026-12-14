@@ -54,6 +54,8 @@ type BannerPhase = 'idle' | 'entering' | 'open' | 'leaving';
  * @cssprop --k3-banner-z — stacking level (default 40)
  * @cssprop --k3-banner-container — strip fill (overridden by 'color')
  * @cssprop --k3-banner-on-container — strip ink (overridden by 'color-on' / auto)
+ * @cssprop --k3-shell-chrome-inset-start — permanent drawer / explicit start chrome (content pad)
+ * @cssprop --k3-shell-rail-inline-size — collapsed rail width (≥600); added to pad-inline, not merged
  */
 export class K3Banner extends K3Element {
   static override styles = [hostReset, bannerStyles];
@@ -123,6 +125,18 @@ export class K3Banner extends K3Element {
     this.resizeObserver = null;
     clearBannerHostSpacer(this);
     super.disconnectedCallback();
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    old: string | null,
+    value: string | null,
+  ): void {
+    super.attributeChangedCallback(name, old, value);
+    /* hidden toggled from light DOM / show() — republish --k3-banner-offset */
+    if (name === 'hidden' && old !== value) {
+      requestBannerOffsetSync();
+    }
   }
 
   override updated(changed: Map<string, unknown>): void {

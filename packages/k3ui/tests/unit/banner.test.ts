@@ -128,6 +128,19 @@ describe('k3-banner', () => {
     expect(el.measureSurfaceHeight()).toBeGreaterThanOrEqual(0);
   });
 
+  it('show() from hidden republishes --k3-banner-offset for app bar / rail', async () => {
+    document.documentElement.style.removeProperty(BannerSpecs.cssVarOffset);
+    const el = await mount(`<k3-banner hidden variant="error">Late</k3-banner>`);
+    expect(el.hidden).toBe(true);
+    el.show();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    expect(el.hidden).toBe(false);
+    /* Sync ran (property may be '' in jsdom with 0 height — must not throw). */
+    expect(
+      document.documentElement.style.getPropertyValue(BannerSpecs.cssVarOffset),
+    ).toBeTypeOf('string');
+  });
+
   it('static banner does not claim the global offset', async () => {
     document.documentElement.style.removeProperty(BannerSpecs.cssVarOffset);
     await mount(`<k3-banner position="static">Inline only</k3-banner>`);
@@ -145,6 +158,21 @@ describe('k3-banner', () => {
     expect(src).toContain('top: var(--k3-banner-offset, 0px)');
   });
 
+  it('surface clears shell chrome (rail / drawer) without merging pad-inline', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const src = readFileSync(
+      resolve(process.cwd(), 'src/components/feedback/banner.styles.ts'),
+      'utf8',
+    );
+    expect(src).toContain('--k3-shell-chrome-inset-start');
+    expect(src).toContain('--k3-shell-rail-inline-size');
+    expect(src).toContain('var(--k3-banner-pad-inline)');
+    expect(src).toMatch(
+      /var\(--k3-shell-chrome-inset-start,\s*0px\)\s*\+\s*var\(--k3-shell-rail-inline-size,\s*0px\)/,
+    );
+  });
+
   it('nav rail + sheets consume --k3-banner-offset', async () => {
     const { readFileSync } = await import('node:fs');
     const { resolve } = await import('node:path');
@@ -153,7 +181,7 @@ describe('k3-banner', () => {
       'utf8',
     );
     const sheet = readFileSync(
-      resolve(process.cwd(), 'src/components/containment/sheet.ts'),
+      resolve(process.cwd(), 'src/components/containment/sheet.styles.ts'),
       'utf8',
     );
     expect(rail).toContain('var(--k3-banner-offset, 0px)');

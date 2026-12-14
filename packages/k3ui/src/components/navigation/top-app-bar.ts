@@ -99,6 +99,8 @@ function isDocumentScroller(el: EventTarget): boolean {
  * @csspart subtitle - Subtitle.
  * @csspart expanded - Two-rows expanded row.
  * @csspart search - Optional search row under the bar.
+ * @cssprop --k3-shell-chrome-inset-start — permanent drawer / explicit start chrome on the bar row
+ * @cssprop --k3-shell-rail-inline-size — collapsed rail width (≥600); not merged with pad-inline
  */
 export class K3TopAppBar extends K3Element {
   static override styles = [hostReset, ...topAppBarStyles];

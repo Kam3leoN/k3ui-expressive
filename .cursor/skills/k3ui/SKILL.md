@@ -25,29 +25,38 @@ editing playground layout (overlay grid tracks).
 
 Lire **[LLM.md](LLM.md)** avant tout scaffold d’app / écran :
 
+0. **k3ui + k3ux peers** : même branchement CSS/JS ; composant demandé → package
+   qui l’exporte (pas de fallback maison / try-catch soft pour k3ux).
 1. **Toujours** `.k3-container` + `.k3-layout-grid` dès la première création.
 2. **Breakpoints M3** : Compact `<600` · Medium `600–839` · Expanded `840–1199` ·
    Large `1200–1599` · Extra-large `≥1600`.
 3. **Nav (swappable M3)** : Compact → `k3-nav-bar` ; Medium+ (`≥600`) →
    `k3-nav-rail layout="modal"`.
 4. **App bar jamais au-dessus du rail** (`≥600`) — inset start = colonne compacte **seule**.
-5. **App bar 16dp** : `--k3-top-app-bar-pad-inline: 1rem` (titre / trailing).
+5. **App bar 16dp** : `--k3-top-app-bar-pad-inline: 1rem` (titre / trailing) ;
+   avatar + pseudo ; **theme toggle toujours le plus à droite** ; ne pas clipper
+   le pad des `k3-button`.
 6. **Thème** : `variant: 'tonalspot'`, seed **`#0099ff`**.
 7. **Fond page** : `--k3-sys-color-surface` (pas de canvas hardcodé).
 8. **Toujours** une `<k3-top-app-bar>`.
 9. **Cards** : `filled` sans elevation · média `bleed` (vertical + horizontal) ·
    actions uniquement en `slot="actions"`.
+10. **Material Symbols self-host** dès le jour 0 (woff2 local + preload +
+    cache immutable) — **jamais** Google Fonts CDN / `@import`.
+11. **Live sync** (Blog / multi-clients) : SSE + bump génération — pas
+    BroadcastChannel seul.
 
 ## Quick start (consumer app)
 
 ```bash
-npm i k3ui
-# optional: npm i k3ux
+npm i k3ui k3ux
 ```
 
 ```ts
 import { K3UI } from 'k3ui';
 import 'k3ui/k3ui.css';
+import 'k3ux'; // peer — masonry, iso-filter, charts, …
+import 'k3ux/k3ux.css';
 
 await K3UI.init({
   locale: 'fr-FR',
@@ -71,7 +80,9 @@ CDN / drop-in:
 
 ```html
 <link rel="stylesheet" href="dist/k3ui.css" />
+<link rel="stylesheet" href="dist/k3ux.css" />
 <script type="module" src="dist/k3ui.js"></script>
+<script type="module" src="dist/k3ux.js"></script>
 <k3-button variant="filled">Hello</k3-button>
 ```
 

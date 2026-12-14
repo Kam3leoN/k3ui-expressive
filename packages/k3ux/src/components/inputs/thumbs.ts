@@ -25,19 +25,28 @@ export {
   resolveThumbsVote,
 } from './thumbs.specs.js';
 
+/** Compact display for large counters (YouTube-like: 3k). */
+export function formatThumbsCount(n: number): string {
+  const v = Math.max(0, Math.trunc(Number(n) || 0));
+  if (v < 1000) return String(v);
+  if (v < 10_000) return `${(v / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+  if (v < 1_000_000) return `${Math.round(v / 1000)}k`;
+  return `${(v / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+}
+
 /**
- * Thumbs up / down with a live counter — exclusive toggle vote.
+ * Thumbs up / down — `k3-button-group` **connected** with **both** counts.
  *
- * Layout: `thumb_up` · count · `thumb_down` (YouTube-style).
- * Tapping the active thumb clears the vote; switching adjusts ±2×step.
+ * Layout: `[ thumb_up  N ][ M  thumb_down ]` — dislike count **before** the icon.
+ * Exclusive toggle: tap active clears; switch adjusts both counters.
  *
- * @fires k3-change - `{ value, vote, delta }` after a user or programmatic vote
- * @fires k3-vote - same payload (alias for listeners that prefer vote semantics)
+ * @fires k3-change - `{ value, vote, delta, upCount, downCount }`
+ * @fires k3-vote - same payload
  *
  * @example
  * ```html
- * <k3-thumbs value="17" label="Helpful?"></k3-thumbs>
- * <k3-thumbs value="42" vote="up" size="lg"></k3-thumbs>
+ * <k3-thumbs up-count="12" down-count="3"></k3-thumbs>
+ * <k3-thumbs up-count="42" down-count="1" vote="up" size="lg"></k3-thumbs>
  * ```
  *
  * @see ./thumbs.specs.ts
@@ -48,15 +57,22 @@ export class K3Thumbs extends K3Element {
 
   private internals = attachInternals(this as unknown as HTMLElement);
 
-  /** Displayed counter (net score). */
+  /**
+   * Net score (`upCount - downCount`) — kept for forms / legacy.
+   * Prefer `up-count` / `down-count` for display.
+   */
   @property({ type: Number }) value: number = ThumbsSpecs.defaultValue;
+  /** Likes count (displayed next to thumb_up). */
+  @property({ type: Number, attribute: 'up-count' }) upCount = 0;
+  /** Dislikes count (displayed next to thumb_down). */
+  @property({ type: Number, attribute: 'down-count' }) downCount = 0;
   /** Current exclusive vote — `''` | `up` | `down`. */
   @property({ reflect: true }) vote: ThumbsVote = ThumbsSpecs.defaultVote;
   /** Increment / decrement amount per vote edge. */
   @property({ type: Number }) step: number = ThumbsSpecs.defaultStep;
-  /** Optional lower clamp (omit for unbounded). */
+  /** Optional lower clamp on net `value` (omit for unbounded). */
   @property({ type: Number }) min: number | undefined;
-  /** Optional upper clamp. */
+  /** Optional upper clamp on net `value`. */
   @property({ type: Number }) max: number | undefined;
   @property({ type: Boolean, reflect: true }) readonly = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
@@ -73,6 +89,11 @@ export class K3Thumbs extends K3Element {
   /** Accessible label for the downvote button. */
   @property({ attribute: 'down-label' }) downLabel: string | undefined;
 
+  /** When true, `value` alone was set without explicit counts (legacy). */
+  private legacyValueOnly = false;
+  /** Ignore re-entrant clicks while a vote is applying. */
+  private voteBusy = false;
+
   override connectedCallback(): void {
     super.connectedCallback();
     this.syncFormValue();
@@ -81,9 +102,49 @@ export class K3Thumbs extends K3Element {
   override willUpdate(changed: PropertyValues): void {
     if (changed.has('size')) this.size = resolveThumbsSize(this.size);
     if (changed.has('vote')) this.vote = resolveThumbsVote(this.vote);
-    if (changed.has('value') || changed.has('min') || changed.has('max') || changed.has('step')) {
-      this.step = this.resolvedStep();
+
+    if (changed.has('upCount') || changed.has('downCount')) {
+      this.upCount = Math.max(0, Math.trunc(Number(this.upCount) || 0));
+      this.downCount = Math.max(0, Math.trunc(Number(this.downCount) || 0));
+    }
+
+    const hasCountAttr =
+      this.hasAttribute('up-count') || this.hasAttribute('down-count');
+
+    /*
+     * Seed from legacy `value` only on first paint (or while still in
+     * legacyValueOnly via setValue). After a real vote / setCounts,
+     * counts own the truth — never re-split `value` (that wiped downCount
+     * and made repeated downs keep subtracting).
+     */
+    if (hasCountAttr) {
+      this.legacyValueOnly = false;
+      if (changed.has('upCount') || changed.has('downCount')) {
+        this.value = this.clamp(this.upCount - this.downCount);
+      }
+    } else if (
+      !this.hasUpdated &&
+      this.hasAttribute('value') &&
+      !hasCountAttr
+    ) {
+      this.legacyValueOnly = true;
       this.value = this.clamp(this.value);
+      this.upCount = Math.max(0, this.value);
+      this.downCount = Math.max(0, -this.value);
+    } else if (this.legacyValueOnly && changed.has('value')) {
+      this.value = this.clamp(this.value);
+      this.upCount = Math.max(0, this.value);
+      this.downCount = Math.max(0, -this.value);
+    } else if (changed.has('upCount') || changed.has('downCount')) {
+      this.legacyValueOnly = false;
+      this.value = this.clamp(this.upCount - this.downCount);
+    } else if (changed.has('value')) {
+      this.value = this.clamp(this.value);
+    }
+
+    if (changed.has('min') || changed.has('max') || changed.has('step')) {
+      this.step = this.resolvedStep();
+      this.value = this.clamp(this.upCount - this.downCount);
     }
   }
 
@@ -91,6 +152,8 @@ export class K3Thumbs extends K3Element {
     super.updated(changed);
     if (
       changed.has('value') ||
+      changed.has('upCount') ||
+      changed.has('downCount') ||
       changed.has('vote') ||
       changed.has('name') ||
       changed.has('disabled')
@@ -99,7 +162,7 @@ export class K3Thumbs extends K3Element {
     }
   }
 
-  /** Current counter. */
+  /** Net counter. */
   getValue(): number {
     return this.value;
   }
@@ -109,9 +172,19 @@ export class K3Thumbs extends K3Element {
     return this.vote;
   }
 
+  /** Like count. */
+  getUpCount(): number {
+    return this.upCount;
+  }
+
+  /** Dislike count. */
+  getDownCount(): number {
+    return this.downCount;
+  }
+
   /**
-   * Set counter (clamped). Emits `k3-change` when it differs.
-   * Does not change `vote`.
+   * Set net counter (legacy). Splits into up/down approximation.
+   * Emits `k3-change` when it differs.
    */
   setValue(next: number): void {
     const v = this.clamp(next);
@@ -121,12 +194,24 @@ export class K3Thumbs extends K3Element {
     }
     const delta = v - this.value;
     this.value = v;
+    this.legacyValueOnly = true;
+    this.upCount = Math.max(0, v);
+    this.downCount = Math.max(0, -v);
     this.emitChange(delta);
+  }
+
+  /** Set both display counts; syncs net `value`. */
+  setCounts(up: number, down: number): void {
+    this.legacyValueOnly = false;
+    this.upCount = Math.max(0, Math.trunc(up) || 0);
+    this.downCount = Math.max(0, Math.trunc(down) || 0);
+    this.value = this.clamp(this.upCount - this.downCount);
+    this.requestUpdate();
   }
 
   /**
    * Apply or clear a vote (`up` / `down` / `''`).
-   * Adjusts the counter using exclusive-toggle rules.
+   * Adjusts the counters using exclusive-toggle rules.
    */
   setVote(next: ThumbsVote): void {
     const target = resolveThumbsVote(next);
@@ -138,12 +223,15 @@ export class K3Thumbs extends K3Element {
     this.applyVote(target);
   }
 
-  /** Clear the active vote and restore the counter. */
+  /** Clear the active vote and restore the counters. */
   clearVote(): void {
     if (!this.vote) return;
-    const delta = this.vote === 'up' ? -this.resolvedStep() : this.resolvedStep();
+    const step = this.resolvedStep();
+    const delta = this.vote === 'up' ? -step : step;
+    if (this.vote === 'up') this.upCount = Math.max(0, this.upCount - step);
+    else this.downCount = Math.max(0, this.downCount - step);
     this.vote = '';
-    this.value = this.clamp(this.value + delta);
+    this.value = this.clamp(this.upCount - this.downCount);
     haptic.selection();
     this.emitChange(delta);
   }
@@ -171,43 +259,76 @@ export class K3Thumbs extends K3Element {
   }
 
   private emitChange(delta: number): void {
-    const detail = { value: this.value, vote: this.vote, delta };
+    const detail = {
+      value: this.value,
+      vote: this.vote,
+      delta,
+      upCount: this.upCount,
+      downCount: this.downCount,
+    };
     this.emit('k3-change', detail);
     this.emit('k3-vote', detail);
   }
 
-  /** Exclusive toggle: same thumb clears; other switches (±2×step). */
+  /** Exclusive toggle: same thumb clears; other switches (±1 per click). */
   private applyVote(next: 'up' | 'down'): void {
-    if (this.disabled || this.readonly) return;
-    const step = this.resolvedStep();
-    const prev = this.vote;
-    let delta = 0;
-    let vote: ThumbsVote = next;
+    if (this.disabled || this.readonly || this.voteBusy) return;
+    this.voteBusy = true;
+    try {
+      const step = this.resolvedStep();
+      const prev = this.vote;
+      let delta = 0;
+      let vote: ThumbsVote = next;
 
-    if (prev === next) {
-      delta = next === 'up' ? -step : step;
-      vote = '';
-    } else if (prev === '') {
-      delta = next === 'up' ? step : -step;
-      vote = next;
-    } else {
-      delta = next === 'up' ? 2 * step : -2 * step;
-      vote = next;
+      if (prev === next) {
+        if (next === 'up') this.upCount = Math.max(0, this.upCount - step);
+        else this.downCount = Math.max(0, this.downCount - step);
+        delta = next === 'up' ? -step : step;
+        vote = '';
+      } else if (prev === '') {
+        if (next === 'up') this.upCount += step;
+        else this.downCount += step;
+        delta = next === 'up' ? step : -step;
+        vote = next;
+      } else {
+        if (next === 'up') {
+          this.downCount = Math.max(0, this.downCount - step);
+          this.upCount += step;
+        } else {
+          this.upCount = Math.max(0, this.upCount - step);
+          this.downCount += step;
+        }
+        delta = next === 'up' ? 2 * step : -2 * step;
+        vote = next;
+      }
+
+      this.legacyValueOnly = false;
+      this.vote = vote;
+      this.value = this.clamp(this.upCount - this.downCount);
+      haptic.selection();
+      this.emitChange(delta);
+    } finally {
+      this.voteBusy = false;
     }
-
-    this.vote = vote;
-    this.value = this.clamp(this.value + delta);
-    haptic.selection();
-    this.emitChange(delta);
   }
 
-  private onUp = (): void => this.applyVote('up');
-  private onDown = (): void => this.applyVote('down');
+  private onUp = (e: Event): void => {
+    e.preventDefault();
+    e.stopPropagation();
+    this.applyVote('up');
+  };
 
-  private renderGlyph(name: string) {
+  private onDown = (e: Event): void => {
+    e.preventDefault();
+    e.stopPropagation();
+    this.applyVote('down');
+  };
+
+  private renderGlyph(name: string, slot: 'icon' | 'trailing-icon') {
     return html`
       <span
-        class="glyph notranslate"
+        slot=${slot}
+        class="glyph ms notranslate"
         translate="no"
         lang="zxx"
         data-k3-icon=${name}
@@ -224,31 +345,50 @@ export class K3Thumbs extends K3Element {
     const downIcon = this.downIcon?.trim() || ThumbsSpecs.defaultDownIcon;
     const upPressed = this.vote === 'up';
     const downPressed = this.vote === 'down';
+    const upText = formatThumbsCount(this.upCount);
+    const downText = formatThumbsCount(this.downCount);
+    const locked = this.disabled || this.readonly;
 
     return html`
-      <div class="row" role="group" aria-label=${groupLabel}>
-        <button
+      <k3-button-group
+        class="thumbs-group"
+        variant="connected"
+        selection="none"
+        size=${this.size}
+        sync
+        shape="round"
+        label=${groupLabel}
+        ?disabled=${this.disabled}
+      >
+        <k3-button
+          class="is-up"
           type="button"
-          class="btn is-up"
-          aria-label=${upLabel}
-          aria-pressed=${upPressed ? 'true' : 'false'}
-          ?disabled=${this.disabled || this.readonly}
+          value="up"
+          variant="tonal"
+          size=${this.size}
+          ?selected=${upPressed}
+          ?disabled=${locked}
+          aria-label=${`${upLabel}, ${upText}`}
           @click=${this.onUp}
         >
-          ${this.renderGlyph(upIcon)}
-        </button>
-        <span class="count" aria-live="polite" aria-atomic="true">${this.value}</span>
-        <button
+          ${this.renderGlyph(upIcon, 'icon')}
+          <span class="count count-up" aria-hidden="true">${upText}</span>
+        </k3-button>
+        <k3-button
+          class="is-down"
           type="button"
-          class="btn is-down"
-          aria-label=${downLabel}
-          aria-pressed=${downPressed ? 'true' : 'false'}
-          ?disabled=${this.disabled || this.readonly}
+          value="down"
+          variant="tonal"
+          size=${this.size}
+          ?selected=${downPressed}
+          ?disabled=${locked}
+          aria-label=${`${downLabel}, ${downText}`}
           @click=${this.onDown}
         >
-          ${this.renderGlyph(downIcon)}
-        </button>
-      </div>
+          <span class="count count-down" aria-hidden="true">${downText}</span>
+          ${this.renderGlyph(downIcon, 'trailing-icon')}
+        </k3-button>
+      </k3-button-group>
     `;
   }
 }

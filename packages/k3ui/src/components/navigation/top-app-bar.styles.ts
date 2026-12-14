@@ -67,6 +67,10 @@ export const topAppBarStyles = [
       --k3-top-app-bar-title-bottom-padding: 0;
     }
 
+    /*
+     * Sticky under fixed k3-banner stack. Light DOM must NOT set top: 0 —
+     * that covers the banner (use top: var(--k3-banner-offset, 0px) if overriding).
+     */
     :host([sticky]) {
       position: sticky;
       top: var(--k3-banner-offset, 0px);
@@ -91,10 +95,16 @@ export const topAppBarStyles = [
       padding: 0;
       /* Compose TopAppBarDefaults.windowInsets: system bars, Horizontal + Top —
          a landscape notch / side navigation bar pads the row, the fill stays
-         edge to edge (0 unless the page uses viewport-fit=cover). */
+         edge to edge (0 unless the page uses viewport-fit=cover).
+         Shell chrome (rail / permanent drawer): start inset only on the row —
+         pad-inline on .navigation / .actions stays separate (LLM scaffold). */
       padding-top: env(safe-area-inset-top, 0px);
-      padding-left: env(safe-area-inset-left, 0px);
-      padding-right: env(safe-area-inset-right, 0px);
+      padding-inline-end: env(safe-area-inset-inline-end, env(safe-area-inset-right, 0px));
+      padding-inline-start: calc(
+        var(--k3-shell-chrome-inset-start, 0px) +
+          var(--k3-shell-rail-inline-size, 0px) +
+          env(safe-area-inset-inline-start, env(safe-area-inset-left, 0px))
+      );
       border-radius: 0;
       background-color: var(--k3-top-app-bar-bg);
       color: var(--k3-top-app-bar-fg);

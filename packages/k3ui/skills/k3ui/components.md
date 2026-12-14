@@ -53,7 +53,7 @@ Importing a module defines the custom element; registry deps pull children
 | `k3-command-palette` | ⌘K-style palette |
 | `k3-codeblock` | Docs / syntax |
 | `k3-divider` / `k3-bubble` / `k3-halftone` | Misc |
-| `k3-table` / `k3-tree` / `k3-tree-item` | Data |
+| `k3-table` / `k3-timetable` / `k3-tree` / `k3-tree-item` | Data |
 
 ## Navigation
 

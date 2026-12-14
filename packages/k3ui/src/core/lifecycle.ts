@@ -20,7 +20,7 @@ export type LifecyclePhase =
 
 export interface LifecycleDetail {
   reason?: string;
-  source?: 'user' | 'api' | 'escape' | 'backdrop' | 'auto' | 'drag';
+  source?: 'user' | 'api' | 'escape' | 'backdrop' | 'auto' | 'drag' | 'focus';
   [key: string]: unknown;
 }
 

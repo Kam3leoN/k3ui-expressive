@@ -62,15 +62,39 @@ Source M3 :
      @media (min-width: 600px) { k3-nav-bar { display: none !important; } }
      ```
 
-5. **Rail modal + app bar — chrome shell** (quand le rail est visible, `≥ 600dp`) :
-   - le rail est **fixed**, `inset-block: 0`, **pleine hauteur viewport** —
-     z-index au-dessus de l’app bar à l’expand ;
-   - l’**app bar n’est jamais au-dessus du rail** : fill full-bleed OK, mais la
-     **rangée de contenu** démarre à droite de la colonne compacte
-     (`padding-inline-start: var(--k3-nav-rail-compact, 6rem)` sur
-     `::part(container)` — **uniquement** la largeur rail, sans y coller le pad 16dp) ;
+5. **Rail / drawer + app bar + banner — chrome shell** (rail visible `≥ 600dp`) :
+   - le rail est **fixed**, `inset-block: 0`, **pleine hauteur viewport**,
+     **z-index au-dessus du banner** (rail par-dessus le bandeau à gauche) ;
+   - l’**app bar** sticky reste **sous** le banner :
+     ```css
+     k3-nav-rail {
+       position: fixed;
+       inset-block: 0;
+       inset-inline-start: 0;
+       z-index: 50; /* > --k3-banner-z (~40) */
+     }
+     k3-top-app-bar[sticky] {
+       top: var(--k3-banner-offset, 0px); /* jamais top: 0 si un banner fixed */
+     }
+     ```
+   - `k3-banner[position=fixed]` publie `--k3-banner-offset` sur `<html>`
+     (app bar) et clear le rail via `--k3-shell-rail-inline-size` (pad contenu) ;
+   - publier la largeur compacte sur `:root` (pas en Compact) :
+     ```css
+     @media (min-width: 600px) {
+       :root {
+         --k3-shell-rail-inline-size: var(--k3-nav-rail-compact, 6rem); /* 96dp */
+       }
+     }
+     ```
+   - **`k3-top-app-bar`** et **`k3-banner`** consomment le chrome rail **nativement** :
+     fill full-bleed OK ; le **contenu** démarre après la colonne chrome
+     (`padding-inline-start = chrome + pad-inline` — **ne pas fusionner** rail+16
+     dans une seule valeur ; **ne plus** forcer `::part(container)` pour le rail) ;
+   - drawer permanent / standard : `--k3-shell-chrome-inset-start: var(--k3-navigation-drawer-width)`
+     (honouré à tous les breakpoints ; modal overlay = ne pas publier) ;
    - le `main` / container a le même inset start ;
-   - en Compact (`< 600`) : pas d’inset rail — pad app bar 16dp + nav-bar.
+   - Compact (`< 600`) : `--k3-shell-rail-inline-size: 0` (défaut) — pad 16dp + nav-bar.
 
 6. **App bar — insets horizontaux 16dp (obligatoire scaffolds)** :
    - k3ui suit Compose (`TopAppBarHorizontalPadding` = **4dp**) pour les
@@ -82,8 +106,8 @@ Source M3 :
        --k3-top-app-bar-pad-inline: var(--k3-sys-spacing-space200, 1rem); /* 16dp */
      }
      ```
-   - avec rail : `::part(container) { padding-inline-start: var(--k3-nav-rail-compact); }`
-     **+** le token 16dp (ne pas fusionner rail+16) ;
+   - avec rail / drawer : le composant ajoute `--k3-shell-rail-inline-size` /
+     `--k3-shell-chrome-inset-start` **au-dessus** du pad-inline (pas de `::part`) ;
    - leading icon-only → préférer `<k3-icon-button slot="leading">`.
 
 7. **Thème + fond de page (obligatoire)** :
@@ -133,7 +157,8 @@ Source M3 :
 - [ ] `.k3-container` + `.k3-layout-grid` sur le main
 - [ ] Breakpoints M3 : Compact / Medium / Expanded / Large / Extra-large documentés
 - [ ] Nav : `k3-nav-bar` Compact (`<600`) · `k3-nav-rail layout="modal"` ≥ Medium (`≥600`) — jamais ensemble
-- [ ] App bar à côté du rail (≥600) — inset start = compact rail **seul**
+- [ ] `--k3-shell-rail-inline-size` ≥600 (= compact) · 0 en Compact
+- [ ] App bar + banner : inset chrome natif (pas de `::part` rail) · pad 16dp séparé
 - [ ] `--k3-top-app-bar-pad-inline: 1rem` (16dp)
 - [ ] Fond page = `--k3-sys-color-surface` (pas de canvas hardcodé)
 - [ ] `k3-top-app-bar` présente

@@ -328,6 +328,36 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['k3-page-change', '{ page, pageSize }'],
     ],
   },
+  timetable: {
+    properties: [
+      ['day-count', '0 | 5 | 7', '0', '5 = Mon–Fri · 7 = full week (+ Sat/Sun); 0 = use days CSV'],
+      ['days', 'string (CSV)', 'Sun–Thu / Mon–Fri', 'Weekday keys when day-count is 0; empty uses week-start defaults'],
+      ["week-start", "'sunday'|'monday'", 'sunday', 'First column · reorders days (incl. weekend for day-count 7)'],
+      ['start-hour', 'number', '5', 'Configured window start (0–23); expands if events start earlier'],
+      ['end-hour', 'number', '13', 'Configured window end (0–24); expands if events end later'],
+      ['hour-step', '1 | 0.5 | 0.25', '1', 'Hour axis step'],
+      ["time-format", "'auto'|'12'|'24'", 'auto', 'auto: en → 12h am/pm · fr → 24h'],
+      ["filter", "'tabs'|'none'", 'tabs', 'Category filter chrome'],
+      ['filter-value', 'string', 'all', 'Active filter (all or category id)'],
+      ['events', 'string (JSON)', "''", 'TimetableEvent[] — title, day, start, end, category…'],
+      ['categories', 'string (JSON)', "''", 'TimetableCategory[] — id, label, color, labelKey'],
+      ['label', 'string', "''", 'Accessible region name'],
+      ['density', "'default'|'compact'", 'default', 'Row height preset'],
+      ['variant', "'outlined'|'filled'", 'outlined', 'Frame style'],
+      ['row-height', 'number', '0', 'Hour row height in px (0 = density)'],
+    ],
+    events: [
+      ['k3-filter-change', '{ value }', 'Filter tab selected'],
+      ['k3-event-activate', '{ event }', 'Event with href activated'],
+    ],
+    'css-parts': [
+      ['root', 'Outer stack'],
+      ['filters', 'Filter tab row'],
+      ['scroller', 'Scrollport'],
+      ['grid', 'Day / hour grid'],
+      ['event', 'Event block'],
+    ],
+  },
   'buttons-group': {
     properties: [
       [
@@ -2204,6 +2234,20 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['trailing-actions', 'On k3-list-item — swipe-reveal pane (end)'],
       ['expand · content · items', 'On k3-list-item — revealed body (nested k3-list = folder)'],
       ['toggle-icon', 'On k3-list-item — custom expand icon'],
+    ],
+  },
+  divider: {
+    properties: [
+      ['inset', 'boolean', 'false', 'Indent the hairline / labeled row'],
+      ['vertical', 'boolean', 'false', 'Vertical hairline (ignores labeled title)'],
+      ['label', 'string', "''", 'Middle title (or use default slot)'],
+      ['size', "'sm'|'md'|'lg'|'xl'", 'md', 'Title typography — xl = display-small'],
+      ['align', "'start'|'center'|'end'", 'center', 'Title placement between lines'],
+    ],
+    slots: [['(default)', 'Title when label is empty']],
+    'css-parts': [
+      ['line', 'Hairline segment(s)'],
+      ['label', 'Middle title'],
     ],
   },
   'app-bar': {

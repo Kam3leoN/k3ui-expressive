@@ -642,8 +642,11 @@ describe('k3-top-app-bar', () => {
     const cssText = sheet.map((s) => s.cssText ?? '').join('\n');
     const bar = cssText.match(/\n\s*\.bar \{[\s\S]*?\n\s*\}/)?.[0] ?? '';
     expect(bar).toContain('padding-top: env(safe-area-inset-top, 0px)');
-    expect(bar).toContain('padding-left: env(safe-area-inset-left, 0px)');
-    expect(bar).toContain('padding-right: env(safe-area-inset-right, 0px)');
+    expect(bar).toContain('padding-inline-start: calc(');
+    expect(bar).toContain('--k3-shell-chrome-inset-start');
+    expect(bar).toContain('--k3-shell-rail-inline-size');
+    expect(bar).toContain('env(safe-area-inset-inline-end, env(safe-area-inset-right, 0px))');
+    expect(cssText).toContain('--k3-shell-rail-inline-size');
   });
 
   it('pinned keeps a Flexible collapsed preview while scrolling', async () => {

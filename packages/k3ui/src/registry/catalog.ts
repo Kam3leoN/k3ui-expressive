@@ -102,6 +102,7 @@ export const catalog: ComponentDef[] = [
   { tag: 'k3-coverflow', load: () => import('../components/containment/coverflow.js') },
   { tag: 'k3-coverflow-item', load: () => import('../components/containment/coverflow-item.js') },
   { tag: 'k3-table', load: () => import('../components/containment/table.js') },
+  { tag: 'k3-timetable', load: () => import('../components/containment/timetable.js') },
   { tag: 'k3-avatar', load: () => import('../components/containment/avatar.js') },
   {
     tag: 'k3-avatar-group',

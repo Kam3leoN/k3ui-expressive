@@ -10831,19 +10831,19 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               <div class="demo-frame demo-frame--cases items-end k3-layout-grid k3-demo-cols-3">
                 <div class="demo-case">
                   <div class="demo-case-stage">
-                    <k3-thumbs value="17" label="Was this helpful?"></k3-thumbs>
+                    <k3-thumbs up-count="17" down-count="0" label="Was this helpful?"></k3-thumbs>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">1</span>
                 </div>
                 <div class="demo-case">
                   <div class="demo-case-stage">
-                    <k3-thumbs value="18" vote="up" label="Upvoted"></k3-thumbs>
+                    <k3-thumbs up-count="18" down-count="0" vote="up" label="Upvoted"></k3-thumbs>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">2</span>
                 </div>
                 <div class="demo-case">
                   <div class="demo-case-stage">
-                    <k3-thumbs value="16" vote="down" label="Downvoted"></k3-thumbs>
+                    <k3-thumbs up-count="16" down-count="1" vote="down" label="Downvoted"></k3-thumbs>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">3</span>
                 </div>
@@ -10878,31 +10878,31 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               <div class="demo-frame demo-frame--cases items-end">
                 <div class="demo-case">
                   <div class="demo-case-stage">
-                    <k3-thumbs size="xs" value="17" label="XS"></k3-thumbs>
+                    <k3-thumbs size="xs" up-count="17" down-count="0" label="XS"></k3-thumbs>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">1</span>
                 </div>
                 <div class="demo-case">
                   <div class="demo-case-stage">
-                    <k3-thumbs size="sm" value="17" label="SM"></k3-thumbs>
+                    <k3-thumbs size="sm" up-count="17" down-count="0" label="SM"></k3-thumbs>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">2</span>
                 </div>
                 <div class="demo-case">
                   <div class="demo-case-stage">
-                    <k3-thumbs size="md" value="17" label="MD"></k3-thumbs>
+                    <k3-thumbs size="md" up-count="17" down-count="0" label="MD"></k3-thumbs>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">3</span>
                 </div>
                 <div class="demo-case">
                   <div class="demo-case-stage">
-                    <k3-thumbs size="lg" value="17" label="LG"></k3-thumbs>
+                    <k3-thumbs size="lg" up-count="17" down-count="0" label="LG"></k3-thumbs>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">4</span>
                 </div>
                 <div class="demo-case">
                   <div class="demo-case-stage">
-                    <k3-thumbs size="xl" value="17" label="XL"></k3-thumbs>
+                    <k3-thumbs size="xl" up-count="17" down-count="0" label="XL"></k3-thumbs>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">5</span>
                 </div>
@@ -10943,19 +10943,19 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
               <div class="demo-frame demo-frame--cases items-end k3-layout-grid k3-demo-cols-3">
                 <div class="demo-case">
                   <div class="demo-case-stage">
-                    <k3-thumbs value="0" min="0" label="Clamped"></k3-thumbs>
+                    <k3-thumbs up-count="0" down-count="0" min="0" label="Clamped"></k3-thumbs>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">1</span>
                 </div>
                 <div class="demo-case">
                   <div class="demo-case-stage">
-                    <k3-thumbs value="12" readonly label="Readonly"></k3-thumbs>
+                    <k3-thumbs up-count="12" down-count="0" readonly label="Readonly"></k3-thumbs>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">2</span>
                 </div>
                 <div class="demo-case">
                   <div class="demo-case-stage">
-                    <k3-thumbs value="3" disabled label="Disabled"></k3-thumbs>
+                    <k3-thumbs up-count="3" down-count="0" disabled label="Disabled"></k3-thumbs>
                   </div>
                   <span class="demo-case-num" aria-hidden="true">3</span>
                 </div>
@@ -15324,6 +15324,123 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
           </div>
 </article>
 
+        <!-- DIVIDER -->
+        <article class="comp-page" data-page="divider" id="page-divider" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
+            <h1 data-i18n="doc.divider.title">Divider</h1>
+            <p data-i18n="doc.divider.blurb">
+              Hairline separator — plain, inset, vertical, or middle title (Shop Now).
+            </p>
+            <p class="doc-intro" data-i18n="doc.divider.intro">
+              k3-divider draws a Material outline hairline. Add a label or default-slot title for the centered line · title · line pattern with large-format typography (size sm…xl).
+            </p>
+          </header>
+          <div class="surface surface-flush stack gap-lg" data-doc-examples>
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.examples">Examples</h2>
+            </header>
+            <header class="section-head sub">
+              <h3 data-i18n="doc.divider.option.plain">plain / inset</h3>
+              <p data-i18n="doc.divider.option.plain.desc">
+                Full-bleed or indented hairline between content blocks.
+              </p>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage" style="inline-size:100%">
+                    <p class="k3-body-medium">Above</p>
+                    <k3-divider></k3-divider>
+                    <p class="k3-body-medium">Below</p>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage" style="inline-size:100%">
+                    <p class="k3-body-medium">Above</p>
+                    <k3-divider inset></k3-divider>
+                    <p class="k3-body-medium">Below</p>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num">1</span>
+                  <span class="variant-label" data-i18n="doc.divider.guide.plain">plain</span>
+                </li>
+                <li>
+                  <span class="pill-num">2</span>
+                  <span class="variant-label" data-i18n="doc.divider.guide.inset">inset</span>
+                </li>
+              </ol>
+            </div>
+
+            <header class="section-head sub">
+              <h3 data-i18n="doc.divider.option.labeled">middle title</h3>
+              <p data-i18n="doc.divider.option.labeled.desc">
+                Line · title · line — Shop Now model · size sm · md · lg · xl.
+              </p>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid k3-demo-cols-2" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage" style="inline-size:100%">
+                    <k3-divider size="sm" label="Sale"></k3-divider>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage" style="inline-size:100%">
+                    <k3-divider size="md" label="New in"></k3-divider>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage" style="inline-size:100%">
+                    <k3-divider size="lg">Shop Now</k3-divider>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">3</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage" style="inline-size:100%">
+                    <k3-divider label="Browse" size="xl"></k3-divider>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">4</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num">1</span>
+                  <span class="variant-label" data-i18n="doc.divider.guide.size.sm">size sm</span>
+                </li>
+                <li>
+                  <span class="pill-num">2</span>
+                  <span class="variant-label" data-i18n="doc.divider.guide.size.md">size md</span>
+                </li>
+                <li>
+                  <span class="pill-num">3</span>
+                  <span class="variant-label" data-i18n="doc.divider.guide.size.lg">size lg · slot</span>
+                </li>
+                <li>
+                  <span class="pill-num">4</span>
+                  <span class="variant-label" data-i18n="doc.divider.guide.size.xl">size xl · label</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="surface stack gap-md">
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.states">States</h2>
+            </header>
+            <p data-i18n="doc.divider.states.blurb">
+              Presentational only — vertical skips the labeled pattern.
+            </p>
+          </div>
+        </article>
+
         <!-- COMMAND PALETTE -->
         <article class="comp-page" data-page="command-palette" id="page-command-palette" hidden>
           <header class="section-head">
@@ -16885,6 +17002,123 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             </p>
           </div>
 </article>
+
+        <!-- TIMETABLE -->
+        <article class="comp-page" data-page="timetable" id="page-timetable" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
+            <h1 data-i18n="doc.timetable.title">Timetable</h1>
+            <p data-i18n="doc.timetable.blurb">
+              Weekly schedule — day-count 5 or 7, week-start, locale clock, category filters.
+            </p>
+            <p class="doc-intro" data-i18n="doc.timetable.intro">
+              k3-timetable shows a weekly planning grid with a sticky hour rail and day columns. Use day-count 5 (Mon–Fri) or 7 (full week + Sat/Sun), ordered by week-start. time-format auto uses am/pm in English and 24-hour in French. The axis expands so classes never overflow. Categories drive filters and block colors (AAA ink on fills).
+            </p>
+          </header>
+          <div class="surface surface-flush stack gap-lg" data-doc-examples>
+            <!-- Seed for auto-doc hero only (not listed under Examples). -->
+            <div class="demo-block" hidden aria-hidden="true">
+              <div class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-timetable
+                      id="demo-timetable-hero"
+                      variant="outlined"
+                      days="sunday,monday"
+                      week-start="sunday"
+                      start-hour="5"
+                      end-hour="7"
+                      time-format="auto"
+                      filter="none"
+                      categories='[{"id":"bodybuilding","label":"Bodybuilding","color":"#ffe082"},{"id":"yoga","label":"Yoga","color":"#c8e6c9"},{"id":"fitness","label":"Fitness","color":"#f8bbd0"}]'
+                      events='[{"title":"Bodybuilding","day":"sunday","start":"5:00","end":"7:00","category":"bodybuilding","instructor":"Dr. Becca Adkins"},{"title":"Yoga","day":"monday","start":"5:00","end":"6:00","category":"yoga","instructor":"Dr. Becca Adkins"},{"title":"Fitness","day":"monday","start":"6:00","end":"7:00","category":"fitness","instructor":"Dr. Sandra Rusell"}]'
+                    ></k3-timetable>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.examples">Examples</h2>
+            </header>
+            <header class="section-head sub">
+              <h3 data-i18n="doc.timetable.option.fitness">Fitness week</h3>
+              <p data-i18n="doc.timetable.option.fitness.desc">
+                day-count 5 · week-start monday · time-format auto (en am/pm · fr 24h).
+              </p>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-timetable
+                      id="demo-timetable-fitness"
+                      variant="outlined"
+                      day-count="5"
+                      week-start="monday"
+                      start-hour="5"
+                      end-hour="13"
+                      time-format="auto"
+                      filter="tabs"
+                      categories='[{"id":"bodybuilding","label":"Bodybuilding","color":"#ffe082"},{"id":"yoga","label":"Yoga","color":"#c8e6c9"},{"id":"pilates","label":"Pilates","color":"#90caf9"},{"id":"fitness","label":"Fitness","color":"#f8bbd0"}]'
+                      events='[{"title":"Yoga","day":"monday","start":"5:00","end":"9:00","category":"yoga","instructor":"Dr. Becca Adkins"},{"title":"Fitness","day":"monday","start":"9:00","end":"11:00","category":"fitness","instructor":"Dr. Sandra Rusell"},{"title":"Bodybuilding","day":"monday","start":"11:00","end":"13:00","category":"bodybuilding","instructor":"Dr. Becca Adkins"},{"title":"Pilates","day":"monday","start":"13:00","end":"14:00","category":"pilates","instructor":"Dr. John Deo"},{"title":"Bodybuilding","day":"tuesday","start":"5:00","end":"7:00","category":"bodybuilding","instructor":"Dr. Becca Adkins"},{"title":"Yoga","day":"tuesday","start":"7:00","end":"9:00","category":"yoga","instructor":"Dr. Becca Adkins"},{"title":"Pilates","day":"tuesday","start":"9:00","end":"12:00","category":"pilates","instructor":"Dr. John Deo"},{"title":"Fitness","day":"tuesday","start":"12:00","end":"14:00","category":"fitness","instructor":"Dr. Sandra Rusell"},{"title":"Yoga","day":"wednesday","start":"5:00","end":"9:00","category":"yoga","instructor":"Dr. Becca Adkins"},{"title":"Fitness","day":"wednesday","start":"9:00","end":"12:00","category":"fitness","instructor":"Dr. Sandra Rusell"},{"title":"Bodybuilding","day":"wednesday","start":"12:00","end":"14:00","category":"bodybuilding","instructor":"Dr. Becca Adkins"},{"title":"Fitness","day":"thursday","start":"5:00","end":"7:00","category":"fitness","instructor":"Dr. Sandra Rusell"},{"title":"Yoga","day":"thursday","start":"7:00","end":"10:00","category":"yoga","instructor":"Dr. Becca Adkins"},{"title":"Bodybuilding","day":"thursday","start":"10:00","end":"13:00","category":"bodybuilding","instructor":"Dr. Becca Adkins"},{"title":"Pilates","day":"thursday","start":"13:00","end":"14:00","category":"pilates","instructor":"Dr. John Deo"},{"title":"Bodybuilding","day":"friday","start":"5:00","end":"7:00","category":"bodybuilding","instructor":"Dr. Becca Adkins"},{"title":"Yoga","day":"friday","start":"7:00","end":"10:00","category":"yoga","instructor":"Dr. Becca Adkins"},{"title":"Pilates","day":"friday","start":"13:00","end":"14:00","category":"pilates","instructor":"Dr. John Deo"}]'
+                    ></k3-timetable>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num">1</span>
+                  <span class="variant-label" data-i18n="doc.timetable.option.fitness">Fitness week</span>
+                </li>
+              </ol>
+            </div>
+
+            <header class="section-head sub">
+              <h3 data-i18n="doc.timetable.option.days7">7 days (+ weekend)</h3>
+              <p data-i18n="doc.timetable.option.days7.desc">
+                day-count 7 · week-start monday — Saturday and Sunday columns after Friday.
+              </p>
+            </header>
+            <div class="demo-block">
+              <div class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid k3-demo-cols-1" data-demo-enhance="off">
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-timetable
+                      id="demo-timetable-days7"
+                      variant="outlined"
+                      day-count="7"
+                      week-start="monday"
+                      start-hour="5"
+                      end-hour="13"
+                      time-format="auto"
+                      filter="tabs"
+                      categories='[{"id":"bodybuilding","label":"Bodybuilding","color":"#ffe082"},{"id":"yoga","label":"Yoga","color":"#c8e6c9"},{"id":"pilates","label":"Pilates","color":"#90caf9"},{"id":"fitness","label":"Fitness","color":"#f8bbd0"}]'
+                      events='[{"title":"Yoga","day":"monday","start":"5:00","end":"9:00","category":"yoga","instructor":"Dr. Becca Adkins"},{"title":"Fitness","day":"monday","start":"9:00","end":"11:00","category":"fitness","instructor":"Dr. Sandra Rusell"},{"title":"Bodybuilding","day":"saturday","start":"8:00","end":"10:00","category":"bodybuilding","instructor":"Dr. Becca Adkins"},{"title":"Yoga","day":"sunday","start":"9:00","end":"11:00","category":"yoga","instructor":"Dr. Becca Adkins"},{"title":"Pilates","day":"friday","start":"13:00","end":"14:00","category":"pilates","instructor":"Dr. John Deo"}]'
+                    ></k3-timetable>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num">2</span>
+                  <span class="variant-label" data-i18n="doc.timetable.option.days7">7 days (+ weekend)</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="surface stack gap-md">
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.states">States</h2>
+            </header>
+            <p data-i18n="doc.timetable.states.blurb">
+              filter-value selects a category; empty views show timetable.empty.
+            </p>
+          </div>
+        </article>
 
         <!-- MENU -->
         <article class="comp-page" data-page="menu" id="page-menu" hidden>
