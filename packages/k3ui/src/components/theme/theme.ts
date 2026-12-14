@@ -16,8 +16,6 @@ import { hostReset } from '../_shared.js';
 export class K3Theme extends K3Element {
   static override styles = [hostReset, css`:host { display: contents; }`];
   @property({ attribute: 'primary-seed' }) primarySeed = '#3F51B5';
-  /** Second seed for 'color-variant="cmf"' (MCU Spec 2026 dual-source). */
-  @property({ attribute: 'secondary-seed' }) secondarySeed = '';
   @property({ attribute: 'color-mode' }) colorMode: ColorMode = 'auto';
   @property() motion: MotionScheme = 'expressive';
   /** MCU scheme — tonalspot = Material You default (seed hue on primary @ 2025) */
@@ -26,8 +24,7 @@ export class K3Theme extends K3Element {
   @property({ attribute: 'contrast' }) contrast: ContrastPreference = 'default';
   @property({ type: Boolean }) global = true;
   /**
-   * Material color spec — '2025' (default) · '2026' (CMF) · '2021' (legacy).
-   * 'cmf' variant always resolves under 2026 inside MCU.
+   * Material color spec — '2025' (default) · '2021' (legacy).
    */
   @property({ attribute: 'spec-version' }) specVersion: ColorSpecVersion = DEFAULT_COLOR_SPEC;
   /** Pure black dark theme (OLED) — '<k3-theme amoled>'. Ignored in light mode. */
@@ -53,7 +50,6 @@ export class K3Theme extends K3Element {
   private apply(): void {
     themeApi.apply({
       seed: this.primarySeed,
-      secondarySeed: this.secondarySeed || undefined,
       mode: this.colorMode,
       motion: this.motion,
       variant: this.colorVariant,

@@ -12,17 +12,13 @@ describe('theme lazy MCU / default JSON', () => {
     expect(matchesDefaultScheme({})).toBe(true);
     expect(matchesDefaultScheme({ seed: DEFAULT_SEED })).toBe(true);
     expect(matchesDefaultScheme({ seed: '#3f51b5' })).toBe(true);
-    expect(matchesDefaultScheme({ secondarySeed: DEFAULT_SEED })).toBe(true);
   });
 
-  it('matchesDefaultScheme rejects custom seed / variant / contrast / spec / secondary', () => {
+  it('matchesDefaultScheme rejects custom seed / variant / contrast / spec', () => {
     expect(matchesDefaultScheme({ seed: '#6750A4' })).toBe(false);
     expect(matchesDefaultScheme({ variant: 'expressive' })).toBe(false);
     expect(matchesDefaultScheme({ contrast: 'high' })).toBe(false);
     expect(matchesDefaultScheme({ specVersion: '2021' })).toBe(false);
-    expect(matchesDefaultScheme({ specVersion: '2026' })).toBe(false);
-    expect(matchesDefaultScheme({ secondarySeed: '#8B1A4A' })).toBe(false);
-    expect(matchesDefaultScheme({ variant: 'cmf', specVersion: '2026' })).toBe(false);
   });
 
   it('themeCssVars default matches precomputed JSON (no MCU needed)', () => {

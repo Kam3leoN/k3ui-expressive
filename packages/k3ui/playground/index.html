@@ -22521,34 +22521,9 @@ static styles = [
                   <k3-button data-color-variant="fruitsalad" size="xs" variant="tonal"
                     >Fruit Salad</k3-button
                   >
-                  <k3-button data-color-variant="cmf" size="xs" variant="tonal">CMF</k3-button>
-                </k3-button-group>
+</k3-button-group>
               </div>
-              <div class="row wrap gap-sm items-center color-secondary-seed-row" hidden>
-                <label class="color-seed-label">
-                  <span data-i18n="playground.ctrl.settings.secondarySeed">Secondary seed</span>
-                  <input
-                    class="color-secondary-seed-input color-seed-swatch"
-                    type="color"
-                    value="#8B1A4A"
-                    aria-label="Secondary seed color"
-                    data-i18n-aria-label="playground.ctrl.settings.secondarySeed"
-                  />
-                </label>
-                <label class="color-hex-label">
-                  <span data-i18n="doc.color-lab.hex">HEX</span>
-                  <input
-                    class="color-secondary-hex-input"
-                    type="text"
-                    spellcheck="false"
-                    maxlength="7"
-                    value="#8B1A4A"
-                    placeholder="#8B1A4A"
-                    aria-label="Secondary seed HEX"
-                  />
-                </label>
-              </div>
-              <p class="color-hct hint code-inline"></p>
+<p class="color-hct hint code-inline"></p>
               <p class="hint" data-i18n="doc.color-lab.copy-hint">
                 Click a swatch to copy HEX · Alt+click to copy the CSS variable.
               </p>
@@ -22652,34 +22627,9 @@ K3UI.theme.apply({ seed: '#3F51B5', mode: 'auto', variant: 'tonalspot' });
                   <k3-button data-color-variant="fruitsalad" size="xs" variant="tonal"
                     >Fruit Salad</k3-button
                   >
-                  <k3-button data-color-variant="cmf" size="xs" variant="tonal">CMF</k3-button>
-                </k3-button-group>
+</k3-button-group>
               </div>
-              <div class="row wrap gap-sm items-center color-secondary-seed-row" hidden>
-                <label class="color-seed-label">
-                  <span data-i18n="playground.ctrl.settings.secondarySeed">Secondary seed</span>
-                  <input
-                    class="color-secondary-seed-input color-seed-swatch"
-                    type="color"
-                    value="#8B1A4A"
-                    aria-label="Secondary seed color"
-                    data-i18n-aria-label="playground.ctrl.settings.secondarySeed"
-                  />
-                </label>
-                <label class="color-hex-label">
-                  <span data-i18n="doc.color-lab.hex">HEX</span>
-                  <input
-                    class="color-secondary-hex-input"
-                    type="text"
-                    spellcheck="false"
-                    maxlength="7"
-                    value="#8B1A4A"
-                    placeholder="#8B1A4A"
-                    aria-label="Secondary seed HEX"
-                  />
-                </label>
-              </div>
-              <p class="color-hct hint code-inline"></p>
+<p class="color-hct hint code-inline"></p>
               <p class="hint" data-i18n="doc.color-lab.copy-hint">
                 Click a swatch to copy HEX · Alt+click to copy the CSS variable.
               </p>
@@ -24692,10 +24642,7 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
                 aria-label="Material color spec"
                 data-i18n-aria-label="playground.ctrl.settings.specLabel"
               >
-                <k3-chip variant="filter" value="2026" data-settings-spec="2026">
-                  <span data-i18n="playground.ctrl.spec.2026">2026 · MCU CMF</span>
-                </k3-chip>
-                <k3-chip variant="filter" value="2025" data-settings-spec="2025" selected>
+<k3-chip variant="filter" value="2025" data-settings-spec="2025" selected>
                   <span data-i18n="playground.ctrl.spec.2025">2025 · Material 3 Expressive</span>
                 </k3-chip>
                 <k3-chip variant="filter" value="2021" data-settings-spec="2021">
@@ -24703,7 +24650,7 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
                 </k3-chip>
               </k3-chip-set>
               <p class="settings-hint" data-i18n="playground.ctrl.settings.specHint">
-                Only variants MCU keeps for the chosen spec are listed. 2026 → CMF (dual seed). 2025 → Tonal Spot, Vibrant, Expressive, Neutral. 2021 → full legacy set including Fidelity, Content, Monochrome, Rainbow and Fruit Salad.
+                Only variants MCU keeps for the chosen spec are listed. 2025 → Tonal Spot, Vibrant, Expressive, Neutral. 2021 → full legacy set including Fidelity, Content, Monochrome, Rainbow and Fruit Salad.
               </p>
             </div>
           </k3-card>
@@ -24768,31 +24715,8 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
                 >
                   <span data-i18n="playground.ctrl.variant.fruitsalad">Fruit Salad</span>
                 </k3-chip>
-                <k3-chip variant="filter" value="cmf" data-settings-variant="cmf">
-                  <span data-i18n="playground.ctrl.variant.cmf">CMF</span>
-                </k3-chip>
-              </k3-chip-set>
-              <div
-                id="settings-secondary-seed-row"
-                class="settings-secondary-seed"
-                hidden
-              >
-                <label class="color-seed-label">
-                  <span data-i18n="playground.ctrl.settings.secondarySeed">Secondary seed</span>
-                  <input
-                    id="settings-secondary-seed"
-                    class="color-seed-swatch settings-secondary-seed-swatch"
-                    type="color"
-                    value="#8B1A4A"
-                    aria-label="Secondary seed color"
-                    data-i18n-aria-label="playground.ctrl.settings.secondarySeed"
-                  />
-                </label>
-                <p class="settings-hint" data-i18n="playground.ctrl.settings.secondarySeedHint">
-                  CMF (Spec 2026) blends a second seed into the scheme.
-                </p>
-              </div>
-            </div>
+</k3-chip-set>
+</div>
           </k3-card>
         </section>
 

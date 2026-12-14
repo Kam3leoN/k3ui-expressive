@@ -52,7 +52,6 @@ export const THEME_STORE_PREFIX = 'k3ui.doc.theme.';
 /** Settings that decide the theme — the pre-paint cache is keyed on their raw values. */
 export const THEME_STORE_KEYS = [
   'seed',
-  'secondarySeed',
   'seedIdx',
   'mode',
   'variant',

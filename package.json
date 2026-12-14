@@ -13,10 +13,8 @@
   "engines": {
     "node": "22.x"
   },
-  "overrides": {
-    "@material/material-color-utilities": "file:packages/k3ui/vendor/material-color-utilities"
-  },
   "scripts": {
+    "check:mcu": "node scripts/check-mcu-update.mjs",
     "dev": "npm run dev -w @kam3leon/k3ui",
     "dev:k3ux": "npm run dev -w @kam3leon/k3ux",
     "lint": "npm run lint --workspaces --if-present",

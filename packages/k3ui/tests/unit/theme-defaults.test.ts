@@ -17,8 +17,10 @@ describe('default theme — Indigo · 2025 · tonalspot', () => {
     expect(DEFAULT_THEME.mode).toBe('light');
   });
 
-  it('THEME_STORE_KEYS includes secondarySeed for CMF without changing defaults', () => {
-    expect(THEME_STORE_KEYS).toContain('secondarySeed');
+  it('THEME_STORE_KEYS tracks seed/variant/spec without secondarySeed', () => {
+    expect(THEME_STORE_KEYS).not.toContain('secondarySeed');
+    expect(THEME_STORE_KEYS).toContain('seed');
+    expect(THEME_STORE_KEYS).toContain('variant');
     expect(DEFAULT_THEME.spec).toBe('2025');
   });
 

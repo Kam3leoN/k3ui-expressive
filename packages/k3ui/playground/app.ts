@@ -316,9 +316,9 @@ if (typeof document !== 'undefined') {
   root.style.setProperty('--k3-appbar-blur-fill', `${appbarBlurOpacity}%`);
 }
 /** M3 motion scheme — Expressive (spring) default · Standard (utilitarian). */
-/** Material color spec — 2025 (default) · 2026 (CMF) · 2021 (legacy). */
+/** Material color spec — 2025 (default) · 2021 (legacy). */
 function parseColorSpec(raw: string | null | undefined): ColorSpecVersion {
-  if (raw === '2021' || raw === '2026') return raw;
+  if (raw === '2021') return raw;
   return '2025';
 }
 
@@ -326,11 +326,6 @@ let colorSpec: ColorSpecVersion = parseColorSpec(
   docStore.get<string>(DocKeys.themeSpec, DEFAULT_THEME.spec),
 );
 
-/** Second seed for MCU SchemeCmf (Spec 2026). */
-let secondarySeed: string = (() => {
-  const saved = normalizeHex(docStore.get<string>(DocKeys.themeSecondarySeed, ''));
-  return saved || THEME_SEEDS[2] || '#8B1A4A';
-})();
 
 let motionScheme: MotionScheme = (() => {
   const saved = docStore.get<string>(DocKeys.themeMotion, 'expressive');
@@ -347,17 +342,14 @@ const COLOR_VARIANTS: readonly ColorVariant[] = [
   'neutral',
   'rainbow',
   'fruitsalad',
-  'cmf',
 ] as const;
 
 /**
  * Variants that MCU actually keeps for each spec (`maybeFallbackSpecVersion`):
- * - 2026 → CMF only
  * - 2025 → tonalspot / vibrant / expressive / neutral
- * - 2021 → everything except CMF (legacy + expressive family at 2021)
+ * - 2021 → full legacy set
  */
 const VARIANTS_BY_SPEC: Record<ColorSpecVersion, readonly ColorVariant[]> = {
-  '2026': ['cmf'],
   '2025': ['tonalspot', 'vibrant', 'expressive', 'neutral'],
   '2021': [
     'tonalspot',
@@ -380,7 +372,7 @@ function isVariantValidForSpec(variant: ColorVariant, spec: ColorSpecVersion): b
   return variantsForSpec(spec).includes(variant);
 }
 
-/** Prefer current variant if still valid for `spec`, else first allowed (CMF / tonalspot). */
+/** Prefer current variant if still valid for `spec`, else first allowed. */
 function coerceVariantForSpec(variant: ColorVariant, spec: ColorSpecVersion): ColorVariant {
   const allowed = variantsForSpec(spec);
   if (allowed.includes(variant)) return variant;
@@ -937,7 +929,6 @@ function syncSettingsSheet(): void {
     syncSettingsToggle(el, el.getAttribute('data-settings-variant') === colorVariant);
   });
 
-  syncSecondarySeedUi();
 
   document.querySelectorAll<HTMLElement>('[data-settings-contrast]').forEach((el) => {
     syncSettingsToggle(el, el.getAttribute('data-settings-contrast') === contrastLevel);
@@ -1025,7 +1016,6 @@ function isColorSettingsDirty(): boolean {
   if (seedIdx !== DEFAULT_THEME.seedIdx) return true;
   if (THEME_SEEDS.some((s, i) => !hexEq(seeds[i] ?? '', s))) return true;
   const defSecondary = THEME_SEEDS[2] || '#8B1A4A';
-  return !hexEq(secondarySeed, defSecondary);
 }
 
 function isMotionSettingsDirty(): boolean {
@@ -1069,13 +1059,11 @@ function resetColorDefaults(): void {
   contrastLevel = DEFAULT_THEME.contrast;
   amoledOn = DEFAULT_THEME.amoled;
   colorSpec = DEFAULT_THEME.spec;
-  secondarySeed = THEME_SEEDS[2] || '#8B1A4A';
   clearSettingsFromImage();
   applyThemePersist();
   syncColorSeedInputs(defaultThemeSeed());
   syncColorVariantButtons();
   syncColorModeButtons();
-  syncSecondarySeedUi();
 }
 
 /** Restore motion, direction, layout switches to playground defaults. */
@@ -1119,39 +1107,6 @@ function syncVariantAvailabilityForSpec(): void {
     });
 }
 
-/** Show / hide CMF secondary seed controls and sync their values. */
-function syncSecondarySeedUi(): void {
-  syncVariantAvailabilityForSpec();
-  const show = colorVariant === 'cmf' && colorSpec === '2026';
-  const hex = normalizeHex(secondarySeed) ?? secondarySeed;
-  document.querySelectorAll<HTMLElement>('.color-secondary-seed-row').forEach((row) => {
-    row.hidden = !show;
-  });
-  const settingsRow = document.getElementById('settings-secondary-seed-row');
-  if (settingsRow) settingsRow.hidden = !show;
-  const settingsSwatch = document.getElementById(
-    'settings-secondary-seed',
-  ) as HTMLInputElement | null;
-  if (settingsSwatch && document.activeElement !== settingsSwatch) settingsSwatch.value = hex;
-  document.querySelectorAll<HTMLInputElement>('.color-secondary-seed-input').forEach((input) => {
-    if (document.activeElement === input) return;
-    input.value = hex;
-  });
-  document.querySelectorAll<HTMLInputElement>('.color-secondary-hex-input').forEach((input) => {
-    if (document.activeElement === input) return;
-    input.value = hex;
-    input.classList.remove('is-invalid');
-  });
-}
-
-function applySecondarySeedHex(hex: string): void {
-  const next = normalizeHex(hex);
-  if (!next) return;
-  secondarySeed = next;
-  docStore.set(DocKeys.themeSecondarySeed, next);
-  syncSecondarySeedUi();
-  applyThemePersist();
-}
 
 /**
  * MD2 hue ladder at tone 500 — one row of chromatics (fits without x-scroll).
@@ -3793,11 +3748,7 @@ function syncThemeElement(seed: string): void {
   theme.setAttribute('motion', motionScheme);
   theme.setAttribute('spec-version', colorSpec);
   theme.toggleAttribute('amoled', amoledOn);
-  if (colorVariant === 'cmf' && secondarySeed) {
-    theme.setAttribute('secondary-seed', secondarySeed);
-  } else {
-    theme.removeAttribute('secondary-seed');
-  }
+  theme.removeAttribute('secondary-seed');
 }
 
 /**
@@ -3831,7 +3782,6 @@ function applyThemePersist(): void {
   colorVariant = coerceVariantForSpec(colorVariant, colorSpec);
   const seed = seeds[seedIdx] ?? seeds[0]!;
   docStore.set(DocKeys.themeSeed, seed);
-  docStore.set(DocKeys.themeSecondarySeed, secondarySeed);
   docStore.set(DocKeys.themeSeedIdx, seedIdx);
   docStore.set(DocKeys.themeMode, themeMode);
   docStore.set(DocKeys.themeVariant, colorVariant);
@@ -3841,7 +3791,6 @@ function applyThemePersist(): void {
   docStore.set(DocKeys.themeSpec, colorSpec);
   const theme = document.getElementById('theme') as HTMLElement & {
     primarySeed: string;
-    secondarySeed?: string;
     colorMode: string;
     colorVariant?: string;
     contrast?: ContrastLevel;
@@ -3858,17 +3807,10 @@ function applyThemePersist(): void {
     if ('specVersion' in theme) (theme as unknown as { specVersion: ColorSpecVersion }).specVersion = colorSpec;
     if ('amoled' in theme) (theme as unknown as { amoled: boolean }).amoled = amoledOn;
     else theme.toggleAttribute('amoled', amoledOn);
-    if (colorVariant === 'cmf') {
-      theme.setAttribute('secondary-seed', secondarySeed);
-      if ('secondarySeed' in theme) theme.secondarySeed = secondarySeed;
-    } else {
-      theme.removeAttribute('secondary-seed');
-      if ('secondarySeed' in theme) theme.secondarySeed = '';
-    }
+    theme.removeAttribute('secondary-seed');
   }
   window.K3UI?.theme.apply({
     seed,
-    secondarySeed: colorVariant === 'cmf' ? secondarySeed : undefined,
     mode: themeMode,
     motion: motionScheme,
     variant: colorVariant,
@@ -4436,7 +4378,6 @@ async function boot(): Promise<void> {
       locale: playgroundToI18n(savedLocale),
       theme: {
         seed: savedSeed,
-        secondarySeed: colorVariant === 'cmf' ? secondarySeed : undefined,
         mode: themeMode,
         motion: motionScheme,
         variant: colorVariant,
@@ -5347,16 +5288,12 @@ function wireShellChrome(): void {
   document.getElementById('settings-spec-group')?.addEventListener('k3-change', (e) => {
     const chip = settingsChangeTarget(e, 'data-settings-spec');
     const v = chip?.getAttribute('data-settings-spec') ?? chip?.getAttribute('value');
-    if (v !== '2021' && v !== '2025' && v !== '2026') return;
+    if (v !== '2021' && v !== '2025') return;
     if (v === colorSpec) return;
     colorSpec = v;
     colorVariant = coerceVariantForSpec(colorVariant, v);
     applyThemePersist();
-    void showFlash(
-      v === '2026'
-        ? t('playground.settings.flash.specCmf', { value: t('playground.ctrl.spec.2026') })
-        : t('playground.settings.flash.spec', { value: t(`playground.ctrl.spec.${v}`) }),
-    );
+    void showFlash(t('playground.settings.flash.spec', { value: t(`playground.ctrl.spec.${v}`) }));
   });
 
   /* Color variant (settings sheet) — filter chips (sujay-style select + check). */
@@ -5376,9 +5313,6 @@ function wireShellChrome(): void {
     );
   });
 
-  document.getElementById('settings-secondary-seed')?.addEventListener('input', (e) => {
-    applySecondarySeedHex((e.target as HTMLInputElement).value);
-  });
 
   document.getElementById('settings-contrast-group')?.addEventListener('k3-change', (e) => {
     const chip = settingsChangeTarget(e, 'data-settings-contrast');
@@ -6104,9 +6038,6 @@ function wireSettingsFromImage(): void {
   ): void => {
     const primary = extracted[0]!;
     applySeedHex(primary);
-    if (extracted[1] && colorVariant === 'cmf') {
-      applySecondarySeedHex(extracted[1]);
-    }
     const payload: SavedFromImage = { seeds: extracted, thumbnail, sampleId };
     docStore.set(DocKeys.themeFromImage, payload);
     setActiveSample(sampleId);
@@ -6241,7 +6172,6 @@ function wireColorLab(): void {
   syncColorSeedInputs(seeds[seedIdx] ?? '#3F51B5');
   syncColorVariantButtons();
   syncColorModeButtons();
-  syncSecondarySeedUi();
 
   document.querySelectorAll<HTMLInputElement>('.color-seed-input').forEach((input) => {
     if (input.dataset.wired === '1') return;
@@ -6287,40 +6217,7 @@ function wireColorLab(): void {
       if (!isVariantValidForSpec(v, colorSpec)) return;
       colorVariant = v;
       syncColorVariantButtons();
-      syncSecondarySeedUi();
-      applyThemePersist();
-    });
-  });
-
-  document.querySelectorAll<HTMLInputElement>('.color-secondary-seed-input').forEach((input) => {
-    if (input.dataset.wired === '1') return;
-    input.dataset.wired = '1';
-    input.addEventListener('input', () => applySecondarySeedHex(input.value));
-  });
-
-  document.querySelectorAll<HTMLInputElement>('.color-secondary-hex-input').forEach((input) => {
-    if (input.dataset.wired === '1') return;
-    input.dataset.wired = '1';
-    const commit = () => {
-      const next = normalizeHex(input.value);
-      if (!next) {
-        input.classList.add('is-invalid');
-        return;
-      }
-      input.classList.remove('is-invalid');
-      applySecondarySeedHex(next);
-    };
-    input.addEventListener('change', commit);
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        commit();
-      }
-    });
-    input.addEventListener('input', () => {
-      const next = normalizeHex(input.value);
-      input.classList.toggle('is-invalid', input.value.trim().length > 0 && !next);
-      if (next) applySecondarySeedHex(next);
+          applyThemePersist();
     });
   });
 

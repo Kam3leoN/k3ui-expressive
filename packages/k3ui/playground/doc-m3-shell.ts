@@ -64,7 +64,6 @@ export function applyScopedDocTheme(
   const next = mode === 'dark' ? 'dark' : 'light';
   themeApi.apply({
     seed: global?.primarySeed || global?.getAttribute('primary-seed') || undefined,
-    secondarySeed: undefined,
     mode: next,
     motion: (global?.motion as 'expressive' | 'standard' | undefined) || undefined,
     variant: (global?.colorVariant as 'tonalspot' | undefined) || undefined,

@@ -48,7 +48,6 @@ export const AUTO_LIGHT_END_H = 18;
  * MCU scheme variants (Material Theme Builder).
  * Rainbow & Fruit Salad ship in MCU files but are omitted from the 0.2.7 barrel —
  * rebuilt locally from the same recipes.
- * 'cmf' = Color Match Formula (MCU Spec 2026, dual-seed).
  */
 export type ColorVariant =
   | 'tonalspot'
@@ -59,8 +58,7 @@ export type ColorVariant =
   | 'monochrome'
   | 'neutral'
   | 'rainbow'
-  | 'fruitsalad'
-  | 'cmf';
+  | 'fruitsalad';
 
 /** Theme Builder contrast — maps to MCU 'contrastLevel' −1…1. */
 export type ContrastLevel = 'default' | 'medium' | 'high';
@@ -71,11 +69,9 @@ export type ContrastPreference = ContrastLevel | 'auto';
 /**
  * Material color spec.
  * - '2025' = Material 3 Expressive (default): Expressive keeps seed hue on primary.
- * - '2026' = MCU refinements; only **CMF** uses 2026 for real — other variants
- *   fall back to 2025 inside MCU ('maybeFallbackSpecVersion').
  * - '2021' = legacy hues (Expressive rotated primary +240°).
  */
-export type ColorSpecVersion = '2021' | '2025' | '2026';
+export type ColorSpecVersion = '2021' | '2025';
 
 export const DEFAULT_COLOR_SPEC: ColorSpecVersion = '2025';
 
@@ -84,11 +80,6 @@ export type ThemeDensity = 'default' | 'compact' | '0' | '-1' | '-2' | '-3';
 
 export interface ThemeOptions {
   seed?: string;
-  /**
-   * Second seed for 'variant: 'cmf'' (MCU SchemeCmf tertiary / dual-source).
-   * Defaults to 'seed' when omitted.
-   */
-  secondarySeed?: string;
   mode?: ColorMode;
   /** Legacy `'fluid'` is coerced to `'expressive'`. */
   motion?: MotionScheme | 'fluid';
@@ -139,7 +130,6 @@ function normalizeHex(hex: string): string {
 /** True when args match the precomputed indigo · tonalspot · contrast default · 2025 scheme. */
 export function matchesDefaultScheme(args: {
   seed?: string;
-  secondarySeed?: string;
   variant?: ColorVariant;
   contrast?: ContrastLevel;
   specVersion?: ColorSpecVersion;
@@ -152,8 +142,6 @@ export function matchesDefaultScheme(args: {
   if (contrast !== 'default') return false;
   const spec = args.specVersion ?? DEFAULT_COLOR_SPEC;
   if (spec !== '2025') return false;
-  const secondary = args.secondarySeed;
-  if (secondary && normalizeHex(secondary) !== seed) return false;
   return true;
 }
 
@@ -169,13 +157,11 @@ function resolveCssVars(args: {
   variant: ColorVariant;
   contrast: ContrastLevel;
   spec: ColorSpecVersion;
-  secondarySeed?: string;
   amoled: boolean;
 }): Record<string, string> | null {
   if (
     matchesDefaultScheme({
       seed: args.seed,
-      secondarySeed: args.secondarySeed,
       variant: args.variant,
       contrast: args.contrast,
       specVersion: args.spec,
@@ -190,7 +176,6 @@ function resolveCssVars(args: {
     args.variant,
     args.contrast,
     args.spec,
-    args.secondarySeed,
     args.amoled,
   );
 }
@@ -239,7 +224,6 @@ function msUntilNextAutoSwitch(now: Date = new Date()): number {
 export function themeCssVars(
   options: {
     seed?: string;
-    secondarySeed?: string;
     dark?: boolean;
     variant?: ColorVariant;
     contrast?: ContrastLevel;
@@ -260,7 +244,6 @@ export function themeCssVars(
     variant,
     contrast,
     spec,
-    secondarySeed: options.secondarySeed,
     amoled,
   });
   if (vars) return vars;
@@ -273,7 +256,6 @@ export function themeCssVars(
 export async function themeCssVarsAsync(
   options: {
     seed?: string;
-    secondarySeed?: string;
     dark?: boolean;
     variant?: ColorVariant;
     contrast?: ContrastLevel;
@@ -290,7 +272,6 @@ export async function themeCssVarsAsync(
   if (
     matchesDefaultScheme({
       seed,
-      secondarySeed: options.secondarySeed,
       variant,
       contrast,
       specVersion: spec,
@@ -353,7 +334,6 @@ function writeTheme(
   vars: Record<string, string>,
   resolved: {
     seed: string;
-    secondarySeed: string | undefined;
     mode: ColorMode;
     resolved: 'light' | 'dark';
     motion: MotionScheme;
@@ -393,8 +373,7 @@ function writeTheme(
   target.dataset.k3ColorSpec = resolved.spec;
   if (resolved.amoled) target.dataset.k3Amoled = '';
   else delete target.dataset.k3Amoled;
-  if (resolved.secondarySeed) target.dataset.k3SecondarySeed = resolved.secondarySeed;
-  else delete target.dataset.k3SecondarySeed;
+  delete target.dataset.k3SecondarySeed;
   target.style.colorScheme = resolved.resolved;
 
   bindListeners(target, { ...merged, target: undefined }, resolved.signature);
@@ -404,7 +383,6 @@ function writeTheme(
       bubbles: true,
       detail: {
         seed: resolved.seed,
-        secondarySeed: resolved.secondarySeed,
         mode: resolved.mode,
         resolved: resolved.resolved,
         motion: resolved.motion,
@@ -437,15 +415,12 @@ export const themeApi = {
     if (isDocument) lastOptions = merged;
 
     const seed = merged.seed ?? DEFAULT_SEED;
-    const secondarySeed = merged.secondarySeed;
     const mode = merged.mode ?? 'auto';
     const motion = resolveMotionScheme(merged.motion);
     const variant = merged.variant ?? 'tonalspot';
     const contrastPref = merged.contrast ?? 'default';
     const contrast = resolveContrast(contrastPref);
-    /* CMF always resolves under Spec 2026 inside MCU. */
-    const spec =
-      variant === 'cmf' ? '2026' : (merged.specVersion ?? DEFAULT_COLOR_SPEC);
+    const spec = merged.specVersion ?? DEFAULT_COLOR_SPEC;
     const resolved = resolveMode(mode);
     /* AMOLED only changes dark schemes — light stays byte-identical. */
     const amoled = Boolean(merged.amoled) && resolved === 'dark';
@@ -453,7 +428,6 @@ export const themeApi = {
     const density = merged.density ?? 'default';
     const signature = [
       seed,
-      secondarySeed ?? '',
       mode,
       resolved,
       motion,
@@ -474,7 +448,6 @@ export const themeApi = {
         variant,
         contrast,
         spec,
-        secondarySeed,
         amoled,
       });
       if (!vars) {
@@ -486,7 +459,6 @@ export const themeApi = {
       }
       writeTheme(target, merged, vars, {
         seed,
-        secondarySeed,
         mode,
         resolved,
         motion,
@@ -518,8 +490,7 @@ export const themeApi = {
     const merged: ThemeOptions = { ...lastOptions, ...rest };
     const contrast = resolveContrast(merged.contrast ?? 'default');
     const variant = merged.variant ?? 'tonalspot';
-    const spec =
-      variant === 'cmf' ? '2026' : (merged.specVersion ?? DEFAULT_COLOR_SPEC);
+    const spec = merged.specVersion ?? DEFAULT_COLOR_SPEC;
     const dark = resolveMode(merged.mode ?? 'auto') === 'dark';
     const seed = merged.seed ?? DEFAULT_SEED;
     const amoled = Boolean(merged.amoled) && dark;
@@ -527,7 +498,6 @@ export const themeApi = {
       if (
         matchesDefaultScheme({
           seed,
-          secondarySeed: merged.secondarySeed,
           variant,
           contrast,
           specVersion: spec,
@@ -537,7 +507,7 @@ export const themeApi = {
       }
       const mcu = await loadMcu();
       await mcu.schemeToCssVarsAsync(
-        [seed, dark, variant, contrast, spec, merged.secondarySeed, amoled],
+        [seed, dark, variant, contrast, spec, amoled],
         pause,
       );
     } catch (err) {

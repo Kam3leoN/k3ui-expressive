@@ -2983,15 +2983,27 @@
     },
     {
       "name": "k3-divider",
-      "description": "Divider — horizontal (default) or 'vertical'; 'inset' indents the line.\r\nTokens: '--k3-divider-space' (block margin) · '--k3-divider-inset-start-size'\r\n· '--k3-divider-inset-end-size' (set by 'k3-list' for list dividers).",
+      "description": "Divider — horizontal (default) or vertical hairline.\r\n\r\nWith a 'label' (or default slot), renders the Jannah-style **middle title**\r\npattern: line · title · line (large format via 'size').\r\n\r\n```html\r\n<k3-divider></k3-divider>\r\n<k3-divider inset></k3-divider>\r\n<k3-divider size=\"lg\">Shop Now</k3-divider>\r\n<k3-divider label=\"Shop Now\" size=\"xl\"></k3-divider>\r\n```\r\n\r\nTokens: '--k3-divider-space' · '--k3-divider-inset-start-size' ·\r\n'--k3-divider-inset-end-size' (list-driven) · '--k3-divider-gap' ·\r\n'--k3-divider-thickness'.",
       "attributes": [
         {
           "name": "inset",
-          "description": "Type: boolean"
+          "description": "Type: boolean — Indent the line (list / plain modes)."
         },
         {
           "name": "vertical",
-          "description": "Type: boolean"
+          "description": "Type: boolean — Vertical hairline (labeled middle-title is ignored)."
+        },
+        {
+          "name": "label",
+          "description": "Type: string — Middle title text. Prefer the default slot for rich content;\r\n'label' is also used as the accessible name when set."
+        },
+        {
+          "name": "size",
+          "description": "Type: DividerSize — Title typography: sm · md · lg · xl (grand format)."
+        },
+        {
+          "name": "align",
+          "description": "Type: DividerAlign — Label placement relative to the lines."
         }
       ]
     },
@@ -8909,6 +8921,89 @@
         },
         {
           "name": "onHostActivate"
+        }
+      ]
+    },
+    {
+      "name": "k3-timetable",
+      "description": "Weekly class / schedule timetable — configurable days & hours.\n\nThe hour axis **always expands** to cover every visible event so blocks\nnever overflow the frame (e.g. a class ending at 2:00 pm adds that mark).\n\n```html\n<k3-timetable\n  days=\"sunday,monday,tuesday\"\n  start-hour=\"5\"\n  end-hour=\"13\"\n  events='[{\"title\":\"Yoga\",\"day\":\"monday\",\"start\":\"5:00 am\",\"end\":\"9:00 am\",\"category\":\"yoga\"}]'\n  categories='[{\"id\":\"yoga\",\"label\":\"Yoga\",\"color\":\"#c8e6c9\"}]'\n></k3-timetable>\n```",
+      "attributes": [
+        {
+          "name": "days",
+          "description": "Type: string — Comma-separated weekday keys (sunday…saturday).\nIgnored when 'day-count' is 5 or 7. Empty → week-start defaults."
+        },
+        {
+          "name": "day-count",
+          "description": "Type: number — Preset columns: 5 = Mon–Fri, 7 = full week (+ Sat/Sun).\n0 = use 'days' CSV (or week-start defaults). Ordered by 'week-start'."
+        },
+        {
+          "name": "start-hour",
+          "description": "Earliest hour in the configured window (0–23).\nExpanded automatically when events start earlier."
+        },
+        {
+          "name": "end-hour",
+          "description": "Latest hour mark in the configured window (0–24).\nExpanded automatically when events end later (never clips a course)."
+        },
+        {
+          "name": "hour-step",
+          "description": "Type: TimetableHourStep — Hour step for axis marks: 1 · 0.5 · 0.25."
+        },
+        {
+          "name": "time-format",
+          "description": "Type: TimetableTimeFormat — Clock display — '12' (am/pm), '24', or 'auto' (en → 12h · fr → 24h)."
+        },
+        {
+          "name": "week-start",
+          "description": "Type: TimetableWeekStart — First day of the week for column order (and default day set when 'days' is empty)."
+        },
+        {
+          "name": "filter",
+          "description": "Type: TimetableFilter — Filter chrome — tabs or none."
+        },
+        {
+          "name": "filter-value",
+          "description": "Type: string — Active filter id (`all` or a category id)."
+        },
+        {
+          "name": "events",
+          "description": "Type: string — JSON array of TimetableEvent."
+        },
+        {
+          "name": "categories",
+          "description": "Type: string — JSON array of TimetableCategory (labels + colors for filters)."
+        },
+        {
+          "name": "label",
+          "description": "Type: string — Optional accessible name override (maps to region aria-label)."
+        },
+        {
+          "name": "density",
+          "description": "Type: TimetableDensity"
+        },
+        {
+          "name": "variant",
+          "description": "Type: TimetableVariant"
+        },
+        {
+          "name": "row-height",
+          "description": "Type: number — Override row height in px for one hour (0 = use density token)."
+        },
+        {
+          "name": "resolvedDays",
+          "description": "Type: TimetableDay[] — Parsed day columns (day-count preset or CSV, ordered by week-start)."
+        },
+        {
+          "name": "resolvedTimeFormat",
+          "description": "Type: '12' | '24' — Effective 12h / 24h clock from time-format + locale.",
+          "valueSet": "v"
+        },
+        {
+          "name": "resolvedEvents",
+          "description": "Type: TimetableEvent[] — Parsed events."
+        },
+        {
+          "name": "resolvedCategories",
+          "description": "Type: TimetableCategory[] — Parsed categories."
         }
       ]
     },

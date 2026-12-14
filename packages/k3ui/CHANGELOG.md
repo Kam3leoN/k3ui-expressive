@@ -8,10 +8,16 @@
 
 - `k3-timetable` — weekly class schedule grid (day-count 5|7, week-start, locale clock, category filters, AAA event ink, auto-expanding hour axis)
 - `k3-divider` middle-title pattern (Shop Now): `label` / default slot, `size` sm|md|lg|xl, `align`
+- `npm run check:mcu` — watch `@material/material-color-utilities` for newer publishes
 
 ### Changed
 
 - `k3-divider` labeled type ladder: sm 24 · md 32 · lg 45 · xl 57 (display scale)
+- Theme MCU dependency is npm `@material/material-color-utilities@^0.4.0` (vendored git snapshot removed)
+
+### Removed
+
+- Material color spec **2026** / variant **CMF** / `secondary-seed` (not in published MCU 0.4.0)
 
 ## [2.2.1] — 2026-12-12
 

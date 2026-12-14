@@ -112,6 +112,7 @@ declare global {
     'k3-time-picker-dial': import('../dist/types/components/pickers/time-picker-dial.js').default;
     'k3-time-picker-scroll': import('../dist/types/components/pickers/time-picker-scroll.js').default;
     'k3-time-picker-toggle': import('../dist/types/components/pickers/time-picker-toggle.js').default;
+    'k3-timetable': import('../dist/types/components/containment/timetable.js').default;
     'k3-toast': import('../dist/types/components/feedback/toast.js').default;
     'k3-toc': import('../dist/types/components/navigation/toc.js').default;
     'k3-toolbar': import('../dist/types/components/navigation/toolbar.js').default;

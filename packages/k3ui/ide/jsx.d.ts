@@ -111,6 +111,7 @@ declare namespace JSX {
     'k3-time-picker-dial': any;
     'k3-time-picker-scroll': any;
     'k3-time-picker-toggle': any;
+    'k3-timetable': any;
     'k3-toast': any;
     'k3-toc': any;
     'k3-toolbar': any;

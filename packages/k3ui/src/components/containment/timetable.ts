@@ -13,7 +13,6 @@ import {
   isTimetableWeekStart,
   type TimetableCategory,
   type TimetableDay,
-  type TimetableDayCount,
   type TimetableDensity,
   type TimetableEvent,
   type TimetableEventLayout,

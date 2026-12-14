@@ -13,7 +13,6 @@ import {
   SchemeFidelity,
   SchemeMonochrome,
   SchemeNeutral,
-  SchemeCmf,
   MaterialDynamicColors,
   DynamicScheme,
   TonalPalette,
@@ -36,11 +35,11 @@ export type ColorVariant =
   | 'monochrome'
   | 'neutral'
   | 'rainbow'
-  | 'fruitsalad'
-  | 'cmf';
+  | 'fruitsalad';
 
 export type ContrastLevel = 'default' | 'medium' | 'high';
-export type ColorSpecVersion = '2021' | '2025' | '2026';
+/** Material color spec — '2025' (Expressive default) · '2021' (legacy). */
+export type ColorSpecVersion = '2021' | '2025';
 
 export const DEFAULT_COLOR_SPEC: ColorSpecVersion = '2025';
 
@@ -136,16 +135,10 @@ function buildScheme(
   variant: ColorVariant,
   contrast: ContrastLevel,
   spec: ColorSpecVersion = DEFAULT_COLOR_SPEC,
-  secondarySeed?: string,
 ): DynamicScheme {
   const source = Hct.fromInt(argbFromHex(seed));
   const c = contrastValue(contrast);
   switch (variant) {
-    case 'cmf': {
-      /* SchemeCmf requires Spec 2026 — MCU throws otherwise. */
-      const secondary = Hct.fromInt(argbFromHex(secondarySeed || seed));
-      return new SchemeCmf([source, secondary], dark, c, '2026', 'phone');
-    }
     case 'expressive':
       return new SchemeExpressive(source, dark, c, spec, 'phone');
     case 'content':
@@ -175,7 +168,6 @@ export type SchemeArgs = [
   variant: ColorVariant,
   contrast: ContrastLevel,
   spec: ColorSpecVersion,
-  secondarySeed?: string,
   amoled?: boolean,
 ];
 
@@ -195,9 +187,9 @@ function cacheScheme(key: string, vars: Record<string, string>): Record<string, 
  * batches so a first, cold computation never becomes one long task.
  */
 function* schemeVarsSteps(
-  ...[seed, dark, variant, contrast, spec, secondarySeed, amoled]: SchemeArgs
+  ...[seed, dark, variant, contrast, spec, amoled]: SchemeArgs
 ): Generator<void, Record<string, string>> {
-  const scheme = buildScheme(seed, dark, variant, contrast, spec, secondarySeed);
+  const scheme = buildScheme(seed, dark, variant, contrast, spec);
   yield;
   const vars: Record<string, string> = {};
   const colors = MaterialDynamicColors as unknown as Record<string, DynamicColor | undefined>;
@@ -226,10 +218,9 @@ export function schemeToCssVars(
   variant: ColorVariant,
   contrast: ContrastLevel,
   spec: ColorSpecVersion = DEFAULT_COLOR_SPEC,
-  secondarySeed?: string,
   amoled = false,
 ): Record<string, string> {
-  const args: SchemeArgs = [seed, dark, variant, contrast, spec, secondarySeed, amoled];
+  const args: SchemeArgs = [seed, dark, variant, contrast, spec, amoled];
   const key = args.map((v) => v ?? '').join('|');
   const hit = schemeCache.get(key);
   if (hit) return hit;
@@ -261,7 +252,6 @@ export async function schemeToCssVarsAsync(
 export function themeCssVars(
   options: {
     seed?: string;
-    secondarySeed?: string;
     dark?: boolean;
     variant?: ColorVariant;
     contrast?: ContrastLevel;
@@ -277,7 +267,6 @@ export function themeCssVars(
       options.variant ?? 'tonalspot',
       options.contrast ?? 'default',
       options.specVersion ?? DEFAULT_COLOR_SPEC,
-      options.secondarySeed,
       options.amoled ?? false,
     ),
   };

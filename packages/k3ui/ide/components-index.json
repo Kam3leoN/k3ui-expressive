@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-12T17:24:21.044Z",
-  "count": 116,
+  "generatedAt": "2026-12-14T11:16:05.553Z",
+  "count": 117,
   "components": [
     {
       "tag": "k3-accordion",
@@ -1001,11 +1001,14 @@
     {
       "tag": "k3-divider",
       "className": "K3Divider",
-      "description": "Divider — horizontal (default) or 'vertical'; 'inset' indents the line.\r\nTokens: '--k3-divider-space' (block margin) · '--k3-divider-inset-start-size'\r\n· '--k3-divider-inset-end-size' (set by 'k3-list' for list dividers).",
+      "description": "Divider — horizontal (default) or vertical hairline.\r\n\r\nWith a 'label' (or default slot), renders the Jannah-style **middle title**\r\npattern: line · title · line (large format via 'size').\r\n\r\n```html\r\n<k3-divider></k3-divider>\r\n<k3-divider inset></k3-divider>\r\n<k3-divider size=\"lg\">Shop Now</k3-divider>\r\n<k3-divider label=\"Shop Now\" size=\"xl\"></k3-divider>\r\n```\r\n\r\nTokens: '--k3-divider-space' · '--k3-divider-inset-start-size' ·\r\n'--k3-divider-inset-end-size' (list-driven) · '--k3-divider-gap' ·\r\n'--k3-divider-thickness'.",
       "module": "src/components/containment/divider.js",
       "attributes": [
         "inset",
-        "vertical"
+        "vertical",
+        "label",
+        "size",
+        "align"
       ]
     },
     {
@@ -2947,6 +2950,33 @@
         "for",
         "hostEl",
         "onHostActivate"
+      ]
+    },
+    {
+      "tag": "k3-timetable",
+      "className": "K3Timetable",
+      "description": "Weekly class / schedule timetable — configurable days & hours.\n\nThe hour axis **always expands** to cover every visible event so blocks\nnever overflow the frame (e.g. a class ending at 2:00 pm adds that mark).\n\n```html\n<k3-timetable\n  days=\"sunday,monday,tuesday\"\n  start-hour=\"5\"\n  end-hour=\"13\"\n  events='[{\"title\":\"Yoga\",\"day\":\"monday\",\"start\":\"5:00 am\",\"end\":\"9:00 am\",\"category\":\"yoga\"}]'\n  categories='[{\"id\":\"yoga\",\"label\":\"Yoga\",\"color\":\"#c8e6c9\"}]'\n></k3-timetable>\n```",
+      "module": "src/components/containment/timetable.js",
+      "attributes": [
+        "days",
+        "day-count",
+        "start-hour",
+        "end-hour",
+        "hour-step",
+        "time-format",
+        "week-start",
+        "filter",
+        "filter-value",
+        "events",
+        "categories",
+        "label",
+        "density",
+        "variant",
+        "row-height",
+        "resolvedDays",
+        "resolvedTimeFormat",
+        "resolvedEvents",
+        "resolvedCategories"
       ]
     },
     {
