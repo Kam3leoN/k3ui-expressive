@@ -2,7 +2,48 @@
 
 ## [Unreleased]
 
-## [2.3.0] — 2026-12-14
+## [2.4.2] — 2026-12-16
+
+### Added
+
+- Compose-port strict layers (`*.tokens.ts` / `*.state.ts`) for Material 3 catalog components (actions, inputs, navigation, containment, feedback, pickers)
+- Living tracker `docs/COMPOSE_PORT_MATRIX.md` (androidx pin `a5e8974a91cf`)
+
+### Fixed
+
+- Menu flyout hover radii no longer inherit parent first/last edge morph; shorter hover fade (no trail)
+- Shared `observeResize`, locale bus, overlay Escape stack for menus/select/pickers
+- `k3-index-list` sanitizes `item.html`; competitor citations removed from product surfaces
+
+### Changed
+
+- CDN entry `dist/k3ui.js`: Confetti / SoundFx helpers via `@kam3leon/k3ui/ux` only (leaner gzip)
+- README: consumer guidance for lazy/`auto`, `/ux`, `/es/*`, `components/<tag>`
+
+## [2.4.0] — 2026-12-14
+
+### Added
+
+- Absorbed former `@kam3leon/k3ux` UX catalog (confetti, snow, firework, charts, masonry, QR, rating, …) into this package
+- Entry `@kam3leon/k3ui/ux` for named UX engines/helpers (outside the main `k3ui.js` gzip budget)
+- Exports `./k3ux.css` and `./holo-effects.css` (GPL addon foils)
+
+### Changed
+
+- Lazy `components: 'auto'` registers UX tags from the unified catalog
+- `ConfettiPresets` / `getSoundFx` available from the main `@kam3leon/k3ui` entry (moved to `@kam3leon/k3ui/ux` in 2.4.2 — keep CDN lean)
+
+### Deprecated
+
+- Separate `@kam3leon/k3ux` package — last release is a re-export stub (`0.4.x`)
+
+## [2.3.2] — 2026-12-14
+
+Same as 2.3.0 (npm rejected republish of staged 2.3.0 / 2.3.1).
+
+## [2.3.1] — 2026-12-14 (staged / unpublished)
+
+## [2.3.0] — 2026-12-14 (staged / unpublished)
 
 ### Added
 
@@ -34,7 +75,7 @@ Same as the staged 2.2.0 (npm rejected republish of that version).
 
 ### Added
 
-- `k3-scroll-wheel` (Compose ScrollField / M3E TimeScroll column) and `k3-time-picker` `mode="scroll"` built on it; k3ux `k3-scroll-picker` uses the same wheels
+- `k3-scroll-wheel` (Compose ScrollField / Material 3 Expressive TimeScroll column) and `k3-time-picker` `mode="scroll"` built on it; k3ux `k3-scroll-picker` uses the same wheels
 - Contributor tooling for components ported from Compose Material 3: agent skill `skills/k3ui-compose-port` (tokens / state / rendering split, Kotlin → web mapping, semantics → ARIA, touch / mouse / keyboard gaps, templates) mirrored in `.cursor/skills` with the rule `.cursor/rules/compose-port.mdc`; `npm run tokens:compose` (`scripts/compose-tokens.mjs`) turns androidx `tokens/*.kt` into K3ui CSS values and flags values Compose keeps outdated, tokens K3ui lacks and unresolved references; `tests/unit/no-kotlin-public-api.test.ts` keeps Compose vocabulary (`Modifier`, `remember*`, `Dp` / `Sp`…) out of the public API (4 shipped `*_DP` exports listed for deprecation) and holds files tagged `@source androidx` to JSDoc + no `any`; ESLint rejects `any` in `src/**`
 - `k3-top-app-bar.expandedHeight` (read-only): bar height before scroll-driven collapse — the content's top padding in overlay layouts
 - Playground: the docs app bar is a small app bar titled "K3[ui] Expressive" with the visited page as its subtitle (Home, App bars, Typography… localized). The title stays in place when the modal rail expands over it — as in Compose, only layouts that take room (collapsed rail, standard drawer or sheet) move the bar

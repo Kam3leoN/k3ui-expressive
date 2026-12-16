@@ -11,13 +11,13 @@ export interface BuildOptions {
   included: readonly string[];
   /** Folder of the on-demand build, with a trailing slash. */
   baseUrl: string;
-  /** Absolute URL of the product stylesheet to embed (minified). */
+  /** Absolute URL of the stylesheet to embed (minified). */
   cssUrl: string;
-  /** Extra stylesheets to embed after `cssUrl` (e.g. k3ux on top of k3ui). */
+  /** Extra stylesheets to embed after `cssUrl` (UX FOUC / addons). */
   extraCssUrls?: readonly string[];
   /**
-   * Pre-bundled Lit vendor (`dist/pack-lit/`) — required for product=k3ui so
-   * bare `import 'lit'` from lazy chunks is inlined into the download.
+   * Pre-bundled Lit vendor (`dist/pack-lit/`) — required so bare `import 'lit'`
+   * from lazy chunks is inlined into the download.
    */
   litBaseUrl?: string;
   /** specifier → file map from `dist/pack-lit/manifest.json` (`entries`). */
@@ -25,25 +25,11 @@ export interface BuildOptions {
   /** Builder page recorded in the pack (rebuild link of the missing-component guard). */
   builder: string;
   name?: string;
-  /** k3ux packs keep peer imports (`k3ui`, `lit`, `chart.js`). */
-  product?: 'k3ui' | 'k3ux';
   fetchText?: (url: string) => Promise<string>;
 }
 
 const EXCLUDED = '\0k3ui-excluded';
 const LIT_PREFIX = '\0k3-pack-lit/';
-
-/** Peer packages left external in a k3ux pack (same as the library build). */
-function isPeerExternal(source: string): boolean {
-  return (
-    source === 'k3ui' ||
-    source === 'lit' ||
-    source === 'chart.js' ||
-    source === '@material/material-color-utilities' ||
-    source.startsWith('lit/') ||
-    source.startsWith('chart.js/')
-  );
-}
 
 async function defaultFetch(url: string): Promise<string> {
   const res = await fetch(url);
@@ -94,12 +80,11 @@ export async function buildPack(options: BuildOptions): Promise<string> {
     litBaseUrl,
     litEntries = {},
     builder,
-    product = 'k3ui',
-    name = product === 'k3ux' ? 'k3ux.pack' : 'k3ui.pack',
+    name = 'k3ui.pack',
     fetchText = defaultFetch,
   } = options;
-  const embedLit = product === 'k3ui' && !!litBaseUrl && Object.keys(litEntries).length > 0;
-  if (product === 'k3ui' && !embedLit) {
+  const embedLit = !!litBaseUrl && Object.keys(litEntries).length > 0;
+  if (!embedLit) {
     throw new Error(
       'Pack Builder: Lit vendor missing — run `npm run build:pack-lit` (dist/pack-lit)',
     );
@@ -114,20 +99,14 @@ export async function buildPack(options: BuildOptions): Promise<string> {
         name: 'k3-pack',
         resolveId(source, importer) {
           if (source === EXCLUDED) return EXCLUDED;
-          if (product === 'k3ux' && isPeerExternal(source)) return { id: source, external: true };
-          if (embedLit) {
-            const litId = resolveLitVendor(source, importer, litEntries);
-            if (litId) return litId;
-          }
+          const litId = resolveLitVendor(source, importer, litEntries);
+          if (litId) return litId;
           return resolveChunk(source, importer);
         },
         resolveDynamicImport(specifier, importer) {
           if (typeof specifier !== 'string') return null;
-          if (product === 'k3ux' && isPeerExternal(specifier)) return { id: specifier, external: true };
-          if (embedLit) {
-            const litId = resolveLitVendor(specifier, importer, litEntries);
-            if (litId) return litId;
-          }
+          const litId = resolveLitVendor(specifier, importer, litEntries);
+          if (litId) return litId;
           const id = resolveChunk(specifier, importer);
           /* Not in the pack: the registry reports it instead of loading it. */
           return excluded.has(id) ? EXCLUDED : id;
@@ -148,7 +127,7 @@ export async function buildPack(options: BuildOptions): Promise<string> {
     format: 'es',
     inlineDynamicImports: true,
     compact: true,
-    ...packHeader({ name, version: manifest.version, components: included, builder }, product),
+    ...packHeader({ name, version: manifest.version, components: included, builder }),
   });
   await bundle.close();
 

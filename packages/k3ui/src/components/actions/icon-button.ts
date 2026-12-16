@@ -24,6 +24,12 @@ import {
   type IconButtonWidth,
 } from './icon-button.specs.js';
 import { iconButtonStyles } from './icon-button.styles.js';
+import {
+  createIconButtonState,
+  reduceIconButton,
+  type IconButtonEvent,
+  type IconButtonState,
+} from './icon-button.state.js';
 
 export type {
   IconButtonShape,
@@ -49,9 +55,13 @@ if (!customElements.get('k3-ripple')) {
  * Four variants (filled default) · five sizes · round/square · narrow/default/wide
  * · toggle with optional 'selected-icon' · ≥48dp target on XS/S.
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — IconButton.kt
+ *   (IconButton / IconToggleButton), tokens/IconButtonTokens.kt (VERSION 41.1.19)
  * @see ./icon-button.specs.ts
  * @see https://m3.material.io/components/icon-buttons/specs
  * @see https://m3.material.io/components/icon-buttons/accessibility
+ * Deviations: group selection via `data-bg`; width ladder (narrow/wide) from
+ *   M3 Expressive specs tables when Compose size tokens omit width axis.
  */
 export class K3IconButton extends K3Element {
   static formAssociated = true;
@@ -94,20 +104,37 @@ export class K3IconButton extends K3Element {
   @state() private pressed = false;
   @state() private hasSelectedIcon = false;
 
-  /**
-   * Group ('data-bg') owns selection — do not self-toggle.
-   * Standalone 'toggle' flips 'selected' on click.
-   */
-  private get ownsToggle(): boolean {
-    return this.toggle && !this.hasAttribute('data-bg');
-  }
-
   private get inGroup(): boolean {
     return this.hasAttribute('data-bg');
   }
 
   private get nativeDisabled(): boolean {
     return isNativeControlDisabled(this.disabled, this.disabledInteractive);
+  }
+
+  /** Snapshot for the pure reducer. */
+  private iconButtonSnapshot(): IconButtonState {
+    return createIconButtonState({
+      phase: this.pressed ? 'pressed' : 'idle',
+      selected: this.selected,
+      toggle: this.toggle,
+      inGroup: this.inGroup,
+      disabled: this.disabled,
+    });
+  }
+
+  /**
+   * Applies one press / toggle transition.
+   * @param e - Event for the reducer.
+   */
+  private applyIconButtonEvent(e: IconButtonEvent): IconButtonState {
+    const next = reduceIconButton(this.iconButtonSnapshot(), e);
+    const wasPressed = this.pressed;
+    this.pressed = next.phase === 'pressed';
+    if (this.pressed && !wasPressed) this.setAttribute('data-pressed', '');
+    else if (!this.pressed && wasPressed) this.removeAttribute('data-pressed');
+    if (next.selected !== this.selected) this.selected = next.selected;
+    return next;
   }
 
   private syncSelectedIcon = (): void => {
@@ -127,16 +154,14 @@ export class K3IconButton extends K3Element {
   }
 
   private onPointerDown = (): void => {
-    if (this.disabled) return;
-    this.pressed = true;
-    this.setAttribute('data-pressed', '');
+    const next = this.applyIconButtonEvent({ type: 'press-start' });
+    if (next.phase !== 'pressed') return;
     emitLifecycle(this, 'press-start', { source: 'user' });
   };
 
   private onPointerUp = (): void => {
     if (!this.pressed) return;
-    this.pressed = false;
-    this.removeAttribute('data-pressed');
+    this.applyIconButtonEvent({ type: 'press-end' });
     emitLifecycle(this, 'press-end', { source: 'user' });
   };
 
@@ -146,8 +171,9 @@ export class K3IconButton extends K3Element {
       e.stopPropagation();
       return;
     }
-    if (this.ownsToggle) {
-      this.selected = !this.selected;
+    const before = this.selected;
+    this.applyIconButtonEvent({ type: 'activate' });
+    if (this.selected !== before) {
       this.emit('k3-change', {
         selected: this.selected,
         value: this.value || undefined,

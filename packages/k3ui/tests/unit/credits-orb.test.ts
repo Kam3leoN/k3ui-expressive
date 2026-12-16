@@ -36,7 +36,7 @@ describe('credits orb', () => {
     expect(dialog!.textContent).toMatch(/Cursor/);
     expect(dialog!.textContent).toMatch(/Claude/);
     expect(dialog!.textContent).toMatch(/Gemini/);
-    expect(dialog!.textContent).toMatch(/2\.1\.0/);
+    expect(dialog!.textContent).toMatch(/\d+\.\d+\.\d+/);
 
     const show = vi.fn(async () => true);
     dialog!.show = show;

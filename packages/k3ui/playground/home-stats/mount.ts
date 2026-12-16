@@ -74,13 +74,9 @@ export async function resolveHomeStatCounts(): Promise<{
   k3ux: number;
 }> {
   const k3ui = k3uiCatalog.length;
-  try {
-    /* Empty module without ../k3ux (k3uxOptional) → no catalog → 0. */
-    const ux = (await import('@k3ux/registry/catalog.js')) as { catalog?: unknown[] };
-    return { k3ui, k3ux: ux.catalog?.length ?? 0 };
-  } catch {
-    return { k3ui, k3ux: 0 };
-  }
+  /* UX tags (ex-k3ux) live in-repo after absorption — count the UX catalog. */
+  const { uxCatalog } = await import('../../src/registry/ux-catalog.js');
+  return { k3ui, k3ux: uxCatalog.length };
 }
 
 export function buildHomeStatDefs(counts: {

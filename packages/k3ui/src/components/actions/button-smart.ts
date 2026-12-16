@@ -7,6 +7,7 @@ import {
   haptic,
   devicePixelSnapCss,
   watchDevicePixelRatio,
+  observeResize,
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import {
@@ -72,7 +73,7 @@ export class K3ButtonSmart extends K3Element {
   @query('.marquee') private marqueeEl?: HTMLElement;
 
   private marquee: TextMarqueeHandle | null = null;
-  private resizeObserver: ResizeObserver | null = null;
+  private unobserveRo: (() => void) | null = null;
   private isAnimating = false;
   private morphTimer: ReturnType<typeof setTimeout> | null = null;
   private marqueeRaf = 0;
@@ -205,17 +206,16 @@ export class K3ButtonSmart extends K3Element {
       cancelAnimationFrame(this.marqueeRaf);
       this.marqueeRaf = 0;
     }
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = null;
+    this.unobserveRo?.();
+    this.unobserveRo = null;
     this.marquee?.stop();
     this.marquee = null;
   }
 
   private setupMarqueeObserver(): void {
-    if (typeof ResizeObserver === 'undefined' || !this.marqueeEl) return;
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = new ResizeObserver(() => this.scheduleMarqueeRefresh());
-    this.resizeObserver.observe(this.marqueeEl);
+    if (!this.marqueeEl) return;
+    this.unobserveRo?.();
+    this.unobserveRo = observeResize(this.marqueeEl, () => this.scheduleMarqueeRefresh());
   }
 
   private scheduleMarqueeRefresh(): void {

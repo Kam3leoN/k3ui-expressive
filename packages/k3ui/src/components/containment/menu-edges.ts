@@ -80,6 +80,17 @@ export function markMenuItemEdges(
 }
 
 /**
+ * Clear 'data-menu-edge' on direct actionable children of 'parent'.
+ */
+export function clearMenuItemEdges(parent: Element): void {
+  for (const el of parent.children) {
+    if (el instanceof HTMLElement && el.localName === 'k3-menu-item') {
+      el.removeAttribute('data-menu-edge');
+    }
+  }
+}
+
+/**
  * Mark edges on a menu root and every nested group surface.
  */
 export function markMenuTreeEdges(root: Element): void {
@@ -93,4 +104,20 @@ export function markMenuTreeEdges(root: Element): void {
   }
   /* Per surface: always first + last (not gap-first/gap-last at 8) */
   for (const g of groups) markMenuItemEdges(g, { startOuter: true, endOuter: true });
+}
+
+/**
+ * Connected menus use ::slotted join radii — drop root/group edge attrs.
+ * Nested flyouts still call 'markMenuItemEdges' on open.
+ */
+export function clearMenuTreeEdges(root: Element): void {
+  const groups = [
+    ...root.querySelectorAll(':scope > k3-menu-group'),
+    ...root.querySelectorAll(':scope > [data-k3-menu-elev] > k3-menu-group'),
+  ];
+  if (!groups.length) {
+    clearMenuItemEdges(root);
+    return;
+  }
+  for (const g of groups) clearMenuItemEdges(g);
 }

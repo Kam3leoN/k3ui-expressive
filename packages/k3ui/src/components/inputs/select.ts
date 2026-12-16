@@ -7,6 +7,12 @@ import K3Menu from '../containment/menu.js';
 import K3MenuItem from '../containment/menu-item.js';
 import { markMenuItemEdges } from '../containment/menu-edges.js';
 import type { TextFieldVariant } from './field-types.js';
+import {
+  createSelectState,
+  reduceSelect,
+  type SelectEvent,
+  type SelectState,
+} from './select.state.js';
 import K3TextField from './text-field.js';
 
 if (!customElements.get('k3-menu')) {
@@ -26,7 +32,11 @@ if (!customElements.get('k3-text-field')) {
  * Opens like Noph Select: menu **match-width** flush with the field,
  * elastic FastSpatial **scaleY** enter from the menu recipe.
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — ExposedDropdownMenu.kt,
+ *   tokens/MenuTokens.kt · StandardMenuTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/menus/guidelines#exposed-dropdown-menu
+ * Deviations: trigger is `k3-text-field` + `k3-menu`; open mirrored from menu
+ *   lifecycle.
  *
  * @example
  * ```html
@@ -155,13 +165,38 @@ export class K3Select extends K3Element {
     markMenuItemEdges(this);
   }
 
+  /** Snapshot for the pure reducer (no DOM). */
+  private selectSnapshot(): SelectState {
+    return createSelectState({
+      phase: this.open ? 'open' : 'closed',
+      value: this.value,
+      disabled: this.disabled && !this.disabledInteractive,
+    });
+  }
+
+  /**
+   * Applies one select transition from {@link reduceSelect}.
+   * @param e - Event for the reducer.
+   */
+  private applySelectEvent(e: SelectEvent): SelectState {
+    const next = reduceSelect(this.selectSnapshot(), e);
+    if (next.value !== this.value) this.value = next.value;
+    const wantOpen = next.phase === 'open';
+    if (wantOpen !== this.open) this.open = wantOpen;
+    return next;
+  }
+
   /**
    * Chevron follows ':host([open])' — set the reflected attribute in the same
    * turn as open-start / close-start so rotation does not wait for menu motion.
    */
   private syncOpenUI(next: boolean): void {
     this._mirroringOpen = true;
-    if (this.open !== next) this.open = next;
+    /* Menu lifecycle mirrors open directly (not user open/close gates). */
+    this.applySelectEvent({
+      type: 'reconfigure',
+      phase: next ? 'open' : 'closed',
+    });
     this.toggleAttribute('open', next);
     /* Hold through Lit update so updated() does not echo show()/hide(). */
     void this.updateComplete.then(() => {
@@ -169,6 +204,7 @@ export class K3Select extends K3Element {
     });
   }
 
+  /** Open the dropdown menu. @returns Whether the menu opened. */
   async show(): Promise<boolean> {
     if (this.disabled && !this.disabledInteractive) return false;
     this.syncSelection();
@@ -183,6 +219,10 @@ export class K3Select extends K3Element {
     return ok;
   }
 
+  /**
+   * Close the dropdown menu.
+   * @param source - Close reason for lifecycle events.
+   */
   async hide(source: 'user' | 'api' | 'escape' | 'auto' = 'api'): Promise<boolean> {
     const menu = this.menuEl;
     if (!menu) return true;
@@ -196,7 +236,7 @@ export class K3Select extends K3Element {
     const ce = e as CustomEvent<{ value?: string }>;
     const next = ce.detail?.value ?? '';
     const prev = this.value;
-    this.value = next;
+    this.applySelectEvent({ type: 'select', value: next });
     setFormValue(this.internals, this.value || null);
     this.syncSelection();
     if (next !== prev) this.emit('k3-change', { value: this.value });
@@ -321,10 +361,12 @@ export class K3Select extends K3Element {
     }
   }
 
+  /** Validate without showing the browser UI. */
   checkValidity(): boolean {
     return this.internals.checkValidity();
   }
 
+  /** Validate and show the browser's message on the trigger. */
   reportValidity(): boolean {
     return this.internals.reportValidity();
   }
@@ -334,6 +376,7 @@ export class K3Select extends K3Element {
     this.value = this.getAttribute('value') ?? '';
   }
 
+  /** Disabled fieldset — mirrors onto the select. */
   formDisabledCallback(disabled: boolean): void {
     this.disabled = disabled;
   }

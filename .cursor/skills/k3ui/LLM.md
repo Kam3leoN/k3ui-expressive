@@ -1,8 +1,7 @@
 # k3ui — guide LLM (nouvelles apps / premiers scaffolds)
 
 Charge ce fichier **en premier** pour toute création de projet ou d’écran
-consumer avec `@kam3leon/k3ui` / `k3ui` **et** `@kam3leon/k3ux` / `k3ux` quand
-le projet les importe. Complète le skill [`SKILL.md`](SKILL.md).
+consumer avec `@kam3leon/k3ui`. Complète le skill [`SKILL.md`](SKILL.md).
 
 Source M3 :
 [Breakpoints](https://m3.material.io/foundations/layout/breakpoints) ·
@@ -11,31 +10,18 @@ Source M3 :
 
 ## Règles dures — première création de projet
 
-0. **k3ui + k3ux — même branchement (obligatoire, tout projet)** :
-   - Si le projet importe **k3ui** et/ou **k3ux**, les brancher **au même niveau** :
-     CSS + JS (vendor / npm / imports) — **pas** k3ux en « try/catch optionnel »
-     alors que k3ui est requis.
-   - Quand on demande un composant (`k3-masonry`, `k3-iso-filter`, charts, …) :
-     **utiliser le package qui l’exporte déjà** (k3ui **ou** k3ux) — ne pas
-     réinventer en CSS/JS maison, ne pas dire « ce n’est pas dans k3ui » si c’est
-     dans k3ux déjà importé.
-   - Ex. feed Blog : `<k3-masonry>` = **k3ux** ; `<k3-card>` = **k3ui** — les deux
-     chargés comme peers.
+0. **`@kam3leon/k3ui` seul (obligatoire)** :
+   - Un package : CSS + JS. UX (`k3-masonry`, charts, confetti, …) est **dans**
+     k3ui (`components: 'auto'` ou `@kam3leon/k3ui/ux`).
+   - Ne pas réinventer en CSS/JS maison ; ne pas ajouter `@kam3leon/k3ux`
+     (déprécié — stub de migration uniquement).
    ```html
-   <!-- ✅ GOOD — peers + import map (k3ux externalise `k3ui` hors Vite) -->
+   <!-- ✅ GOOD -->
    <link rel="stylesheet" href="/vendor/k3ui/k3ui.css" />
-   <link rel="stylesheet" href="/vendor/k3ux/k3ux.css" />
-   <script type="importmap">
-   { "imports": { "k3ui": "/vendor/k3ui/k3ui.js" } }
-   </script>
    <script type="module">
      import { K3UI } from '/vendor/k3ui/k3ui.js';
-     import '/vendor/k3ux/k3ux.js';
-     await K3UI.init({ /* … */ });
+     await K3UI.init({ components: 'auto' });
    </script>
-
-   <!-- ❌ BAD — k3ux « best effort » / pack maison à la place de k3-masonry -->
-   try { await import('/vendor/k3ux/k3ux.js'); } catch { /* ignore */ }
    ```
 
 1. **Container + grille layout** sur **toutes** les surfaces de contenu dès le

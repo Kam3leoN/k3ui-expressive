@@ -12,6 +12,12 @@ import {
   morphMaterialShapes,
   type MaterialShapeName,
 } from '../../shapes/index.js';
+import {
+  createLoadingIndicatorState,
+  reduceLoadingIndicator,
+  type LoadingIndicatorEvent,
+  type LoadingIndicatorState,
+} from './loading-indicator.state.js';
 
 /**
  * Canonical M3 Expressive indeterminate cycle
@@ -47,6 +53,16 @@ const SPIN_MS = 4666;
 /** Per-morph rotation kick (Compose: progress × 90°, starting at 90°). */
 const KICK_DEG = 90;
 
+/**
+ * M3 Expressive loading indicator — morphing shapes (indeterminate) or
+ * determinate circle→burst.
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — LoadingIndicator.kt,
+ *   tokens/LoadingIndicatorTokens.kt (VERSION 41.1.19)
+ * @see https://m3.material.io/components/progress-indicators/overview
+ * Deviations: morph shape cycle uses K3ui Material shapes; Contained variant
+ *   via `contained` attribute.
+ */
 export class K3LoadingIndicator extends K3Element {
   static override styles = [
     hostReset,
@@ -144,6 +160,27 @@ export class K3LoadingIndicator extends K3Element {
   @state() private pathD = MATERIAL_SHAPE_SVG.SoftBurst;
   @state() private kickDeg = KICK_DEG;
 
+  private loadingSnapshot(): LoadingIndicatorState {
+    const f = this.fraction;
+    return createLoadingIndicatorState({
+      mode: f === null ? 'indeterminate' : 'determinate',
+      progress: f ?? 0,
+      contained: this.contained,
+      paused: this.hasAttribute('data-paused'),
+    });
+  }
+
+  /**
+   * Applies one loading-indicator transition from {@link reduceLoadingIndicator}.
+   * @param e - Event for the reducer.
+   */
+  private applyLoadingEvent(e: LoadingIndicatorEvent): LoadingIndicatorState {
+    const next = reduceLoadingIndicator(this.loadingSnapshot(), e);
+    if (next.paused) this.setAttribute('data-paused', '');
+    else this.removeAttribute('data-paused');
+    return next;
+  }
+
   private fromIdx = 0;
   /** Compose morphRotationTargetAngle — starts at a quarter turn. */
   private accumulatedKick = KICK_DEG;
@@ -186,11 +223,11 @@ export class K3LoadingIndicator extends K3Element {
   /** Off-screen / hidden tab: freeze the spin and the morph cycle (no CPU, no events). */
   private onActiveChange = (active: boolean): void => {
     if (active === this.active) {
-      if (!active) this.toggleAttribute('data-paused', true);
+      if (!active) this.applyLoadingEvent({ type: 'pause' });
       return;
     }
     this.active = active;
-    this.toggleAttribute('data-paused', !active);
+    this.applyLoadingEvent({ type: active ? 'resume' : 'pause' });
     if (active) this.scheduleNext(0);
     else this.stopCycle();
   };

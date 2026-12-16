@@ -2,6 +2,8 @@
  * M3 surface variant — docked popover vs modal dialog (date/time pickers).
  */
 
+import { observeResize } from './shared-resize-observer.js';
+
 /** Author-facing variant ('auto' resolves by compact breakpoint). */
 export type SurfaceVariant = 'docked' | 'modal' | 'auto';
 /** Runtime surface after resolving 'auto'. */
@@ -47,7 +49,7 @@ export interface DockedFitController {
  */
 export function attachDockedFit(options: DockedFitOptions): DockedFitController {
   let listening = false;
-  let ro: ResizeObserver | null = null;
+  let unobserve: (() => void)[] = [];
 
   const onRepos = (): void => {
     if (!options.isActive()) return;
@@ -59,8 +61,8 @@ export function attachDockedFit(options: DockedFitOptions): DockedFitController 
     listening = false;
     window.removeEventListener('resize', onRepos);
     window.removeEventListener('scroll', onRepos, true);
-    ro?.disconnect();
-    ro = null;
+    for (const stop of unobserve) stop();
+    unobserve = [];
   };
 
   const bind = (): void => {
@@ -68,7 +70,6 @@ export function attachDockedFit(options: DockedFitOptions): DockedFitController 
     listening = true;
     window.addEventListener('resize', onRepos, { passive: true });
     window.addEventListener('scroll', onRepos, true);
-    if (typeof ResizeObserver === 'undefined') return;
     const targets = options.observe?.();
     const list = !targets
       ? []
@@ -76,9 +77,7 @@ export function attachDockedFit(options: DockedFitOptions): DockedFitController 
         ? targets
         : [targets];
     const els = list.filter((n): n is Element => n != null);
-    if (!els.length) return;
-    ro = new ResizeObserver(onRepos);
-    for (const el of els) ro.observe(el);
+    unobserve = els.map((el) => observeResize(el, onRepos));
   };
 
   return { bind, unbind };

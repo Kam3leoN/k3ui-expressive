@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/JetBrains/web-types/master/schema/web-types.json",
   "name": "k3ui",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "K3ui Material 3 Expressive custom elements",
   "default-icon": "module",
   "contributions": {
@@ -391,7 +391,7 @@
         },
         {
           "name": "k3-avatar",
-          "description": "User avatar — image, initials, or person icon, with optional status / badge.\r\n\r\nComposition (shadcn-inspired):\r\n```\r\nk3-avatar\r\n├── (image via src / slotted img)\r\n├── fallback initials / icon\r\n└── status badge · slot=badge\r\n```",
+          "description": "User avatar — image, initials, or person icon, with optional status / badge.\r\n\r\nComposition:\r\n```\r\nk3-avatar\r\n├── (image via src / slotted img)\r\n├── fallback initials / icon\r\n└── status badge · slot=badge\r\n```",
           "attributes": [
             {
               "name": "size",
@@ -723,10 +723,10 @@
               }
             },
             {
-              "name": "resizeObserver",
-              "description": "ResizeObserver | null",
+              "name": "unobserveRo",
+              "description": "(() => void) | null",
               "value": {
-                "type": "ResizeObserver | null"
+                "type": "(() => void) | null"
               }
             },
             {
@@ -775,6 +775,13 @@
           "description": "k3-bottom-app-bar custom element",
           "attributes": [
             {
+              "name": "model",
+              "description": "BottomAppBarState",
+              "value": {
+                "type": "BottomAppBarState"
+              }
+            },
+            {
               "name": "elevated",
               "description": "boolean",
               "value": {
@@ -794,6 +801,13 @@
           "name": "k3-bottom-sheet",
           "description": "k3-bottom-sheet custom element",
           "attributes": [
+            {
+              "name": "bottomModel",
+              "description": "BottomSheetState",
+              "value": {
+                "type": "BottomSheetState"
+              }
+            },
             {
               "name": "placement",
               "description": "SheetPlacement",
@@ -1385,13 +1399,6 @@
             {
               "name": "hasLabel",
               "description": "boolean",
-              "value": {
-                "type": "boolean"
-              }
-            },
-            {
-              "name": "ownsToggle",
-              "description": "Group ('data-bg') owns selection — do not self-toggle.\nStandalone 'toggle' flips 'selected' on click.",
               "value": {
                 "type": "boolean"
               }
@@ -2663,10 +2670,10 @@
               }
             },
             {
-              "name": "resizeObs",
-              "description": "ResizeObserver | null",
+              "name": "unobserveRo",
+              "description": "(() => void)[]",
               "value": {
-                "type": "ResizeObserver | null"
+                "type": "(() => void)[]"
               }
             },
             {
@@ -2881,10 +2888,10 @@
               }
             },
             {
-              "name": "resizeObs",
-              "description": "ResizeObserver | undefined",
+              "name": "unobserveRo",
+              "description": "() => void | undefined",
               "value": {
-                "type": "ResizeObserver | undefined"
+                "type": "() => void | undefined"
               }
             },
             {
@@ -2987,6 +2994,89 @@
               "name": "onKeyDown",
               "value": {
                 "type": "string"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-chart",
+          "description": "K3ui canvas chart (bars, lines, radar, pie / doughnut, polar, bubble, scatter).\r\n\r\n```html\r\n<k3-chart type=\"bar\" .data=${data} height=\"280\"></k3-chart>\r\n```\r\n\r\nWithout a `height` attribute the frame follows `--k3-chart-height` (default 280px)\r\nso the space can be reserved in CSS before the element upgrades.",
+          "attributes": [
+            {
+              "name": "type",
+              "description": "Chart type.",
+              "value": {
+                "type": "K3ChartType"
+              }
+            },
+            {
+              "name": "data",
+              "description": "Labels and datasets.",
+              "value": {
+                "type": "ChartData"
+              }
+            },
+            {
+              "name": "options",
+              "description": "Partial options (merged over the K3 theme defaults).",
+              "value": {
+                "type": "ChartOptions | null"
+              }
+            },
+            {
+              "name": "height",
+              "description": "Frame height in CSS px. Unset: `--k3-chart-height` (default 280px) — size\r\ncharts in CSS that way and the space is reserved even before upgrade.",
+              "value": {
+                "type": "number | undefined"
+              }
+            },
+            {
+              "name": "update-mode",
+              "description": "Update mode when data / options change.",
+              "value": {
+                "type": "UpdateMode | 'default'"
+              }
+            },
+            {
+              "name": "label",
+              "description": "Accessible name (defaults to i18n).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "canvas",
+              "description": "HTMLCanvasElement | undefined",
+              "value": {
+                "type": "HTMLCanvasElement | undefined"
+              }
+            },
+            {
+              "name": "chart",
+              "description": "ChartInstance | null",
+              "value": {
+                "type": "ChartInstance | null"
+              }
+            },
+            {
+              "name": "unobserveRo",
+              "description": "() => void | undefined",
+              "value": {
+                "type": "() => void | undefined"
+              }
+            },
+            {
+              "name": "pendingType",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "ready",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
               }
             }
           ]
@@ -3490,10 +3580,10 @@
               }
             },
             {
-              "name": "resizeObserver",
-              "description": "ResizeObserver | null",
+              "name": "unobserveRo",
+              "description": "(() => void) | null",
               "value": {
-                "type": "ResizeObserver | null"
+                "type": "(() => void) | null"
               }
             },
             {
@@ -3634,6 +3724,73 @@
           ]
         },
         {
+          "name": "k3-confetti",
+          "description": "Confetti effect — vendored canvas-confetti engine (no npm dep).\r\n\r\nImperative: `el.fire()`, `el.presetFire('basic')`, `el.rain()`, or `ConfettiPresets.fireBasic()`.\r\nAttribute `preset` + `auto-fire` fires on connect.",
+          "attributes": [
+            {
+              "name": "preset",
+              "description": "Named demo preset (canvas-confetti gallery).",
+              "value": {
+                "type": "ConfettiPresetId | ''"
+              }
+            },
+            {
+              "name": "auto-fire",
+              "description": "Fire `preset` (or default basic) when connected.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "disable-for-reduced-motion",
+              "description": "Honor `prefers-reduced-motion` (default true).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "particle-count",
+              "description": "Particle count for `fire()` without options.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "spread",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "angle",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "use-host-canvas",
+              "description": "Use an in-host canvas instead of the fullscreen body overlay.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "hostCanvas",
+              "description": "HTMLCanvasElement | undefined",
+              "value": {
+                "type": "HTMLCanvasElement | undefined"
+              }
+            },
+            {
+              "name": "cannon",
+              "description": "ConfettiCannon | null",
+              "value": {
+                "type": "ConfettiCannon | null"
+              }
+            }
+          ]
+        },
+        {
           "name": "k3-content-pane",
           "description": "Scrollable content surface — Material 3 shape + surface-container chrome.\r\n\r\n```html\r\n<k3-content-pane shape=\"extra-large\" scrollable elevated>\r\n  …\r\n</k3-content-pane>\r\n```\r\n\r\nNote: property is `scrollable` (not `scroll`) so it does not collide with\r\n`HTMLElement.scroll()`.",
           "attributes": [
@@ -3656,6 +3813,129 @@
               "description": "Optional elevation level1 (default level0).",
               "value": {
                 "type": "boolean"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-countdown",
+          "description": "Countdown timer — duration or absolute end date, optional segment display.",
+          "attributes": [
+            {
+              "name": "time",
+              "description": "Initial duration in ms (ignored when `end-date` is set).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "end-date",
+              "description": "ISO end timestamp — takes priority over `time`.",
+              "value": {
+                "type": "string | null"
+              }
+            },
+            {
+              "name": "format",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "end-message",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "auto-start",
+              "description": "Start ticking on connect (default true).\r\nLit Boolean attributes normally treat absence as false — custom converter\r\nkeeps the default true unless `auto-start=\"false\"` or the prop is set false.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "short-labels",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "segments",
+              "description": "Render HH / mm / ss as separate cells (parsed from `format`).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "with-labels",
+              "description": "Show unit labels under each segment (requires `segments`).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "remainingMs",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "ended",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "running",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "endTimestamp",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "useEndDate",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "durationAnchor",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "tickHandle",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "tickKind",
+              "description": "`timeout` handle (1 s ticks) vs `raf` handle (per-frame ticks).",
+              "value": {
+                "type": "'raf' | 'timeout' | null"
+              }
+            },
+            {
+              "name": "unobserveVisibility",
+              "description": "(() => void) | null",
+              "value": {
+                "type": "(() => void) | null"
               }
             }
           ]
@@ -4002,10 +4282,10 @@
               }
             },
             {
-              "name": "ro",
-              "description": "ResizeObserver | null",
+              "name": "unobserveRo",
+              "description": "(() => void) | null",
               "value": {
-                "type": "ResizeObserver | null"
+                "type": "(() => void) | null"
               }
             },
             {
@@ -5076,12 +5356,6 @@
               }
             },
             {
-              "name": "onLocale",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
               "name": "onActivate",
               "value": {
                 "type": "string"
@@ -5979,6 +6253,13 @@
               "value": {
                 "type": "boolean"
               }
+            },
+            {
+              "name": "itemPhase",
+              "description": "'idle' | 'pressed'",
+              "value": {
+                "type": "'idle' | 'pressed'"
+              }
             }
           ]
         },
@@ -6321,6 +6602,243 @@
           ]
         },
         {
+          "name": "k3-firework",
+          "description": "Fullscreen fireworks — vendored canvas engine.\r\n\r\nImperative: `start()`, `pause()`, `launch()`, `launchBurst()`, `celebrate()`, …\r\nOverlay is `pointer-events: none` (clicks pass through).\r\n\r\nWhen `dark-mode` is on (default), each tir:\r\n1. Switches to **classic k3ui dark** (same path as the theme toggle — frames included)\r\n2. Fades in the sky **layer** above the page surface but **under** UI content\r\n3. Particles stay on `layer` (front). On idle / stop: restore the **initial** theme\r\n\r\nSound defaults to exact **MP3 samples** (quality). The ~300 kB sample chunk\r\nloads only when sound is enabled. Remote fallback:\r\n`firework-simulator-beryl.vercel.app/assets/audio/`. `sound-mode=\"synth\"` is a\r\nsize trade-off with lower fidelity — not recommended for demos.",
+          "attributes": [
+            {
+              "name": "auto-start",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "disable-for-reduced-motion",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "quality",
+              "description": "Quality",
+              "value": {
+                "type": "Quality"
+              }
+            },
+            {
+              "name": "shell",
+              "description": "ShellTypeName",
+              "value": {
+                "type": "ShellTypeName"
+              }
+            },
+            {
+              "name": "size",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "auto-launch",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "finale",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sky-lighting",
+              "description": "SkyLighting",
+              "value": {
+                "type": "SkyLighting"
+              }
+            },
+            {
+              "name": "long-exposure",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "trails",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "imprints",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "scale-factor",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "sound",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sound-mode",
+              "description": "SoundMode",
+              "value": {
+                "type": "SoundMode"
+              }
+            },
+            {
+              "name": "dark-mode",
+              "description": "Classic k3ui dark + sky layer on each tir. Default on (absent = true).\r\nSet `dark-mode=\"false\"` to skip the theme switch.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "layer",
+              "description": "FireworkLayer",
+              "value": {
+                "type": "FireworkLayer"
+              }
+            },
+            {
+              "name": "z-index",
+              "description": "number | undefined",
+              "value": {
+                "type": "number | undefined"
+              }
+            },
+            {
+              "name": "high-dpi",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "engine",
+              "description": "FireworksEngine | null",
+              "value": {
+                "type": "FireworksEngine | null"
+              }
+            },
+            {
+              "name": "soundGestureBound",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "sampleSources",
+              "description": "import('./firework/firework-audio-meta.js').FireworkSoundSourceMap | undefined",
+              "value": {
+                "type": "import('./firework/firework-audio-meta.js').FireworkSoundSourceMap | undefined"
+              }
+            },
+            {
+              "name": "samplesLoad",
+              "description": "Promise<void> | null",
+              "value": {
+                "type": "Promise<void> | null"
+              }
+            },
+            {
+              "name": "themeSnapshot",
+              "description": "Resolved theme at session enter — restore target.",
+              "value": {
+                "type": "FireworkPageTheme | null"
+              }
+            },
+            {
+              "name": "modePrefSnapshot",
+              "description": "Document theme mode preference (`system` / `auto` / …) at enter.",
+              "value": {
+                "type": "ColorMode | null"
+              }
+            },
+            {
+              "name": "skySession",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "idlePoll",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "sawActivityInSession",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "skyExitArmed",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "skyExiting",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "frameSnapshots",
+              "description": "Scoped demo-frame / hero themes snapped at enter.",
+              "value": {
+                "type": "Array<{\r\n    el: HTMLElement;\r\n    mode: FireworkPageTheme;\r\n    kind: 'demo' | 'hero';\r\n  }>"
+              }
+            },
+            {
+              "name": "isRunning",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "isActive",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "isSkyActive",
+              "description": "true while classic-dark + sky layer session is active.",
+              "value": {
+                "type": "boolean"
+              }
+            }
+          ]
+        },
+        {
           "name": "k3-footer-bar",
           "description": "Footer bar (bottom app bar) — actions + optional FAB slot.\r\n'sticky' pins to the bottom of the scrollport.",
           "attributes": [
@@ -6382,6 +6900,242 @@
           ]
         },
         {
+          "name": "k3-halftone",
+          "description": "Halftone — real screen-print rendering of an image, or the original CSS dot\nscreen over any content.\n\n- **print** (auto for `<img>` / `<canvas>` / `<video>` / `src`): the image is\n  separated into inks (CMYK, spot poster inks, riso, mono), each printed on its\n  own rotated screen with tone-accurate dots, then overprinted on paper.\n- **overlay** (auto for any other content): uniform CSS dot screen — the\n  previous behaviour, unchanged.\n\n```html\n<k3-halftone preset=\"poster\" size=\"9\" shape=\"circle\">\n  <img src=\"photo.jpg\" alt=\"Harbour at dusk\" />\n</k3-halftone>\n```",
+          "attributes": [
+            {
+              "name": "size",
+              "description": "Dot cell size in CSS px (screen pitch).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "intensity",
+              "description": "Overlay screen opacity 0…1 (overlay mode).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "color",
+              "description": "Dot colour (overlay) · ink colour of the `mono` preset (print).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "tone",
+              "description": "`dark` = inks on light paper · `light` = light ink on dark stock.",
+              "value": {
+                "type": "HalftoneTone"
+              }
+            },
+            {
+              "name": "animated",
+              "description": "Overlay: slow grid drift · print: plates drift off-register.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "duration",
+              "description": "Animation loop duration (ms).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "mode",
+              "description": "`auto` (print for images, overlay otherwise) · `print` · `overlay`.",
+              "value": {
+                "type": "HalftoneMode"
+              }
+            },
+            {
+              "name": "src",
+              "description": "Image URL (alternative to a slotted `<img>`).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "alt",
+              "description": "Accessible description of the printed image.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "preset",
+              "description": "Ink set — `poster` · `cmyk` · `riso` · `mono`.",
+              "value": {
+                "type": "HalftonePresetName"
+              }
+            },
+            {
+              "name": "inks",
+              "description": "Custom inks as JSON (`[{\"color\":\"#e8301f\",\"angle\":75,\"channel\":\"m\"}]`) — overrides `preset`.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "shape",
+              "description": "Dot shape.",
+              "value": {
+                "type": "HalftoneShape"
+              }
+            },
+            {
+              "name": "paper",
+              "description": "Paper colour (`transparent` allowed). Empty = cream, or near-black for `tone=\"light\"`.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "contrast",
+              "description": "1 = neutral; > 1 punchier solids.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "black",
+              "description": "Grey-component replacement 0…1 (CMY shared darkness moved to black).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "angle",
+              "description": "Extra rotation of every screen (degrees).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "misregistration",
+              "description": "Registration offset multiplier (0 = perfect register).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "dot-gain",
+              "description": "−0.5…0.5 midtone ink spread.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "grain",
+              "description": "Paper grain 0…1.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "roughness",
+              "description": "Dot edge irregularity 0…1.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "ink-opacity",
+              "description": "Ink opacity 0…1 (print).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "effectiveMode",
+              "description": "'print' | 'overlay'",
+              "value": {
+                "type": "'print' | 'overlay'"
+              }
+            },
+            {
+              "name": "aspect",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "plateCount",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "paperCanvas",
+              "description": "HTMLCanvasElement | undefined",
+              "value": {
+                "type": "HTMLCanvasElement | undefined"
+              }
+            },
+            {
+              "name": "source",
+              "description": "PixelSource | null",
+              "value": {
+                "type": "PixelSource | null"
+              }
+            },
+            {
+              "name": "ownImage",
+              "description": "HTMLImageElement | null",
+              "value": {
+                "type": "HTMLImageElement | null"
+              }
+            },
+            {
+              "name": "unobserveRo",
+              "description": "() => void | undefined",
+              "value": {
+                "type": "() => void | undefined"
+              }
+            },
+            {
+              "name": "frame",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "renderedKey",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "failed",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "options",
+              "description": "Options handed to the engine (resolved from attributes).",
+              "value": {
+                "type": "HalftoneOptions"
+              }
+            },
+            {
+              "name": "onSlotChange",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        {
           "name": "k3-headline",
           "description": "Semantic typographic title — M3 type scale in one element.\r\n\r\n```html\r\n<k3-headline level=\"headline\" size=\"medium\" emphasized>Section</k3-headline>\r\n<k3-headline as=\"h1\" level=\"display\" size=\"small\">Hero</k3-headline>\r\n```",
           "attributes": [
@@ -6411,6 +7165,99 @@
               "description": "Override semantic element (`h1`…`h6`, `p`, `span`).",
               "value": {
                 "type": "keyof HTMLElementTagNameMap | ''"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-holo-card",
+          "description": "Holographic card — tilts in 3D toward the pointer (mouse, touch or device\r\ntilt) while a rainbow foil and a glare follow the light.\r\n\r\n```html\r\n<k3-holo-card>\r\n  <img src=\"card.png\" alt=\"Aurora crystal\" />\r\n</k3-holo-card>\r\n```\r\n\r\nBuilt-in effect: `prism`. Thirteen more foils (`holo`, `reverse`, `cosmos`,\r\n`rainbow`, `rainbow-alt`, `secret`, `v`, `vmax`, `vstar`, `full-art`, `shiny`,\r\n`radiant`, `full-art-wave`) ship in the optional `k3ux/holo-effects.css`\r\nadd-on — GPL-3.0, kept outside the MIT bundle:\r\n\r\n```js\r\nimport 'k3ux/holo-effects.css';\r\n```\r\n\r\nAny other `effect` value paints no foil, so your own stylesheet can style\r\n`::part(card|shine|glare)` (and their `::before` / `::after`) from the host\r\nvariables `--k3-holo-pointer-x|y`, `--k3-holo-pointer-from-center|left|top`,\r\n`--k3-holo-background-x|y`, `--k3-holo-opacity`, `--k3-holo-seed-x|y`.",
+          "attributes": [
+            {
+              "name": "effect",
+              "description": "Light effect.",
+              "value": {
+                "type": "HoloCardEffect"
+              }
+            },
+            {
+              "name": "max-rotate",
+              "description": "Maximum tilt (degrees); 0 keeps the card flat.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "reset-delay",
+              "description": "Delay before settling back (ms).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "motion-range",
+              "description": "Device tilt (degrees) that reaches the card edge, once `enableMotion()` ran.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "spring",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "resetTimer",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "touchId",
+              "description": "number | null",
+              "value": {
+                "type": "number | null"
+              }
+            },
+            {
+              "name": "motion",
+              "description": "AbortController | null",
+              "value": {
+                "type": "AbortController | null"
+              }
+            },
+            {
+              "name": "baseline",
+              "description": "{ side: number; front: number } | null",
+              "value": {
+                "type": "{ side: number; front: number } | null"
+              }
+            },
+            {
+              "name": "motionActive",
+              "description": "true while device tilt drives the card.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "onDown",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onMove",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onRelease",
+              "value": {
+                "type": "string"
               }
             }
           ]
@@ -6579,13 +7426,6 @@
               }
             },
             {
-              "name": "ownsToggle",
-              "description": "Group ('data-bg') owns selection — do not self-toggle.\nStandalone 'toggle' flips 'selected' on click.",
-              "value": {
-                "type": "boolean"
-              }
-            },
-            {
               "name": "inGroup",
               "description": "boolean",
               "value": {
@@ -6619,6 +7459,189 @@
             },
             {
               "name": "onClick",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-icons-burst",
+          "description": "Pointer-following particles over any slotted surface (button, card, text…).\r\nHit-testing is only on the slotted target’s border box. Use `clip` to keep\r\nparticle motion inside the target. Without `clip`, particles may rise above.",
+          "attributes": [
+            {
+              "name": "trigger",
+              "description": "IconsBurstTrigger",
+              "value": {
+                "type": "IconsBurstTrigger"
+              }
+            },
+            {
+              "name": "count",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "continuous",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "block",
+              "description": "Block layout for cards / full-width targets.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "clip",
+              "description": "Keep particle flight inside the target (soft fade, no hard mid-glyph cut).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "icon",
+              "description": "Particle glyph.",
+              "value": {
+                "type": "IconsBurstIcon"
+              }
+            },
+            {
+              "name": "color",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "layer",
+              "description": "HTMLElement | undefined",
+              "value": {
+                "type": "HTMLElement | undefined"
+              }
+            },
+            {
+              "name": "pulseTimer",
+              "description": "number | null",
+              "value": {
+                "type": "number | null"
+              }
+            },
+            {
+              "name": "hovering",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "pointerX",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "pointerY",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "hasPointer",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "lastMoveX",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "lastMoveY",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "layerW",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "layerOriginY",
+              "description": "Y origin of the target inside the (possibly padded) layer.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "targetH",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "unobserveRo",
+              "description": "() => void | undefined",
+              "value": {
+                "type": "() => void | undefined"
+              }
+            },
+            {
+              "name": "unobserveTarget",
+              "description": "() => void | undefined",
+              "value": {
+                "type": "() => void | undefined"
+              }
+            },
+            {
+              "name": "boundTarget",
+              "description": "HTMLElement | null",
+              "value": {
+                "type": "HTMLElement | null"
+              }
+            },
+            {
+              "name": "onEnter",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onLeave",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onMove",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onDown",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onSlotChange",
               "value": {
                 "type": "string"
               }
@@ -6765,6 +7788,60 @@
           ]
         },
         {
+          "name": "k3-iso-filter",
+          "description": "Isotope-style filter over slotted items (`data-filter` / `data-category`).\r\nMasonry packing is built-in (no Isotope.js dependency).\r\n\r\n```html\r\n<k3-iso-filter filter=\"*\" layout=\"masonry\" column-width=\"72\">\r\n  <div slot=\"filters\">…filter controls…</div>\r\n  <div data-filter=\"alkali\">Li</div>\r\n</k3-iso-filter>\r\n```",
+          "attributes": [
+            {
+              "name": "filter",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "layout",
+              "description": "IsoFilterLayout",
+              "value": {
+                "type": "IsoFilterLayout"
+              }
+            },
+            {
+              "name": "gap",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "column-width",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "unobserveRo",
+              "description": "() => void | undefined",
+              "value": {
+                "type": "() => void | undefined"
+              }
+            },
+            {
+              "name": "raf",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "onFilterUi",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        {
           "name": "k3-kbd",
           "description": "Keyboard key / chord display — pnpm.io / DocSearch keycaps (20×20 min).\n\n```html\n<k3-kbd keys=\"Ctrl+K\"></k3-kbd>\n<k3-kbd>Esc</k3-kbd>\n<k3-kbd keys=\"⌘+⇧+P\" size=\"sm\"></k3-kbd>\n```\n\nPrefer `keys` for chords (`+` or spaces). Default slot is a single label.\nHeight is fixed; width grows with the label. Chord keys sit side-by-side.",
           "attributes": [
@@ -6884,6 +7961,167 @@
               "description": "MutationObserver | undefined",
               "value": {
                 "type": "MutationObserver | undefined"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-lenticular-card",
+          "description": "Lenticular card — like a 3D postcard: tilting the card (mouse, touch, keys\r\nor the device itself) switches between its views, which interleave in thin\r\nstripes during the switch, under ridged plastic.\r\n\r\n```html\r\n<k3-lenticular-card>\r\n  <img src=\"day.jpg\" alt=\"The city by day\" />\r\n  <img src=\"night.jpg\" alt=\"The city by night\" />\r\n</k3-lenticular-card>\r\n```\r\n\r\nEach child becomes a view (its `slot` attribute is set to `frame-N`).",
+          "attributes": [
+            {
+              "name": "axis",
+              "description": "`x`: views change left → right · `y`: top → bottom.",
+              "value": {
+                "type": "LenticularAxis"
+              }
+            },
+            {
+              "name": "rest-frame",
+              "description": "View shown at rest (0 = first).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "max-rotate",
+              "description": "Maximum tilt (degrees); 0 keeps the card flat.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "transition",
+              "description": "Switch width between two views (0 = sharp … 1 = gradual).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "reset-delay",
+              "description": "Delay before going back to rest (ms).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "motion-range",
+              "description": "Device tilt (degrees) from rest to the last view, once `enableMotion()` ran.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "keyboard",
+              "description": "Arrow / Home / End keys switch views (`keyboard=\"false\"` to turn off).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "count",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "announcement",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "frames",
+              "description": "Element[]",
+              "value": {
+                "type": "Element[]"
+              }
+            },
+            {
+              "name": "current",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "resetTimer",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "touchId",
+              "description": "number | null",
+              "value": {
+                "type": "number | null"
+              }
+            },
+            {
+              "name": "motion",
+              "description": "AbortController | null",
+              "value": {
+                "type": "AbortController | null"
+              }
+            },
+            {
+              "name": "baseline",
+              "description": "{ side: number; front: number } | null",
+              "value": {
+                "type": "{ side: number; front: number } | null"
+              }
+            },
+            {
+              "name": "spring",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "index",
+              "description": "Index of the most visible view.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "motionActive",
+              "description": "true while device tilt drives the card.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "onIntake",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onDown",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onMove",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onRelease",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onKey",
+              "value": {
+                "type": "string"
               }
             }
           ]
@@ -7535,7 +8773,7 @@
         },
         {
           "name": "k3-loading-indicator",
-          "description": "k3-loading-indicator custom element",
+          "description": "M3 Expressive loading indicator — morphing shapes (indeterminate) or\r\ndeterminate circle→burst.",
           "attributes": [
             {
               "name": "contained",
@@ -7639,6 +8877,565 @@
               "description": "Off-screen / hidden tab: freeze the spin and the morph cycle (no CPU, no events).",
               "value": {
                 "type": "string"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-marquee",
+          "description": "Marquee — continuous or classic scrolling of any content (text, logos, chips…),\r\nmodelled on MarqueeJS: speed in px/s, four directions, auto clones, pause on\r\nhover / focus, automatic pause off-screen and in hidden tabs.\r\n\r\n- `mode=\"infinite\"` (default): seamless loop. `start=\"filled\"` covers the track\r\n  from the first frame; `start=\"edge\"` makes the content enter from the far edge.\r\n- `mode=\"classic\"`: one copy crosses the whole viewport, from edge to edge.\r\n- `pause-at-items`: dwell when each item’s start reaches the near edge, then scroll\r\n  until the next item’s start arrives (`item-pause` seconds).\r\n\r\n```html\r\n<k3-marquee speed=\"80\" pause-on-hover>\r\n  <span>Breaking · </span><span>News · </span>\r\n</k3-marquee>\r\n<k3-marquee pause-at-items item-pause=\"1.5\" speed=\"60\" gap=\"48\">\r\n  <span>One</span><span>Two</span><span>Three</span>\r\n</k3-marquee>\r\n```",
+          "attributes": [
+            {
+              "name": "mode",
+              "description": "`infinite` (seamless loop) or `classic` (edge-to-edge pass).",
+              "value": {
+                "type": "MarqueeMode"
+              }
+            },
+            {
+              "name": "direction",
+              "description": "Scroll direction.",
+              "value": {
+                "type": "MarqueeDirection"
+              }
+            },
+            {
+              "name": "start",
+              "description": "Infinite mode: `filled` (already covered) or `edge` (enters from the far edge).",
+              "value": {
+                "type": "MarqueeStart"
+              }
+            },
+            {
+              "name": "speed",
+              "description": "Speed in px/s (MarqueeJS). When unset, `duration` sets the loop time.",
+              "value": {
+                "type": "number | null"
+              }
+            },
+            {
+              "name": "duration",
+              "description": "Seconds per loop when `speed` is not set.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "gap",
+              "description": "Space between items and copies (px).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "pause-on-hover",
+              "description": "Pause while the pointer is over the marquee.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "pause-on-focus",
+              "description": "Pause while focus is inside (keyboard users can read / activate links).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "pause-at-items",
+              "description": "Pause when each slotted item’s start reaches the near edge, then resume until\r\nthe next item’s start arrives (news-ticker / station style).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "item-pause",
+              "description": "Dwell duration at each item when `pause-at-items` is on (seconds).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "autoplay",
+              "description": "Start moving on connect.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "paused",
+              "description": "Paused by the API or a control (hover / focus pauses are temporary and not reflected).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "clone-count",
+              "description": "Copies of the content: `auto` (enough to fill) or a number (max 15).",
+              "value": {
+                "type": "'auto' | number | string"
+              }
+            },
+            {
+              "name": "separator",
+              "description": "Text shown between copies (e.g. `•`).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "text-size",
+              "description": "Text size — a number (px) or a CSS length (`26`, `1.5rem`, `clamp(…)` not allowed).",
+              "value": {
+                "type": "string | number | null"
+              }
+            },
+            {
+              "name": "text-font",
+              "description": "Text font family (`\"Google Sans\", system-ui, sans-serif`).",
+              "value": {
+                "type": "string | null"
+              }
+            },
+            {
+              "name": "text-weight",
+              "description": "Text weight (100–900, `normal`, `bold`).",
+              "value": {
+                "type": "string | number | null"
+              }
+            },
+            {
+              "name": "drag",
+              "description": "Grab the content (mouse, pen, finger) to move it; scrolling resumes on release.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "pause-on-scroll",
+              "description": "Pause while the page scrolls, resume shortly after.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "variant",
+              "description": "Band surface: `plain` · `tonal` · `filled` · `outlined`.",
+              "value": {
+                "type": "MarqueeVariant"
+              }
+            },
+            {
+              "name": "html",
+              "description": "HTML you do not control (CMS, API, users) — sanitized with an allowlist before\r\nit replaces the content: no script / style / iframe / svg, no event handlers,\r\nno `style` / `id`, only safe URLs. Fires `k3-sanitize` when something is removed.",
+              "value": {
+                "type": "string | null"
+              }
+            },
+            {
+              "name": "sanitizeOptions",
+              "description": "Sanitizer limits for `html` / `{ html: true }` content.",
+              "value": {
+                "type": "SanitizeOptions"
+              }
+            },
+            {
+              "name": "hasLabel",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "copies",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "reduced",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "viewportEl",
+              "description": "HTMLElement | undefined",
+              "value": {
+                "type": "HTMLElement | undefined"
+              }
+            },
+            {
+              "name": "trackEl",
+              "description": "HTMLElement | undefined",
+              "value": {
+                "type": "HTMLElement | undefined"
+              }
+            },
+            {
+              "name": "setEls",
+              "description": "NodeListOf<HTMLElement>",
+              "value": {
+                "type": "NodeListOf<HTMLElement>"
+              }
+            },
+            {
+              "name": "distance",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "lastTime",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "frame",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "hovered",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "focused",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "onScreen",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "viewportSize",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "setSize",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "period",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "trackSize",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "stations",
+              "description": "number[]",
+              "value": {
+                "type": "number[]"
+              }
+            },
+            {
+              "name": "prevLocal",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "dwellUntil",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "skipStation",
+              "description": "number | null",
+              "value": {
+                "type": "number | null"
+              }
+            },
+            {
+              "name": "unobserveRo",
+              "description": "() => void | undefined",
+              "value": {
+                "type": "() => void | undefined"
+              }
+            },
+            {
+              "name": "unobserveSet",
+              "description": "() => void | undefined",
+              "value": {
+                "type": "() => void | undefined"
+              }
+            },
+            {
+              "name": "io",
+              "description": "IntersectionObserver | undefined",
+              "value": {
+                "type": "IntersectionObserver | undefined"
+              }
+            },
+            {
+              "name": "mql",
+              "description": "MediaQueryList | undefined",
+              "value": {
+                "type": "MediaQueryList | undefined"
+              }
+            },
+            {
+              "name": "mo",
+              "description": "MutationObserver | undefined",
+              "value": {
+                "type": "MutationObserver | undefined"
+              }
+            },
+            {
+              "name": "contentFrame",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "dragging",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "dragPointer",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "dragLast",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "dragMoved",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "scrolling",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "scrollTimer",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "loopCount",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "running",
+              "description": "True while the marquee is actually moving.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "isVertical",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "pxPerSecond",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "onPointerEnter",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onPointerLeave",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onFocusIn",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onFocusOut",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onVisibility",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onMotionPref",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onSlotChange",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "tick",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onDragStart",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onDragMove",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onDragEnd",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onClickCapture",
+              "description": "A drag is not a click: links inside are not followed after moving the content.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onPageScroll",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onLabelSlotChange",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "observedSet",
+              "description": "HTMLElement | null",
+              "value": {
+                "type": "HTMLElement | null"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-masonry",
+          "description": "Cascading masonry layout for slotted children (no Isotope.js dependency).\r\n\r\n```html\r\n<k3-masonry gap=\"12\" column-width=\"200\">\r\n  <div>Card A</div>\r\n  <div>Card B</div>\r\n</k3-masonry>\r\n```",
+          "attributes": [
+            {
+              "name": "gap",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "column-width",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "columns",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "unobserveRo",
+              "description": "() => void | undefined",
+              "value": {
+                "type": "() => void | undefined"
+              }
+            },
+            {
+              "name": "mo",
+              "description": "MutationObserver | undefined",
+              "value": {
+                "type": "MutationObserver | undefined"
+              }
+            },
+            {
+              "name": "raf",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "items",
+              "description": "HTMLElement[]",
+              "value": {
+                "type": "HTMLElement[]"
               }
             }
           ]
@@ -7808,10 +9605,16 @@
               }
             },
             {
-              "name": "_fitRo",
-              "description": "ResizeObserver | null",
+              "name": "_unobserveFit",
+              "description": "(() => void)[]",
               "value": {
-                "type": "ResizeObserver | null"
+                "type": "(() => void)[]"
+              }
+            },
+            {
+              "name": "onStackEscape",
+              "value": {
+                "type": "string"
               }
             },
             {
@@ -7951,7 +9754,7 @@
             },
             {
               "name": "typeaheadLabel",
-              "description": "string",
+              "description": "Typeahead label from light-DOM text.",
               "value": {
                 "type": "string"
               }
@@ -8137,6 +9940,13 @@
               "description": "Legacy API — 'standard' → non-modal sheet; 'modal' → scrim.\r\nPrefer the 'modal' boolean on 'k3-sheet'.",
               "value": {
                 "type": "'modal' | 'standard'"
+              }
+            },
+            {
+              "name": "drawerModel",
+              "description": "NavDrawerState",
+              "value": {
+                "type": "NavDrawerState"
               }
             },
             {
@@ -8553,7 +10363,7 @@
         },
         {
           "name": "k3-nav-menu",
-          "description": "Hierarchical sidebar navigation — distinct from overlay `k3-menu`.\r\n\r\nUses tree semantics (`role=navigation` host + `role=tree` list) with\r\n`aria-current=\"page\"` on the selected item.\r\n\r\n```html\r\n<k3-nav-menu label=\"Destinations\">\r\n  <k3-nav-menu-item value=\"home\" selected>Home</k3-nav-menu-item>\r\n  <k3-nav-menu-item value=\"mail\" expandable opened>\r\n    Mail\r\n    <k3-nav-menu-item slot=\"children\" value=\"inbox\">Inbox</k3-nav-menu-item>\r\n  </k3-nav-menu-item>\r\n</k3-nav-menu>\r\n```",
+          "description": "Hierarchical sidebar navigation — distinct from overlay `k3-menu`.\r\n\r\nUses tree semantics (`role=navigation` host + `role=tree` list) with\r\n`aria-current=\"page\"` on the selected item.",
           "attributes": [
             {
               "name": "label",
@@ -8609,14 +10419,14 @@
             },
             {
               "name": "items",
-              "description": "readonly K3NavMenuItem[]",
+              "description": "Flat list of destination rows (including nested).",
               "value": {
                 "type": "readonly K3NavMenuItem[]"
               }
             },
             {
               "name": "selected",
-              "description": "K3NavMenuItem | null",
+              "description": "Currently selected destination, if any.",
               "value": {
                 "type": "K3NavMenuItem | null"
               }
@@ -8712,49 +10522,49 @@
             },
             {
               "name": "labelEl",
-              "description": "HTMLElement | null",
+              "description": "Interactive row element used for scroll-into-view.",
               "value": {
                 "type": "HTMLElement | null"
               }
             },
             {
               "name": "visible",
-              "description": "boolean",
+              "description": "Whether ancestors are expanded so this row is shown in the tree.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "hasChildItems",
-              "description": "boolean",
+              "description": "True when nested children exist or `expandable` is set.",
               "value": {
                 "type": "boolean"
               }
             },
             {
               "name": "parentItem",
-              "description": "K3NavMenuItem | null",
+              "description": "Immediate parent branch item, if nested.",
               "value": {
                 "type": "K3NavMenuItem | null"
               }
             },
             {
               "name": "childItems",
-              "description": "readonly K3NavMenuItem[]",
+              "description": "Direct nested destination rows.",
               "value": {
                 "type": "readonly K3NavMenuItem[]"
               }
             },
             {
               "name": "level",
-              "description": "number",
+              "description": "Nesting depth (1 = root).",
               "value": {
                 "type": "number"
               }
             },
             {
               "name": "typeaheadLabel",
-              "description": "string",
+              "description": "Plain-text label for typeahead matching.",
               "value": {
                 "type": "string"
               }
@@ -9184,6 +10994,386 @@
             },
             {
               "name": "onChevron",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-orb-face",
+          "description": "Animated agent face — flat Cookie9Sided body, expressive eyes, pointer gaze\r\nand a speech-waveform cue. Purely decorative; drive `pose` from your chat /\r\ntool loop.\r\n\r\n```html\r\n<k3-orb-face pose=\"listening\" size=\"128\"></k3-orb-face>\r\n```",
+          "attributes": [
+            {
+              "name": "size",
+              "description": "Diameter in CSS pixels (clamped to specs min/max when set via attribute).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "pose",
+              "description": "Agent pose — drives eye shape, body motion and cue bubble.",
+              "value": {
+                "type": "OrbFacePose"
+              }
+            },
+            {
+              "name": "gaze",
+              "description": "Follow the mouse with the eyes (fine pointer only).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "wavePath",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "wavePathEl",
+              "description": "SVGPathElement | undefined",
+              "value": {
+                "type": "SVGPathElement | undefined"
+              }
+            },
+            {
+              "name": "gazeCtl",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "turn",
+              "description": "OrbFaceTurnHandle | null",
+              "value": {
+                "type": "OrbFaceTurnHandle | null"
+              }
+            },
+            {
+              "name": "speechRaf",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "speechLast",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "speechSamples",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "speechStart",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "reduceMql",
+              "description": "MediaQueryList | null",
+              "value": {
+                "type": "MediaQueryList | null"
+              }
+            },
+            {
+              "name": "reduced",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "onReduceChange",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-parallax",
+          "description": "Full-page wheel/touch parallax stack — Lit port of\n[CodePen eehayman/qdGZJr](https://codepen.io/eehayman/pen/qdGZJr).\n\n```html\n<k3-parallax style=\"height: 70vh\">\n  <k3-parallax-slide\n    background=\"https://…\"\n    heading=\"Full Page Parallax Effect\"\n    subtitle=\"Scroll down and up to see the effect!\"\n  ></k3-parallax-slide>\n  <k3-parallax-slide background=\"https://…\" heading=\"Second\" subtitle=\"…\"></k3-parallax-slide>\n</k3-parallax>\n```",
+          "attributes": [
+            {
+              "name": "sensitivity",
+              "description": "Wheel delta threshold (higher = less sensitive).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "lock-ms",
+              "description": "Lock duration after a slide change (ms).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "throttle-ms",
+              "description": "Wheel listener throttle (ms).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "parallax-offset",
+              "description": "Background translate offset (CSS length).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "content-offset",
+              "description": "Content translate when off-screen (CSS length).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "transition-ms",
+              "description": "Slide transition duration (ms).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "overlay",
+              "description": "Dark overlay opacity 0–1.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "disabled",
+              "description": "Disable interaction.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "disable-for-reduced-motion",
+              "description": "Honor `prefers-reduced-motion` (default true).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "index",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "locked",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "unlockTimer",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "lastWheel",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "touchStartY",
+              "description": "number | null",
+              "value": {
+                "type": "number | null"
+              }
+            },
+            {
+              "name": "slotEl",
+              "description": "HTMLSlotElement | null",
+              "value": {
+                "type": "HTMLSlotElement | null"
+              }
+            },
+            {
+              "name": "onWheel",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onKey",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onTouchStart",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onTouchEnd",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "currentIndex",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "slideCount",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "onSlotChange",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-parallax-slide",
+          "description": "One full-bleed slide for K3Parallax.\n\n```html\n<k3-parallax-slide background=\"https://…/hero.jpg\" title=\"Hello\" subtitle=\"Scroll\">\n</k3-parallax-slide>\n```\n\nOr project custom markup via default / named slots (`title`, `subtitle`).",
+          "attributes": [
+            {
+              "name": "background",
+              "description": "CSS background image URL or any `background-image` value.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "heading",
+              "description": "Plain-text heading when not using the `title` slot (avoids HTML `title` tooltip).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "subtitle",
+              "description": "Plain-text subtitle when not using the `subtitle` slot.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "data-state",
+              "description": "Motion state driven by the parent `k3-parallax`.",
+              "value": {
+                "type": "ParallaxSlideState"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-photo-stack",
+          "description": "Draggable photo stack — drag or activate the front card to send it to the back.\r\n\r\n```html\r\n<k3-photo-stack photos='[{\"id\":\"1\",\"src\":\"...\",\"alt\":\"A\"}]'></k3-photo-stack>\r\n```",
+          "attributes": [
+            {
+              "name": "photos",
+              "description": "JSON array of photos (or assign `PhotoStackPhoto[]` in JS).",
+              "value": {
+                "type": "string | PhotoStackPhoto[]"
+              }
+            },
+            {
+              "name": "order",
+              "description": "number[]",
+              "value": {
+                "type": "number[]"
+              }
+            },
+            {
+              "name": "dragX",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "justDragged",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "dragging",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "pointerId",
+              "description": "number | null",
+              "value": {
+                "type": "number | null"
+              }
+            },
+            {
+              "name": "startX",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "photosCache",
+              "description": "PhotoStackPhoto[]",
+              "value": {
+                "type": "PhotoStackPhoto[]"
+              }
+            },
+            {
+              "name": "onFrontPointerDown",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onFrontPointerMove",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onFrontPointerUp",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onFrontClick",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onFrontKeyDown",
               "value": {
                 "type": "string"
               }
@@ -9770,6 +11960,305 @@
           ]
         },
         {
+          "name": "k3-qr-code",
+          "description": "Styled QR code — dots / eyes / gradient / logo / call-to-action frame.\r\nZero-dependency encoder (ISO/IEC 18004, v1–40, ECC L–H) and SVG renderer;\r\none SVG feeds the preview and every export.",
+          "attributes": [
+            {
+              "name": "value",
+              "description": "Text to encode (use `buildQrPayload()` for Wi-Fi, vCard, events…).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "ecc",
+              "description": "Error-correction level — L 7 % · M 15 % · Q 25 % · H 30 %.",
+              "value": {
+                "type": "QrEcc"
+              }
+            },
+            {
+              "name": "size",
+              "description": "Display size (convention A). Ignored with `fluid`.",
+              "value": {
+                "type": "QrCodeSize"
+              }
+            },
+            {
+              "name": "fluid",
+              "description": "Fill the container width.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "margin",
+              "description": "Quiet zone, in modules.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "dot-style",
+              "description": "QrDotStyle",
+              "value": {
+                "type": "QrDotStyle"
+              }
+            },
+            {
+              "name": "eye-frame-style",
+              "description": "QrEyeFrameStyle",
+              "value": {
+                "type": "QrEyeFrameStyle"
+              }
+            },
+            {
+              "name": "eye-ball-style",
+              "description": "QrEyeBallStyle",
+              "value": {
+                "type": "QrEyeBallStyle"
+              }
+            },
+            {
+              "name": "color",
+              "description": "Dots colour (gradient start).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "gradient",
+              "description": "QrGradient",
+              "value": {
+                "type": "QrGradient"
+              }
+            },
+            {
+              "name": "gradient-color",
+              "description": "Gradient end colour.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "gradient-rotation",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "eye-frame-color",
+              "description": "Finder frame colour (empty → dots paint).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "eye-ball-color",
+              "description": "Finder centre colour (empty → dots paint).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "background",
+              "description": "Background colour or `transparent`.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "radius",
+              "description": "Background corner radius in modules (no frame).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "logo",
+              "description": "Logo image URL (data:, https:, blob:, relative).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "logo-icon",
+              "description": "Preset vector logo (`link`, `wifi`, `mail`…).",
+              "value": {
+                "type": "QrLogoIcon | ''"
+              }
+            },
+            {
+              "name": "logo-size",
+              "description": "Logo width as a fraction of the code (clamped to the ECC budget).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "logo-margin",
+              "description": "Clear space around the logo, in modules.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "logo-keep-dots",
+              "description": "Keep the dots under the logo (default clears them).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "frame",
+              "description": "Call-to-action frame.",
+              "value": {
+                "type": "QrFrameStyle"
+              }
+            },
+            {
+              "name": "frame-text",
+              "description": "Frame phrase (empty → localized “Scan me”).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "frame-color",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "frame-text-color",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "frame-font",
+              "description": "QrFrameFont",
+              "value": {
+                "type": "QrFrameFont"
+              }
+            },
+            {
+              "name": "min-version",
+              "description": "Smallest QR version allowed (1–40).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "mask",
+              "description": "Mask 0–7, or -1 for automatic selection.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "export-size",
+              "description": "Default export width in px.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "filename",
+              "description": "Default download filename (extension added per format).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "label",
+              "description": "Accessible name (defaults to “QR code”).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "svg",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "status",
+              "description": "'empty' | 'ready' | 'overflow'",
+              "value": {
+                "type": "'empty' | 'ready' | 'overflow'"
+              }
+            },
+            {
+              "name": "matrix",
+              "description": "QrMatrix | null",
+              "value": {
+                "type": "QrMatrix | null"
+              }
+            },
+            {
+              "name": "aspect",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "idPrefix",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "renderedKey",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "announcedKey",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "wasReady",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "enter",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "info",
+              "description": "Encoding facts for the current code (`null` when empty or overflowing).",
+              "value": {
+                "type": "QrRenderDetail | null"
+              }
+            },
+            {
+              "name": "qrMatrix",
+              "description": "The underlying module matrix (read-only use).",
+              "value": {
+                "type": "QrMatrix | null"
+              }
+            }
+          ]
+        },
+        {
           "name": "k3-quote",
           "description": "Material You quote — citation card with concave SVG author chip.\r\n\r\nDefault 'chip=\"inset\"' carves the author at bottom-end (bas-droite).\r\n'chip=\"tab\"' protrudes at top-start (haut-gauche) unless corner is set.\r\nSet `--k3-quote-notch-fill` to the surface behind the card so fillets match.\r\n\r\n```html\r\n<k3-quote author=\"Naruto Uzumaki\">Inset · bottom-end.</k3-quote>\r\n<k3-quote author=\"Alex\" chip=\"tab\">Tab · top-start.</k3-quote>\r\n```",
           "attributes": [
@@ -9872,10 +12361,10 @@
               }
             },
             {
-              "name": "resizeObserver",
-              "description": "ResizeObserver | undefined",
+              "name": "unobserveRo",
+              "description": "() => void | undefined",
               "value": {
-                "type": "ResizeObserver | undefined"
+                "type": "() => void | undefined"
               }
             },
             {
@@ -9954,6 +12443,161 @@
             },
             {
               "name": "select",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-rating",
+          "description": "Star (or custom icon) rating — Sober `s-rate` model + color customization.\r\n\r\nTrack (inactive) + clipped indicator (active) + transparent `input[type=range]`.\r\nTheme role via `color`, or any CSS color via `active-color` / `inactive-color`\r\n/ `--k3-rating-active` / `--k3-rating-inactive`.",
+          "attributes": [
+            {
+              "name": "formAssociated",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "internals",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "value",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "min",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "max",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "step",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "readonly",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "disabled",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "size",
+              "description": "RatingSize",
+              "value": {
+                "type": "RatingSize"
+              }
+            },
+            {
+              "name": "color",
+              "description": "RatingColor",
+              "value": {
+                "type": "RatingColor"
+              }
+            },
+            {
+              "name": "icon",
+              "description": "Material Symbol ligature for default glyphs (default `star`).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "icon-active",
+              "description": "Optional filled ligature; defaults to icon.",
+              "value": {
+                "type": "string | undefined"
+              }
+            },
+            {
+              "name": "active-color",
+              "description": "Any CSS color — overrides theme role for the active (filled) layer.",
+              "value": {
+                "type": "string | undefined"
+              }
+            },
+            {
+              "name": "inactive-color",
+              "description": "Any CSS color — overrides theme role for the inactive (empty) layer.",
+              "value": {
+                "type": "string | undefined"
+              }
+            },
+            {
+              "name": "name",
+              "description": "string | undefined",
+              "value": {
+                "type": "string | undefined"
+              }
+            },
+            {
+              "name": "label",
+              "description": "string | undefined",
+              "value": {
+                "type": "string | undefined"
+              }
+            },
+            {
+              "name": "previewPct",
+              "description": "number | null",
+              "value": {
+                "type": "number | null"
+              }
+            },
+            {
+              "name": "hapticTickAt",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "onInput",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onChange",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onPointerMove",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onPointerLeave",
               "value": {
                 "type": "string"
               }
@@ -10058,6 +12702,315 @@
               "name": "onEvent",
               "value": {
                 "type": "string"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-scratch-card",
+          "description": "Scratch card — a silver, gold or image layer covers the content; scratch it\r\nwith the mouse, a finger or a pen. Four erase styles (`line`, `circle`,\r\n`spray`, `brush`); past `reveal-at` %, releasing reveals the rest.\r\n\r\n```html\r\n<k3-scratch-card cover=\"gold\" type=\"spray\">\r\n  <img src=\"prize.png\" alt=\"You won a rare card\" />\r\n</k3-scratch-card>\r\n```\r\n\r\nThe content stays hidden from assistive tech until revealed; a \"Reveal all\"\r\nbutton appears on keyboard focus.",
+          "attributes": [
+            {
+              "name": "type",
+              "description": "Erase style.",
+              "value": {
+                "type": "ScratchType"
+              }
+            },
+            {
+              "name": "radius",
+              "description": "Line width · circle radius · spray diameter (CSS px).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "spray-points",
+              "description": "Spray: dots per step.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "spray-dot-size",
+              "description": "Spray: dot diameter (CSS px).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "brush",
+              "description": "Brush image URL, drawn at its own size (empty = built-in brush).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "cover",
+              "description": "`silver` · `gold` · image URL.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "label",
+              "description": "Text engraved on silver / gold covers — unset = localized \"Scratch here\", `\"\"` = none.",
+              "value": {
+                "type": "string | null"
+              }
+            },
+            {
+              "name": "reveal-at",
+              "description": "Scratched share (%) above which releasing the pointer reveals everything.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "reveal-duration",
+              "description": "Final fade in ms (0 = at once).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "revealed",
+              "description": "Everything revealed. Set to reveal; clear to scratch again.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "canvas",
+              "description": "HTMLCanvasElement | undefined",
+              "value": {
+                "type": "HTMLCanvasElement | undefined"
+              }
+            },
+            {
+              "name": "ctx",
+              "description": "CanvasRenderingContext2D | null",
+              "value": {
+                "type": "CanvasRenderingContext2D | null"
+              }
+            },
+            {
+              "name": "coverImage",
+              "description": "HTMLImageElement | null",
+              "value": {
+                "type": "HTMLImageElement | null"
+              }
+            },
+            {
+              "name": "brushImage",
+              "description": "CanvasImageSource | null",
+              "value": {
+                "type": "CanvasImageSource | null"
+              }
+            },
+            {
+              "name": "unobserveRo",
+              "description": "() => void | undefined",
+              "value": {
+                "type": "() => void | undefined"
+              }
+            },
+            {
+              "name": "width",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "height",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "ratio",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "value",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "painted",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "paintedLabel",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "pointerId",
+              "description": "number | null",
+              "value": {
+                "type": "number | null"
+              }
+            },
+            {
+              "name": "target",
+              "description": "{ x: number; y: number } | null",
+              "value": {
+                "type": "{ x: number; y: number } | null"
+              }
+            },
+            {
+              "name": "frame",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "lastStep",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "lastMeasure",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "path",
+              "description": "Path2D | null",
+              "value": {
+                "type": "Path2D | null"
+              }
+            },
+            {
+              "name": "clearTimer",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "loads",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "percent",
+              "description": "Scratched share, 0 … 100.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "onDown",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onMove",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "tick",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onUp",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-scroll-picker",
+          "description": "Character columns on Material 3 Expressive scroll wheels (`k3-scroll-wheel`).\r\n\r\nReplaces the old arcade up/down buttons with the same ScrollField principle\r\nas TimeScroll / `k3-time-picker` mode=`scroll`. Requires the peer `k3ui`\r\ncustom element `k3-scroll-wheel` (loaded via `K3UI.init` / catalog).",
+          "attributes": [
+            {
+              "name": "length",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "allowed-chars",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "value",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "size",
+              "description": "Column size ladder (convention A). Forwarded to each `k3-scroll-wheel`.",
+              "value": {
+                "type": "ScrollPickerSize"
+              }
+            },
+            {
+              "name": "show-preview",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "show-submit-button",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "submit-text",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "submitted-text",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "values",
+              "description": "string[]",
+              "value": {
+                "type": "string[]"
+              }
+            },
+            {
+              "name": "saved",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
               }
             }
           ]
@@ -10248,7 +13201,7 @@
             },
             {
               "name": "size",
-              "description": "Field size ladder (convention A). XL matches M3E TimeScroll (100×120).",
+              "description": "Field size ladder (convention A). XL matches Material 3 Expressive TimeScroll (100×120).",
               "value": {
                 "type": "ScrollWheelSize"
               }
@@ -11101,6 +14054,13 @@
           "description": "k3-side-sheet custom element",
           "attributes": [
             {
+              "name": "sideModel",
+              "description": "SideSheetState",
+              "value": {
+                "type": "SideSheetState"
+              }
+            },
+            {
               "name": "placement",
               "description": "SheetPlacement",
               "value": {
@@ -11410,6 +14370,204 @@
           ]
         },
         {
+          "name": "k3-signature",
+          "description": "Signature capture — canvas pad (v1 SignaturePad engine).",
+          "attributes": [
+            {
+              "name": "pen-color",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "background-color",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "min-width",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "max-width",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "dot-size",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "min-distance",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "throttle",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "velocity-filter-weight",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "composite-operation",
+              "description": "GlobalCompositeOperation",
+              "value": {
+                "type": "GlobalCompositeOperation"
+              }
+            },
+            {
+              "name": "disabled",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "readonly",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "show-clear",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "show-hint",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "show-initials",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "hint",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "clear-label",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "initials",
+              "description": "Controlled initials field (uppercase, max 4).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "empty",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "initialsDraft",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "canvasEl",
+              "description": "HTMLCanvasElement | undefined",
+              "value": {
+                "type": "HTMLCanvasElement | undefined"
+              }
+            },
+            {
+              "name": "pad",
+              "description": "SignaturePad | null",
+              "value": {
+                "type": "SignaturePad | null"
+              }
+            },
+            {
+              "name": "unobserveRo",
+              "description": "(() => void) | null",
+              "value": {
+                "type": "(() => void) | null"
+              }
+            },
+            {
+              "name": "stampText",
+              "description": "Last stamped initials (survives resize; cleared on clear / freehand).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onBegin",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onEnd",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onClearEvt",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onClearClick",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onInitialsInput",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onInitialsKeydown",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onInitialsApplyClick",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        {
           "name": "k3-skeleton",
           "description": "Material 3 skeleton — loading placeholder that preserves layout.\r\n\r\nMirrors ['Material 3'](https://github.com/Material 3 Expressive/Material 3 Expressive/tree/main/packages/web/src/skeleton):\r\n'animation' · 'shape' · 'loaded' + default slot for content to mimic.\r\n\r\nStandalone bone (no slot):\r\n```html\r\n<k3-skeleton animation=\"wave\" style=\"width:12rem;height:1rem\"></k3-skeleton>\r\n<k3-skeleton shape=\"circular\" style=\"width:2.5rem;height:2.5rem\"></k3-skeleton>\r\n```\r\n\r\nContent mimic:\r\n```html\r\n<k3-skeleton animation=\"pulse\">\r\n  <k3-card>…</k3-card>\r\n</k3-skeleton>\r\n```",
           "attributes": [
@@ -11698,10 +14856,10 @@
               }
             },
             {
-              "name": "trackRo",
-              "description": "ResizeObserver | null",
+              "name": "unobserveTrack",
+              "description": "(() => void) | null",
               "value": {
-                "type": "ResizeObserver | null"
+                "type": "(() => void) | null"
               }
             },
             {
@@ -12083,10 +15241,10 @@
               }
             },
             {
-              "name": "chromeRo",
-              "description": "ResizeObserver | undefined",
+              "name": "unobserveChrome",
+              "description": "() => void | undefined",
               "value": {
-                "type": "ResizeObserver | undefined"
+                "type": "() => void | undefined"
               }
             },
             {
@@ -12231,6 +15389,323 @@
           ]
         },
         {
+          "name": "k3-snow",
+          "description": "Continuous snowfall — independent canvas port of react-snowfall options.\n\nImperative: `el.start()`, `el.stop()`, `el.reset()`.\nSame knobs as https://cahilfoley.github.io/react-snowfall/ —\n`snowflakeCount`, `color`, `speed`, `wind`, `radius`, `images`, …",
+          "attributes": [
+            {
+              "name": "auto-start",
+              "description": "Start snowfall when connected.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "disable-for-reduced-motion",
+              "description": "Honor `prefers-reduced-motion` (default true).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "snowflake-count",
+              "description": "Number of snowflakes (react-snowfall default 150).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "color",
+              "description": "Circle fill when not using images.\nEmpty (default) → `--k3-sys-color-primary` (Material You expressive —\nreadable on light and dark surfaces, not light-mode black).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "speed",
+              "description": "Vertical speed range [min, max] px / frame",
+              "value": {
+                "type": "NumberPair"
+              }
+            },
+            {
+              "name": "wind",
+              "description": "Horizontal wind range [min, max] px / frame.",
+              "value": {
+                "type": "NumberPair"
+              }
+            },
+            {
+              "name": "radius",
+              "description": "Radius range [min, max] px.",
+              "value": {
+                "type": "NumberPair"
+              }
+            },
+            {
+              "name": "rotationSpeed",
+              "description": "Image rotation speed range (degrees / frame).",
+              "value": {
+                "type": "NumberPair"
+              }
+            },
+            {
+              "name": "opacity",
+              "description": "Image opacity range.",
+              "value": {
+                "type": "NumberPair"
+              }
+            },
+            {
+              "name": "change-frequency",
+              "description": "Frames between wind/speed retargets.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "enable-3d-rotation",
+              "description": "3D tumble (circles + images).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "images",
+              "description": "Custom flake images (square recommended).",
+              "value": {
+                "type": "CanvasImageSource[] | undefined"
+              }
+            },
+            {
+              "name": "speed-min",
+              "description": "HTML helpers for speed/wind/radius when not set via JS arrays.",
+              "value": {
+                "type": "number | undefined"
+              }
+            },
+            {
+              "name": "speed-max",
+              "description": "number | undefined",
+              "value": {
+                "type": "number | undefined"
+              }
+            },
+            {
+              "name": "wind-min",
+              "description": "number | undefined",
+              "value": {
+                "type": "number | undefined"
+              }
+            },
+            {
+              "name": "wind-max",
+              "description": "number | undefined",
+              "value": {
+                "type": "number | undefined"
+              }
+            },
+            {
+              "name": "radius-min",
+              "description": "number | undefined",
+              "value": {
+                "type": "number | undefined"
+              }
+            },
+            {
+              "name": "radius-max",
+              "description": "number | undefined",
+              "value": {
+                "type": "number | undefined"
+              }
+            },
+            {
+              "name": "use-host-canvas",
+              "description": "Use an in-host canvas instead of the fullscreen body overlay.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "hostCanvas",
+              "description": "HTMLCanvasElement | undefined",
+              "value": {
+                "type": "HTMLCanvasElement | undefined"
+              }
+            },
+            {
+              "name": "engine",
+              "description": "SnowEngine | null",
+              "value": {
+                "type": "SnowEngine | null"
+              }
+            },
+            {
+              "name": "isRunning",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-sound-fx",
+          "description": "Interaction sound FX host — wires `data-k3-sound-click|hover|enter|leave`\nunder the document (or a scoped root), auto-binds k3ui controls\n(buttons, chips, nav-rail/bar, dialog/snackbar/toast;\nnav-rail expand/collapse uses the same enter/leave tones as dialog), and exposes\na mute toggle for SFX.\n\n```html\n<k3-sound-fx sounds-path=\"/assets/sounds/\"></k3-sound-fx>\n<k3-button data-k3-sound-click=\"click\" data-k3-sound-hover=\"hover\">OK</k3-button>\n```",
+          "attributes": [
+            {
+              "name": "sounds-path",
+              "description": "Base path for sound files (folder, trailing slash optional).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "volume",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "hide-mute",
+              "description": "Hide the built-in mute control (imperative mute still works).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "muted",
+              "description": "Reflect muted state.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "mutedState",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "fx",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-sparkle-mouse",
+          "description": "Sparkles that follow the pointer — four-point stars scatter along its path,\r\ntwinkle, drift and fade.\r\n\r\n```html\r\n<k3-sparkle-mouse></k3-sparkle-mouse>\r\n<k3-sparkle-mouse intensity=\"60\" colors=\"#ffd54f, #ff8a65, #f06292, #ba68c8, #64b5f6\"></k3-sparkle-mouse>\r\n```\r\n\r\n- `intensity` — 0–100 %, default 20 (a light trail); 100 is a dense shower.\r\n- `colors` — as many as you like: theme roles (`primary`), CSS colours,\r\n  `var(--brand)`. Each sparkle picks one at random.\r\n\r\nImperative: `el.start()`, `el.stop()`, `el.clear()`, `el.burst(x, y, count)`.",
+          "attributes": [
+            {
+              "name": "intensity",
+              "description": "Amount of sparkles, 0–100 % (default 20).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "colors",
+              "description": "Palette — any number of entries. Attribute: comma list\r\n(`colors=\"#f00, rgb(0 128 255), primary\"`) or JSON array; property: `string[]`.\r\nEmpty → the default blue-violet palette (five colours).",
+              "value": {
+                "type": "string[]"
+              }
+            },
+            {
+              "name": "size-min",
+              "description": "Smallest / largest sparkle, tip to tip, CSS px.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "size-max",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "duration",
+              "description": "Mean life of a sparkle, ms.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "spread",
+              "description": "Scatter radius around the pointer path, CSS px.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "gravity",
+              "description": "Downward pull, px / s² — negative makes sparkles rise.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "touch",
+              "description": "Also follow touch pointers (off by default: a finger hides its own trail).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "disabled",
+              "description": "Pause emission without removing the element.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "disable-for-reduced-motion",
+              "description": "Honor `prefers-reduced-motion` (default true).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "use-host-canvas",
+              "description": "Keep sparkles inside the host box instead of the whole viewport.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "hostCanvas",
+              "description": "HTMLCanvasElement | undefined",
+              "value": {
+                "type": "HTMLCanvasElement | undefined"
+              }
+            },
+            {
+              "name": "engine",
+              "description": "SparkleEngine | null",
+              "value": {
+                "type": "SparkleEngine | null"
+              }
+            },
+            {
+              "name": "stopped",
+              "description": "`stop()` was called — stay stopped across re-renders until `start()`.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "isRunning",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            }
+          ]
+        },
+        {
           "name": "k3-split-button",
           "description": "Material 3 Expressive split button — leading segment + trailing menu.\r\n\r\nBy default the leading segment is a label surface (not clickable,\r\naria-hidden) and the trailing button opens the menu, owns focus and drives\r\nthe inner-corner morph on the leading segment.\r\n\r\nWith 'actionable', the leading segment is the M3 primary-action button:\r\nfocusable, its own state layer / focus ring / inner-corner press morph, and\r\nactivating it emits 'k3-click' ({ source: 'user' }).",
           "attributes": [
@@ -12309,6 +15784,13 @@
               "description": "(() => void) | null",
               "value": {
                 "type": "(() => void) | null"
+              }
+            },
+            {
+              "name": "model",
+              "description": "SplitButtonState",
+              "value": {
+                "type": "SplitButtonState"
               }
             },
             {
@@ -12940,6 +16422,223 @@
           ]
         },
         {
+          "name": "k3-swipe-deck",
+          "description": "Stacked swipe deck — drag or keyboard to dismiss the front card.\n\n```html\n<k3-swipe-deck\n  items='[{\"id\":\"1\",\"title\":\"A\",\"image\":\"...\",\"body\":\"...\"}]'\n></k3-swipe-deck>\n```",
+          "attributes": [
+            {
+              "name": "items",
+              "description": "JSON array of cards (or assign `SwipeDeckItem[]` in JS).",
+              "value": {
+                "type": "string | SwipeDeckItem[]"
+              }
+            },
+            {
+              "name": "labels",
+              "description": "JSON `{ left?, right? }` stamp labels.",
+              "value": {
+                "type": "string | Partial<SwipeDeckLabels>"
+              }
+            },
+            {
+              "name": "threshold",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "stack-size",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "stack-offset",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "rotation-factor",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "disabled",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "queue",
+              "description": "SwipeDeckItem[]",
+              "value": {
+                "type": "SwipeDeckItem[]"
+              }
+            },
+            {
+              "name": "dragX",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "dragY",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "dragging",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "flying",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "frontEl",
+              "description": "HTMLElement | undefined",
+              "value": {
+                "type": "HTMLElement | undefined"
+              }
+            },
+            {
+              "name": "itemsCache",
+              "description": "SwipeDeckItem[]",
+              "value": {
+                "type": "SwipeDeckItem[]"
+              }
+            },
+            {
+              "name": "labelsCache",
+              "description": "SwipeDeckLabels",
+              "value": {
+                "type": "SwipeDeckLabels"
+              }
+            },
+            {
+              "name": "pointerId",
+              "description": "number | null",
+              "value": {
+                "type": "number | null"
+              }
+            },
+            {
+              "name": "startX",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "startY",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "lastX",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "lastT",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "velocityX",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "slotNodes",
+              "description": "Slotted card elements keyed by data-id (wrapped into shadow shells).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "useSlots",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "emptiedFired",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "commitLock",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "wrappers",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onSlotChange",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onHostKeyDown",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onFrontPointerDown",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onFrontPointerMove",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onFrontPointerUp",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        {
           "name": "k3-switch",
           "description": "M3 Switch — track 52×32, handle 16 (off) / 24 (on).\r\nOptional 'icons' — close on the handle when off, check when on (24dp handle both ways).\r\nOptional 'variant=\"status\"' — error/red track when off, green when on.\r\n48×48 state layer centered on the thumb (see 'selectionThumbStateStyles').\r\nRTL-safe via inset-inline + margin-inline (no translateX).\r\n\r\nTravel uses FastSpatial spring (same overshoot as menus) + 'haptic.selection'\r\non toggle.",
           "attributes": [
@@ -13314,10 +17013,10 @@
               }
             },
             {
-              "name": "ro",
-              "description": "ResizeObserver | undefined",
+              "name": "unobserveRo",
+              "description": "() => void | undefined",
               "value": {
-                "type": "ResizeObserver | undefined"
+                "type": "() => void | undefined"
               }
             },
             {
@@ -13346,6 +17045,59 @@
               "description": "True after a user/API selection until the morph is scheduled.",
               "value": {
                 "type": "boolean"
+              }
+            }
+          ]
+        },
+        {
+          "name": "k3-text-bounce",
+          "description": "Letter bounce — staggered flip-in-air + 2-hop bounce-down (WAAPI, no animejs).\r\n\r\n```html\r\n<k3-text-bounce text=\"HELLO WORLD\" loop loop-delay=\"1000\"></k3-text-bounce>\r\n```",
+          "attributes": [
+            {
+              "name": "text",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "loop",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "autoplay",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "stagger",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "loop-delay",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "animations",
+              "description": "Animation[]",
+              "value": {
+                "type": "Animation[]"
+              }
+            },
+            {
+              "name": "chars",
+              "description": "string[]",
+              "value": {
+                "type": "string[]"
               }
             }
           ]
@@ -13397,7 +17149,7 @@
             },
             {
               "name": "value",
-              "description": "string",
+              "description": "Sets the field value (coerces nullish to empty string).",
               "value": {
                 "type": "string"
               }
@@ -13719,14 +17471,14 @@
             },
             {
               "name": "validationMessage",
-              "description": "string",
+              "description": "Constraint validation message (mirrors the inner control).",
               "value": {
                 "type": "string"
               }
             },
             {
               "name": "willValidate",
-              "description": "boolean",
+              "description": "Whether the field participates in constraint validation.",
               "value": {
                 "type": "boolean"
               }
@@ -13797,6 +17549,114 @@
           ]
         },
         {
+          "name": "k3-text-scramble",
+          "description": "Scramble text reveal — Anime.js `scrambleText` vibe, no dependency.\r\nRenders a single text node (no per-glyph spans) so spacing / centering stay natural.",
+          "attributes": [
+            {
+              "name": "text",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "chars",
+              "description": "Named preset (`braille` · `blocks` · `numbers` …) or a literal / range string.",
+              "value": {
+                "type": "ScrambleCharPreset | (string & {})"
+              }
+            },
+            {
+              "name": "from",
+              "description": "ScrambleFrom",
+              "value": {
+                "type": "ScrambleFrom"
+              }
+            },
+            {
+              "name": "loop",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "autoplay",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "loop-delay",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "reveal-rate",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "settle-rate",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "shown",
+              "description": "Visible string — one node in the DOM (avoids span-induced gaps / off-center).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "raf",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "loopTimer",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "running",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "gen",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "suppressAutoplay",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "resolvePlay",
+              "description": "(() => void) | null",
+              "value": {
+                "type": "(() => void) | null"
+              }
+            }
+          ]
+        },
+        {
           "name": "k3-textarea",
           "description": "M3 textarea — multiline 'k3-text-field' (filled · outlined · standard).\r\nSame API; 'multiline' locked on.\r\n\r\n`autosize` is an alias of `grow` (CSS `field-sizing: content`). Prefer either\r\nattribute in markup; both stay synchronized.",
           "attributes": [
@@ -13816,7 +17676,7 @@
             },
             {
               "name": "autosize",
-              "description": "Alias of `grow` — auto-expand height via `field-sizing: content`.\r\nSetting `autosize` or `grow` keeps the other in sync (and both attributes).",
+              "description": "Whether height grows with content (`field-sizing: content`).",
               "value": {
                 "type": "boolean"
               }
@@ -13864,7 +17724,7 @@
             },
             {
               "name": "value",
-              "description": "string",
+              "description": "Sets the field value (coerces nullish to empty string).",
               "value": {
                 "type": "string"
               }
@@ -14172,14 +18032,14 @@
             },
             {
               "name": "validationMessage",
-              "description": "string",
+              "description": "Constraint validation message (mirrors the inner control).",
               "value": {
                 "type": "string"
               }
             },
             {
               "name": "willValidate",
-              "description": "boolean",
+              "description": "Whether the field participates in constraint validation.",
               "value": {
                 "type": "boolean"
               }
@@ -14261,13 +18121,6 @@
               }
             },
             {
-              "name": "secondary-seed",
-              "description": "Second seed for 'color-variant=\"cmf\"' (MCU Spec 2026 dual-source).",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
               "name": "color-mode",
               "description": "ColorMode",
               "value": {
@@ -14304,7 +18157,7 @@
             },
             {
               "name": "spec-version",
-              "description": "Material color spec — '2025' (default) · '2026' (CMF) · '2021' (legacy).\r\n'cmf' variant always resolves under 2026 inside MCU.",
+              "description": "Material color spec — '2025' (default) · '2021' (legacy).",
               "value": {
                 "type": "ColorSpecVersion"
               }
@@ -14333,8 +18186,165 @@
           ]
         },
         {
+          "name": "k3-thumbs",
+          "description": "Thumbs up / down — `k3-button-group` **connected** with **both** counts.\r\n\r\nLayout: `[ thumb_up  N ][ M  thumb_down ]` — dislike count **before** the icon.\r\nExclusive toggle: tap active clears; switch adjusts both counters.",
+          "attributes": [
+            {
+              "name": "formAssociated",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "internals",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "value",
+              "description": "Net score (`upCount - downCount`) — kept for forms / legacy.\r\nPrefer `up-count` / `down-count` for display.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "up-count",
+              "description": "Likes count (displayed next to thumb_up).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "down-count",
+              "description": "Dislikes count (displayed next to thumb_down).",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "vote",
+              "description": "Current exclusive vote — `''` | `up` | `down`.",
+              "value": {
+                "type": "ThumbsVote"
+              }
+            },
+            {
+              "name": "step",
+              "description": "Increment / decrement amount per vote edge.",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "min",
+              "description": "Optional lower clamp on net `value` (omit for unbounded).",
+              "value": {
+                "type": "number | undefined"
+              }
+            },
+            {
+              "name": "max",
+              "description": "Optional upper clamp on net `value`.",
+              "value": {
+                "type": "number | undefined"
+              }
+            },
+            {
+              "name": "readonly",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "disabled",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "size",
+              "description": "ThumbsSize",
+              "value": {
+                "type": "ThumbsSize"
+              }
+            },
+            {
+              "name": "up-icon",
+              "description": "Material Symbol for upvote (default `thumb_up`).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "down-icon",
+              "description": "Material Symbol for downvote (default `thumb_down`).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "name",
+              "description": "string | undefined",
+              "value": {
+                "type": "string | undefined"
+              }
+            },
+            {
+              "name": "label",
+              "description": "Accessible name for the control group.",
+              "value": {
+                "type": "string | undefined"
+              }
+            },
+            {
+              "name": "up-label",
+              "description": "Accessible label for the upvote button.",
+              "value": {
+                "type": "string | undefined"
+              }
+            },
+            {
+              "name": "down-label",
+              "description": "Accessible label for the downvote button.",
+              "value": {
+                "type": "string | undefined"
+              }
+            },
+            {
+              "name": "legacyValueOnly",
+              "description": "When true, `value` alone was set without explicit counts (legacy).",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "voteBusy",
+              "description": "Ignore re-entrant clicks while a vote is applying.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "onUp",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onDown",
+              "value": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        {
           "name": "k3-time-picker",
-          "description": "Material 3 Expressive time picker — dial, keyboard, or scroll wheels; 12/24h;\r\ndocked or modal.\r\n\r\nOpens empty when unset (no “now” fill-in). OK disabled until hour + minute set.\r\n'orientation' affects dial layout only; keyboard is always vertical + AM/PM beside.\r\n'mode' = initial surface; runtime dial↔keyboard or scroll↔keyboard is 'uiMode'\r\n(not reset by format). Scroll wheels use K3ScrollWheel\r\n(Compose TimeScroll / M3E).",
+          "description": "Material 3 Expressive time picker — dial, keyboard, or scroll wheels; 12/24h;\r\ndocked or modal.\r\n\r\nOpens empty when unset (no “now” fill-in). OK disabled until hour + minute set.\r\n'orientation' affects dial layout only; keyboard is always vertical + AM/PM beside.\r\n'mode' = initial surface; runtime dial↔keyboard or scroll↔keyboard is 'uiMode'\r\n(not reset by format). Scroll wheels use K3ScrollWheel\r\n(Compose TimeScroll / Material 3 Expressive).",
           "attributes": [
             {
               "name": "value",
@@ -15265,12 +19275,6 @@
               }
             },
             {
-              "name": "onLocale",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
               "name": "onScroll",
               "value": {
                 "type": "string"
@@ -15613,7 +19617,7 @@
             },
             {
               "name": "persistent",
-              "description": "Stay open until outside click or Escape (m3e `persistent`).\nRich + actions defaults to persistent so the tip does not vanish\nbefore the action can be pressed.",
+              "description": "Stay open until outside click or Escape (Material 3 Expressive `persistent`).\nRich + actions defaults to persistent so the tip does not vanish\nbefore the action can be pressed.",
               "value": {
                 "type": "boolean"
               }
@@ -15783,7 +19787,7 @@
         },
         {
           "name": "k3-top-app-bar",
-          "description": "Material 3 Expressive Top app bar — small · center-aligned · medium/large\nflexible · two-rows, with Compose scroll behaviors + default-effects snap\nspring (m3epg / COMPONENT_SPEC §11).\n\n```html\n<k3-top-app-bar variant=\"medium-flexible\" scroll-behavior=\"exit-until-collapsed\">\n  <k3-icon-button slot=\"leading\" label=\"Menu\">…</k3-icon-button>\n  <span slot=\"headline\">Inbox</span>\n  <k3-icon-button slot=\"trailing\" label=\"Search\">…</k3-icon-button>\n</k3-top-app-bar>\n```",
+          "description": "Material 3 Expressive Top app bar — small · center-aligned · medium/large\nflexible · two-rows, with Compose scroll behaviors + default-effects snap\nspring (m3epg / COMPONENT_SPEC §11).\n\n```html\n<k3-top-app-bar variant=\"medium-flexible\" scroll-behavior=\"exit-until-collapsed\">\n  <k3-icon-button slot=\"leading\" label=\"Menu\">…</k3-icon-button>\n  <span slot=\"headline\">Inbox</span>\n  <k3-icon-button slot=\"trailing\" label=\"Search\">…</k3-icon-button>\n</k3-top-app-bar>\n```\n\nCompose-port layers: `top-app-bar.state.ts` · `top-app-bar.tokens.ts`\n(androidx @ a5e8974a91cf — AppBar.kt / AppBar*Tokens).",
           "attributes": [
             {
               "name": "variant",
@@ -15981,17 +19985,17 @@
               }
             },
             {
-              "name": "resizeObs",
-              "description": "ResizeObserver | null",
+              "name": "unobserveRo",
+              "description": "(() => void) | null",
               "value": {
-                "type": "ResizeObserver | null"
+                "type": "(() => void) | null"
               }
             },
             {
-              "name": "layoutObs",
+              "name": "unobserveLayout",
               "description": "Two-rows: observes the expanded headline's natural size (wrapping, fonts, text).",
               "value": {
-                "type": "ResizeObserver | null"
+                "type": "(() => void) | null"
               }
             },
             {

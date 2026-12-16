@@ -1,7 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalog as k3uiCatalog } from '../../src/registry/catalog.js';
+import { uxCatalog } from '../../src/registry/ux-catalog.js';
 import { HOME_SHAPE_NAMES } from '../../playground/home-shapes.js';
 import {
   animateCountUp,
@@ -11,9 +12,6 @@ import {
   resolveHomeStatCounts,
   syncHomeStatsI18n,
 } from '../../playground/home-stats/mount.js';
-
-/* Optional sibling checkout — see scripts/k3ux-sibling.mjs */
-const hasK3ux = existsSync(resolve(__dirname, '../../../k3ux/src/registry/catalog.ts'));
 
 function stubMatchMedia(matchesNarrow: boolean): void {
   vi.stubGlobal(
@@ -38,19 +36,10 @@ describe('home-stats', () => {
     vi.unstubAllGlobals();
   });
 
-  it.skipIf(!hasK3ux)('resolveHomeStatCounts matches both catalogs', async () => {
-    const { catalog: k3uxCatalog } = (await import('@k3ux/registry/catalog.js')) as {
-      catalog: unknown[];
-    };
+  it('resolveHomeStatCounts matches main + UX catalogs', async () => {
     const counts = await resolveHomeStatCounts();
     expect(counts.k3ui).toBe(k3uiCatalog.length);
-    expect(counts.k3ux).toBe(k3uxCatalog.length);
-  });
-
-  it.skipIf(hasK3ux)('resolveHomeStatCounts falls back to 0 without ../k3ux', async () => {
-    const counts = await resolveHomeStatCounts();
-    expect(counts.k3ui).toBe(k3uiCatalog.length);
-    expect(counts.k3ux).toBe(0);
+    expect(counts.k3ux).toBe(uxCatalog.length);
   });
 
   it('buildHomeStatDefs uses Trainable-style Material shapes + countTo', () => {

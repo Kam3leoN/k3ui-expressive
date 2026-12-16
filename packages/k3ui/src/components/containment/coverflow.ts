@@ -1,6 +1,13 @@
 import { html, css, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { K3Element, FocusTrap, isRtl, overlayStack, prefersReducedMotion } from '../../core/index.js';
+import {
+  K3Element,
+  FocusTrap,
+  isRtl,
+  overlayStack,
+  prefersReducedMotion,
+  observeResize,
+} from '../../core/index.js';
 import { i18n } from '../../i18n/index.js';
 import './coverflow-item.js';
 import type { K3CoverflowItem } from './coverflow-item.js';
@@ -460,7 +467,7 @@ export class K3Coverflow extends K3Element {
   /** Viewport size along the main axis (width, or height when vertical). */
   private viewportSize = 0;
   private fit: { visible: number; spacing: number } | null = null;
-  private ro: ResizeObserver | null = null;
+  private unobserveRo: (() => void) | null = null;
   private settledIndex = -1;
   /** A gesture moved the stage — the click that ends it must not activate. */
   private suppressClick = false;
@@ -527,17 +534,15 @@ export class K3Coverflow extends K3Element {
     this.setAttribute('aria-roledescription', i18n.t('coverflow.roledescription', 'cover flow'));
     this.addEventListener('keydown', this.onKeyDown);
     this.addEventListener('click', this.onClick, true);
-    if (typeof ResizeObserver === 'function') {
-      this.ro = new ResizeObserver(() => this.measure());
-      this.ro.observe(this);
-    }
+    this.unobserveRo?.();
+    this.unobserveRo = observeResize(this, () => this.measure());
   }
 
   override disconnectedCallback(): void {
     this.removeEventListener('keydown', this.onKeyDown);
     this.removeEventListener('click', this.onClick, true);
-    this.ro?.disconnect();
-    this.ro = null;
+    this.unobserveRo?.();
+    this.unobserveRo = null;
     cancelAnimationFrame(this.frame);
     this.frame = 0;
     clearTimeout(this.wheelTimer);

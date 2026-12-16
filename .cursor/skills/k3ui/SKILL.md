@@ -14,8 +14,8 @@ Material 3 Expressive for the web (Lit custom elements). Not a CSS framework of
 utility classes alone: you compose **tags** (`<k3-button>`, `<k3-dialog>`, …)
 after `K3UI.init()`.
 
-Companion package **`k3ux`** = decorative UX (confetti, holo cards, charts…).
-Keep UI in `k3ui`; effects in `k3ux`.
+UX extras (confetti, holo cards, charts, masonry…) ship **inside** `@kam3leon/k3ui`
+(lazy catalog + optional `@kam3leon/k3ui/ux`). The old `@kam3leon/k3ux` package is deprecated.
 
 For Material 3 system design / review, also load **`material-design-3-ui`**
 (`.cursor/skills/material-design-3-ui/`) and **`k3ui-playground.md`** when
@@ -25,8 +25,8 @@ editing playground layout (overlay grid tracks).
 
 Lire **[LLM.md](LLM.md)** avant tout scaffold d’app / écran :
 
-0. **k3ui + k3ux peers** : même branchement CSS/JS ; composant demandé → package
-   qui l’exporte (pas de fallback maison / try-catch soft pour k3ux).
+0. **`@kam3leon/k3ui` seul** : CSS/JS + `components: 'auto'` (UX inclus) ; APIs
+   nommées extras via `@kam3leon/k3ui/ux` si besoin (pas de second package).
 1. **Toujours** `.k3-container` + `.k3-layout-grid` dès la première création.
 2. **Breakpoints M3** : Compact `<600` · Medium `600–839` · Expanded `840–1199` ·
    Large `1200–1599` · Extra-large `≥1600`.
@@ -49,14 +49,13 @@ Lire **[LLM.md](LLM.md)** avant tout scaffold d’app / écran :
 ## Quick start (consumer app)
 
 ```bash
-npm i k3ui k3ux
+npm i @kam3leon/k3ui
 ```
 
 ```ts
-import { K3UI } from 'k3ui';
-import 'k3ui/k3ui.css';
-import 'k3ux'; // peer — masonry, iso-filter, charts, …
-import 'k3ux/k3ux.css';
+import { K3UI, ConfettiPresets } from '@kam3leon/k3ui';
+import '@kam3leon/k3ui/k3ui.css';
+// optional named UX engines: import { SnowEngine } from '@kam3leon/k3ui/ux';
 
 await K3UI.init({
   locale: 'fr-FR',
@@ -72,7 +71,7 @@ await K3UI.init({
   motion: { reduce: 'system' },
   interaction: { ripple: true },
   overlays: { scrollLock: false },
-  components: 'auto',     // or 'all' | ['k3-button', 'k3-dialog']
+  components: 'auto',     // UI + UX tags (masonry, chart, …)
 });
 ```
 

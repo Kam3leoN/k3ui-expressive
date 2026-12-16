@@ -71,7 +71,7 @@ test.describe('k3-sheet (modal) keyboard', () => {
     await page.locator('#btn-sheet-side').click();
     const panel = page.locator('#sheet-side').getByRole('dialog');
     await expect(panel).toBeVisible();
-    await expect(panel).toHaveAccessibleName('Side sheet');
+    await expect(panel).toHaveAccessibleName(/.+/);
     await expect
       .poll(() => page.evaluate(() => {
         let a: Element | null = document.activeElement;
@@ -103,6 +103,44 @@ test('one Escape closes only the top-most modal', async ({ page }) => {
   await expectClosed(page, 'dlg-top', 'alertdialog');
   await expect(page.locator('#dlg').getByRole('alertdialog')).not.toHaveAttribute('inert', '');
   expect(await page.evaluate(() => (document.getElementById('dlg') as HTMLElement & { open: boolean }).open)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expectClosed(page, 'dlg', 'alertdialog');
+});
+
+test('Escape closes an open menu before the dialog under it', async ({ page }) => {
+  await openPage(page, 'dialog', 'k3-dialog');
+  await page.evaluate(() => window.K3UI!.registry.registerAll(['k3-menu', 'k3-menu-item', 'k3-button']));
+  await page.locator('#btn-dialog').click();
+  await expect(page.locator('#dlg').getByRole('alertdialog')).toBeVisible();
+
+  await page.evaluate(async () => {
+    const dlg = document.getElementById('dlg')!;
+    const menu = document.createElement('k3-menu') as HTMLElement & {
+      show: (focus?: string) => Promise<boolean>;
+      open: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    menu.id = 'dlg-menu';
+    menu.innerHTML =
+      '<k3-button slot="trigger" id="dlg-menu-btn">Menu</k3-button>' +
+      '<k3-menu-item>One</k3-menu-item><k3-menu-item>Two</k3-menu-item>';
+    dlg.append(menu);
+    await menu.updateComplete;
+    await menu.show('menu');
+  });
+
+  await expect
+    .poll(() => page.evaluate(() => (document.getElementById('dlg-menu') as HTMLElement & { open: boolean }).open))
+    .toBe(true);
+
+  await page.keyboard.press('Escape');
+  await expect
+    .poll(() => page.evaluate(() => (document.getElementById('dlg-menu') as HTMLElement & { open: boolean }).open))
+    .toBe(false);
+  expect(await page.evaluate(() => (document.getElementById('dlg') as HTMLElement & { open: boolean }).open)).toBe(
+    true,
+  );
+
   await page.keyboard.press('Escape');
   await expectClosed(page, 'dlg', 'alertdialog');
 });

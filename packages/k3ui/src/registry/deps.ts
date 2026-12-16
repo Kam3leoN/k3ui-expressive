@@ -2,7 +2,6 @@
  * Custom elements each component renders in its own template (shadow DOM or
  * light-DOM children it manages). 'registry.register(tag)' defines them first,
  * Kept in sync by tests/unit/registry-deps.test.ts.
- * (Audio / sound-fx deps live in companion package 'k3ux'.)
  */
 export const COMPONENT_DEPS: Readonly<Record<string, readonly string[]>> = {
   'k3-autocomplete': ['k3-chip', 'k3-text-field'],
@@ -52,6 +51,7 @@ export const COMPONENT_DEPS: Readonly<Record<string, readonly string[]>> = {
   'k3-time-picker-scroll': ['k3-scroll-wheel'],
   'k3-time-picker-toggle': ['k3-icon-button', 'k3-time-picker'],
   'k3-toolbar': ['k3-fab', 'k3-icon-button'],
+  'k3-top-app-bar': ['k3-icon-button'],
   'k3-stepper': [
     'k3-step',
     'k3-step-panel',
@@ -62,4 +62,6 @@ export const COMPONENT_DEPS: Readonly<Record<string, readonly string[]>> = {
   'k3-accordion': ['k3-expansion-panel'],
   'k3-tree': ['k3-tree-item', 'k3-checkbox', 'k3-loading-indicator'],
   'k3-tree-item': ['k3-checkbox', 'k3-loading-indicator'],
+  'k3-parallax': ['k3-parallax-slide'],
+  'k3-scroll-picker': ['k3-scroll-wheel'],
 };

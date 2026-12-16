@@ -51,4 +51,11 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'error',
     },
   },
+  {
+    /* Vendored canvas fireworks adaptation (NOTICE.md) — typed incrementally. */
+    files: ['packages/k3ui/src/components/animation/firework/firework-engine.ts'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
 );

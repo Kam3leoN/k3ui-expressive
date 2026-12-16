@@ -10,6 +10,7 @@ import {
   waitForMotion,
   isRtl,
   allowsExpressiveMotion,
+  observeResize,
 } from '../../core/index.js';
 import { sanitizeSVG } from '../../core/sanitize.js';
 import { hostReset } from '../_shared.js';
@@ -20,6 +21,12 @@ import {
   TABS_PILL_SPATIAL_BEZIER,
   type TabsPillBox,
 } from './tabs-pill-motion.js';
+import {
+  createTabsState,
+  reduceTabs,
+  type TabsEvent,
+  type TabsState,
+} from './tabs.state.js';
 
 export type TabsVariant = 'primary' | 'secondary' | 'pill';
 
@@ -28,6 +35,10 @@ export type TabsVariant = 'primary' | 'secondary' | 'pill';
  * - **primary**: icon + label stacked, short centered pill indicator
  * - **secondary**: label only, indicator = full tab cell width
  * - **pill**: md3.io doc nav — icon+label in a row, track + active secondary-container pill
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — Tab.kt · TabRow.kt,
+ *   tokens/PrimaryNavigationTabTokens.kt · SecondaryNavigationTabTokens.kt
+ *   (VERSION 41.1.19)
  */
 export class K3Tabs extends K3Element {
   static override styles = [
@@ -302,7 +313,7 @@ export class K3Tabs extends K3Element {
   @state() private indLeft = 0;
   @state() private indWidth = 0;
 
-  private ro?: ResizeObserver;
+  private unobserveRo?: () => void;
   /** Sanitized SVG per tab slot — stable nodes, so re-renders do not re-parse. */
   private svgIcons = new Map<number, { raw: string; node: SVGSVGElement | null }>();
   /** Last index the indicator settled on — detects selection vs resize sync. */
@@ -310,6 +321,24 @@ export class K3Tabs extends K3Element {
   private pillAnim?: Animation;
   /** True after a user/API selection until the morph is scheduled. */
   private pillSelectionPending = false;
+
+  private tabsSnapshot(count: number): TabsState {
+    return createTabsState({
+      index: this.current,
+      count,
+      variant: this.variant,
+      disabled: false,
+    });
+  }
+
+  /**
+   * Applies one tab selection transition from {@link reduceTabs}.
+   * @param e - Event for the reducer.
+   * @param count - Current tab count.
+   */
+  private applyTabsEvent(e: TabsEvent, count: number): TabsState {
+    return reduceTabs(this.tabsSnapshot(count), e);
+  }
 
   override firstUpdated(): void {
     this.observeList();
@@ -327,17 +356,17 @@ export class K3Tabs extends K3Element {
 
   private observeList(): void {
     const list = this.renderRoot.querySelector('.tabs');
-    this.ro?.disconnect();
-    this.ro = undefined;
-    if (typeof ResizeObserver !== 'undefined' && list) {
-      this.ro = new ResizeObserver(() => this.syncIndicator());
-      this.ro.observe(list);
+    this.unobserveRo?.();
+    this.unobserveRo = undefined;
+    if (list) {
+      this.unobserveRo = observeResize(list, () => this.syncIndicator());
     }
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.ro?.disconnect();
+    this.unobserveRo?.();
+    this.unobserveRo = undefined;
     this.cancelPillAnim();
   }
 
@@ -459,11 +488,14 @@ export class K3Tabs extends K3Element {
   }
 
   private async select(i: number): Promise<void> {
-    if (i === this.current) return;
+    const labels = this.parseList(this.labels || this.getAttribute('labels') || 'Tab 1,Tab 2');
+    const next = this.applyTabsEvent({ type: 'select', index: i }, labels.length);
+    if (next.index === this.current) return;
     if (!emitLifecycle(this, 'change-start', { source: 'user' })) return;
     this.pillSelectionPending = true;
-    this.current = i;
-    this.index = i;
+    this.current = next.index;
+    this.index = next.index;
+    i = next.index;
     await this.updateComplete;
     this.syncIndicator();
     if (this.pillAnim) {

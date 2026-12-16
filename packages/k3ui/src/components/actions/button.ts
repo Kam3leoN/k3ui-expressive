@@ -18,6 +18,12 @@ import { slotHasContent } from '../../core/slots.js';
 import { hostReset } from '../_shared.js';
 import K3Progress from '../feedback/progress.js';
 import { buttonStyles } from './button.styles.js';
+import {
+  createButtonState,
+  reduceButton,
+  type ButtonEvent,
+  type ButtonState,
+} from './button.state.js';
 import K3Ripple from './ripple.js';
 
 /* Ensure deps are defined when button loads (lazy catalog) */
@@ -41,6 +47,13 @@ export type ButtonShape = 'round' | 'square';
  * Form-associated (native form submitter): 'type="submit"|"reset"' drives the
  * owning '<form>' via ElementInternals — the shadow '<button>' alone cannot.
  * With 'href', renders as a link ('target' · 'rel' · 'download').
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — Button.kt
+ *   (Filled / Tonal / Outlined / Elevated / Text), tokens/FilledButtonTokens.kt
+ *   · ButtonSmallTokens.kt (VERSION 41.1.19)
+ * @see https://m3.material.io/components/buttons/overview
+ * Deviations: web `toggle`/`selected` + group `data-bg` (Compose InteractionSource
+ *   / ButtonGroup ownership); loading progress slot is a K3ui extension.
  *
  * @slot - Button label
  * @slot icon - Leading icon (hidden while 'loading' / 'progress')
@@ -133,16 +146,35 @@ export class K3Button extends K3Element {
   @state() private hasTrailing = false;
   @state() private hasLabel = false;
 
-  /**
-   * Group ('data-bg') owns selection — do not self-toggle.
-   * Standalone 'toggle' flips 'selected' on click.
-   */
-  private get ownsToggle(): boolean {
-    return this.toggle && !this.hasAttribute('data-bg');
-  }
-
   private get inGroup(): boolean {
     return this.hasAttribute('data-bg');
+  }
+
+  /** Snapshot for the pure reducer (no DOM). */
+  private buttonSnapshot(): ButtonState {
+    return createButtonState({
+      phase: this.pressed ? 'pressed' : 'idle',
+      selected: this.selected,
+      toggle: this.toggle,
+      inGroup: this.inGroup,
+      disabled: this.disabled,
+      busy: this.isBusy,
+    });
+  }
+
+  /**
+   * Applies one press / toggle transition from {@link reduceButton}.
+   * @param e - Event for the reducer.
+   * @returns Next state.
+   */
+  private applyButtonEvent(e: ButtonEvent): ButtonState {
+    const next = reduceButton(this.buttonSnapshot(), e);
+    const wasPressed = this.pressed;
+    this.pressed = next.phase === 'pressed';
+    if (this.pressed && !wasPressed) this.setAttribute('data-pressed', '');
+    else if (!this.pressed && wasPressed) this.removeAttribute('data-pressed');
+    if (next.selected !== this.selected) this.selected = next.selected;
+    return next;
   }
 
   private get isLink(): boolean {
@@ -231,16 +263,14 @@ export class K3Button extends K3Element {
   };
 
   private onPointerDown = (): void => {
-    if (this.disabled || this.isBusy) return; /* includes disabled-interactive */
-    this.pressed = true;
-    this.setAttribute('data-pressed', '');
+    const next = this.applyButtonEvent({ type: 'press-start' });
+    if (next.phase !== 'pressed') return;
     emitLifecycle(this, 'press-start', { source: 'user' });
   };
 
   private onPointerUp = (): void => {
     if (!this.pressed) return;
-    this.pressed = false;
-    this.removeAttribute('data-pressed');
+    this.applyButtonEvent({ type: 'press-end' });
     emitLifecycle(this, 'press-end', { source: 'user' });
   };
 
@@ -254,8 +284,9 @@ export class K3Button extends K3Element {
       e.stopPropagation();
       return;
     }
-    if (this.ownsToggle) {
-      this.selected = !this.selected;
+    const before = this.selected;
+    this.applyButtonEvent({ type: 'activate' });
+    if (this.selected !== before) {
       this.emit('k3-change', {
         selected: this.selected,
         value: this.value || undefined,

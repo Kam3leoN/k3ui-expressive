@@ -14,18 +14,14 @@ import {
   THEME_STORE_PREFIX,
 } from './theme-defaults.js';
 import {
-  HAS_K3UX,
   K3UX_CSS,
   K3UX_HOLO_SCSS,
-  K3UX_LAZY_DIST,
   K3UX_SRC,
 } from '../scripts/k3ux-sibling.mjs';
 import { k3uxOptional } from '../scripts/k3ux-optional.mjs';
 
-const K3UX_ENTRY = HAS_K3UX
-  ? resolve(__dirname, '../../k3ux/src/index.ts')
-  : resolve(__dirname, 'stubs/k3ux-peer-stub.ts');
-const K3UX_HOLO = HAS_K3UX ? K3UX_HOLO_SCSS : resolve(__dirname, 'stubs/k3ux-empty.scss');
+const K3UX_ENTRY = resolve(__dirname, '../src/ux.ts');
+const K3UX_HOLO = K3UX_HOLO_SCSS;
 
 /* Default playground locale — static HTML ships its strings so the first paint
    is final (no English → French swap after boot, which delayed LCP). */
@@ -162,9 +158,8 @@ function deferInactivePages(html: string, build: boolean): string {
 }
 
 /*
- * Pack builder (pack.html): on-demand builds served next to the site as
- * /k3ui-lazy/ and /k3ux-lazy/ — the page reads components.json and re-bundles
- * chunks in the browser. `build:playground` builds both first.
+ * Pack builder: on-demand builds served as /k3ui-lazy/ — the page reads
+ * components.json and re-bundles chunks in the browser.
  */
 const LAZY_DIST = resolve(__dirname, '../dist/lazy');
 const PACK_LIT_DIST = resolve(__dirname, '../dist/pack-lit');
@@ -212,12 +207,6 @@ function packBuilderAssets(): Plugin {
         '/k3-pack-lit',
         serveLazyTree(PACK_LIT_DIST, 'run `npm run build:pack-lit`'),
       );
-      if (HAS_K3UX) {
-        server.middlewares.use(
-          '/k3ux-lazy',
-          serveLazyTree(K3UX_LAZY_DIST, 'run `npm run build:lazy` in k3ux'),
-        );
-      }
       /* Built stylesheets for pack embed (minify + inject into .full.js / .custom.js). */
       server.middlewares.use('/k3ui-pack/k3ui.css', (_req, res) => {
         if (!existsSync(K3UI_CSS)) {
@@ -228,34 +217,21 @@ function packBuilderAssets(): Plugin {
         res.setHeader('Content-Type', 'text/css');
         res.end(readFileSync(K3UI_CSS));
       });
-      if (HAS_K3UX) {
-        server.middlewares.use('/k3ux-pack/k3ux.css', (_req, res) => {
-          if (!existsSync(K3UX_CSS)) {
-            res.statusCode = 404;
-            res.end('Not found — run `npm run build` in k3ux (dist/k3ux.css)');
-            return;
-          }
-          res.setHeader('Content-Type', 'text/css');
-          res.end(readFileSync(K3UX_CSS));
-        });
-      }
+      server.middlewares.use('/k3ui-pack/ux.css', (_req, res) => {
+        if (!existsSync(K3UX_CSS)) {
+          res.statusCode = 404;
+          res.end('Not found — run `npm run build:k3ux-css` (dist/k3ux.css)');
+          return;
+        }
+        res.setHeader('Content-Type', 'text/css');
+        res.end(readFileSync(K3UX_CSS));
+      });
     },
     async writeBundle(options) {
       if (!options.dir) return;
       await ensurePackLit();
       if (!existsSync(resolve(LAZY_DIST, 'components.json'))) {
         this.error('dist/lazy is missing — run `npm run build:lazy` before the playground build');
-      }
-      if (HAS_K3UX) {
-        if (!existsSync(resolve(K3UX_LAZY_DIST, 'components.json'))) {
-          this.error(
-            'k3ux/dist/lazy is missing — run `npm run build:lazy` in the sibling k3ux package',
-          );
-        }
-        cpSync(K3UX_LAZY_DIST, resolve(options.dir, 'k3ux-lazy'), {
-          recursive: true,
-          filter: (src) => !/\.(map|d\.ts)$/.test(src),
-        });
       }
       cpSync(LAZY_DIST, resolve(options.dir, 'k3ui-lazy'), {
         recursive: true,
@@ -265,13 +241,12 @@ function packBuilderAssets(): Plugin {
         recursive: true,
         filter: (src) => !/\.(map|d\.ts)$/.test(src),
       });
+      mkdirSync(resolve(options.dir, 'k3ui-pack'), { recursive: true });
       if (existsSync(K3UI_CSS)) {
-        mkdirSync(resolve(options.dir, 'k3ui-pack'), { recursive: true });
         cpSync(K3UI_CSS, resolve(options.dir, 'k3ui-pack/k3ui.css'));
       }
       if (existsSync(K3UX_CSS)) {
-        mkdirSync(resolve(options.dir, 'k3ux-pack'), { recursive: true });
-        cpSync(K3UX_CSS, resolve(options.dir, 'k3ux-pack/k3ux.css'));
+        cpSync(K3UX_CSS, resolve(options.dir, 'k3ui-pack/ux.css'));
       }
     },
   };
@@ -279,7 +254,7 @@ function packBuilderAssets(): Plugin {
 
 export default defineConfig({
   define: {
-    'import.meta.env.VITE_K3UX_SIBLING': JSON.stringify(HAS_K3UX ? '1' : '0'),
+    'import.meta.env.VITE_K3UX_SIBLING': JSON.stringify('1'),
   },
   root: resolve(__dirname),
   publicDir: resolve(__dirname, 'public'),
@@ -349,10 +324,8 @@ export default defineConfig({
         find: 'k3ux/holo-effects.css',
         replacement: K3UX_HOLO,
       },
-      /* Sibling sources (`@k3ux/…`); without ../k3ux the k3uxOptional plugin serves empty modules. */
-      ...(HAS_K3UX ? [{ find: /^@k3ux\//, replacement: `${K3UX_SRC}/` }] : []),
+      { find: /^@k3ux\//, replacement: `${K3UX_SRC}/` },
       {
-        /* Peer import from k3ux sources — never the built dist (bundled Lit). */
         find: /^k3ui$/,
         replacement: resolve(__dirname, '../src/index.ts'),
       },

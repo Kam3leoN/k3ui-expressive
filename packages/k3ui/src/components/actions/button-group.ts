@@ -29,6 +29,11 @@ import {
   readCompressionLimitPx,
 } from './button-group.press.js';
 import { buttonGroupStyles } from './button-group.styles.js';
+import {
+  createButtonGroupState,
+  reduceButtonGroup,
+  type ButtonGroupState,
+} from './button-group.state.js';
 
 export type {
   ButtonGroupLabels,
@@ -63,10 +68,15 @@ type GroupChild = HTMLElement & {
  * narrow/wide 'k3-icon-button'; connected 2dp joins, no size morph;
  * default-width icon buttons stay square).
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — ButtonGroup.kt
+ *   tokens/StandardButtonGroupSmallTokens.kt · ConnectedButtonGroupSmallTokens.kt
+ *   (VERSION 41.1.19)
  * @see https://github.com/material-components/material-components-android/blob/master/docs/components/ButtonGroup.md
  * @see https://m3.material.io/components/button-groups/guidelines
  * @see ./button-group.specs.ts
  * @see ./button-group.press.ts
+ * Deviations: press width morph in `button-group.press.ts`; `segmented` attr
+ *   aliases to connected chrome (K3ui BC).
  */
 export class K3ButtonGroup extends K3Element {
   static override styles = [hostReset, focusRingEscapeStyles, buttonGroupStyles];
@@ -140,6 +150,7 @@ export class K3ButtonGroup extends K3Element {
     return this.childrenOf().filter((el) => !!el.selected || el.hasAttribute('selected'));
   }
 
+  /** Values of currently selected children (attribute / property `value`, else label). */
   selectedValues(): string[] {
     return this.selectedChildren().map((el) => this.childValue(el));
   }
@@ -436,35 +447,34 @@ export class K3ButtonGroup extends K3Element {
 
   private onSlotClick = async (e: Event): Promise<void> => {
     if (this.disabled || this.selection === 'none') return;
+    const list = this.childrenOf();
     const t = (e.target as HTMLElement | null)?.closest?.(
       ButtonGroupSpecs.childSelector,
     ) as GroupChild | null;
     if (!t || !this.contains(t) || t.disabled || t.hasAttribute('disabled')) return;
+    const index = list.indexOf(t);
+    if (index < 0) return;
     if (!emitLifecycle(this, 'select-start', { source: 'user' })) return;
+
+    const before: ButtonGroupState = createButtonGroupState(list.length, {
+      selection: this.selection,
+      required: this.required,
+      disabled: this.disabled,
+      selected: list.map((el) => this.isSelected(el)),
+    });
+    const after = reduceButtonGroup(before, { type: 'select', index });
+    if (after.selected.every((on, i) => on === before.selected[i])) {
+      emitLifecycle(this, 'select-end', { source: 'user' });
+      return;
+    }
 
     this.syncingSelection = true;
     try {
-      if (this.selection === 'single') {
-        if (this.isSelected(t) && this.required) {
-          emitLifecycle(this, 'select-end', { source: 'user' });
-          return;
-        }
-        /* Optional single — click again clears (Meet reactions toggle). */
-        const clear = this.isSelected(t) && !this.required;
-        for (const el of this.childrenOf()) {
-          const on = !clear && el === t;
-          el.selected = on;
-          el.toggleAttribute('selected', on);
-        }
-      } else {
-        const next = !this.isSelected(t);
-        if (!next && this.required && this.selectedChildren().length <= 1) {
-          emitLifecycle(this, 'select-end', { source: 'user' });
-          return;
-        }
-        t.selected = next;
-        t.toggleAttribute('selected', next);
-      }
+      list.forEach((el, i) => {
+        const on = after.selected[i] === true;
+        el.selected = on;
+        el.toggleAttribute('selected', on);
+      });
       this.syncChildChrome();
     } finally {
       this.syncingSelection = false;

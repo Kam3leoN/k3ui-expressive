@@ -1,7 +1,7 @@
 {
   "name": "@kam3leon/k3ui",
-  "version": "2.3.0",
-  "description": "K3ui — Material 3 Expressive web components (Lit + TypeScript + SCSS + Tailwind)",
+  "version": "2.4.2",
+  "description": "K3ui — Material 3 Expressive web components + UX (Lit + TypeScript + SCSS + Tailwind)",
   "author": "Kam3leoN",
   "license": "MIT",
   "type": "module",
@@ -35,7 +35,14 @@
       "import": "./dist/k3ui-syntax.js",
       "default": "./dist/k3ui-syntax.js"
     },
+    "./ux": {
+      "types": "./dist/types/ux.d.ts",
+      "import": "./dist/ux.js",
+      "default": "./dist/ux.js"
+    },
     "./k3ui.css": "./dist/k3ui.css",
+    "./k3ux.css": "./dist/k3ux.css",
+    "./holo-effects.css": "./dist/holo-effects/k3ux-holo-effects.css",
     "./fonts.css": "./dist/fonts/fonts.css",
     "./fonts-ui.css": "./dist/fonts/fonts-ui.css",
     "./fonts-ui-opsz.css": "./dist/fonts/fonts-ui-opsz.css",
@@ -53,6 +60,8 @@
   },
   "files": [
     "dist",
+    "assets",
+    "addons",
     "ide",
     "custom-elements.json",
     "LICENSE",
@@ -65,6 +74,7 @@
     "**/*.css",
     "**/*.scss",
     "./dist/k3ui.js",
+    "./dist/ux.js",
     "./dist/lazy/k3ui.js",
     "./dist/lazy/pack.js",
     "./dist/lazy/components/*.js",
@@ -88,8 +98,11 @@
   "scripts": {
     "dev": "vite --config playground/vite.config.ts",
     "dev:showcase": "vite --config apps/showcase/vite.config.ts",
-    "build": "npm run build:lib && npm run build:types && npm run build:lazy && npm run build:pack-lit && npm run build:es && npm run build:syntax && npm run build:fonts && npm run build:tokens && npm run manifest && npm run gen:ide && npm run budget:bundle && npm run check:consumer",
+    "build": "npm run build:lib && npm run build:ux && npm run build:k3ux-css && npm run build:holo-effects && npm run build:types && npm run build:lazy && npm run build:pack-lit && npm run build:es && npm run build:syntax && npm run build:fonts && npm run build:tokens && npm run manifest && npm run gen:ide && npm run budget:bundle && npm run check:consumer",
     "build:lib": "vite build && npm run build:fonts",
+    "build:ux": "vite build --config vite.ux.config.ts",
+    "build:k3ux-css": "node scripts/build-k3ux-css.mjs",
+    "build:holo-effects": "node scripts/build-holo-effects.mjs",
     "build:types": "node scripts/build-types.mjs",
     "build:lazy": "vite build --config vite.lazy.config.ts",
     "build:es": "vite build --config vite.es.config.ts",
@@ -149,6 +162,7 @@
   },
   "dependencies": {
     "@material/material-color-utilities": "^0.4.0",
+    "chart.js": "^4.6.1",
     "material-shapes-ts": "^0.3.0"
   },
   "devDependencies": {
@@ -164,13 +178,11 @@
     "@tailwindcss/vite": "^4.0.14",
     "@types/node": "^22.13.10",
     "@vitest/coverage-v8": "^3.2.7",
-    "chart.js": "^4.6.1",
     "esbuild": "^0.25.12",
     "eslint": "^9.21.0",
     "flag-icons": "^7.6.0",
     "globals": "^16.0.0",
     "jsdom": "^26.0.0",
-    "@kam3leon/k3ux": "*",
     "lit": "^3.2.1",
     "prettier": "^3.5.3",
     "sass": "^1.85.1",

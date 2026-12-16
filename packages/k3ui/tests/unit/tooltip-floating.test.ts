@@ -16,12 +16,16 @@ describe('k3-tooltip floating escape', () => {
   it('source arms floating before open and waits short motion before disarm', () => {
     expect(SRC).toContain('armFloatingTip');
     expect(SRC).toContain('waitForMotion');
-    expect(SRC).toMatch(/armFloatingTip\(\)[\s\S]*?this\.open = true/);
-    expect(SRC).toMatch(/this\.open = false[\s\S]*?waitForMotion\(tip,\s*180\)[\s\S]*?disarmFloatingTip/);
+    /* Arm top-layer before show reducer flips `open` (phase → visible). */
+    expect(SRC).toMatch(/armFloatingTip\(\)[\s\S]*?applyTooltipEvent\(\{\s*type:\s*'show'/);
+    expect(SRC).toMatch(
+      /applyTooltipEvent\(\{\s*type:\s*'dismiss'[\s\S]*?waitForMotion\(tip,\s*180\)[\s\S]*?disarmFloatingTip/,
+    );
     /* Visual open = .open only — not tip:popover-open (API checks may remain) */
     expect(SRC).not.toMatch(/\.tip:popover-open/);
     expect(SRC).toMatch(/scheduleHide[\s\S]*?},\s*100\)/);
-    expect(SRC).toMatch(/armShowDuration[\s\S]*?},\s*1500\)/);
+    expect(SRC).toMatch(/armShowDuration[\s\S]*?TOOLTIP_DURATION_MS/);
+    expect(SRC).toContain('TOOLTIP_DURATION_MS');
     expect(SRC).toContain('showPopover');
     expect(SRC).toContain('data-floating');
     expect(SRC).toContain('getBoundingClientRect');

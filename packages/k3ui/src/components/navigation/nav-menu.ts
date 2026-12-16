@@ -2,6 +2,12 @@ import { html, css, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { K3Element, edgeScrollbarStyles } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
+import {
+  createNavMenuState,
+  reduceNavMenu,
+  type NavMenuEvent,
+  type NavMenuState,
+} from './nav-menu.state.js';
 import { K3NavMenuItem } from './nav-menu-item.js';
 
 if (!customElements.get('k3-nav-menu-item')) {
@@ -57,6 +63,13 @@ const navMenuStyles = css`
  * Uses tree semantics (`role=navigation` host + `role=tree` list) with
  * `aria-current="page"` on the selected item.
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — NavigationDrawer.kt
+ *   (NavigationDrawerItem destinations), tokens/NavigationDrawerTokens.kt
+ *   (VERSION v0_210)
+ * @see https://m3.material.io/components/navigation-drawer/specs
+ * Deviations: web tree APG (`role=navigation` + `role=tree`); not a drawer
+ *   sheet — overlay menus stay on `k3-menu`.
+ *
  * ```html
  * <k3-nav-menu label="Destinations">
  *   <k3-nav-menu-item value="home" selected>Home</k3-nav-menu-item>
@@ -86,29 +99,59 @@ export class K3NavMenu extends K3Element {
   private readonly onFocusIn = () => this.syncFocusVisual();
   private readonly onFocusOut = () => this.syncFocusVisual();
 
+  /** Flat list of destination rows (including nested). */
   get items(): readonly K3NavMenuItem[] {
     return this.itemsCache;
   }
 
+  /** Currently selected destination, if any. */
   get selected(): K3NavMenuItem | null {
     return this.itemsCache.find((i) => i.selected) ?? null;
+  }
+
+  /** Snapshot for the pure reducer (no DOM). */
+  private navMenuSnapshot(): NavMenuState {
+    return createNavMenuState({
+      selectedValue: this.selected?.value ?? '',
+      activeValue: this.active?.value ?? '',
+      disabled: false,
+    });
+  }
+
+  /**
+   * Applies one nav-menu transition from {@link reduceNavMenu}.
+   * @param e - Event for the reducer.
+   */
+  private applyNavMenuEvent(e: NavMenuEvent): NavMenuState {
+    return reduceNavMenu(this.navMenuSnapshot(), e);
   }
 
   private visibleItems(): K3NavMenuItem[] {
     return this.itemsCache.filter((i) => i.visible && !i.disabled);
   }
 
+  /**
+   * Marks a destination as current and activates it.
+   * @param item - Destination row.
+   * @param emit - Whether to fire `k3-select`.
+   */
   selectItem(item: K3NavMenuItem, emit = true): void {
     if (item.disabled) return;
+    const next = this.applyNavMenuEvent({ type: 'select', value: item.value });
     for (const other of this.itemsCache) {
       if (other !== item && other.selected) other.selected = false;
     }
-    item.selected = true;
+    item.selected = next.selectedValue === item.value;
     this.activateItem(item);
     if (emit) this.emit('k3-select', { value: item.value });
   }
 
+  /**
+   * Moves keyboard / visual focus to a destination without selecting.
+   * @param item - Destination row.
+   */
   activateItem(item: K3NavMenuItem): void {
+    this.applyNavMenuEvent({ type: 'activate', value: item.value });
     this.setActiveItem(item);
   }
 

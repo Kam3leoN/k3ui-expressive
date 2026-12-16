@@ -1,4 +1,4 @@
-import type { ChartData, ChartOptions } from 'k3ux';
+import type { ChartData, ChartOptions } from '../src/components/charts/chart.register.js';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
 

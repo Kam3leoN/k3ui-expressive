@@ -5,6 +5,12 @@ import { K3Element, stateLayerStyles, emitLifecycle, prefersReducedMotion } from
 import { hostReset } from '../_shared.js';
 import { fabHide, fabShow, fabVisibilityCss } from './fab-visibility.js';
 import { extendedFabStyles } from './extended-fab.styles.js';
+import {
+  createExtendedFabState,
+  reduceExtendedFab,
+  type ExtendedFabEvent,
+  type ExtendedFabState,
+} from './extended-fab.state.js';
 
 /** Match nav-rail width spring (+ buffer) — clear inline px after morph. */
 const RAIL_MORPH_MS = 520;
@@ -15,6 +21,11 @@ const RAIL_MORPH_MS = 520;
  *
  * Visibility: {@link show} / {@link hide} (scale + fade).
  * Nav-rail: {@link setRailCollapsed} springs host width (pill ↔ square).
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — ExtendedFloatingActionButton.kt
+ *   tokens/ExtendedFabPrimaryContainerTokens.kt (VERSION 41.1.19)
+ * @see https://m3.material.io/components/extended-fab/overview
+ * Deviations: rail collapse is a K3ui nav-rail morph; Compose uses `expanded`.
  */
 export class K3ExtendedFab extends K3Element {
   static override styles = [
@@ -31,6 +42,26 @@ export class K3ExtendedFab extends K3Element {
 
   private visibilityGen = 0;
   private railMorphTimer = 0;
+
+  private extendedFabSnapshot(): ExtendedFabState {
+    return createExtendedFabState({
+      phase: this.hasAttribute('data-pressed') ? 'pressed' : 'idle',
+      visibility: this.hasAttribute('hidden') ? 'hidden' : 'shown',
+      disabled: this.disabled,
+      railCollapsed: this.hasAttribute('data-rail-collapsed'),
+    });
+  }
+
+  /**
+   * Applies one extended-FAB state transition.
+   * @param e - Event for the reducer.
+   */
+  private applyExtendedFabEvent(e: ExtendedFabEvent): ExtendedFabState {
+    const next = reduceExtendedFab(this.extendedFabSnapshot(), e);
+    if (next.phase === 'pressed') this.setAttribute('data-pressed', '');
+    else this.removeAttribute('data-pressed');
+    return next;
+  }
 
   private clearRailMorphTimer(): void {
     if (!this.railMorphTimer) return;
@@ -83,6 +114,7 @@ export class K3ExtendedFab extends K3Element {
     if (!runAnimate) {
       this.clearRailMorphInline();
       this.toggleAttribute('data-rail-collapsed', collapsed);
+      this.applyExtendedFabEvent({ type: 'set-rail-collapsed', collapsed });
       return;
     }
 
@@ -95,6 +127,7 @@ export class K3ExtendedFab extends K3Element {
       this.style.maxWidth = `${from}px`;
       void this.offsetWidth;
       this.setAttribute('data-rail-collapsed', '');
+      this.applyExtendedFabEvent({ type: 'set-rail-collapsed', collapsed: true });
       this.springWidth(from, to);
       return;
     }
@@ -102,6 +135,7 @@ export class K3ExtendedFab extends K3Element {
     /* square → pill — measure full pill, then spring width (host clip reveals label) */
     this.style.transition = 'none';
     this.removeAttribute('data-rail-collapsed');
+    this.applyExtendedFabEvent({ type: 'set-rail-collapsed', collapsed: false });
     this.style.width = 'auto';
     this.style.maxWidth = 'none';
     void this.offsetWidth;
@@ -118,6 +152,7 @@ export class K3ExtendedFab extends K3Element {
   async show(): Promise<boolean> {
     const gen = ++this.visibilityGen;
     await fabShow(this);
+    this.applyExtendedFabEvent({ type: 'show' });
     return gen === this.visibilityGen;
   }
 
@@ -125,6 +160,7 @@ export class K3ExtendedFab extends K3Element {
   async hide(): Promise<boolean> {
     const gen = ++this.visibilityGen;
     await fabHide(this);
+    this.applyExtendedFabEvent({ type: 'hide' });
     return gen === this.visibilityGen;
   }
 
@@ -146,15 +182,15 @@ export class K3ExtendedFab extends K3Element {
         })}
         ?disabled=${this.disabled}
         @pointerdown=${() => {
-          if (this.disabled) return;
-          this.setAttribute('data-pressed', '');
+          const next = this.applyExtendedFabEvent({ type: 'press-start' });
+          if (next.phase !== 'pressed') return;
           emitLifecycle(this, 'press-start', { source: 'user' });
         }}
         @pointerup=${() => {
-          this.removeAttribute('data-pressed');
+          this.applyExtendedFabEvent({ type: 'press-end' });
           emitLifecycle(this, 'press-end', { source: 'user' });
         }}
-        @pointerleave=${() => this.removeAttribute('data-pressed')}
+        @pointerleave=${() => this.applyExtendedFabEvent({ type: 'press-end' })}
         @click=${() => this.emit('k3-click')}
       >
         <span part="icon" class="icon"><slot name="icon"></slot></span>

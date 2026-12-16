@@ -46,6 +46,7 @@
 /#/coverflow
 /#/date-picker
 /#/dialog
+/#/divider
 /#/dnd
 /#/drawer-layout
 /#/elevation
@@ -137,6 +138,7 @@
 /#/textarea
 /#/thumbs
 /#/time-picker
+/#/timetable
 /#/toast
 /#/toc
 /#/toolbar

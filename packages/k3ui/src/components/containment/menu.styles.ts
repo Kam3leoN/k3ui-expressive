@@ -32,8 +32,13 @@ export const menuStyles: CSSResultGroup = [
     --k3-menu-list-max-h: min(28rem, 75vh);
     /* Density 0 (default) — item 48 · inherited by items + flyouts */
     --k3-menu-density-item-h: 3rem;
-    /* Item row tokens — inherited by k3-menu-item (never self-ref on the item) */
-    --k3-menu-item-radius: var(--k3-sys-shape-corner-extra-small); /* 4 */
+    /*
+     * Row radii — '--k3-menu-row-radius' is the mid default (inherited).
+     * Each k3-menu-item re-binds '--k3-menu-item-radius' from it so a parent
+     * first/last/connected override never leaks into nested flyout rows.
+     */
+    --k3-menu-row-radius: var(--k3-sys-shape-corner-extra-small); /* 4 mid */
+    --k3-menu-item-radius: var(--k3-menu-row-radius);
     --k3-menu-item-radius-selected: var(--k3-sys-shape-corner-medium); /* 12 */
     --k3-menu-item-icon: 1.25rem; /* 20 */
     --k3-menu-item-gap: 0.5rem; /* 8 icon↔label */
@@ -65,6 +70,7 @@ export const menuStyles: CSSResultGroup = [
     --k3-menu-bg: var(--k3-sys-color-surface-container);
     /* Inherited by all items (root + nested flyouts) */
     --k3-menu-item-h: var(--k3-menu-density-item-h, 3rem);
+    --k3-menu-row-radius: 0;
     --k3-menu-item-radius: 0;
     --k3-menu-item-radius-selected: 0;
     --k3-menu-item-radius-edge-first: 0;

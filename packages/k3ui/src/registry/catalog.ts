@@ -69,7 +69,7 @@ export const catalog: ComponentDef[] = [
   { tag: 'k3-status', load: () => import('../components/feedback/status.js') },
   { tag: 'k3-headline', load: () => import('../components/feedback/headline.js') },
   { tag: 'k3-kbd', load: () => import('../components/feedback/kbd.js') },
-  // UX extras (countdown, marquee, sound-fx, chart, audio, qr, …) → package `k3ux`
+  /* UX tags (ex-k3ux) → src/registry/ux-catalog.ts — merged by lazy + @kam3leon/k3ui/ux */
   // containment
   { tag: 'k3-divider', load: () => import('../components/containment/divider.js') },
   { tag: 'k3-dialog', load: () => import('../components/containment/dialog.js') },

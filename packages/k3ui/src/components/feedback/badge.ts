@@ -3,6 +3,15 @@ import { property } from 'lit/decorators.js';
 import { K3Element } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { badgeStyles } from './badge.styles.js';
+import {
+  badgeIsVisible,
+  badgeSizeKind,
+  createBadgeState,
+  formatBadgeStateLabel,
+  reduceBadge,
+  type BadgeEvent,
+  type BadgeState,
+} from './badge.state.js';
 
 /**
  * Corner of the anchor — logical ('*-start' / '*-end', RTL-aware)
@@ -22,17 +31,11 @@ export type BadgePosition =
 export const BADGE_DEFAULT_MAX = 999;
 
 /** Format count / label for a large badge — numbers above 'max' → '{max}+'. */
-export function formatBadgeLabel(value: string | number, max = BADGE_DEFAULT_MAX): string {
-  const raw = String(value ?? '').trim();
-  if (!raw) return '';
-  const n = Number(raw);
-  if (raw !== '' && Number.isFinite(n) && !Number.isNaN(n)) {
-    const v = Math.trunc(n);
-    if (v > max) return `${max}+`;
-    return String(v);
-  }
-  /* Non-numeric — hard cap 4 characters (M3) */
-  return raw.length > 4 ? `${raw.slice(0, 3)}+` : raw;
+export function formatBadgeLabel(
+  value: string | number,
+  max = BADGE_DEFAULT_MAX,
+): string {
+  return formatBadgeStateLabel(value, max);
 }
 
 /**
@@ -45,7 +48,10 @@ export function formatBadgeLabel(value: string | number, max = BADGE_DEFAULT_MAX
  * k3-badge position="bottom-start"
  * ```
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — Badge.kt (BadgedBox),
+ *   tokens/BadgeTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/badges/specs
+ * Deviations: web `dot` / `value`+`max` instead of measuring badge content width.
  */
 export class K3Badge extends K3Element {
   static override styles = [hostReset, badgeStyles];
@@ -64,20 +70,34 @@ export class K3Badge extends K3Element {
   /** Show large badge when value is '0' (hidden by default). */
   @property({ type: Boolean, attribute: 'show-zero' }) showZero = false;
 
+  private badgeSnapshot(): BadgeState {
+    return createBadgeState({
+      value: this.value,
+      max: this.max,
+      dot: this.dot,
+      showZero: this.showZero,
+    });
+  }
+
+  /**
+   * Applies one badge reconfigure from {@link reduceBadge}.
+   * @param e - Event for the reducer.
+   */
+  private applyBadgeEvent(e: BadgeEvent): BadgeState {
+    return reduceBadge(this.badgeSnapshot(), e);
+  }
+
   private get label(): string {
     if (this.dot) return '';
     return formatBadgeLabel(this.value, this.max);
   }
 
   private get size(): 'dot' | 'large' {
-    return this.dot ? 'dot' : 'large';
+    return badgeSizeKind(this.badgeSnapshot());
   }
 
   private get visible(): boolean {
-    if (this.dot) return true;
-    if (this.label === '') return false;
-    if (!this.showZero && this.label === '0') return false;
-    return true;
+    return badgeIsVisible(this.applyBadgeEvent({ type: 'reconfigure' }));
   }
 
   override render() {

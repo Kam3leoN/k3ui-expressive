@@ -16,12 +16,18 @@ import {
 import { attachSortable, type SortableController } from '../../core/dnd.js';
 import { hostReset } from '../_shared.js';
 import type { K3ListItem } from './list-item.js';
+import {
+  createListState,
+  reduceList,
+  type ListEvent,
+  type ListState,
+} from './list.state.js';
 import K3Menu from './menu.js';
 import K3MenuItem from './menu-item.js';
 import { listStyles } from './list.styles.js';
 
 /** Material 3 Expressive segmented inter-item gap (logical dp) — snapped to device pixels. */
-const SEGMENTED_GAP_DP = 2;
+const SEGMENTED_GAP_PX = 2;
 
 if (!customElements.get('k3-menu')) customElements.define('k3-menu', K3Menu);
 if (!customElements.get('k3-menu-item')) customElements.define('k3-menu-item', K3MenuItem);
@@ -52,9 +58,14 @@ const LEADING_RESERVE_ORDER = ['video', 'image', 'avatar', 'icon'] as const;
  * 'k3-list' in expand slot = folder. 'embedded' = nested radii.
  * DnD / dismiss: 'sortable' · 'dismissible' + a11y actions menu.
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — ListItem.kt
+ *   (ListItemDefaults), tokens/ListTokens.kt · ExpandedListTokens.kt
+ *   (VERSION 41.1.19)
  * @see https://m3.material.io/components/lists/overview
  * @see https://m3.material.io/components/lists/specs
  * @see https://m3.material.io/components/lists/guidelines
+ * Deviations: host `selection` mode + accordion expand; Compose-port layers:
+ *   `list.state.ts` · `list.tokens.ts`.
  */
 export class K3List extends K3Element {
   static override styles = [hostReset, edgeScrollbarStyles, listStyles];
@@ -94,6 +105,23 @@ export class K3List extends K3Element {
   private readonly _typeahead = new TypeaheadBuffer();
   private unwatchDpr: (() => void) | null = null;
   private syncQueued = false;
+
+  /** Snapshot for the pure reducer (no DOM). */
+  private listSnapshot(): ListState {
+    return createListState({
+      selection: this.resolvedSelection,
+      values: this.selectedValues(),
+      accordion: this.accordion,
+    });
+  }
+
+  /**
+   * Applies one selection transition from {@link reduceList}.
+   * @param e - Event for the reducer.
+   */
+  private applyListEvent(e: ListEvent): ListState {
+    return reduceList(this.listSnapshot(), e);
+  }
 
   /** Effective selection mode ('multi' promotes none / single → multiple). */
   get resolvedSelection(): ListSelection {
@@ -151,7 +179,7 @@ export class K3List extends K3Element {
       this.style.removeProperty('--k3-segmented-list-segment-gap');
       return;
     }
-    const gap = devicePixelSnapCss(SEGMENTED_GAP_DP);
+    const gap = devicePixelSnapCss(SEGMENTED_GAP_PX);
     this.style.setProperty('--k3-segmented-list-segment-gap', gap);
   }
 
@@ -182,7 +210,7 @@ export class K3List extends K3Element {
          * 2dp (DPR-snapped) margin-bottom on every item except last —
          * first / middle / before-last all get the same physical gap.
          */
-        const gapCss = devicePixelSnapCss(SEGMENTED_GAP_DP);
+        const gapCss = devicePixelSnapCss(SEGMENTED_GAP_PX);
         item.segGap = i < n - 1;
         if (i < n - 1) {
           item.style.setProperty('margin-bottom', gapCss, 'important');
@@ -247,10 +275,12 @@ export class K3List extends K3Element {
 
   // ── Selection ─────────────────────────────────────────────────────────────
 
+  /** Currently selected list items. */
   selectedItems(): K3ListItem[] {
     return this.items().filter((i) => i.selected);
   }
 
+  /** Values of currently selected items. */
   selectedValues(): string[] {
     return this.selectedItems().map((i) => i.value || i.getAttribute('value') || '');
   }
@@ -265,11 +295,17 @@ export class K3List extends K3Element {
     const detail = { source: 'user' as const, item, value: item.value, selected: next };
     if (changes && !emitLifecycle(this, 'select-start', detail)) return;
 
+    const value = item.value || item.getAttribute('value') || '';
     if (selection === 'single') {
+      this.applyListEvent({ type: 'select', value });
       for (const el of this.items()) {
         el.selected = el === item;
       }
     } else if (selection === 'multiple' || selection === 'switch') {
+      this.applyListEvent({
+        type: next ? 'select' : 'deselect',
+        value,
+      });
       item.selected = next;
     }
 
@@ -356,6 +392,11 @@ export class K3List extends K3Element {
     });
   }
 
+  /**
+   * Move a child item by one slot (a11y reorder).
+   * @param item - List item to move.
+   * @param delta - Direction (−1 up · +1 down).
+   */
   moveItem(item: K3ListItem, delta: -1 | 1): boolean {
     const list = this.items();
     const i = list.indexOf(item);
@@ -376,6 +417,11 @@ export class K3List extends K3Element {
     return true;
   }
 
+  /**
+   * Dismiss a child item (menu / API).
+   * @param item - List item to dismiss.
+   * @param source - Who requested the dismiss.
+   */
   dismissItem(item: K3ListItem, source: 'menu' | 'api' = 'api'): void {
     if (typeof item.dismiss === 'function') item.dismiss(source === 'menu' ? 'menu' : 'api');
     else this.removeItem(item, source);

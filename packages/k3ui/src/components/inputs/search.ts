@@ -9,12 +9,24 @@ import {
 import { hostReset } from '../_shared.js';
 import { i18n } from '../../i18n/index.js';
 import { searchStyles } from './search.styles.js';
+import {
+  createSearchState,
+  reduceSearch,
+  searchShowClear,
+  type SearchEvent,
+  type SearchState,
+} from './search.state.js';
 
 /**
  * Google-style search — pill (shape full) · leading icon · clearable.
  *
  * Optional 'trailing' slot (after a divider) for mic / lens / actions.
  * Suggestions panel via 'suggestions' slot.
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — SearchBar.kt,
+ *   tokens/SearchBarTokens.kt (VERSION 41.1.19)
+ * @see https://m3.material.io/components/search/specs
+ * Deviations: slotted suggestions panel; clearable is a K3ui affordance.
  *
  * @fires k3-input · k3-change · k3-clear
  */
@@ -36,8 +48,32 @@ export class K3Search extends K3Element {
 
   private blurCloseTimer = 0;
 
+  /** Snapshot for the pure reducer (no DOM). */
+  private searchSnapshot(): SearchState {
+    return createSearchState({
+      focused: this.focused,
+      suggestionsOpen: this.open,
+      value: this.value,
+      disabled: this.disabled,
+      clearable: this.clearable,
+      hasSuggestions: this.hasSuggestions,
+    });
+  }
+
+  /**
+   * Applies one search transition from {@link reduceSearch}.
+   * @param e - Event for the reducer.
+   */
+  private applySearchEvent(e: SearchEvent): SearchState {
+    const next = reduceSearch(this.searchSnapshot(), e);
+    this.focused = next.focused;
+    this.open = next.suggestionsOpen;
+    if (next.value !== this.value) this.value = next.value;
+    return next;
+  }
+
   private get showClear(): boolean {
-    return this.clearable && !!this.value && !this.disabled;
+    return searchShowClear(this.searchSnapshot());
   }
 
   private syncSlots = (): void => {
@@ -87,7 +123,7 @@ export class K3Search extends K3Element {
     this.syncSlots();
     if (!this.hasSuggestions || this.disabled) return;
     void runOpenClose(this, 'open', async () => {
-      this.open = true;
+      this.applySearchEvent({ type: 'open-suggestions' });
     }, { source: 'api' });
   }
 
@@ -95,7 +131,7 @@ export class K3Search extends K3Element {
   closeSuggestions(): void {
     if (!this.open) return;
     void runOpenClose(this, 'close', async () => {
-      this.open = false;
+      this.applySearchEvent({ type: 'close-suggestions' });
     }, { source: 'api' });
   }
 
@@ -118,12 +154,15 @@ export class K3Search extends K3Element {
 
   private onFocus = (): void => {
     window.clearTimeout(this.blurCloseTimer);
-    this.focused = true;
-    if (this.hasSuggestions && this.value.trim()) this.openSuggestions();
+    const wasOpen = this.open;
+    this.applySearchEvent({ type: 'focus' });
+    if (this.open && !wasOpen) {
+      void runOpenClose(this, 'open', async () => undefined, { source: 'api' });
+    }
   };
 
   private onBlur = (): void => {
-    this.focused = false;
+    this.applySearchEvent({ type: 'blur' });
     /* Delay so a click inside suggestions can fire first. */
     window.clearTimeout(this.blurCloseTimer);
     this.blurCloseTimer = window.setTimeout(() => this.closeSuggestions(), 150);
@@ -131,11 +170,15 @@ export class K3Search extends K3Element {
 
   private onInput = (e: Event): void => {
     const v = (e.target as HTMLInputElement).value;
-    this.value = v;
+    const beforeOpen = this.open;
+    this.applySearchEvent({ type: 'input', value: v });
     this.emit('k3-input', { value: v });
     this.syncSlots();
-    if (this.hasSuggestions && v.trim()) this.openSuggestions();
-    else this.closeSuggestions();
+    if (this.open && !beforeOpen) {
+      void runOpenClose(this, 'open', async () => undefined, { source: 'api' });
+    } else if (!this.open && beforeOpen) {
+      void runOpenClose(this, 'close', async () => undefined, { source: 'api' });
+    }
   };
 
   private onChange = (): void => {
@@ -158,8 +201,9 @@ export class K3Search extends K3Element {
   private clearValue = (e: Event): void => {
     e.preventDefault();
     e.stopPropagation();
-    if (this.disabled) return;
-    this.value = '';
+    const before = this.value;
+    this.applySearchEvent({ type: 'clear' });
+    if (this.value === before) return;
     this.emit('k3-input', { value: '' });
     this.emit('k3-change', { value: '' });
     this.emit('k3-clear');

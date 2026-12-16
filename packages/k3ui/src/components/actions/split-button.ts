@@ -23,6 +23,12 @@ import {
   type SplitButtonVariant,
 } from './split-button.specs.js';
 import { splitButtonStyles } from './split-button.styles.js';
+import {
+  createSplitButtonState,
+  reduceSplitButton,
+  type SplitButtonEvent,
+  type SplitButtonState,
+} from './split-button.state.js';
 
 export type { SplitButtonSize, SplitButtonVariant } from './split-button.specs.js';
 export { SplitButtonSpecs, SplitButtonSizeDp, SplitButtonGapDp } from './split-button.specs.js';
@@ -38,9 +44,12 @@ export { SplitButtonSpecs, SplitButtonSizeDp, SplitButtonGapDp } from './split-b
  * focusable, its own state layer / focus ring / inner-corner press morph, and
  * activating it emits 'k3-click' ({ source: 'user' }).
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — SplitButton.kt
+ *   tokens/SplitButton*Tokens.kt (VERSION 41.1.19)
  * @see ./split-button.specs.ts
  * @see https://m3.material.io/components/split-button/guidelines
  * @see https://m3.material.io/components/split-button/specs
+ * Deviations: nested `k3-menu` top-layer; `actionable` leading is optional BC.
  */
 export class K3SplitButton extends K3Element {
   static override styles = [
@@ -70,6 +79,34 @@ export class K3SplitButton extends K3Element {
   private _menuMo: MutationObserver | null = null;
   private _openMo: MutationObserver | null = null;
   private _unwatchDpr: (() => void) | null = null;
+  private model: SplitButtonState = createSplitButtonState();
+
+  private splitSnapshot(): SplitButtonState {
+    return createSplitButtonState({
+      menu: this.open ? 'open' : 'closed',
+      press: this.model.press,
+      disabled: this.disabled,
+      actionable: this.actionable,
+    });
+  }
+
+  /**
+   * Applies one split-button state transition.
+   * @param e - Event for the reducer.
+   */
+  private applySplitEvent(e: SplitButtonEvent): SplitButtonState {
+    const next = reduceSplitButton(this.splitSnapshot(), e);
+    this.model = next;
+    const trail = this.trailEl();
+    const lead = this.shadowRoot?.querySelector(
+      '.leading, .leading-btn, button.leading',
+    ) as HTMLElement | null;
+    if (next.press === 'trailing') trail?.setAttribute('data-pressed', '');
+    else trail?.removeAttribute('data-pressed');
+    if (next.press === 'leading') lead?.setAttribute('data-pressed', '');
+    else lead?.removeAttribute('data-pressed');
+    return next;
+  }
 
   /**
    * Snap the 2dp leading↔trailing gap to integer device pixels.
@@ -129,21 +166,19 @@ export class K3SplitButton extends K3Element {
   }
 
   private onTrailPointerDown = (): void => {
-    if (this.disabled) return;
-    this.trailEl()?.setAttribute('data-pressed', '');
+    this.applySplitEvent({ type: 'press-start', target: 'trailing' });
   };
 
   private onTrailPointerUp = (): void => {
-    this.trailEl()?.removeAttribute('data-pressed');
+    this.applySplitEvent({ type: 'press-end' });
   };
 
-  private onLeadPointerDown = (e: PointerEvent): void => {
-    if (this.disabled) return;
-    (e.currentTarget as HTMLElement).setAttribute('data-pressed', '');
+  private onLeadPointerDown = (): void => {
+    this.applySplitEvent({ type: 'press-start', target: 'leading' });
   };
 
-  private onLeadPointerUp = (e: PointerEvent): void => {
-    (e.currentTarget as HTMLElement).removeAttribute('data-pressed');
+  private onLeadPointerUp = (): void => {
+    this.applySplitEvent({ type: 'press-end' });
   };
 
   private onLeadClick = (): void => {
@@ -155,22 +190,35 @@ export class K3SplitButton extends K3Element {
     return this.shadowRoot?.querySelector('k3-menu') as K3Menu | null;
   }
 
+  /** Open the trailing menu panel. @returns Whether the menu opened. */
   async openMenu(): Promise<boolean> {
     const menu = this.menuEl();
     if (!menu) return false;
     const ok = await menu.show('menu');
-    if (ok) this.open = true;
+    if (ok) {
+      this.applySplitEvent({ type: 'open-menu' });
+      this.open = true;
+    }
     return ok;
   }
 
+  /**
+   * Close the trailing menu panel.
+   * @param source - Who requested the close (forwarded to nested menu).
+   * @returns Whether the menu closed.
+   */
   async closeMenu(source: 'user' | 'api' | 'escape' = 'api'): Promise<boolean> {
     const menu = this.menuEl();
     if (!menu) return false;
     const ok = await menu.hide(source);
-    if (ok) this.open = false;
+    if (ok) {
+      this.applySplitEvent({ type: 'close-menu' });
+      this.open = false;
+    }
     return ok;
   }
 
+  /** Toggle the trailing menu open / closed. */
   async toggleMenu(): Promise<void> {
     if (this.open) await this.closeMenu('user');
     else await this.openMenu();
@@ -181,14 +229,18 @@ export class K3SplitButton extends K3Element {
     const menu = this.menuEl();
     if (!menu) return;
     const next = menu.hasAttribute('open') || menu.open === true;
-    if (this.open !== next) this.open = next;
+    if (this.open === next) return;
+    this.applySplitEvent({ type: next ? 'open-menu' : 'close-menu' });
+    this.open = next;
   };
 
   private onMenuOpenStart = (): void => {
+    this.applySplitEvent({ type: 'open-menu' });
     this.open = true;
   };
 
   private onMenuCloseStart = (): void => {
+    this.applySplitEvent({ type: 'close-menu' });
     this.open = false;
   };
 

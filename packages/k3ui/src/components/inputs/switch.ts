@@ -12,6 +12,12 @@ import {
   haptic,
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
+import {
+  createSwitchState,
+  reduceSwitch,
+  type SwitchEvent,
+  type SwitchState,
+} from './switch.state.js';
 
 export type SwitchVariant = '' | 'status';
 
@@ -24,6 +30,12 @@ export type SwitchVariant = '' | 'status';
  *
  * Travel uses FastSpatial spring (same overshoot as menus) + 'haptic.selection'
  * on toggle.
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — Switch.kt
+ *   (Switch), tokens/SwitchTokens.kt (VERSION 41.1.19)
+ * @see https://m3.material.io/components/switch/specs
+ * Deviations: web `selected` attribute; `icons` / `variant="status"` are
+ *   K3ui visual extensions.
  */
 export class K3Switch extends K3Element {
   static formAssociated = true;
@@ -229,9 +241,28 @@ export class K3Switch extends K3Element {
     return isNativeControlDisabled(this.disabled, this.disabledInteractive);
   }
 
+  /** Snapshot for the pure reducer (no DOM). */
+  private switchSnapshot(): SwitchState {
+    return createSwitchState({
+      selected: this.selected,
+      disabled: this.disabled,
+    });
+  }
+
+  /**
+   * Applies one switch transition from {@link reduceSwitch}.
+   * @param e - Event for the reducer.
+   */
+  private applySwitchEvent(e: SwitchEvent): SwitchState {
+    const next = reduceSwitch(this.switchSnapshot(), e);
+    if (next.selected !== this.selected) this.selected = next.selected;
+    return next;
+  }
+
   private toggle = (): void => {
-    if (this.disabled) return;
-    this.selected = !this.selected;
+    const before = this.switchSnapshot();
+    const next = this.applySwitchEvent({ type: 'toggle' });
+    if (next === before || next.selected === before.selected) return;
     setFormValue(this.internals, this.selected ? this.value : null);
     /* Selection tick — on and off (same pattern as sheet / segmented). */
     haptic.selection();

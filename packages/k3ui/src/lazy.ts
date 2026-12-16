@@ -8,8 +8,10 @@
  */
 import { setDefaultComponents } from './bootstrap/init.js';
 import { bootstrapGlobal } from './base.js';
+import { mergeUxCatalog } from './registry/merge-ux.js';
 
 export * from './base.js';
 
+mergeUxCatalog();
 setDefaultComponents('auto');
 bootstrapGlobal();

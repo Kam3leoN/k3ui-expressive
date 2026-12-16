@@ -22,13 +22,23 @@ describe('components used simultaneously', () => {
   beforeAll(async () => {
     window.K3UI_MANUAL = true;
     await init({
-      components: ['k3-dialog', 'k3-sheet', 'k3-button', 'k3-snackbar', 'k3-tooltip'],
+      components: [
+        'k3-dialog',
+        'k3-sheet',
+        'k3-button',
+        'k3-snackbar',
+        'k3-tooltip',
+        'k3-menu',
+        'k3-menu-item',
+      ],
       theme: { mode: 'light' },
     });
   });
 
   afterEach(() => {
-    document.body.querySelectorAll('k3-dialog, k3-sheet, k3-snackbar, k3-tooltip, k3-button').forEach((el) => el.remove());
+    document.body
+      .querySelectorAll('k3-dialog, k3-sheet, k3-snackbar, k3-tooltip, k3-button, k3-menu, k3-menu-item')
+      .forEach((el) => el.remove());
   });
 
   it('two dialogs: only the top overlay leaves the stack on Escape', async () => {
@@ -49,6 +59,27 @@ describe('components used simultaneously', () => {
 
     esc();
     await vi.waitFor(() => expect(a.open).toBe(false));
+  });
+
+  it('menu over dialog: Escape closes the menu first', async () => {
+    const dlg = await mount(
+      `<k3-dialog id="dlg-menu-host"><span slot="headline">Host</span><k3-button id="ok-m">OK</k3-button></k3-dialog>`,
+    );
+    await dlg.show?.();
+    const menu = await mount(
+      `<k3-menu id="layer-menu"><k3-button slot="trigger">M</k3-button><k3-menu-item>A</k3-menu-item></k3-menu>`,
+    );
+    type MenuEl = LitEl & { show: (focus?: string) => Promise<boolean> };
+    await (menu as MenuEl).show('menu');
+    expect(menu.open).toBe(true);
+    expect(overlayStack.isTop(menu)).toBe(true);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(menu.open).toBe(false));
+    expect(dlg.open).toBe(true);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(dlg.open).toBe(false));
   });
 
   it('button + tooltip + snackbar can mount together and tear down cleanly', async () => {

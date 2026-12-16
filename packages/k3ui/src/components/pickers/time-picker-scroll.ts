@@ -1,10 +1,9 @@
 /**
- * Scroll-wheel time surface (Compose TimeScroll / M3E m3e-time-scroll).
+ * Scroll-wheel time surface (Compose TimeScroll / Material 3 Expressive).
  *
  * Built on {@link K3ScrollWheel}. Always “vibrant” expressive styling via tokens.
  *
- * @source androidx compose/material3 @ 19991f2c — TimePicker.kt (TimeScrollImpl)
- * @see https://m3e.kyralabs.dev/components/time-picker/
+ * @source androidx compose/material3 @ a5e8974a91cf — TimePicker.kt (TimeScrollImpl)
  * @see https://m3.material.io/components/time-pickers/overview
  * Deviations: optional seconds column when `show-seconds`; period uses the same
  *   AM/PM radiogroup pattern as the dial (not SideControlColumn).
@@ -29,9 +28,18 @@ import {
   snapToStep,
   steppedRange,
 } from './time-picker.utils.js';
+import {
+  createTimePickerScrollState,
+  reduceTimePickerScroll,
+  type TimePickerScrollEvent,
+  type TimePickerScrollState,
+} from './time-picker-scroll.state.js';
 
 /**
  * Hour / minute [/ second] scroll wheels for `k3-time-picker`.
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — TimePicker.kt
+ *   (TimeScrollImpl), tokens/TimePickerTokens.kt (VERSION 41.1.19)
  */
 export class K3TimePickerScroll extends K3Element {
   static override styles = [hostReset, focusRingStyles, timePickerScrollStyles];
@@ -45,6 +53,28 @@ export class K3TimePickerScroll extends K3Element {
   @property({ type: Number, attribute: 'minute-step' }) minuteStep = 1;
   @property({ type: Number, attribute: 'second-step' }) secondStep = 1;
   @property({ type: Boolean, reflect: true }) disabled = false;
+
+  private scrollSnapshot(): TimePickerScrollState {
+    return createTimePickerScrollState({
+      format: this.format,
+      hour: this.hour,
+      minute: this.minute,
+      second: this.second,
+      period: this.period,
+      showSeconds: this.showSeconds,
+      minuteStep: this.minuteStep,
+      secondStep: this.secondStep,
+      disabled: this.disabled,
+    });
+  }
+
+  /**
+   * Applies one scroll-surface transition from {@link reduceTimePickerScroll}.
+   * @param e - Event for the reducer.
+   */
+  private applyScrollEvent(e: TimePickerScrollEvent): TimePickerScrollState {
+    return reduceTimePickerScroll(this.scrollSnapshot(), e);
+  }
 
   private hourValue(): string {
     const d = displayHour(this.hour, this.format);
@@ -75,6 +105,7 @@ export class K3TimePickerScroll extends K3Element {
     const display = Number(detail.value);
     if (!Number.isFinite(display)) return;
     const hour = hour24FromDisplay(display, this.period, this.format);
+    this.applyScrollEvent({ type: 'set-hour', hour });
     this.emit('k3-change', { hour });
   };
 
@@ -82,6 +113,7 @@ export class K3TimePickerScroll extends K3Element {
     const detail = (e as CustomEvent<ScrollWheelChangeDetail>).detail;
     const minute = Number(detail.value);
     if (!Number.isFinite(minute)) return;
+    this.applyScrollEvent({ type: 'set-minute', minute });
     this.emit('k3-change', { minute });
   };
 
@@ -89,11 +121,13 @@ export class K3TimePickerScroll extends K3Element {
     const detail = (e as CustomEvent<ScrollWheelChangeDetail>).detail;
     const second = Number(detail.value);
     if (!Number.isFinite(second)) return;
+    this.applyScrollEvent({ type: 'set-second', second });
     this.emit('k3-change', { second });
   };
 
   private setPeriod(next: TimePickerPeriod): void {
     if (this.disabled || this.period === next) return;
+    this.applyScrollEvent({ type: 'set-period', period: next });
     this.period = next;
     if (this.hour != null) {
       const display = displayHour(this.hour, '12');
@@ -191,3 +225,4 @@ declare global {
     'k3-time-picker-scroll': K3TimePickerScroll;
   }
 }
+

@@ -34,7 +34,7 @@ describe('surface / card reading size — body-large', () => {
       'utf8',
     );
     const sheet = readFileSync(
-      path.join(root, 'src/components/containment/sheet.ts'),
+      path.join(root, 'src/components/containment/sheet.styles.ts'),
       'utf8',
     );
     expect(dialog).toMatch(

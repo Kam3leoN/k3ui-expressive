@@ -896,7 +896,7 @@ document.getElementById('sheet').addEventListener('k3-value-change', (e) => {
 });`,
   },
   'app-bar': {
-    components: ['k3-top-app-bar'],
+    components: ['k3-top-app-bar', 'k3-icon-button'],
     html: `<k3-top-app-bar variant="small" subtitle="Supporting line" scroll-behavior="pinned">
   <k3-icon-button slot="leading" variant="standard" label="Menu"
     ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="menu" aria-hidden="true"></span
@@ -1291,15 +1291,15 @@ marquee.addContent("<b>New</b> item", { html: true });
 <k3-button variant="tonal" onclick="document.getElementById('celebrate').rain()">
   Rain
 </k3-button>`,
-    jsExtra: `import { ConfettiPresets, rain } from 'k3ux';
-// Imperative (no element required):
+    jsExtra: `import { ConfettiPresets, rain } from '@kam3leon/k3ui/ux';
+// Imperative (no element required) — UX helpers stay off the CDN full bundle:
 ConfettiPresets.fireBasic();
 ConfettiPresets.fireFireworks();
 rain({ count: 250, gravity: 1.15, duration: 9 });`,
   },
   firework: {
     components: ['k3-firework', 'k3-button'],
-    html: `<k3-firework id="fw" auto-start layer="front" sound sound-mode="samples" size="3" quality="3"></k3-firework>
+    html: `<k3-firework id="fw" auto-start layer="front" sound size="3" quality="3"></k3-firework>
 <k3-button variant="filled" onclick="document.getElementById('fw').launchBurst(2)">
   Salvo ×2
 </k3-button>
@@ -1307,12 +1307,14 @@ rain({ count: 250, gravity: 1.15, duration: 9 });`,
   Celebrate
 </k3-button>`,
     jsExtra: `const fw = document.getElementById('fw');
-fw.enableSound(); // after a user gesture — exact v1 mp3 samples
+fw.enableSound(); // after a user gesture — exact MP3 samples (lazy-loaded)
+/* dark-mode (default): classic k3ui dark + sky layer above surface */
+fw.darkMode = true;
 fw.launchBurst(3);
 fw.playSequence([{ count: 2 }, { count: 3 }, { finale: true }]);
-
-import { getFireworkSoundSourcesWithFallback } from 'k3ux';
-// Base64 + remote + local fallbacks (same as K3ui v1)`,
+fw.addEventListener('k3-firework-sky', (e) => {
+  console.log(e.detail.phase, e.detail.theme); // enter|exit · light|dark
+});`,
   },
   'sparkle-mouse': {
     components: ['k3-sparkle-mouse', 'k3-button'],
@@ -1333,7 +1335,7 @@ el.colors = ['primary', 'secondary', 'tertiary'];
 el.colors = ['primary', '#ffd54f', 'rgb(240 98 146)', 'error', 'outline'];
 el.gravity = -40; // rise
 
-import { SparkleEngine } from 'k3ux';
+import { SparkleEngine } from '@kam3leon/k3ui/ux';
 const engine = new SparkleEngine(null, { intensity: 40 });
 engine.start();`,
   },
@@ -1396,7 +1398,7 @@ el.radius = [0.5, 3];
 // omit color → --k3-sys-color-primary (Material You · light & dark)
 el.snowflakeCount = 200;
 
-import { SnowEngine } from 'k3ux';
+import { SnowEngine } from '@kam3leon/k3ui/ux';
 const engine = new SnowEngine(null, { snowflakeCount: 150 });
 engine.start();`,
   },

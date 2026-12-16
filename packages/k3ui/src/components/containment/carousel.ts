@@ -6,6 +6,7 @@ import {
   isRtl,
   prefersReducedMotion,
   resolveCssLengthPx,
+  observeResize,
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { i18n } from '../../i18n/index.js';
@@ -38,6 +39,12 @@ import {
   snapPoints,
   type CarouselModel,
 } from './carousel.keylines.js';
+import {
+  createCarouselState,
+  reduceCarousel,
+  type CarouselEvent,
+  type CarouselState,
+} from './carousel.state.js';
 import { carouselStyles } from './carousel.styles.js';
 
 export {
@@ -88,6 +95,12 @@ const INSTANT = 'instant' as ScrollBehavior;
  * @csspart controls   - prev / next icon buttons wrapper
  * @csspart indicators - page dots wrapper
  * @csspart dot        - one page dot
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — carousel/Carousel.kt ·
+ *   carousel/CarouselState.kt (currentItem / itemCount)
+ * @see https://m3.material.io/components/carousel/overview
+ * Deviations: no Compose `*CarouselTokens` — geometry in `carousel.specs.ts` /
+ *   `carousel.keylines.ts`; Compose-port layer: `carousel.state.ts`.
  */
 export class K3Carousel extends K3Element {
   static override styles = [hostReset, carouselStyles];
@@ -130,7 +143,7 @@ export class K3Carousel extends K3Element {
   private viewport = 0;
   private gapPx: number = CarouselSpecs.gap;
   private raf = 0;
-  private resizeObs?: ResizeObserver;
+  private unobserveRo?: () => void;
   private settleTimer = 0;
   private changing = false;
   private focusIndex = 0;
@@ -156,7 +169,8 @@ export class K3Carousel extends K3Element {
   }
 
   override disconnectedCallback(): void {
-    this.resizeObs?.disconnect();
+    this.unobserveRo?.();
+    this.unobserveRo = undefined;
     cancelAnimationFrame(this.raf);
     window.clearTimeout(this.settleTimer);
     super.disconnectedCallback();
@@ -168,9 +182,8 @@ export class K3Carousel extends K3Element {
   }
 
   private observeScroller(): void {
-    this.resizeObs?.disconnect();
-    this.resizeObs = new ResizeObserver(() => this.measure());
-    this.resizeObs.observe(this.scroller);
+    this.unobserveRo?.();
+    this.unobserveRo = observeResize(this.scroller, () => this.measure());
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
@@ -196,17 +209,39 @@ export class K3Carousel extends K3Element {
 
   /* -------------------------------------------------- public API */
 
+  /** Snapshot for the pure reducer (no DOM). */
+  private carouselSnapshot(): CarouselState {
+    return createCarouselState({
+      index: this.index,
+      count: this.items.length,
+      loop: this.mode === 'loop',
+    });
+  }
+
+  /**
+   * Applies one focal-index transition from {@link reduceCarousel}.
+   * Does not write `index` — callers sync after settle / scroll.
+   * @param e - Event for the reducer.
+   */
+  private applyCarouselEvent(e: CarouselEvent): CarouselState {
+    return reduceCarousel(this.carouselSnapshot(), e);
+  }
+
   /** Number of slides. */
   get count(): number {
     return this.items.length;
   }
 
-  /** Scroll so that 'i' becomes the focal (large) item. */
+  /**
+   * Scroll so that 'i' becomes the focal (large) item.
+   * @param i - Target index.
+   * @param source - Who requested the change.
+   * @param behavior - Scroll behavior override.
+   */
   goTo(i: number, source: 'user' | 'api' = 'api', behavior?: ScrollBehavior): void {
     const n = this.items.length;
     if (!n) return;
-    const raw = Math.round(i);
-    const target = this.mode === 'loop' ? ((raw % n) + n) % n : Math.max(0, Math.min(n - 1, raw));
+    const target = this.applyCarouselEvent({ type: 'go-to', index: i }).index;
     if (!emitLifecycle(this, 'change-start', { source, index: target })) return;
     this.changing = true;
     const b: ScrollBehavior = behavior ?? (prefersReducedMotion() ? INSTANT : 'smooth');

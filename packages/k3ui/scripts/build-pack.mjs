@@ -69,11 +69,14 @@ export async function buildPack({ tags, name = 'k3ui.pack', out = 'dist/packs' }
   });
   const file = path.join(outDir, `${name}.js`);
   const cssPath = path.join(root, 'dist/k3ui.css');
+  const uxCssPath = path.join(root, 'dist/k3ux.css');
   if (!fs.existsSync(cssPath)) {
     throw new Error(`Missing ${path.relative(root, cssPath)} — run npm run build first`);
   }
+  const sheets = [fs.readFileSync(cssPath, 'utf8')];
+  if (fs.existsSync(uxCssPath)) sheets.push(fs.readFileSync(uxCssPath, 'utf8'));
   /* esbuild already minified JS — densify templates, inject CSS, one-line. */
-  const code = embedCssIntoPack(densifyPackJs(fs.readFileSync(file, 'utf8')), fs.readFileSync(cssPath, 'utf8'));
+  const code = embedCssIntoPack(densifyPackJs(fs.readFileSync(file, 'utf8')), sheets.join('\n'));
   fs.writeFileSync(file, code);
   const gzip = zlib.gzipSync(code).length;
   const manifest = { name, version, file: `${name}.js`, gzip, ...pack };

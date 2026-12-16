@@ -177,4 +177,13 @@ export {
 } from './components/containment/coverflow.js';
 export { K3CoverflowItem } from './components/containment/coverflow-item.js';
 
+/*
+ * UX-heavy APIs (ConfettiPresets, getSoundFx, Chart.js, QR, firework audio, …)
+ * stay off this CDN entry so `inlineDynamicImports` does not swallow them into
+ * dist/k3ui.js. Prefer:
+ *   - `@kam3leon/k3ui/ux` — named helpers + optional full UX CE drop-in
+ *   - `@kam3leon/k3ui/lazy` with `components: 'auto'` — on-demand CE chunks
+ *   - `@kam3leon/k3ui/es/*` or `@kam3leon/k3ui/components/<tag>` — bundler apps
+ */
+
 bootstrapGlobal();

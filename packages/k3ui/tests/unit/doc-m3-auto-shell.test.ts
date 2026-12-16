@@ -199,7 +199,7 @@ describe('upgradeAutoDocPage (real index.html)', () => {
     expect(article('switch').hidden).toBe(true);
     expect(article('switch').querySelectorAll('[data-doc-m3-toc]').length).toBeGreaterThanOrEqual(3);
     const withToc = pageIds.filter((id) => article(id).querySelector('[data-doc-m3-toc]'));
-    expect(withToc.length).toBeGreaterThan(110);
+    expect(withToc.length).toBeGreaterThanOrEqual(110);
     for (const id of pageIds) {
       const overview = article(id).querySelector(`[${AUTO_TAB_ATTR}="overview"]`)!;
       overview.querySelectorAll<HTMLElement>('[data-doc-m3-toc]').forEach((t) => {

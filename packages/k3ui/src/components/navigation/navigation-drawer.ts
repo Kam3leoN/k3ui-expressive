@@ -14,6 +14,12 @@ import {
   K3NavigationDrawerItem,
   type NavigationDrawerItemType,
 } from './navigation-drawer-item.js';
+import {
+  createNavigationDrawerState,
+  reduceNavigationDrawer,
+  type NavigationDrawerEvent,
+  type NavigationDrawerState,
+} from './navigation-drawer.state.js';
 
 export type NavigationDrawerVariant = 'standard' | 'modal';
 export type NavigationDrawerPosition = 'start' | 'end';
@@ -33,6 +39,8 @@ function parseWidth(value: string | number | null | undefined): string {
  * - **position** `start` · `end` (RTL-aware)
  * - Slotted {@link K3NavigationDrawerItem} destinations, dividers, sections
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — NavigationDrawer.kt
+ *   (DrawerState, DrawerValue), tokens/NavigationDrawerTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/navigation-drawer
  */
 export class K3NavigationDrawer extends K3Element {
@@ -75,6 +83,25 @@ export class K3NavigationDrawer extends K3Element {
   private modalActive = false;
   private boundSelect = false;
 
+  private drawerSnapshot(): NavigationDrawerState {
+    return createNavigationDrawerState({
+      value: this.open ? 'open' : 'closed',
+      target: this.open ? 'open' : 'closed',
+      variant: this.variant,
+      dismissible: this.dismissible,
+      activeValue: this.value,
+      disabled: false,
+    });
+  }
+
+  /**
+   * Applies one drawer open/close / selection transition.
+   * @param e - Event for the reducer.
+   */
+  private applyDrawerEvent(e: NavigationDrawerEvent): NavigationDrawerState {
+    return reduceNavigationDrawer(this.drawerSnapshot(), e);
+  }
+
   private onItemSelect = (e: Event): void => {
     const ce = e as CustomEvent<{ value: string; label: string; originalEvent: Event }>;
     const value = ce.detail?.value ?? '';
@@ -83,7 +110,8 @@ export class K3NavigationDrawer extends K3Element {
     const index = items.findIndex((it) => it.value === value);
     const item = index >= 0 ? items[index]! : null;
     const label = ce.detail?.label ?? item?.labelText() ?? value;
-    this.setActive(value);
+    const next = this.applyDrawerEvent({ type: 'select', value });
+    this.setActive(next.activeValue);
     this.dispatchEvent(
       new CustomEvent('k3-change', {
         bubbles: true,
@@ -196,12 +224,16 @@ export class K3NavigationDrawer extends K3Element {
     focusable?.focus();
   }
 
+  /** Opens the drawer (modal activates scrim + focus trap). */
   async show(): Promise<boolean> {
+    const requested = this.applyDrawerEvent({ type: 'request-open' });
+    if (requested.target !== 'open') return false;
     return runOpenClose(
       this,
       'open',
       async () => {
         this.open = true;
+        this.applyDrawerEvent({ type: 'open-complete' });
         await this.updateComplete;
         if (this.variant === 'modal') {
           this.activateModal();
@@ -215,77 +247,122 @@ export class K3NavigationDrawer extends K3Element {
     );
   }
 
+  /**
+   * Closes the drawer.
+   * @param source - `api` always closes; user/escape/backdrop respect `dismissible`.
+   */
   async hide(source: 'user' | 'api' | 'escape' | 'backdrop' = 'api'): Promise<boolean> {
+    const closeEvent =
+      source === 'api'
+        ? ({ type: 'request-close' } as const)
+        : ({ type: 'dismiss' } as const);
+    const requested = this.applyDrawerEvent(closeEvent);
+    if (requested.target !== 'closed') return false;
     return runOpenClose(
       this,
       'close',
       async () => {
         this.deactivateModal(source !== 'escape');
         this.open = false;
+        this.applyDrawerEvent({ type: 'close-complete' });
         await this.updateComplete;
       },
       { source },
     );
   }
 
+  /** Toggles open/closed via {@link show} / {@link hide}. */
   async toggle(): Promise<boolean> {
     return this.open ? this.hide('api') : this.show();
   }
 
+  /** Whether the drawer is currently open. */
   isOpen(): boolean {
     return this.open;
   }
 
+  /**
+   * Sets the active destination by `value`.
+   * @param id - Destination value.
+   */
   setActive(id: string): this {
     this.value = id;
     this.syncActiveFromValue();
     return this;
   }
 
+  /** Active destination value, or null when none. */
   getActive(): string | null {
     return this.value || null;
   }
 
+  /**
+   * Sets a badge string on a destination.
+   * @param id - Destination value.
+   * @param badge - Badge text (empty clears).
+   */
   setBadge(id: string, badge: string): this {
     const item = this.flatItems().find((i) => i.value === id);
     if (item) item.badge = badge;
     return this;
   }
 
+  /**
+   * Expands a nested section.
+   * @param id - Section value.
+   */
   expandSection(id: string): this {
     const item = this.allItems().find((i) => i.value === id);
     item?.toggleExpanded(true);
     return this;
   }
 
+  /**
+   * Collapses a nested section.
+   * @param id - Section value.
+   */
   collapseSection(id: string): this {
     const item = this.allItems().find((i) => i.value === id);
     item?.toggleExpanded(false);
     return this;
   }
 
+  /**
+   * Toggles a nested section.
+   * @param id - Section value.
+   */
   toggleSection(id: string): this {
     const item = this.allItems().find((i) => i.value === id);
     item?.toggleExpanded();
     return this;
   }
 
+  /**
+   * Whether a nested section is expanded.
+   * @param id - Section value.
+   */
   isSectionExpanded(id: string): boolean {
     const item = this.allItems().find((i) => i.value === id);
     return !!item?.expanded;
   }
 
+  /** Values of currently expanded sections. */
   getExpandedSections(): string[] {
     return this.allItems()
       .filter((i) => i.childItems().length && i.expanded && i.value)
       .map((i) => i.value);
   }
 
+  /**
+   * Sets the drawer headline.
+   * @param text - Title above destinations.
+   */
   setHeadline(text: string): this {
     this.headline = text;
     return this;
   }
 
+  /** Current headline text. */
   getHeadline(): string {
     return this.headline;
   }

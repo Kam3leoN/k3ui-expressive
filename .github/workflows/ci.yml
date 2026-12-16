@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Lint + build + unit tests for both workspaces (k3ui, k3ux) in one install.
+  # Lint + build + unit tests (k3ui + deprecated k3ux stub) in one install.
   check:
     runs-on: ubuntu-latest
     steps:
@@ -60,7 +60,7 @@ jobs:
       - name: Ensure Rollup Linux native binary
         run: npm install --no-save --no-package-lock @rollup/rollup-linux-x64-gnu@4.68.8
       - run: npx playwright install --with-deps chromium
-      # pack-builder (+ k3ux) reads the on-demand builds and dist/k3ui.css · dist/k3ux.css
+      # pack-builder reads the on-demand builds and dist/k3ui.css · dist/k3ux.css
       - run: npm run build
       # Keyboard / ARIA / forms / performance / memory / stress / visual / mobile (Chromium)
       - run: npm run test:e2e

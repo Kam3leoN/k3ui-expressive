@@ -23,6 +23,12 @@ import {
   MENU_MIN_W,
 } from './menu-geometry.js';
 import { menuItemStyles } from './menu-item.styles.js';
+import {
+  createMenuItemState,
+  reduceMenuItem,
+  type MenuItemEvent,
+  type MenuItemState,
+} from './menu-item.state.js';
 import { canHoverOpen } from './menu.types.js';
 
 /**
@@ -42,7 +48,11 @@ import { canHoverOpen } from './menu.types.js';
  * 'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed'
  * ('menu-geometry'). Never put 'filter'/'transform' on flyout ancestors.
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — Menu.kt
+ *   (DropdownMenuItem), tokens/MenuTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/menus/specs
+ * Deviations: nested submenu slot; Compose-port layers: `menu-item.state.ts`
+ *   (tokens via `menu.tokens.ts`).
  */
 export class K3MenuItem extends K3Element {
   static override styles = [hostReset, stateLayerStyles, edgeScrollbarStyles, menuItemStyles];
@@ -88,8 +98,27 @@ export class K3MenuItem extends K3Element {
   /** @deprecated Prefer 'divider="gap"'. */
   @property({ type: Boolean, reflect: true }) gap = false;
 
+  /** Typeahead label from light-DOM text. */
   get typeaheadLabel(): string {
     return elementTypeaheadLabel(this);
+  }
+
+  /** Snapshot for the pure reducer (no DOM). */
+  private itemSnapshot(): MenuItemState {
+    return createMenuItemState({
+      disabled: this.disabled,
+      header: this.header,
+      submenuOpen: this.submenuOpen,
+      hasSubmenu: this.hasSubmenu || this._hasSubSlot,
+    });
+  }
+
+  /**
+   * Applies one press / submenu transition from {@link reduceMenuItem}.
+   * @param e - Event for the reducer.
+   */
+  private applyItemEvent(e: MenuItemEvent): MenuItemState {
+    return reduceMenuItem(this.itemSnapshot(), e);
   }
 
   @property({ type: Boolean, reflect: true, attribute: 'has-submenu' }) hasSubmenu = false;
@@ -315,9 +344,13 @@ export class K3MenuItem extends K3Element {
 
   // ── Submenu open / close ──────────────────────────────────────────────────
 
-  /** Open nested submenu flyout. */
+  /**
+   * Open the nested submenu flyout.
+   * @param opts - Optional focus-first after open.
+   */
   openSubmenu(opts?: { focusFirst?: boolean }): void {
     if (!this.showSub) return;
+    this.applyItemEvent({ type: 'open-submenu' });
     const parent = this.parentElement;
     if (parent) {
       for (const el of parent.querySelectorAll<K3MenuItem>(':scope > k3-menu-item[submenu-open]')) {
@@ -335,6 +368,7 @@ export class K3MenuItem extends K3Element {
   /** Close nested submenu and any deeper open children. */
   closeSubmenu(): void {
     if (!this.submenuOpen || this.hasAttribute('data-closing')) return;
+    this.applyItemEvent({ type: 'close-submenu' });
     this.querySelectorAll<K3MenuItem>(':scope > k3-menu-item[submenu-open]').forEach((el) => {
       el.closeSubmenu();
     });

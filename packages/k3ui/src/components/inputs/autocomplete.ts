@@ -25,6 +25,12 @@ import {
   type AutocompleteOption,
   type AutocompleteOptionInput,
 } from './autocomplete.specs.js';
+import {
+  createAutocompleteState,
+  reduceAutocomplete,
+  type AutocompleteEvent,
+  type AutocompleteState,
+} from './autocomplete.state.js';
 import { autocompleteStyles } from './autocomplete.styles.js';
 
 if (!customElements.get('k3-text-field')) {
@@ -47,6 +53,12 @@ function parseOptionsAttr(raw: string | null): AutocompleteOptionInput[] | null 
 
 /**
  * M3 autocomplete — editable combobox with filterable listbox panel.
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — ExposedDropdownMenu.kt,
+ *   tokens/MenuTokens.kt · StandardMenuTokens.kt (VERSION 41.1.19)
+ * @see https://m3.material.io/components/menus/guidelines#exposed-dropdown-menu
+ * Deviations: editable query + APG combobox; multi-select chips are a K3ui
+ *   extension (Compose ExposedDropdownMenuBox is typically read-only select).
  *
  * @fires k3-input — '{ value }' on typing
  * @fires k3-query — '{ term }' on focus / input (lazy-load hook)
@@ -114,6 +126,34 @@ export class K3Autocomplete extends K3Element {
 
   private get inputEl(): HTMLInputElement | null {
     return this.fieldEl?.shadowRoot?.querySelector('.control') as HTMLInputElement | null;
+  }
+
+  /** Snapshot for the pure reducer (no DOM). */
+  private autocompleteSnapshot(): AutocompleteState {
+    return createAutocompleteState({
+      phase: this.open || this.panelVisible ? 'open' : 'closed',
+      query: this.value,
+      value: this.committed?.value ?? '',
+      activeIndex: this.activeIndex,
+      disabled: this.disabled,
+    });
+  }
+
+  /**
+   * Applies one autocomplete transition from {@link reduceAutocomplete}.
+   * @param e - Event for the reducer.
+   */
+  private applyAutocompleteEvent(e: AutocompleteEvent): AutocompleteState {
+    const next = reduceAutocomplete(this.autocompleteSnapshot(), e);
+    if (next.query !== this.value) this.value = next.query;
+    if (next.activeIndex !== this.activeIndex) this.activeIndex = next.activeIndex;
+    const wantOpen = next.phase === 'open';
+    if (wantOpen !== this.open && !wantOpen) {
+      this.open = false;
+    } else if (wantOpen && !this.open && this.panelVisible) {
+      this.open = true;
+    }
+    return next;
   }
 
   private syncAllOptions(): void {
@@ -191,16 +231,25 @@ export class K3Autocomplete extends K3Element {
   async openPanel(): Promise<void> {
     if (this.disabled || this.panelVisible) return;
     if (!this.shouldShowPanel()) return;
+    const gated = this.applyAutocompleteEvent({ type: 'open' });
+    if (gated.phase !== 'open') return;
     await runOpenClose(
       this,
       'open',
       async () => {
         this.rebuildVisible();
-        if (!this.shouldShowPanel()) return;
+        if (!this.shouldShowPanel()) {
+          this.applyAutocompleteEvent({ type: 'close' });
+          return;
+        }
         this.panelVisible = true;
         this.open = false;
         await this.updateComplete;
         await afterPaint();
+        this.applyAutocompleteEvent({
+          type: 'reconfigure',
+          phase: 'open',
+        });
         this.open = true;
         this.emit('k3-toggle', { open: true });
         this.syncInputAria();
@@ -216,6 +265,7 @@ export class K3Autocomplete extends K3Element {
       this,
       'close',
       async () => {
+        this.applyAutocompleteEvent({ type: 'close' });
         this.open = false;
         this.panelVisible = false;
         this.activeIndex = -1;
@@ -242,7 +292,7 @@ export class K3Autocomplete extends K3Element {
   /** Clears committed value and input text. */
   clear(restoreFocus = false): void {
     const had = this.committed !== null || !!this.value;
-    this.value = '';
+    this.applyAutocompleteEvent({ type: 'clear' });
     this.committed = null;
     this.rebuildVisible();
     setFormValue(this.internals, null);
@@ -271,7 +321,7 @@ export class K3Autocomplete extends K3Element {
       if (!this.selectedChips.some((c) => c.value === option.value)) {
         this.selectedChips = [...this.selectedChips, { ...option }];
       }
-      this.value = '';
+      this.applyAutocompleteEvent({ type: 'query', query: '' });
       setFormValue(
         this.internals,
         this.selectedChips.map((c) => c.value).join(','),
@@ -287,7 +337,11 @@ export class K3Autocomplete extends K3Element {
       return;
     }
     this.committed = { ...option };
-    this.value = option.label;
+    this.applyAutocompleteEvent({
+      type: 'select',
+      value: option.value,
+      label: option.label,
+    });
     setFormValue(this.internals, option.value);
     this.rebuildVisible();
     this.emit('k3-change', { value: option.value, label: option.label });
@@ -318,7 +372,10 @@ export class K3Autocomplete extends K3Element {
     let pos = enabled.findIndex(({ i }) => i === this.activeIndex);
     if (pos < 0) pos = delta > 0 ? -1 : 0;
     pos = (pos + delta + enabled.length) % enabled.length;
-    this.activeIndex = enabled[pos].i;
+    this.applyAutocompleteEvent({
+      type: 'highlight',
+      index: enabled[pos]!.i,
+    });
     this.syncInputAria();
     this.requestUpdate();
   }
@@ -330,7 +387,7 @@ export class K3Autocomplete extends K3Element {
   };
 
   private onFieldInput = (e: CustomEvent<{ value: string }>): void => {
-    this.value = e.detail.value;
+    this.applyAutocompleteEvent({ type: 'query', query: e.detail.value });
     this.emit('k3-input', { value: this.value });
     this.dispatchQuery();
     this.rebuildVisible();

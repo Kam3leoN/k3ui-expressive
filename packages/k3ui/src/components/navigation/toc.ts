@@ -76,10 +76,6 @@ export class K3Toc extends K3Element {
   private clickLockTimer = 0;
   private scrollRaf = 0;
   private boundScrollRoot: EventTarget | null = null;
-  private onLocale = (): void => {
-    this.requestUpdate();
-  };
-
   private onScroll = (): void => {
     if (this.scrollRaf) return;
     this.scrollRaf = requestAnimationFrame(() => {
@@ -93,14 +89,8 @@ export class K3Toc extends K3Element {
     this.releaseClickLock();
   };
 
-  override connectedCallback(): void {
-    super.connectedCallback();
-    document.addEventListener('k3-locale-change', this.onLocale);
-  }
-
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    document.removeEventListener('k3-locale-change', this.onLocale);
     this.teardownObserver();
     this.teardownScrollListen();
     this.clearClickLockTimer();

@@ -22,6 +22,12 @@ import { i18n } from '../../i18n/index.js';
 import { dialogStyles } from './dialog.styles.js';
 import { deriveDialogFooterChrome } from './dialog-chrome.js';
 import {
+  createDialogState,
+  reduceDialog,
+  type DialogEvent,
+  type DialogState,
+} from './dialog.state.js';
+import {
   registerSheetChromeHost,
   unregisterSheetChromeHost,
   recomputeSheetChromeShift,
@@ -76,6 +82,12 @@ const HUB_COMPACT_MQ = '(max-width: 904.98px)';
  *   Form fields…
  * </k3-dialog>
  * ```
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — AlertDialog.kt ·
+ *   BasicAlertDialog.kt, tokens/DialogTokens.kt (VERSION 41.1.19)
+ * @see https://m3.material.io/components/dialogs/overview
+ * Deviations: web `variant`/`size` hub + adaptive fullscreen; Compose-port
+ *   layers: `dialog.state.ts` · `dialog.tokens.ts`.
  */
 export class K3Dialog extends K3Element {
   static override styles = [hostReset, stateLayerStyles, edgeScrollbarStyles, dialogStyles];
@@ -189,6 +201,22 @@ export class K3Dialog extends K3Element {
     panel.style.removeProperty('border-radius');
   }
 
+  /** Snapshot for the pure reducer (no DOM). */
+  private dialogSnapshot(): DialogState {
+    return createDialogState({
+      phase: this.open || this.visible ? 'open' : 'closed',
+      target: this.open || this.visible ? 'open' : 'closed',
+    });
+  }
+
+  /**
+   * Applies one open/close transition from {@link reduceDialog}.
+   * @param e - Event for the reducer.
+   */
+  private applyDialogEvent(e: DialogEvent): DialogState {
+    return reduceDialog(this.dialogSnapshot(), e);
+  }
+
   /** Dialogs always act as modal overlays for floating chrome. */
   get modal(): boolean {
     return true;
@@ -240,12 +268,15 @@ export class K3Dialog extends K3Element {
     if (overlayStack.wouldOpenBeside(this, document.activeElement as HTMLElement | null)) {
       return false;
     }
+    const requested = this.applyDialogEvent({ type: 'request-open' });
+    if (requested.target !== 'open') return false;
     const ok = await runOpenClose(
       this,
       'open',
       async () => {
         this.syncSlots();
         this.open = true;
+        this.applyDialogEvent({ type: 'open-complete' });
         /* Kick FAB/STT hide before enter — fades during elevate/paint (no await). */
         markSheetChromeOpening(this);
         await this.playEnter();
@@ -265,7 +296,14 @@ export class K3Dialog extends K3Element {
     return ok;
   }
 
+  /**
+   * Close the dialog.
+   * @param source - Who requested the close (`api` · user · escape · backdrop).
+   */
   async hide(source: 'user' | 'api' | 'escape' | 'backdrop' = 'api'): Promise<boolean> {
+    this.applyDialogEvent(
+      source === 'api' ? { type: 'request-close' } : { type: 'dismiss' },
+    );
     clearSheetChromeOpening(this);
     const ok = await runOpenClose(
       this,
@@ -278,6 +316,7 @@ export class K3Dialog extends K3Element {
         this.clearPanelMotion();
         this.visible = false;
         this.open = false;
+        this.applyDialogEvent({ type: 'close-complete' });
         this.deactivateModal(true);
         haptic.light();
         /* Host is 'display:contents' — spring runs on '.panel', not the host. */

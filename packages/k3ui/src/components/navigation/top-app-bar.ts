@@ -1,7 +1,7 @@
 import { html, nothing, type PropertyValues } from 'lit';
 import { property, state, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { K3Element, hasNamedSlot } from '../../core/index.js';
+import { K3Element, hasNamedSlot, observeResize } from '../../core/index.js';
 import {
   SpringAnimatable,
   springPhysics,
@@ -32,6 +32,12 @@ import {
   type TopAppBarTitleAlign,
   type TopAppBarVariant,
 } from './top-app-bar.specs.js';
+import {
+  createTopAppBarState,
+  reduceTopAppBar,
+  type TopAppBarEvent,
+  type TopAppBarState,
+} from './top-app-bar.state.js';
 import { topAppBarStyles } from './top-app-bar.styles.js';
 
 export type {
@@ -89,6 +95,8 @@ function isDocumentScroller(el: EventTarget): boolean {
  * </k3-top-app-bar>
  * ```
  *
+ * Compose-port layers: `top-app-bar.state.ts` · `top-app-bar.tokens.ts`
+ * (androidx @ a5e8974a91cf — AppBar.kt / AppBar*Tokens).
  * @see https://m3.material.io/components/top-app-bar/overview
  * @see https://m3epg.kyralabs.dev/components/top-app-bar/
  * @csspart container - The header / bar surface.
@@ -204,9 +212,9 @@ export class K3TopAppBar extends K3Element {
    */
   private touchActive = false;
   private mouseActive = false;
-  private resizeObs: ResizeObserver | null = null;
+  private unobserveRo: (() => void) | null = null;
   /** Two-rows: observes the expanded headline's natural size (wrapping, fonts, text). */
-  private layoutObs: ResizeObserver | null = null;
+  private unobserveLayout: (() => void) | null = null;
   private observedHeadline: HTMLElement | null = null;
   private ariaHiddenCollapsed: boolean | null = null;
   /**
@@ -230,6 +238,30 @@ export class K3TopAppBar extends K3Element {
       return raw;
     }
     return 'pinned';
+  }
+
+  private topAppBarSnapshot(
+    behavior: AppBarScrollBehavior = 'pinned',
+  ): TopAppBarState {
+    return createTopAppBarState(64, {
+      scroll: this.scrollState,
+      behavior,
+      pinnedCollapse: false,
+    });
+  }
+
+  /**
+   * Applies one scroll / settle transition from {@link reduceTopAppBar}.
+   * @param e - Event for the reducer.
+   * @param behavior - Active scroll behavior.
+   */
+  private applyTopAppBarEvent(
+    e: TopAppBarEvent,
+    behavior: AppBarScrollBehavior = 'pinned',
+  ): TopAppBarState {
+    const next = reduceTopAppBar(this.topAppBarSnapshot(behavior), e);
+    this.scrollState = next.scroll;
+    return next;
   }
 
   private get centerTitle(): boolean {
@@ -643,10 +675,16 @@ export class K3TopAppBar extends K3Element {
     if (delta !== 0 && behavior !== 'pinned') this.releaseCollapsedPreview();
 
     if (this.snapTarget === 0 && delta >= 0) {
-      this.scrollState = scrollAppBar(this.scrollState, 'pinned', top, delta);
+      this.applyTopAppBarEvent(
+        { type: 'scroll', scrollTop: top, delta },
+        'pinned',
+      );
     } else {
       this.stopSnap();
-      this.scrollState = scrollAppBar(this.scrollState, behavior, top, delta);
+      this.applyTopAppBarEvent(
+        { type: 'scroll', scrollTop: top, delta },
+        behavior,
+      );
     }
     this.paintScrollVars();
     if (behavior !== 'pinned') this.scheduleSettle();
@@ -701,8 +739,8 @@ export class K3TopAppBar extends K3Element {
       window.clearTimeout(this.settleTimer);
       this.settleTimer = 0;
     }
-    this.resizeObs?.disconnect();
-    this.resizeObs = null;
+    this.unobserveRo?.();
+    this.unobserveRo = null;
   }
 
   private bindScroll(): void {
@@ -750,16 +788,17 @@ export class K3TopAppBar extends K3Element {
     this.paintScrollVars();
 
     /* Two-rows metrics follow the expanded headline (syncLayoutObserver). */
-    if (!this.twoRows && typeof ResizeObserver !== 'undefined') {
+    if (!this.twoRows) {
       const collapsible = this.collapsibleEl();
-      this.resizeObs = new ResizeObserver(() => {
-        const next = this.measureCollapsibleHeight();
-        if (next > 8) {
-          this.scrollState = withHeight(this.scrollState, next);
-          this.paintScrollVars();
-        }
-      });
-      if (collapsible) this.resizeObs.observe(collapsible);
+      if (collapsible) {
+        this.unobserveRo = observeResize(collapsible, () => {
+          const next = this.measureCollapsibleHeight();
+          if (next > 8) {
+            this.scrollState = withHeight(this.scrollState, next);
+            this.paintScrollVars();
+          }
+        });
+      }
     }
   }
 
@@ -771,13 +810,12 @@ export class K3TopAppBar extends K3Element {
   private syncLayoutObserver(): void {
     const target = this.isConnected && this.twoRows ? this.expandedHeadlineEl : null;
     if (target === this.observedHeadline) return;
-    this.layoutObs?.disconnect();
-    this.layoutObs = null;
+    this.unobserveLayout?.();
+    this.unobserveLayout = null;
     this.observedHeadline = null;
-    if (!target || typeof ResizeObserver === 'undefined') return;
+    if (!target) return;
     this.observedHeadline = target;
-    this.layoutObs = new ResizeObserver(() => this.syncExpandedLayout());
-    this.layoutObs.observe(target);
+    this.unobserveLayout = observeResize(target, () => this.syncExpandedLayout());
   }
 
   private syncExpandedLayout(): void {

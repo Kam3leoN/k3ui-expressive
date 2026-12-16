@@ -4,11 +4,22 @@ import { K3Element, resolveIdRef } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import type K3TimePicker from './time-picker.js';
 import { TOGGLE_HOST_SELECTOR, syncTriggerAria } from './time-picker.utils.js';
+import {
+  createTimePickerToggleState,
+  reduceTimePickerToggle,
+  timePickerToggleCanActivate,
+  type TimePickerToggleEvent,
+  type TimePickerToggleState,
+} from './time-picker-toggle.state.js';
 
 /**
  * Invisible hit-target nested inside a clickable host (icon-button, button).
  * Opens the 'k3-time-picker' whose 'id' matches 'for'.
  * Host aria ('expanded' / 'controls' / 'haspopup') is owned by the picker.
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — TimePicker.kt
+ *   (field affordance patterns)
+ * @see https://m3.material.io/components/time-pickers/overview
  *
  * @example
  * ```html
@@ -36,6 +47,18 @@ export class K3TimePickerToggle extends K3Element {
   @property() for = '';
 
   private hostEl: HTMLElement | null = null;
+
+  private toggleSnapshot(): TimePickerToggleState {
+    return createTimePickerToggleState({ forId: this.for, disabled: false });
+  }
+
+  /**
+   * Applies one toggle transition from {@link reduceTimePickerToggle}.
+   * @param e - Event for the reducer.
+   */
+  private applyToggleEvent(e: TimePickerToggleEvent): TimePickerToggleState {
+    return reduceTimePickerToggle(this.toggleSnapshot(), e);
+  }
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -66,7 +89,8 @@ export class K3TimePickerToggle extends K3Element {
   };
 
   private async openPicker(): Promise<void> {
-    if (!this.for) return;
+    this.applyToggleEvent({ type: 'activate' });
+    if (!timePickerToggleCanActivate(this.toggleSnapshot())) return;
     await customElements.whenDefined('k3-time-picker');
     const picker = resolveIdRef<K3TimePicker>(this, this.for);
     if (!picker || typeof picker.show !== 'function' || picker.disabled) return;

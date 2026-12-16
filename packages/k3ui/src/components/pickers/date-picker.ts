@@ -54,6 +54,12 @@ import {
 } from './calendar.utils.js';
 import { TOGGLE_HOST_SELECTOR, syncTriggerAria } from './time-picker.utils.js';
 import type K3TextField from '../inputs/text-field.js';
+import {
+  createDatePickerState,
+  reduceDatePicker,
+  type DatePickerEvent,
+  type DatePickerState,
+} from './date-picker.state.js';
 
 if (!customElements.get('k3-calendar')) {
   customElements.define('k3-calendar', K3Calendar);
@@ -77,6 +83,11 @@ type DateUiMode = 'calendar' | 'input';
  * @fires k3-input — draft changes
  * @fires k3-change — confirmed with OK
  * @fires k3-open-start / k3-open-end / k3-close-start / k3-close-end
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — DatePicker.kt ·
+ *   DatePickerDialog.kt, tokens/DatePickerModalTokens.kt (VERSION 41.1.19)
+ * @see https://m3.material.io/components/date-pickers/overview
+ * Deviations: docked|modal|auto surface; range DateRangePicker semantics.
  *
  * @example
  * ```html
@@ -154,6 +165,29 @@ export class K3DatePicker extends K3Element {
     observe: () => this,
   });
   private _outsideDismiss: OutsideDismissController | null = null;
+
+  private datePickerSnapshot(): DatePickerState {
+    return createDatePickerState({
+      phase: this.open ? 'open' : 'closed',
+      displayMode: this.uiMode === 'input' ? 'input' : 'calendar',
+      value: this.draft || this.value,
+      range: this.range,
+      rangeStart: this.draftRangeStart || this.rangeStart,
+      rangeEnd: this.draftRangeEnd || this.rangeEnd,
+      disabled: this.disabled,
+    });
+  }
+
+  /**
+   * Applies one date-picker transition from {@link reduceDatePicker}.
+   * @param e - Event for the reducer.
+   */
+  private applyDatePickerEvent(e: DatePickerEvent): DatePickerState {
+    const next = reduceDatePicker(this.datePickerSnapshot(), e);
+    this.open = next.phase === 'open';
+    this.uiMode = next.displayMode === 'input' ? 'input' : 'calendar';
+    return next;
+  }
 
   /** Two linked fields ('for-start' / 'for-end') vs one combined 'for'. */
   private get isDualRangeFields(): boolean {
@@ -252,7 +286,7 @@ export class K3DatePicker extends K3Element {
     this.anchor = anchor ?? this.findAnchor();
     this.seedFromFields();
     this.calStartAt = this.startAt || this.draft || this.draftRangeStart;
-    this.uiMode = 'calendar';
+    this.applyDatePickerEvent({ type: 'set-display-mode', mode: 'calendar' });
     this.seedInputFromDraft();
     this.resolveLayout();
     if (overlayStack.wouldOpenBeside(this, this.anchor ?? this.primaryFieldEl())) {
@@ -267,7 +301,7 @@ export class K3DatePicker extends K3Element {
         const dockedEnter =
           this.resolvedVariant === 'docked' && allowsExpressiveMotion();
         if (dockedEnter) this.setAttribute('data-enter', '');
-        this.open = true;
+        this.applyDatePickerEvent({ type: 'open' });
         await this.updateComplete;
         await afterPaint();
         if (!openPopoverLayer(this)) {
@@ -290,9 +324,10 @@ export class K3DatePicker extends K3Element {
         this.positionDocked();
         this.trap.activate(this.surfaceEl ?? this);
         this.bindDismiss();
-        if (this.resolvedVariant === 'modal') {
-          overlayStack.push(this, () => void this.hide(false));
-        }
+        /* Modal → scroll lock / beside-scrim; docked → Escape stack only. */
+        overlayStack.push(this, () => void this.hide(false), {
+          modal: this.resolvedVariant === 'modal',
+        });
         this.calendarEl?.resetActiveView();
         this.calendarEl?.focusActiveCell();
       },
@@ -300,6 +335,10 @@ export class K3DatePicker extends K3Element {
     );
   }
 
+  /**
+   * Close the surface.
+   * @param commit - When true, write the draft back to the bound field(s).
+   */
   async hide(commit = false): Promise<boolean> {
     if (!this.open) return false;
     return runOpenClose(
@@ -334,6 +373,10 @@ export class K3DatePicker extends K3Element {
     );
   }
 
+  /**
+   * Toggle open / closed.
+   * @param anchor - Docked positioning host when opening.
+   */
   toggle(anchor?: HTMLElement | null): Promise<boolean> {
     if (this.disabled) return Promise.resolve(false);
     return this.open ? this.hide() : this.show(anchor);
@@ -641,8 +684,8 @@ export class K3DatePicker extends K3Element {
   }
 
   private onKeydown = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape') {
-      e.stopPropagation();
+    if (e.key === 'Escape' && overlayStack.isTop(this)) {
+      e.preventDefault();
       void this.hide(false);
     }
   };

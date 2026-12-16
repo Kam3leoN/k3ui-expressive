@@ -36,11 +36,11 @@ assertNoDocKeysInLibLocales();
 const jsPath = path.join(root, 'dist/k3ui.js');
 const cssPath = path.join(root, 'dist/k3ui.css');
 
-// Soft budgets for the 1.2.x release line — CSS excludes self-hosted fonts (dist/fonts)
-/* Measured: ~604 kB JS (one inlined bundle) incl. the chart engine (~70 kB — candidate for an
- * on-demand pack like dist/k3ui-syntax.js), the syntax core + web grammars (~15 kB) and the
- * card effects (~14 kB: holo, scratch, lenticular + their strings) / ~13 kB CSS.
- * Raise only on purpose — and tighten again once components ship as chunks. */
+// Soft budgets — CSS excludes self-hosted fonts (dist/fonts). Do NOT raise ceilings
+// to “make CI green”; shrink entry / move UX to `/ux` or lazy chunks instead.
+/* Chart.js, firework sample audio, QR encoder, masonry, … stay in `@kam3leon/k3ui/ux`
+ * + lazy UX catalog (not inlined into dist/k3ui.js). Confetti / SoundFx helpers also
+ * ship via `/ux` so the CDN one-file does not pay for engines unused on most pages. */
 const LIMITS = {
   /* 610 → 620 with k3-coverflow (+ its doc strings): ≈ +5.8 kB gzip, then
    * its lightbox, side arrows, bullets and full-width fit: ≈ +4.2 kB.
@@ -48,9 +48,9 @@ const LIMITS = {
   jsGzipKb: Number(process.env.K3UI_BUDGET_JS_KB ?? 625),
   /* Raised with layout helpers (display/flex/spacing/visibility) in k3ui.css */
   cssGzipKb: Number(process.env.K3UI_BUDGET_CSS_KB ?? 28),
-  /* dist/lazy/k3ui.js + static chunks (no component). Target ≤40 after MCU/syntax/dnd/lit out;
-   * push toward 30 by lazy snackbar/toast/locale catalogs. Override with K3UI_BUDGET_LAZY_BASE_KB. */
-  lazyBaseGzipKb: Number(process.env.K3UI_BUDGET_LAZY_BASE_KB ?? 40),
+  /* dist/lazy/k3ui.js + static chunks (no component). Raised 40→45 when UX catalog
+   * merge (ex-k3ux) joined the lazy entry. Override with K3UI_BUDGET_LAZY_BASE_KB. */
+  lazyBaseGzipKb: Number(process.env.K3UI_BUDGET_LAZY_BASE_KB ?? 45),
 };
 
 function gzipKb(file) {

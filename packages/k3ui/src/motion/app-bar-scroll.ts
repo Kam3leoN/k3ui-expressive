@@ -7,9 +7,8 @@
  *
  *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * Ported for k3ui from Compose Material3 AppBar.kt @ 19991f2c and
- * kyra-labs/m3exp-web m3e-motion `app-bar-scroll.ts` (COMPONENT_SPEC §11 /
- * https://m3epg.kyralabs.dev/components/top-app-bar/).
+ * Ported for k3ui from Compose Material3 AppBar.kt @ 19991f2c
+ * (TopAppBar scroll behaviors / COMPONENT_SPEC §11).
  *
  * TopAppBarState, pinned / enter-always / exit-until-collapsed scroll
  * behaviors, settleAppBar, and two-rows collapsed-fraction interpolation.

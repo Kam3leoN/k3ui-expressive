@@ -935,7 +935,7 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
         'sound-mode',
         "'synth'|'samples'",
         'samples',
-        'Exact v1 mp3 samples (default) or synth',
+        'Exact v1 mp3 samples (default, lazy-loaded) or synth (size trade-off)',
       ],
       ['trails', 'boolean', 'true', 'Colored flight trails'],
       ['scale-factor', 'number', '1', 'Global zoom of the stage'],

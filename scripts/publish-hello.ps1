@@ -1,10 +1,13 @@
-﻿# Publish monorepo packages with Windows Hello — ONE OTP per package, verified.
-$host.UI.RawUI.WindowTitle = 'npm publish — Windows Hello'
+﻿# Legacy fallback — prefer: npm run release:setup  then  npm run release
+$host.UI.RawUI.WindowTitle = 'npm publish — fallback OTP'
 Set-Location D:\K3ui
 
 Write-Host ''
-Write-Host '=== npm publish (propre) ===' -ForegroundColor Cyan
-Write-Host '1 package = 1 OTP max. Ne relance PAS tant que le challenge est ouvert.' -ForegroundColor Yellow
+Write-Host '=== Prefer OTP-free publish ===' -ForegroundColor Cyan
+Write-Host '  npm run release:setup   # once — Granular token Bypass 2FA'
+Write-Host '  npm run release         # publish without Windows Hello'
+Write-Host ''
+Write-Host 'Fallback OTP (this script) — 1 Hello challenge per package.' -ForegroundColor Yellow
 Write-Host ''
 
 $who = npm whoami 2>$null
@@ -18,7 +21,7 @@ Write-Host ("Connecte: {0}" -f $who) -ForegroundColor Green
 Write-Host ''
 
 $targets = if ($args.Count -gt 0) { $args } else { @('--all') }
-node .\scripts\npm-publish.mjs @targets
+node .\scripts\npm-publish.mjs @targets --otp-ok
 $code = $LASTEXITCODE
 
 Write-Host ''
@@ -27,6 +30,6 @@ if ($code -eq 0) {
   npm view @kam3leon/k3ui version
   npm view @kam3leon/k3ux version
 } else {
-  Write-Host 'Echec — ne renvoie pas un vieil OTP; ouvre le NOUVEAU lien Chrome.' -ForegroundColor Red
+  Write-Host 'Echec — utilise npm run release:setup pour publier sans OTP.' -ForegroundColor Red
 }
 exit $code

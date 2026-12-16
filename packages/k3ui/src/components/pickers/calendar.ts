@@ -5,6 +5,12 @@ import { K3Element, edgeScrollbarStyles, focusRingStyles } from '../../core/inde
 import { hostReset } from '../_shared.js';
 import { i18n } from '../../i18n/index.js';
 import { calendarStyles } from './calendar.styles.js';
+import {
+  createCalendarState,
+  reduceCalendar,
+  type CalendarEvent,
+  type CalendarState,
+} from './calendar.state.js';
 import type {
   BlackoutDatesFn,
   CalendarLayout,
@@ -53,6 +59,11 @@ const SCROLL_MONTHS_DEFAULT = 24;
  *
  * @fires k3-change — '{ value, date, rangeStart, rangeEnd }'
  * @fires k3-view-change — '{ view }'
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — DatePicker.kt
+ *   (DatePickerState), tokens/DatePickerModalTokens.kt (VERSION 41.1.19)
+ * @see https://m3.material.io/components/date-pickers/guidelines
+ * Deviations: ISO `YYYY-MM-DD` strings; range selection extension.
  */
 export class K3Calendar extends K3Element {
   static override styles = [hostReset, focusRingStyles, edgeScrollbarStyles, calendarStyles];
@@ -104,6 +115,28 @@ export class K3Calendar extends K3Element {
    * the range end never rebuilds panes and jumps the dialog scroll to top.
    */
   private scrollAnchor: CivilDate | null = null;
+
+  private calendarSnapshot(): CalendarState {
+    return createCalendarState({
+      value: this.value,
+      rangeStart: this.rangeStart,
+      rangeEnd: this.rangeEnd,
+      range: this.range,
+      view: this.view,
+      selectionTarget: this.selectionTarget,
+      displayedYear: this.active.year,
+      displayedMonth: this.active.month,
+      disabled: false,
+    });
+  }
+
+  /**
+   * Applies one calendar transition from {@link reduceCalendar}.
+   * @param e - Event for the reducer.
+   */
+  private applyCalendarEvent(e: CalendarEvent): CalendarState {
+    return reduceCalendar(this.calendarSnapshot(), e);
+  }
 
   private get min(): CivilDate | null {
     return parseCivilDate(this.minDate);
@@ -170,10 +203,12 @@ export class K3Calendar extends K3Element {
     }
   }
 
+  /** Reset the chrome view to `start-view` (or month). */
   resetActiveView(): void {
     this.view = this.startView || 'month';
   }
 
+  /** Move focus to the selected / tabbable day cell. */
   focusActiveCell(): void {
     const el = this.renderRoot.querySelector<HTMLElement>(
       '.cell[tabindex="0"], .cell[aria-pressed="true"]',
@@ -308,6 +343,8 @@ export class K3Calendar extends K3Element {
 
   private selectDay(d: CivilDate): void {
     if (isDisabledCivil(d, this.min, this.max, this.blackoutDates)) return;
+    /* Pure state layer — keep Lit properties in sync via existing apply* helpers. */
+    this.applyCalendarEvent({ type: 'select-day', iso: civilToValue(d) });
     if (this.range) {
       /* Noph range: 1st tap = start, 2nd = end, tap before start = new range.
        * 'selectionTarget' start|end only when a dual field explicitly retargets. */

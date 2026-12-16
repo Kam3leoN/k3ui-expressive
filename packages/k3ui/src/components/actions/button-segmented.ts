@@ -13,6 +13,10 @@ import {
   type ButtonSegmentedShape,
 } from './button-segmented.specs.js';
 import { buttonSegmentedStyles } from './button-segmented.styles.js';
+import {
+  createButtonSegmentedState,
+  reduceButtonSegmented,
+} from './button-segmented.state.js';
 import { i18n } from '../../i18n/index.js';
 
 export type { ButtonSegmentedSegment, ButtonSegmentedShape } from './button-segmented.specs.js';
@@ -25,9 +29,12 @@ export {
 /**
  * M3 Expressive segmented button — JSON 'segments', optional multi-select + check mark.
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — SegmentedButton.kt
+ *   tokens/OutlinedSegmentedButtonTokens.kt (VERSION 41.1.19)
  * @fires k3-change — '{ indices, values }' after user selection
- *
  * @see ./button-segmented.specs.ts
+ * @see https://m3.material.io/components/segmented-buttons/overview
+ * Deviations: JSON `segments` attribute; `show-check` is a K3ui option.
  */
 export class K3ButtonSegmented extends K3Element {
   static formAssociated = true;
@@ -130,7 +137,14 @@ export class K3ButtonSegmented extends K3Element {
    * @param indices - Segment indices to select
    */
   setSelectedIndices(indices: number[]): void {
-    this._selected = clampSelectedIndices(indices, this.segments.length);
+    const next = reduceButtonSegmented(
+      createButtonSegmentedState(this.segments.length, {
+        multiSelect: this.multiSelect,
+        selected: this._selected,
+      }),
+      { type: 'set', indices },
+    );
+    this._selected = [...next.selected];
     this.selectedIndices = [...this._selected];
     this.requestUpdate();
   }
@@ -173,6 +187,7 @@ export class K3ButtonSegmented extends K3Element {
     this.emit('k3-change', { indices, values });
   }
 
+  /** ElementInternals form reset — restores `default-selected` / `selected-indices`. */
   formResetCallback(): void {
     this._selected = this.resolveInitialSelection();
     this.selectedIndices = [...this._selected];
@@ -186,14 +201,14 @@ export class K3ButtonSegmented extends K3Element {
 
   private toggle(index: number): void {
     haptic.selection();
-    if (this.multiSelect) {
-      const next = new Set(this._selected);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
-      this._selected = [...next].sort((a, b) => a - b);
-    } else {
-      this._selected = [index];
-    }
+    const next = reduceButtonSegmented(
+      createButtonSegmentedState(this.segments.length, {
+        multiSelect: this.multiSelect,
+        selected: this._selected,
+      }),
+      { type: 'toggle', index },
+    );
+    this._selected = [...next.selected];
     this.emitChange();
   }
 

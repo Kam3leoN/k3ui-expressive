@@ -39,6 +39,12 @@ import {
   type FabMenuSize,
   type FabMenuVariant,
 } from './fab-menu.specs.js';
+import {
+  createFabMenuState,
+  fabMenuIsOpen,
+  fabMenuTriggerExpanded,
+  reduceFabMenu,
+} from './fab-menu.state.js';
 import { fabMenuStyles } from './fab-menu.styles.js';
 import {
   concealPeersInZone,
@@ -69,8 +75,12 @@ type FabMenuMirrorItem = { icon: string; label: string; disabled: boolean };
  * - Exclusive open; outside click / Escape dismiss
  * - `presentation="menu"` → web desktop path via `k3-menu` (same item API)
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — FloatingActionButtonMenu.kt
+ *   tokens/FabMenuBaselineTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/fab-menu/overview
  * @see ./fab-menu.specs.ts
+ * Deviations: collision flip + stagger in specs; `presentation="menu"` uses
+ *   nested `k3-menu` (web desktop path).
  */
 export class K3FabMenu extends K3Element {
   static override styles = [hostReset, unsafeCSS(fabVisibilityCss), fabMenuStyles];
@@ -146,12 +156,43 @@ export class K3FabMenu extends K3Element {
   // ── Derived ─────────────────────────────────────────────────────────────
 
   private get menuOpen(): boolean {
-    return this.phase !== 'closed';
+    return fabMenuIsOpen(this.phase);
   }
 
   /** Close affordance (56 / round / X) while open or opening — morphs back on closing. */
   private get triggerExpanded(): boolean {
-    return this.phase === 'open' || this.phase === 'opening';
+    return fabMenuTriggerExpanded(this.phase);
+  }
+
+  /**
+   * Drive the pure phase machine toward `target`, then assign `this.phase`.
+   * @param target - Desired phase from motion / API.
+   */
+  private drivePhase(target: FabMenuPhase): FabMenuPhase {
+    let s = createFabMenuState({
+      phase: this.phase,
+      disabled: this.disabled,
+    });
+    if (target === 'opening') {
+      s = reduceFabMenu(s, { type: 'request-open' });
+    } else if (target === 'open') {
+      if (s.phase === 'closed' || s.phase === 'closing') {
+        s = reduceFabMenu(s, { type: 'request-open' });
+      }
+      if (s.phase === 'opening') {
+        s = reduceFabMenu(s, { type: 'open-complete' });
+      }
+    } else if (target === 'closing') {
+      s = reduceFabMenu(s, { type: 'request-close' });
+    } else {
+      if (s.phase === 'open' || s.phase === 'opening') {
+        s = reduceFabMenu(s, { type: 'request-close' });
+      }
+      if (s.phase === 'closing') {
+        s = reduceFabMenu(s, { type: 'close-complete' });
+      }
+    }
+    return s.phase;
   }
 
   private get triggerSize(): FabMenuSize {
@@ -253,6 +294,7 @@ export class K3FabMenu extends K3Element {
 
   // ── Public open / close ─────────────────────────────────────────────────
 
+  /** Open the FAB menu (exclusive — closes any other open `k3-fab-menu`). */
   async show(): Promise<boolean> {
     if (this.phase === 'open' || this.phase === 'opening') return true;
     this.claimActive();
@@ -299,6 +341,10 @@ export class K3FabMenu extends K3Element {
     );
   }
 
+  /**
+   * Close the FAB menu.
+   * @param source - Who requested the close (`auto` = exclusive-open takeover).
+   */
   async hide(source: 'user' | 'api' | 'escape' | 'auto' = 'api'): Promise<boolean> {
     if (this.phase === 'closed' || this.phase === 'closing') return true;
     this.detachLayoutWatch();
@@ -535,13 +581,15 @@ export class K3FabMenu extends K3Element {
   // ── Phase sync / spring ─────────────────────────────────────────────────
 
   private syncItems(phase: FabMenuPhase): void {
+    const resolved = this.drivePhase(phase);
+    this.phase = resolved;
     const list = this.items;
     const n = list.length;
     this.warnItemCountIfNeeded();
     /* Scale origin only matters while items move — a closed menu skips the
        getComputedStyle (forced style recalc) on every upgrade / slot change. */
     const origin =
-      phase === 'closed'
+      resolved === 'closed'
         ? null
         : fabMenuIsTrailingRight(this.placement, this.rtl)
           ? 'right center'
@@ -554,19 +602,18 @@ export class K3FabMenu extends K3Element {
     for (let i = 0; i < n; i++) {
       const el = list[i]!;
       if (origin) el.style.setProperty('--k3-fab-menu-origin', origin);
-      if (phase === 'opening' || phase === 'closing') {
+      if (resolved === 'opening' || resolved === 'closing') {
         el.style.setProperty(
           '--k3-fab-menu-item-delay',
-          `${fabMenuItemDelayMs(phase, i, n, menuAbove)}ms`,
+          `${fabMenuItemDelayMs(resolved, i, n, menuAbove)}ms`,
         );
       } else {
         el.style.removeProperty('--k3-fab-menu-item-delay');
       }
       el.toggleAttribute('data-icon-end', iconAtEnd);
-      el.setAttribute('data-phase', phase);
+      el.setAttribute('data-phase', resolved);
     }
 
-    this.phase = phase;
     this.style.setProperty('--k3-fab-slot-size', fabMenuSlotRem(this.size));
     this.syncRovingTab();
   }

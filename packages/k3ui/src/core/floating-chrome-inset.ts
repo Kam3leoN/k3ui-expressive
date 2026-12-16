@@ -10,6 +10,8 @@
  * outermost visible peer on that side.
  */
 
+import { observeResize } from './shared-resize-observer.js';
+
 export const FLOATING_CHROME_INSET_INLINE_END_VAR =
   '--k3-floating-chrome-inset-inline-end';
 export const FLOATING_CHROME_INSET_INLINE_START_VAR =
@@ -225,10 +227,7 @@ export function observeFloatingChromeInset(
 
   sync();
 
-  const ro =
-    typeof ResizeObserver === 'function'
-      ? new ResizeObserver(() => schedule())
-      : null;
+  const unobservePeers: (() => void)[] = [];
   const mo =
     typeof MutationObserver === 'function'
       ? new MutationObserver(() => schedule())
@@ -237,7 +236,7 @@ export function observeFloatingChromeInset(
   const watchPeers = (): void => {
     document.querySelectorAll(FLOATING_CHROME_PEER_SELECTOR).forEach((node) => {
       if (!(node instanceof HTMLElement)) return;
-      ro?.observe(node);
+      unobservePeers.push(observeResize(node, () => schedule()));
     });
   };
   watchPeers();
@@ -270,7 +269,8 @@ export function observeFloatingChromeInset(
     disconnect: () => {
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
-      ro?.disconnect();
+      for (const stop of unobservePeers) stop();
+      unobservePeers.length = 0;
       mo?.disconnect();
       window.removeEventListener('resize', schedule);
       window.removeEventListener('scroll', schedule, true);

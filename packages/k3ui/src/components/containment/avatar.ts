@@ -54,7 +54,7 @@ function toneFromName(name: string): Exclude<AvatarTone, 'auto'> {
 /**
  * User avatar — image, initials, or person icon, with optional status / badge.
  *
- * Composition (shadcn-inspired):
+ * Composition:
  * ```
  * k3-avatar
  * ├── (image via src / slotted img)
@@ -62,7 +62,6 @@ function toneFromName(name: string): Exclude<AvatarTone, 'auto'> {
  * └── status badge · slot=badge
  * ```
  *
- * @see https://ui.shadcn.com/docs/components/base/avatar
  * @see https://k3ui-docs.vercel.app/avatar.php
  */
 export class K3Avatar extends K3Element {

@@ -1,8 +1,8 @@
 /**
  * Scroll wheel pure state — index, drag offset, snap / fling.
  *
- * @source androidx compose/material3 @ 19991f2c — ScrollField.kt (SnapPosition.Center)
- * @see https://m3e.kyralabs.dev/components/time-picker/
+ * @source androidx compose/material3 @ a5e8974a91cf — ScrollField.kt (SnapPosition.Center)
+ * @see https://m3.material.io/components/time-pickers/overview
  * Deviations: web pointer velocity in px/ms; reduced-motion jumps (no spring).
  */
 
@@ -166,3 +166,4 @@ export function itemIndexAtOffset(
   if (raw < 0 || raw >= count) return null;
   return raw;
 }
+

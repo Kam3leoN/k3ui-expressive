@@ -36,4 +36,23 @@ describe('package entries', () => {
     expect(lazy.K3UI).toBe(full.K3UI);
     expect(window.K3UI).toBe(full.K3UI);
   });
+
+  it('keeps UX-heavy helpers off the CDN full entry (A5)', () => {
+    const uxOnly = [
+      'ConfettiCannon',
+      'ConfettiPresets',
+      'ConfettiSpecs',
+      'getSoundFx',
+      'SoundFxController',
+      'firePreset',
+      'fireRain',
+      'rain',
+      'shapeFromPath',
+      'shapeFromText',
+      'resetSoundFxForTests',
+    ];
+    for (const name of uxOnly) {
+      expect(name in full, `${name} must live on @kam3leon/k3ui/ux`).toBe(false);
+    }
+  });
 });

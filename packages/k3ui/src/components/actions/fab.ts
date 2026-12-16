@@ -11,12 +11,24 @@ import {
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { fabHide, fabShow, fabVisibilityCss } from './fab-visibility.js';
+import {
+  createFabState,
+  reduceFab,
+  type FabEvent,
+  type FabState,
+} from './fab.state.js';
 
 /**
  * FAB — M3 Expressive sizes: default 56 / medium 80 / large 96.
  * 'small' (40) is deprecated and no longer recommended.
  *
  * Visibility: {@link show} / {@link hide} (scale + fade, like Android FAB).
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — FloatingActionButton.kt
+ *   tokens/FabBaselineTokens.kt · FabPrimaryContainerTokens.kt (VERSION 41.1.19)
+ * @see https://m3.material.io/components/floating-action-button/overview
+ * Deviations: `round` morph for FAB-menu close trigger; show/hide via CSS
+ *   (`fab-visibility`) rather than Compose AnimatedVisibility.
  */
 export class K3Fab extends K3Element {
   static override styles = [
@@ -266,10 +278,31 @@ export class K3Fab extends K3Element {
 
   private visibilityGen = 0;
 
+  private fabSnapshot(): FabState {
+    return createFabState({
+      phase: this.hasAttribute('data-pressed') ? 'pressed' : 'idle',
+      visibility: this.hasAttribute('hidden') ? 'hidden' : 'shown',
+      disabled: this.disabled,
+      round: this.round,
+    });
+  }
+
+  /**
+   * Applies one FAB state transition.
+   * @param e - Event for the reducer.
+   */
+  private applyFabEvent(e: FabEvent): FabState {
+    const next = reduceFab(this.fabSnapshot(), e);
+    if (next.phase === 'pressed') this.setAttribute('data-pressed', '');
+    else this.removeAttribute('data-pressed');
+    return next;
+  }
+
   /** Animate in (M3 FAB show). */
   async show(): Promise<boolean> {
     const gen = ++this.visibilityGen;
     await fabShow(this);
+    this.applyFabEvent({ type: 'show' });
     return gen === this.visibilityGen;
   }
 
@@ -277,6 +310,7 @@ export class K3Fab extends K3Element {
   async hide(): Promise<boolean> {
     const gen = ++this.visibilityGen;
     await fabHide(this);
+    this.applyFabEvent({ type: 'hide' });
     return gen === this.visibilityGen;
   }
 
@@ -305,15 +339,15 @@ export class K3Fab extends K3Element {
         aria-busy=${ifDefined(this.forwardedAria('aria-busy'))}
         aria-disabled=${ifDefined(hostDisabled ?? (this.disabled ? 'true' : undefined))}
         @pointerdown=${() => {
-          if (this.disabled) return;
-          this.setAttribute('data-pressed', '');
+          const next = this.applyFabEvent({ type: 'press-start' });
+          if (next.phase !== 'pressed') return;
           emitLifecycle(this, 'press-start', { source: 'user' });
         }}
         @pointerup=${() => {
-          this.removeAttribute('data-pressed');
+          this.applyFabEvent({ type: 'press-end' });
           emitLifecycle(this, 'press-end', { source: 'user' });
         }}
-        @pointerleave=${() => this.removeAttribute('data-pressed')}
+        @pointerleave=${() => this.applyFabEvent({ type: 'press-end' })}
         @click=${() => this.emit('k3-click')}
       >
         <span part="icon" class="icon"><slot name="icon"></slot></span>

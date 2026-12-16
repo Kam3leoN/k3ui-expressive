@@ -3,6 +3,12 @@ import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { K3Element, stateLayerStyles, hasSlot } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
+import {
+  createNavMenuItemState,
+  reduceNavMenuItem,
+  type NavMenuItemEvent,
+  type NavMenuItemState,
+} from './nav-menu-item.state.js';
 
 /** Minimal host surface (avoids circular import with nav-menu.ts). */
 export type NavMenuHost = HTMLElement & {
@@ -131,6 +137,21 @@ const navMenuItemStyles = css`
  *
  * Slots: default label · `icon` · `children` (nested items).
  * Nested `k3-nav-menu-item` without a slot are auto-assigned `slot="children"`.
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — NavigationDrawer.kt
+ *   (NavigationDrawerItem), tokens/NavigationDrawerTokens.kt (VERSION v0_210)
+ * @see https://m3.material.io/components/navigation-drawer/specs
+ * Deviations: nested expandable tree branches; tokens shared via nav-menu
+ *   (`NavigationDrawerTokens`).
+ *
+ * @slot - Label text
+ * @slot icon - Leading icon
+ * @slot children - Nested `k3-nav-menu-item` rows
+ * @csspart row - Interactive row surface
+ * @csspart icon - Leading icon wrapper
+ * @csspart label - Label wrapper
+ * @csspart toggle - Expand/collapse control
+ * @csspart children - Nested items group
  */
 export class K3NavMenuItem extends K3Element {
   static override styles = [hostReset, stateLayerStyles, navMenuItemStyles];
@@ -151,30 +172,37 @@ export class K3NavMenuItem extends K3Element {
   private kids: K3NavMenuItem[] = [];
   private static nextId = 0;
 
+  /** Interactive row element used for scroll-into-view. */
   get labelEl(): HTMLElement | null {
     return this.renderRoot.querySelector('.row');
   }
 
+  /** Whether ancestors are expanded so this row is shown in the tree. */
   get visible(): boolean {
     return !this.pathItems.some((p) => !p.opened);
   }
 
+  /** True when nested children exist or `expandable` is set. */
   get hasChildItems(): boolean {
     return this.withChildren || this.expandable;
   }
 
+  /** Immediate parent branch item, if nested. */
   get parentItem(): K3NavMenuItem | null {
     return this.pathItems[this.pathItems.length - 1] ?? null;
   }
 
+  /** Direct nested destination rows. */
   get childItems(): readonly K3NavMenuItem[] {
     return this.kids;
   }
 
+  /** Nesting depth (1 = root). */
   get level(): number {
     return this.pathItems.length + 1;
   }
 
+  /** Plain-text label for typeahead matching. */
   get typeaheadLabel(): string {
     const labelSlot = this.renderRoot.querySelector('slot:not([name])') as HTMLSlotElement | null;
     if (labelSlot) {
@@ -188,25 +216,47 @@ export class K3NavMenuItem extends K3Element {
     return (this.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
+  /** Snapshot for the pure reducer (no DOM). */
+  private navMenuItemSnapshot(): NavMenuItemState {
+    return createNavMenuItemState({
+      selected: this.selected,
+      opened: this.opened,
+      expandable: this.hasChildItems,
+      disabled: this.disabled,
+    });
+  }
+
+  /**
+   * Applies one item transition from {@link reduceNavMenuItem}.
+   * @param e - Event for the reducer.
+   */
+  private applyNavMenuItemEvent(e: NavMenuItemEvent): NavMenuItemState {
+    const next = reduceNavMenuItem(this.navMenuItemSnapshot(), e);
+    if (next.selected !== this.selected) this.selected = next.selected;
+    if (next.opened !== this.opened) this.opened = next.opened;
+    if (next.expandable && !this.expandable) this.expandable = true;
+    return next;
+  }
+
   /** @internal — driven by owning menu. */
   setActiveVisual(active: boolean, focusVisible: boolean): void {
     this.toggleAttribute('data-active', active);
     this.toggleAttribute('data-focus-visible', focusVisible);
   }
 
+  /** Expands a branch when the item has children. */
   expand(): void {
-    if (!this.hasChildItems) return;
-    this.opened = true;
+    this.applyNavMenuItemEvent({ type: 'expand' });
   }
 
+  /** Collapses a branch when the item has children. */
   collapse(): void {
-    if (!this.hasChildItems) return;
-    this.opened = false;
+    this.applyNavMenuItemEvent({ type: 'collapse' });
   }
 
+  /** Toggles expand/collapse for a branch item. */
   toggle(): void {
-    if (!this.hasChildItems || this.disabled) return;
-    this.opened = !this.opened;
+    this.applyNavMenuItemEvent({ type: 'toggle-expand' });
   }
 
   private rebuildPath(): void {

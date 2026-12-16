@@ -12,6 +12,16 @@ import {
 import { hostReset, dropSlotStyles } from '../_shared.js';
 import { i18n } from '../../i18n/index.js';
 import { chipStyles } from './chip.styles.js';
+import {
+  chipCanActivate,
+  chipIsFilter,
+  chipShowRemove,
+  createChipState,
+  reduceChip,
+  type ChipEvent,
+  type ChipState,
+  type ChipVariantKind,
+} from './chip.state.js';
 
 /** Table tones + forced semantic tones. */
 export type ChipStatus =
@@ -25,7 +35,7 @@ export type ChipStatus =
   | '';
 
 /** M3 chip type. */
-export type ChipVariant = 'assist' | 'filter' | 'input' | 'suggestion' | '';
+export type ChipVariant = ChipVariantKind;
 
 const CHIP_STATUS_TONES = new Set<string>([
   'available',
@@ -42,7 +52,12 @@ const CHIP_STATUS_TONES = new Set<string>([
  *
  * Container is a 'div' (not '<button>') so remove / trailing stay valid nested controls.
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — Chip.kt
+ *   (FilterChip / InputChip / AssistChip / SuggestionChip),
+ *   tokens/FilterChipTokens.kt · InputChipTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/chips/overview
+ * Deviations: status tones are a K3ui extension; exclusive selection owned by
+ *   `k3-chip-set`.
  */
 export class K3Chip extends K3Element {
   static override styles = [
@@ -102,8 +117,32 @@ export class K3Chip extends K3Element {
   }
 
   private get showRemove(): boolean {
-    if (this.isStatus) return false;
-    return this.removable || this.variant === 'input';
+    return chipShowRemove({
+      status: this.isStatus,
+      removable: this.removable,
+      variant: this.variant,
+    });
+  }
+
+  /** Snapshot for the pure reducer (no DOM). */
+  private chipSnapshot(): ChipState {
+    return createChipState({
+      selected: this.selected,
+      variant: this.variant,
+      disabled: this.isDisabled || (this.disabled && this.disabledInteractive),
+      status: this.isStatus,
+      removable: this.removable,
+    });
+  }
+
+  /**
+   * Applies one chip transition from {@link reduceChip}.
+   * @param e - Event for the reducer.
+   */
+  private applyChipEvent(e: ChipEvent): ChipState {
+    const next = reduceChip(this.chipSnapshot(), e);
+    if (next.selected !== this.selected) this.selected = next.selected;
+    return next;
   }
 
   /**
@@ -148,10 +187,12 @@ export class K3Chip extends K3Element {
   }
 
   private onActivate() {
-    if (this.isDisabled || this.isStatus) return;
-    if (this.disabled && this.disabledInteractive) return;
-    if (this.isFilter) {
-      this.selected = !this.selected;
+    const snap = this.chipSnapshot();
+    if (!chipCanActivate(snap)) return;
+    if (chipIsFilter(snap)) {
+      const before = snap.selected;
+      this.applyChipEvent({ type: 'activate' });
+      if (this.selected === before) return;
       this.syncSlots();
       haptic.selection();
       this.emit('k3-change', { selected: this.selected, value: this.value || this.labelText });
@@ -163,7 +204,9 @@ export class K3Chip extends K3Element {
 
   private onRemove = (e: Event) => {
     e.stopPropagation();
-    if (this.isDisabled || (this.disabled && this.disabledInteractive)) return;
+    const snap = this.chipSnapshot();
+    if (!chipCanActivate(snap) || !chipShowRemove(snap)) return;
+    this.applyChipEvent({ type: 'remove' });
     haptic.light();
     this.emit('k3-remove', { value: this.value || this.labelText });
   };

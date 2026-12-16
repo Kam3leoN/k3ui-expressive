@@ -10,6 +10,12 @@ import {
   queryNavItemsForLayout,
   type ArmNavHandle,
 } from './nav-selection.js';
+import {
+  createNavBarState,
+  reduceNavBar,
+  type NavBarEvent,
+  type NavBarState,
+} from './nav-bar.state.js';
 
 /** Destination arrangement — icon above label · or short horizontal pill. */
 export type NavBarLayout = 'vertical' | 'horizontal';
@@ -30,6 +36,8 @@ export type NavBarAppearance = 'standard' | 'xr';
  * XR maps to Android 'SpatialNavigationBar' / 'SpatialShortNavigationBar'
  * (bottom-aligned orbiter, 24dp inset, elevated surface-container pill).
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — NavigationBar.kt ·
+ *   ShortNavigationBar.kt, tokens/NavigationBarTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/navigation-bar
  * @see https://developer.android.com/develop/xr/jetpack-xr-sdk/material-design
  */
@@ -142,6 +150,26 @@ export class K3NavBar extends K3Element {
   private ready = false;
   private arm: ArmNavHandle | null = null;
 
+  private navBarSnapshot(count: number): NavBarState {
+    const appearance = this.resolvedAppearance();
+    return createNavBarState({
+      active: this.active,
+      count,
+      layout: this.layout,
+      appearance,
+      disabled: false,
+    });
+  }
+
+  /**
+   * Applies one nav-bar selection transition.
+   * @param e - Event for the reducer.
+   * @param count - Destination count.
+   */
+  private applyNavBarEvent(e: NavBarEvent, count: number): NavBarState {
+    return reduceNavBar(this.navBarSnapshot(count), e);
+  }
+
   private resolvedAppearance(): NavBarAppearance {
     const raw = (this.appearance || 'standard') as string;
     if (raw === 'xr' || raw === 'spatial') return 'xr';
@@ -161,9 +189,12 @@ export class K3NavBar extends K3Element {
     const t = navItemFromEvent(e, this);
     if (!t) return;
     if (!emitLifecycle(this, 'change-start', { source: 'user' })) return;
-    const idx = queryNavItems(this).indexOf(t);
-    if (idx < 0 || idx === this.active) return;
-    this.active = idx;
+    const items = queryNavItems(this);
+    const idx = items.indexOf(t);
+    if (idx < 0) return;
+    const next = this.applyNavBarEvent({ type: 'select', index: idx }, items.length);
+    if (next.active === this.active) return;
+    this.active = next.active;
     emitLifecycle(this, 'change-end', { source: 'user', index: this.active });
     this.emit('k3-change', { index: this.active });
   };

@@ -1,9 +1,8 @@
 /**
- * Single vertical scroll wheel (Compose ScrollField / M3E TimeScroll column).
+ * Single vertical scroll wheel (Compose ScrollField / Material 3 Expressive TimeScroll column).
  *
- * @source androidx compose/material3 @ 19991f2c — ScrollField.kt, TimePicker.kt
- *   (TimeScrollImpl); m3e-css .m3e-time-scroll__field
- * @see https://m3e.kyralabs.dev/components/time-picker/
+ * @source androidx compose/material3 @ a5e8974a91cf — ScrollField.kt, TimePicker.kt
+ *   (TimeScrollImpl)
  * @see https://m3.material.io/components/time-pickers/overview
  * Deviations: accepts string `items` for arcade initials; keyboard + wheel
  *   follow WAI-ARIA spinbutton (Compose has limited web key / wheel handling).
@@ -104,7 +103,7 @@ export class K3ScrollWheel extends K3Element {
   @property({ type: Boolean }) loop = ScrollWheelSpecs.defaultLoop;
 
   /**
-   * Field size ladder (convention A). XL matches M3E TimeScroll (100×120).
+   * Field size ladder (convention A). XL matches Material 3 Expressive TimeScroll (100×120).
    * @default xl
    */
   @property({ reflect: true })
@@ -412,7 +411,7 @@ export class K3ScrollWheel extends K3Element {
         );
         if (idx == null) return nothing;
         const label = this.labels[idx]!;
-        /* M3E: centred row gets display-large-emphasized; others stay display-medium. */
+        /* Material 3 Expressive: centred row gets display-large-emphasized; others stay display-medium. */
         const selected = base === 0 && Math.abs(drag) < 0.5;
         const y = visual * page;
         return html`
@@ -446,3 +445,4 @@ declare global {
     'k3-scroll-wheel': K3ScrollWheel;
   }
 }
+

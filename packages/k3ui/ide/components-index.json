@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-14T11:16:05.553Z",
-  "count": 117,
+  "generatedAt": "2026-12-15T10:52:12.478Z",
+  "count": 144,
   "components": [
     {
       "tag": "k3-accordion",
@@ -83,7 +83,7 @@
     {
       "tag": "k3-avatar",
       "className": "K3Avatar",
-      "description": "User avatar — image, initials, or person icon, with optional status / badge.\r\n\r\nComposition (shadcn-inspired):\r\n```\r\nk3-avatar\r\n├── (image via src / slotted img)\r\n├── fallback initials / icon\r\n└── status badge · slot=badge\r\n```",
+      "description": "User avatar — image, initials, or person icon, with optional status / badge.\r\n\r\nComposition:\r\n```\r\nk3-avatar\r\n├── (image via src / slotted img)\r\n├── fallback initials / icon\r\n└── status badge · slot=badge\r\n```",
       "module": "src/components/containment/avatar.js",
       "attributes": [
         "size",
@@ -162,7 +162,7 @@
         "hasIconSlot",
         "hasActionSlot",
         "phase",
-        "resizeObserver",
+        "unobserveRo",
         "animGen",
         "hostAnim",
         "surfaceAnim",
@@ -177,6 +177,7 @@
       "description": "k3-bottom-app-bar custom element",
       "module": "src/components/navigation/bottom-app-bar.js",
       "attributes": [
+        "model",
         "elevated",
         "sticky"
       ]
@@ -187,6 +188,7 @@
       "description": "k3-bottom-sheet custom element",
       "module": "src/components/containment/bottom-sheet.js",
       "attributes": [
+        "bottomModel",
         "placement",
         "side",
         "width",
@@ -294,7 +296,6 @@
         "hasIcon",
         "hasTrailing",
         "hasLabel",
-        "ownsToggle",
         "inGroup",
         "isLink",
         "hasProgressValue",
@@ -549,7 +550,7 @@
         "actionsMenu",
         "sortableCtrl",
         "sortingActive",
-        "resizeObs",
+        "unobserveRo",
         "connectedRaf",
         "scheduleConnectedSync",
         "onCardDismiss",
@@ -588,7 +589,7 @@
         "viewport",
         "gapPx",
         "raf",
-        "resizeObs",
+        "unobserveRo",
         "settleTimer",
         "changing",
         "focusIndex",
@@ -611,6 +612,25 @@
         "hasLabel",
         "index",
         "onKeyDown"
+      ]
+    },
+    {
+      "tag": "k3-chart",
+      "className": "K3Chart",
+      "description": "K3ui canvas chart (bars, lines, radar, pie / doughnut, polar, bubble, scatter).\r\n\r\n```html\r\n<k3-chart type=\"bar\" .data=${data} height=\"280\"></k3-chart>\r\n```\r\n\r\nWithout a `height` attribute the frame follows `--k3-chart-height` (default 280px)\r\nso the space can be reserved in CSS before the element upgrades.",
+      "module": "src/components/charts/chart.js",
+      "attributes": [
+        "type",
+        "data",
+        "options",
+        "height",
+        "update-mode",
+        "label",
+        "canvas",
+        "chart",
+        "unobserveRo",
+        "pendingType",
+        "ready"
       ]
     },
     {
@@ -713,7 +733,7 @@
         "overflowsX",
         "panelAnimGen",
         "measureRaf",
-        "resizeObserver",
+        "unobserveRo",
         "isCollapsedPreview",
         "showExpandChip",
         "onTabChange"
@@ -744,6 +764,23 @@
       ]
     },
     {
+      "tag": "k3-confetti",
+      "className": "K3Confetti",
+      "description": "Confetti effect — vendored canvas-confetti engine (no npm dep).\r\n\r\nImperative: `el.fire()`, `el.presetFire('basic')`, `el.rain()`, or `ConfettiPresets.fireBasic()`.\r\nAttribute `preset` + `auto-fire` fires on connect.",
+      "module": "src/components/animation/confetti.js",
+      "attributes": [
+        "preset",
+        "auto-fire",
+        "disable-for-reduced-motion",
+        "particle-count",
+        "spread",
+        "angle",
+        "use-host-canvas",
+        "hostCanvas",
+        "cannon"
+      ]
+    },
+    {
       "tag": "k3-content-pane",
       "className": "K3ContentPane",
       "description": "Scrollable content surface — Material 3 shape + surface-container chrome.\r\n\r\n```html\r\n<k3-content-pane shape=\"extra-large\" scrollable elevated>\r\n  …\r\n</k3-content-pane>\r\n```\r\n\r\nNote: property is `scrollable` (not `scroll`) so it does not collide with\r\n`HTMLElement.scroll()`.",
@@ -752,6 +789,31 @@
         "shape",
         "scrollable",
         "elevated"
+      ]
+    },
+    {
+      "tag": "k3-countdown",
+      "className": "K3Countdown",
+      "description": "Countdown timer — duration or absolute end date, optional segment display.",
+      "module": "src/components/feedback/countdown.js",
+      "attributes": [
+        "time",
+        "end-date",
+        "format",
+        "end-message",
+        "auto-start",
+        "short-labels",
+        "segments",
+        "with-labels",
+        "remainingMs",
+        "ended",
+        "running",
+        "endTimestamp",
+        "useEndDate",
+        "durationAnchor",
+        "tickHandle",
+        "tickKind",
+        "unobserveVisibility"
       ]
     },
     {
@@ -816,7 +878,7 @@
         "itemHeight",
         "viewportSize",
         "fit",
-        "ro",
+        "unobserveRo",
         "settledIndex",
         "suppressClick",
         "drag",
@@ -1023,7 +1085,6 @@
         "next-href",
         "next-title",
         "next-label",
-        "onLocale",
         "onActivate"
       ]
     },
@@ -1212,7 +1273,8 @@
       "attributes": [
         "icon",
         "tone",
-        "disabled"
+        "disabled",
+        "itemPhase"
       ]
     },
     {
@@ -1294,6 +1356,47 @@
       ]
     },
     {
+      "tag": "k3-firework",
+      "className": "K3Firework",
+      "description": "Fullscreen fireworks — vendored canvas engine.\r\n\r\nImperative: `start()`, `pause()`, `launch()`, `launchBurst()`, `celebrate()`, …\r\nOverlay is `pointer-events: none` (clicks pass through).\r\n\r\nWhen `dark-mode` is on (default), each tir:\r\n1. Switches to **classic k3ui dark** (same path as the theme toggle — frames included)\r\n2. Fades in the sky **layer** above the page surface but **under** UI content\r\n3. Particles stay on `layer` (front). On idle / stop: restore the **initial** theme\r\n\r\nSound defaults to exact **MP3 samples** (quality). The ~300 kB sample chunk\r\nloads only when sound is enabled. Remote fallback:\r\n`firework-simulator-beryl.vercel.app/assets/audio/`. `sound-mode=\"synth\"` is a\r\nsize trade-off with lower fidelity — not recommended for demos.",
+      "module": "src/components/animation/firework.js",
+      "attributes": [
+        "auto-start",
+        "disable-for-reduced-motion",
+        "quality",
+        "shell",
+        "size",
+        "auto-launch",
+        "finale",
+        "sky-lighting",
+        "long-exposure",
+        "trails",
+        "imprints",
+        "scale-factor",
+        "sound",
+        "sound-mode",
+        "dark-mode",
+        "layer",
+        "z-index",
+        "high-dpi",
+        "engine",
+        "soundGestureBound",
+        "sampleSources",
+        "samplesLoad",
+        "themeSnapshot",
+        "modePrefSnapshot",
+        "skySession",
+        "idlePoll",
+        "sawActivityInSession",
+        "skyExitArmed",
+        "skyExiting",
+        "frameSnapshots",
+        "isRunning",
+        "isActive",
+        "isSkyActive"
+      ]
+    },
+    {
       "tag": "k3-footer-bar",
       "className": "K3FooterBar",
       "description": "Footer bar (bottom app bar) — actions + optional FAB slot.\r\n'sticky' pins to the bottom of the scrollport.",
@@ -1317,6 +1420,47 @@
       ]
     },
     {
+      "tag": "k3-halftone",
+      "className": "K3Halftone",
+      "description": "Halftone — real screen-print rendering of an image, or the original CSS dot\nscreen over any content.\n\n- **print** (auto for `<img>` / `<canvas>` / `<video>` / `src`): the image is\n  separated into inks (CMYK, spot poster inks, riso, mono), each printed on its\n  own rotated screen with tone-accurate dots, then overprinted on paper.\n- **overlay** (auto for any other content): uniform CSS dot screen — the\n  previous behaviour, unchanged.\n\n```html\n<k3-halftone preset=\"poster\" size=\"9\" shape=\"circle\">\n  <img src=\"photo.jpg\" alt=\"Harbour at dusk\" />\n</k3-halftone>\n```",
+      "module": "src/components/animation/halftone.js",
+      "attributes": [
+        "size",
+        "intensity",
+        "color",
+        "tone",
+        "animated",
+        "duration",
+        "mode",
+        "src",
+        "alt",
+        "preset",
+        "inks",
+        "shape",
+        "paper",
+        "contrast",
+        "black",
+        "angle",
+        "misregistration",
+        "dot-gain",
+        "grain",
+        "roughness",
+        "ink-opacity",
+        "effectiveMode",
+        "aspect",
+        "plateCount",
+        "paperCanvas",
+        "source",
+        "ownImage",
+        "unobserveRo",
+        "frame",
+        "renderedKey",
+        "failed",
+        "options",
+        "onSlotChange"
+      ]
+    },
+    {
       "tag": "k3-headline",
       "className": "K3Headline",
       "description": "Semantic typographic title — M3 type scale in one element.\r\n\r\n```html\r\n<k3-headline level=\"headline\" size=\"medium\" emphasized>Section</k3-headline>\r\n<k3-headline as=\"h1\" level=\"display\" size=\"small\">Hero</k3-headline>\r\n```",
@@ -1326,6 +1470,27 @@
         "size",
         "emphasized",
         "as"
+      ]
+    },
+    {
+      "tag": "k3-holo-card",
+      "className": "K3HoloCard",
+      "description": "Holographic card — tilts in 3D toward the pointer (mouse, touch or device\r\ntilt) while a rainbow foil and a glare follow the light.\r\n\r\n```html\r\n<k3-holo-card>\r\n  <img src=\"card.png\" alt=\"Aurora crystal\" />\r\n</k3-holo-card>\r\n```\r\n\r\nBuilt-in effect: `prism`. Thirteen more foils (`holo`, `reverse`, `cosmos`,\r\n`rainbow`, `rainbow-alt`, `secret`, `v`, `vmax`, `vstar`, `full-art`, `shiny`,\r\n`radiant`, `full-art-wave`) ship in the optional `k3ux/holo-effects.css`\r\nadd-on — GPL-3.0, kept outside the MIT bundle:\r\n\r\n```js\r\nimport 'k3ux/holo-effects.css';\r\n```\r\n\r\nAny other `effect` value paints no foil, so your own stylesheet can style\r\n`::part(card|shine|glare)` (and their `::before` / `::after`) from the host\r\nvariables `--k3-holo-pointer-x|y`, `--k3-holo-pointer-from-center|left|top`,\r\n`--k3-holo-background-x|y`, `--k3-holo-opacity`, `--k3-holo-seed-x|y`.",
+      "module": "src/components/animation/cards/holo-card.js",
+      "attributes": [
+        "effect",
+        "max-rotate",
+        "reset-delay",
+        "motion-range",
+        "spring",
+        "resetTimer",
+        "touchId",
+        "motion",
+        "baseline",
+        "motionActive",
+        "onDown",
+        "onMove",
+        "onRelease"
       ]
     },
     {
@@ -1364,13 +1529,46 @@
         "type",
         "pressed",
         "hasSelectedIcon",
-        "ownsToggle",
         "inGroup",
         "nativeDisabled",
         "syncSelectedIcon",
         "onPointerDown",
         "onPointerUp",
         "onClick"
+      ]
+    },
+    {
+      "tag": "k3-icons-burst",
+      "className": "K3IconsBurst",
+      "description": "Pointer-following particles over any slotted surface (button, card, text…).\r\nHit-testing is only on the slotted target’s border box. Use `clip` to keep\r\nparticle motion inside the target. Without `clip`, particles may rise above.",
+      "module": "src/components/animation/icons-burst.js",
+      "attributes": [
+        "trigger",
+        "count",
+        "continuous",
+        "block",
+        "clip",
+        "icon",
+        "color",
+        "layer",
+        "pulseTimer",
+        "hovering",
+        "pointerX",
+        "pointerY",
+        "hasPointer",
+        "lastMoveX",
+        "lastMoveY",
+        "layerW",
+        "layerOriginY",
+        "targetH",
+        "unobserveRo",
+        "unobserveTarget",
+        "boundTarget",
+        "onEnter",
+        "onLeave",
+        "onMove",
+        "onDown",
+        "onSlotChange"
       ]
     },
     {
@@ -1399,6 +1597,21 @@
         "lastScrubKey",
         "hapticTickAt",
         "boundContentScroll"
+      ]
+    },
+    {
+      "tag": "k3-iso-filter",
+      "className": "K3IsoFilter",
+      "description": "Isotope-style filter over slotted items (`data-filter` / `data-category`).\r\nMasonry packing is built-in (no Isotope.js dependency).\r\n\r\n```html\r\n<k3-iso-filter filter=\"*\" layout=\"masonry\" column-width=\"72\">\r\n  <div slot=\"filters\">…filter controls…</div>\r\n  <div data-filter=\"alkali\">Li</div>\r\n</k3-iso-filter>\r\n```",
+      "module": "src/components/containment/iso-filter.js",
+      "attributes": [
+        "filter",
+        "layout",
+        "gap",
+        "column-width",
+        "unobserveRo",
+        "raf",
+        "onFilterUi"
       ]
     },
     {
@@ -1431,6 +1644,37 @@
         "running",
         "shownAt",
         "children$"
+      ]
+    },
+    {
+      "tag": "k3-lenticular-card",
+      "className": "K3LenticularCard",
+      "description": "Lenticular card — like a 3D postcard: tilting the card (mouse, touch, keys\r\nor the device itself) switches between its views, which interleave in thin\r\nstripes during the switch, under ridged plastic.\r\n\r\n```html\r\n<k3-lenticular-card>\r\n  <img src=\"day.jpg\" alt=\"The city by day\" />\r\n  <img src=\"night.jpg\" alt=\"The city by night\" />\r\n</k3-lenticular-card>\r\n```\r\n\r\nEach child becomes a view (its `slot` attribute is set to `frame-N`).",
+      "module": "src/components/animation/cards/lenticular-card.js",
+      "attributes": [
+        "axis",
+        "rest-frame",
+        "max-rotate",
+        "transition",
+        "reset-delay",
+        "motion-range",
+        "keyboard",
+        "count",
+        "announcement",
+        "frames",
+        "current",
+        "resetTimer",
+        "touchId",
+        "motion",
+        "baseline",
+        "spring",
+        "index",
+        "motionActive",
+        "onIntake",
+        "onDown",
+        "onMove",
+        "onRelease",
+        "onKey"
       ]
     },
     {
@@ -1545,7 +1789,7 @@
     {
       "tag": "k3-loading-indicator",
       "className": "K3LoadingIndicator",
-      "description": "k3-loading-indicator custom element",
+      "description": "M3 Expressive loading indicator — morphing shapes (indeterminate) or\r\ndeterminate circle→burst.",
       "module": "src/components/feedback/loading-indicator.js",
       "attributes": [
         "contained",
@@ -1563,6 +1807,102 @@
         "unobserve",
         "fraction",
         "onActiveChange"
+      ]
+    },
+    {
+      "tag": "k3-marquee",
+      "className": "K3Marquee",
+      "description": "Marquee — continuous or classic scrolling of any content (text, logos, chips…),\r\nmodelled on MarqueeJS: speed in px/s, four directions, auto clones, pause on\r\nhover / focus, automatic pause off-screen and in hidden tabs.\r\n\r\n- `mode=\"infinite\"` (default): seamless loop. `start=\"filled\"` covers the track\r\n  from the first frame; `start=\"edge\"` makes the content enter from the far edge.\r\n- `mode=\"classic\"`: one copy crosses the whole viewport, from edge to edge.\r\n- `pause-at-items`: dwell when each item’s start reaches the near edge, then scroll\r\n  until the next item’s start arrives (`item-pause` seconds).\r\n\r\n```html\r\n<k3-marquee speed=\"80\" pause-on-hover>\r\n  <span>Breaking · </span><span>News · </span>\r\n</k3-marquee>\r\n<k3-marquee pause-at-items item-pause=\"1.5\" speed=\"60\" gap=\"48\">\r\n  <span>One</span><span>Two</span><span>Three</span>\r\n</k3-marquee>\r\n```",
+      "module": "src/components/feedback/marquee.js",
+      "attributes": [
+        "mode",
+        "direction",
+        "start",
+        "speed",
+        "duration",
+        "gap",
+        "pause-on-hover",
+        "pause-on-focus",
+        "pause-at-items",
+        "item-pause",
+        "autoplay",
+        "paused",
+        "clone-count",
+        "separator",
+        "text-size",
+        "text-font",
+        "text-weight",
+        "drag",
+        "pause-on-scroll",
+        "variant",
+        "html",
+        "sanitizeOptions",
+        "hasLabel",
+        "copies",
+        "reduced",
+        "viewportEl",
+        "trackEl",
+        "setEls",
+        "distance",
+        "lastTime",
+        "frame",
+        "hovered",
+        "focused",
+        "onScreen",
+        "viewportSize",
+        "setSize",
+        "period",
+        "trackSize",
+        "stations",
+        "prevLocal",
+        "dwellUntil",
+        "skipStation",
+        "unobserveRo",
+        "unobserveSet",
+        "io",
+        "mql",
+        "mo",
+        "contentFrame",
+        "dragging",
+        "dragPointer",
+        "dragLast",
+        "dragMoved",
+        "scrolling",
+        "scrollTimer",
+        "loopCount",
+        "running",
+        "isVertical",
+        "pxPerSecond",
+        "onPointerEnter",
+        "onPointerLeave",
+        "onFocusIn",
+        "onFocusOut",
+        "onVisibility",
+        "onMotionPref",
+        "onSlotChange",
+        "tick",
+        "onDragStart",
+        "onDragMove",
+        "onDragEnd",
+        "onClickCapture",
+        "onPageScroll",
+        "onLabelSlotChange",
+        "observedSet"
+      ]
+    },
+    {
+      "tag": "k3-masonry",
+      "className": "K3Masonry",
+      "description": "Cascading masonry layout for slotted children (no Isotope.js dependency).\r\n\r\n```html\r\n<k3-masonry gap=\"12\" column-width=\"200\">\r\n  <div>Card A</div>\r\n  <div>Card B</div>\r\n</k3-masonry>\r\n```",
+      "module": "src/components/containment/masonry.js",
+      "attributes": [
+        "gap",
+        "column-width",
+        "columns",
+        "unobserveRo",
+        "mo",
+        "raf",
+        "items"
       ]
     },
     {
@@ -1594,7 +1934,8 @@
         "_typeahead",
         "_pointerIgnoreUntil",
         "_fitListening",
-        "_fitRo",
+        "_unobserveFit",
+        "onStackEscape",
         "toggle",
         "onTriggerClick",
         "onHostPointerEnter",
@@ -1672,6 +2013,7 @@
         "placement",
         "side",
         "mode",
+        "drawerModel",
         "width",
         "modal",
         "detached",
@@ -1743,7 +2085,7 @@
     {
       "tag": "k3-nav-menu",
       "className": "K3NavMenu",
-      "description": "Hierarchical sidebar navigation — distinct from overlay `k3-menu`.\r\n\r\nUses tree semantics (`role=navigation` host + `role=tree` list) with\r\n`aria-current=\"page\"` on the selected item.\r\n\r\n```html\r\n<k3-nav-menu label=\"Destinations\">\r\n  <k3-nav-menu-item value=\"home\" selected>Home</k3-nav-menu-item>\r\n  <k3-nav-menu-item value=\"mail\" expandable opened>\r\n    Mail\r\n    <k3-nav-menu-item slot=\"children\" value=\"inbox\">Inbox</k3-nav-menu-item>\r\n  </k3-nav-menu-item>\r\n</k3-nav-menu>\r\n```",
+      "description": "Hierarchical sidebar navigation — distinct from overlay `k3-menu`.\r\n\r\nUses tree semantics (`role=navigation` host + `role=tree` list) with\r\n`aria-current=\"page\"` on the selected item.",
       "module": "src/components/navigation/nav-menu.js",
       "attributes": [
         "label",
@@ -1871,6 +2213,91 @@
       ]
     },
     {
+      "tag": "k3-orb-face",
+      "className": "K3OrbFace",
+      "description": "Animated agent face — flat Cookie9Sided body, expressive eyes, pointer gaze\r\nand a speech-waveform cue. Purely decorative; drive `pose` from your chat /\r\ntool loop.\r\n\r\n```html\r\n<k3-orb-face pose=\"listening\" size=\"128\"></k3-orb-face>\r\n```",
+      "module": "src/components/animation/orb-face.js",
+      "attributes": [
+        "size",
+        "pose",
+        "gaze",
+        "wavePath",
+        "wavePathEl",
+        "gazeCtl",
+        "turn",
+        "speechRaf",
+        "speechLast",
+        "speechSamples",
+        "speechStart",
+        "reduceMql",
+        "reduced",
+        "onReduceChange"
+      ]
+    },
+    {
+      "tag": "k3-parallax",
+      "className": "K3Parallax",
+      "description": "Full-page wheel/touch parallax stack — Lit port of\n[CodePen eehayman/qdGZJr](https://codepen.io/eehayman/pen/qdGZJr).\n\n```html\n<k3-parallax style=\"height: 70vh\">\n  <k3-parallax-slide\n    background=\"https://…\"\n    heading=\"Full Page Parallax Effect\"\n    subtitle=\"Scroll down and up to see the effect!\"\n  ></k3-parallax-slide>\n  <k3-parallax-slide background=\"https://…\" heading=\"Second\" subtitle=\"…\"></k3-parallax-slide>\n</k3-parallax>\n```",
+      "module": "src/components/animation/parallax.js",
+      "attributes": [
+        "sensitivity",
+        "lock-ms",
+        "throttle-ms",
+        "parallax-offset",
+        "content-offset",
+        "transition-ms",
+        "overlay",
+        "disabled",
+        "disable-for-reduced-motion",
+        "index",
+        "locked",
+        "unlockTimer",
+        "lastWheel",
+        "touchStartY",
+        "slotEl",
+        "onWheel",
+        "onKey",
+        "onTouchStart",
+        "onTouchEnd",
+        "currentIndex",
+        "slideCount",
+        "onSlotChange"
+      ]
+    },
+    {
+      "tag": "k3-parallax-slide",
+      "className": "K3ParallaxSlide",
+      "description": "One full-bleed slide for K3Parallax.\n\n```html\n<k3-parallax-slide background=\"https://…/hero.jpg\" title=\"Hello\" subtitle=\"Scroll\">\n</k3-parallax-slide>\n```\n\nOr project custom markup via default / named slots (`title`, `subtitle`).",
+      "module": "src/components/animation/parallax/parallax-slide.js",
+      "attributes": [
+        "background",
+        "heading",
+        "subtitle",
+        "data-state"
+      ]
+    },
+    {
+      "tag": "k3-photo-stack",
+      "className": "K3PhotoStack",
+      "description": "Draggable photo stack — drag or activate the front card to send it to the back.\r\n\r\n```html\r\n<k3-photo-stack photos='[{\"id\":\"1\",\"src\":\"...\",\"alt\":\"A\"}]'></k3-photo-stack>\r\n```",
+      "module": "src/components/animation/cards/photo-stack.js",
+      "attributes": [
+        "photos",
+        "order",
+        "dragX",
+        "justDragged",
+        "dragging",
+        "pointerId",
+        "startX",
+        "photosCache",
+        "onFrontPointerDown",
+        "onFrontPointerMove",
+        "onFrontPointerUp",
+        "onFrontClick",
+        "onFrontKeyDown"
+      ]
+    },
+    {
       "tag": "k3-pin-field",
       "className": "K3PinField",
       "description": "PIN / OTP — one cell per character.\r\n\r\n- 'charset' — numeric · alpha · alphanumeric\r\n- Optional 'mask', 'group-size', 'variant' (filled · outlined · standard)\r\n- Fires 'k3-complete' when every cell is filled\r\n- Call 'success()' when the code is correct (green borders)",
@@ -1970,6 +2397,56 @@
       ]
     },
     {
+      "tag": "k3-qr-code",
+      "className": "K3QrCode",
+      "description": "Styled QR code — dots / eyes / gradient / logo / call-to-action frame.\r\nZero-dependency encoder (ISO/IEC 18004, v1–40, ECC L–H) and SVG renderer;\r\none SVG feeds the preview and every export.",
+      "module": "src/components/media/qr-code.js",
+      "attributes": [
+        "value",
+        "ecc",
+        "size",
+        "fluid",
+        "margin",
+        "dot-style",
+        "eye-frame-style",
+        "eye-ball-style",
+        "color",
+        "gradient",
+        "gradient-color",
+        "gradient-rotation",
+        "eye-frame-color",
+        "eye-ball-color",
+        "background",
+        "radius",
+        "logo",
+        "logo-icon",
+        "logo-size",
+        "logo-margin",
+        "logo-keep-dots",
+        "frame",
+        "frame-text",
+        "frame-color",
+        "frame-text-color",
+        "frame-font",
+        "min-version",
+        "mask",
+        "export-size",
+        "filename",
+        "label",
+        "svg",
+        "status",
+        "matrix",
+        "aspect",
+        "idPrefix",
+        "renderedKey",
+        "announcedKey",
+        "wasReady",
+        "enter",
+        "info",
+        "qrMatrix"
+      ]
+    },
+    {
       "tag": "k3-quote",
       "className": "K3Quote",
       "description": "Material You quote — citation card with concave SVG author chip.\r\n\r\nDefault 'chip=\"inset\"' carves the author at bottom-end (bas-droite).\r\n'chip=\"tab\"' protrudes at top-start (haut-gauche) unless corner is set.\r\nSet `--k3-quote-notch-fill` to the surface behind the card so fillets match.\r\n\r\n```html\r\n<k3-quote author=\"Naruto Uzumaki\">Inset · bottom-end.</k3-quote>\r\n<k3-quote author=\"Alex\" chip=\"tab\">Tab · top-start.</k3-quote>\r\n```",
@@ -1989,7 +2466,7 @@
         "hasRoleSlot",
         "authorEl",
         "nameEl",
-        "resizeObserver",
+        "unobserveRo",
         "syncSlots",
         "fitAuthorWidth"
       ]
@@ -2012,6 +2489,36 @@
       ]
     },
     {
+      "tag": "k3-rating",
+      "className": "K3Rating",
+      "description": "Star (or custom icon) rating — Sober `s-rate` model + color customization.\r\n\r\nTrack (inactive) + clipped indicator (active) + transparent `input[type=range]`.\r\nTheme role via `color`, or any CSS color via `active-color` / `inactive-color`\r\n/ `--k3-rating-active` / `--k3-rating-inactive`.",
+      "module": "src/components/inputs/rating.js",
+      "attributes": [
+        "formAssociated",
+        "internals",
+        "value",
+        "min",
+        "max",
+        "step",
+        "readonly",
+        "disabled",
+        "size",
+        "color",
+        "icon",
+        "icon-active",
+        "active-color",
+        "inactive-color",
+        "name",
+        "label",
+        "previewPct",
+        "hapticTickAt",
+        "onInput",
+        "onChange",
+        "onPointerMove",
+        "onPointerLeave"
+      ]
+    },
+    {
       "tag": "k3-ripple",
       "className": "K3Ripple",
       "description": "k3-ripple custom element",
@@ -2031,6 +2538,66 @@
         "rippleScale",
         "rippleSize",
         "onEvent"
+      ]
+    },
+    {
+      "tag": "k3-scratch-card",
+      "className": "K3ScratchCard",
+      "description": "Scratch card — a silver, gold or image layer covers the content; scratch it\r\nwith the mouse, a finger or a pen. Four erase styles (`line`, `circle`,\r\n`spray`, `brush`); past `reveal-at` %, releasing reveals the rest.\r\n\r\n```html\r\n<k3-scratch-card cover=\"gold\" type=\"spray\">\r\n  <img src=\"prize.png\" alt=\"You won a rare card\" />\r\n</k3-scratch-card>\r\n```\r\n\r\nThe content stays hidden from assistive tech until revealed; a \"Reveal all\"\r\nbutton appears on keyboard focus.",
+      "module": "src/components/animation/cards/scratch-card.js",
+      "attributes": [
+        "type",
+        "radius",
+        "spray-points",
+        "spray-dot-size",
+        "brush",
+        "cover",
+        "label",
+        "reveal-at",
+        "reveal-duration",
+        "revealed",
+        "canvas",
+        "ctx",
+        "coverImage",
+        "brushImage",
+        "unobserveRo",
+        "width",
+        "height",
+        "ratio",
+        "value",
+        "painted",
+        "paintedLabel",
+        "pointerId",
+        "target",
+        "frame",
+        "lastStep",
+        "lastMeasure",
+        "path",
+        "clearTimer",
+        "loads",
+        "percent",
+        "onDown",
+        "onMove",
+        "tick",
+        "onUp"
+      ]
+    },
+    {
+      "tag": "k3-scroll-picker",
+      "className": "K3ScrollPicker",
+      "description": "Character columns on Material 3 Expressive scroll wheels (`k3-scroll-wheel`).\r\n\r\nReplaces the old arcade up/down buttons with the same ScrollField principle\r\nas TimeScroll / `k3-time-picker` mode=`scroll`. Requires the peer `k3ui`\r\ncustom element `k3-scroll-wheel` (loaded via `K3UI.init` / catalog).",
+      "module": "src/components/pickers/scroll-picker.js",
+      "attributes": [
+        "length",
+        "allowed-chars",
+        "value",
+        "size",
+        "show-preview",
+        "show-submit-button",
+        "submit-text",
+        "submitted-text",
+        "values",
+        "saved"
       ]
     },
     {
@@ -2241,6 +2808,7 @@
       "description": "k3-side-sheet custom element",
       "module": "src/components/containment/side-sheet.js",
       "attributes": [
+        "sideModel",
         "placement",
         "side",
         "width",
@@ -2285,6 +2853,44 @@
         "_invokerDispose",
         "onKey",
         "onFocusIn"
+      ]
+    },
+    {
+      "tag": "k3-signature",
+      "className": "K3Signature",
+      "description": "Signature capture — canvas pad (v1 SignaturePad engine).",
+      "module": "src/components/inputs/signature.js",
+      "attributes": [
+        "pen-color",
+        "background-color",
+        "min-width",
+        "max-width",
+        "dot-size",
+        "min-distance",
+        "throttle",
+        "velocity-filter-weight",
+        "composite-operation",
+        "disabled",
+        "readonly",
+        "show-clear",
+        "show-hint",
+        "show-initials",
+        "hint",
+        "clear-label",
+        "initials",
+        "empty",
+        "initialsDraft",
+        "canvasEl",
+        "pad",
+        "unobserveRo",
+        "stampText",
+        "onBegin",
+        "onEnd",
+        "onClearEvt",
+        "onClearClick",
+        "onInitialsInput",
+        "onInitialsKeydown",
+        "onInitialsApplyClick"
       ]
     },
     {
@@ -2341,7 +2947,7 @@
         "hasEndSlot",
         "trackLenPx",
         "dragCleanup",
-        "trackRo",
+        "unobserveTrack",
         "trackEl",
         "jumpRaf",
         "linkedCleanup",
@@ -2404,7 +3010,7 @@
         "actionEl",
         "portal",
         "dismissTimer",
-        "chromeRo",
+        "unobserveChrome",
         "onWinResize",
         "reduced",
         "hovering",
@@ -2429,6 +3035,73 @@
       ]
     },
     {
+      "tag": "k3-snow",
+      "className": "K3Snow",
+      "description": "Continuous snowfall — independent canvas port of react-snowfall options.\n\nImperative: `el.start()`, `el.stop()`, `el.reset()`.\nSame knobs as https://cahilfoley.github.io/react-snowfall/ —\n`snowflakeCount`, `color`, `speed`, `wind`, `radius`, `images`, …",
+      "module": "src/components/animation/snow.js",
+      "attributes": [
+        "auto-start",
+        "disable-for-reduced-motion",
+        "snowflake-count",
+        "color",
+        "speed",
+        "wind",
+        "radius",
+        "rotationSpeed",
+        "opacity",
+        "change-frequency",
+        "enable-3d-rotation",
+        "images",
+        "speed-min",
+        "speed-max",
+        "wind-min",
+        "wind-max",
+        "radius-min",
+        "radius-max",
+        "use-host-canvas",
+        "hostCanvas",
+        "engine",
+        "isRunning"
+      ]
+    },
+    {
+      "tag": "k3-sound-fx",
+      "className": "K3SoundFx",
+      "description": "Interaction sound FX host — wires `data-k3-sound-click|hover|enter|leave`\nunder the document (or a scoped root), auto-binds k3ui controls\n(buttons, chips, nav-rail/bar, dialog/snackbar/toast;\nnav-rail expand/collapse uses the same enter/leave tones as dialog), and exposes\na mute toggle for SFX.\n\n```html\n<k3-sound-fx sounds-path=\"/assets/sounds/\"></k3-sound-fx>\n<k3-button data-k3-sound-click=\"click\" data-k3-sound-hover=\"hover\">OK</k3-button>\n```",
+      "module": "src/components/feedback/sound-fx.js",
+      "attributes": [
+        "sounds-path",
+        "volume",
+        "hide-mute",
+        "muted",
+        "mutedState",
+        "fx"
+      ]
+    },
+    {
+      "tag": "k3-sparkle-mouse",
+      "className": "K3SparkleMouse",
+      "description": "Sparkles that follow the pointer — four-point stars scatter along its path,\r\ntwinkle, drift and fade.\r\n\r\n```html\r\n<k3-sparkle-mouse></k3-sparkle-mouse>\r\n<k3-sparkle-mouse intensity=\"60\" colors=\"#ffd54f, #ff8a65, #f06292, #ba68c8, #64b5f6\"></k3-sparkle-mouse>\r\n```\r\n\r\n- `intensity` — 0–100 %, default 20 (a light trail); 100 is a dense shower.\r\n- `colors` — as many as you like: theme roles (`primary`), CSS colours,\r\n  `var(--brand)`. Each sparkle picks one at random.\r\n\r\nImperative: `el.start()`, `el.stop()`, `el.clear()`, `el.burst(x, y, count)`.",
+      "module": "src/components/animation/sparkle-mouse.js",
+      "attributes": [
+        "intensity",
+        "colors",
+        "size-min",
+        "size-max",
+        "duration",
+        "spread",
+        "gravity",
+        "touch",
+        "disabled",
+        "disable-for-reduced-motion",
+        "use-host-canvas",
+        "hostCanvas",
+        "engine",
+        "stopped",
+        "isRunning"
+      ]
+    },
+    {
       "tag": "k3-split-button",
       "className": "K3SplitButton",
       "description": "Material 3 Expressive split button — leading segment + trailing menu.\r\n\r\nBy default the leading segment is a label surface (not clickable,\r\naria-hidden) and the trailing button opens the menu, owns focus and drives\r\nthe inner-corner morph on the leading segment.\r\n\r\nWith 'actionable', the leading segment is the M3 primary-action button:\r\nfocusable, its own state layer / focus ring / inner-corner press morph, and\r\nactivating it emits 'k3-click' ({ source: 'user' }).",
@@ -2445,6 +3118,7 @@
         "_menuMo",
         "_openMo",
         "_unwatchDpr",
+        "model",
         "applyGapToken",
         "syncLeadingContent",
         "adoptMenuItems",
@@ -2597,6 +3271,45 @@
       ]
     },
     {
+      "tag": "k3-swipe-deck",
+      "className": "K3SwipeDeck",
+      "description": "Stacked swipe deck — drag or keyboard to dismiss the front card.\n\n```html\n<k3-swipe-deck\n  items='[{\"id\":\"1\",\"title\":\"A\",\"image\":\"...\",\"body\":\"...\"}]'\n></k3-swipe-deck>\n```",
+      "module": "src/components/animation/cards/swipe-deck.js",
+      "attributes": [
+        "items",
+        "labels",
+        "threshold",
+        "stack-size",
+        "stack-offset",
+        "rotation-factor",
+        "disabled",
+        "queue",
+        "dragX",
+        "dragY",
+        "dragging",
+        "flying",
+        "frontEl",
+        "itemsCache",
+        "labelsCache",
+        "pointerId",
+        "startX",
+        "startY",
+        "lastX",
+        "lastT",
+        "velocityX",
+        "slotNodes",
+        "useSlots",
+        "emptiedFired",
+        "commitLock",
+        "wrappers",
+        "onSlotChange",
+        "onHostKeyDown",
+        "onFrontPointerDown",
+        "onFrontPointerMove",
+        "onFrontPointerUp"
+      ]
+    },
+    {
       "tag": "k3-switch",
       "className": "K3Switch",
       "description": "M3 Switch — track 52×32, handle 16 (off) / 24 (on).\r\nOptional 'icons' — close on the handle when off, check when on (24dp handle both ways).\r\nOptional 'variant=\"status\"' — error/red track when off, green when on.\r\n48×48 state layer centered on the thumb (see 'selectionThumbStateStyles').\r\nRTL-safe via inset-inline + margin-inline (no translateX).\r\n\r\nTravel uses FastSpatial spring (same overshoot as menus) + 'haptic.selection'\r\non toggle.",
@@ -2670,11 +3383,26 @@
         "current",
         "indLeft",
         "indWidth",
-        "ro",
+        "unobserveRo",
         "svgIcons",
         "indicatorIndex",
         "pillAnim",
         "pillSelectionPending"
+      ]
+    },
+    {
+      "tag": "k3-text-bounce",
+      "className": "K3TextBounce",
+      "description": "Letter bounce — staggered flip-in-air + 2-hop bounce-down (WAAPI, no animejs).\r\n\r\n```html\r\n<k3-text-bounce text=\"HELLO WORLD\" loop loop-delay=\"1000\"></k3-text-bounce>\r\n```",
+      "module": "src/components/animation/text-bounce.js",
+      "attributes": [
+        "text",
+        "loop",
+        "autoplay",
+        "stagger",
+        "loop-delay",
+        "animations",
+        "chars"
       ]
     },
     {
@@ -2747,6 +3475,29 @@
         "onInput",
         "onChange",
         "onKeyDown"
+      ]
+    },
+    {
+      "tag": "k3-text-scramble",
+      "className": "K3TextScramble",
+      "description": "Scramble text reveal — Anime.js `scrambleText` vibe, no dependency.\r\nRenders a single text node (no per-glyph spans) so spacing / centering stay natural.",
+      "module": "src/components/animation/text-scramble.js",
+      "attributes": [
+        "text",
+        "chars",
+        "from",
+        "loop",
+        "autoplay",
+        "loop-delay",
+        "reveal-rate",
+        "settle-rate",
+        "shown",
+        "raf",
+        "loopTimer",
+        "running",
+        "gen",
+        "suppressAutoplay",
+        "resolvePlay"
       ]
     },
     {
@@ -2829,7 +3580,6 @@
       "module": "src/components/theme/theme.js",
       "attributes": [
         "primary-seed",
-        "secondary-seed",
         "color-mode",
         "motion",
         "color-variant",
@@ -2842,9 +3592,39 @@
       ]
     },
     {
+      "tag": "k3-thumbs",
+      "className": "K3Thumbs",
+      "description": "Thumbs up / down — `k3-button-group` **connected** with **both** counts.\r\n\r\nLayout: `[ thumb_up  N ][ M  thumb_down ]` — dislike count **before** the icon.\r\nExclusive toggle: tap active clears; switch adjusts both counters.",
+      "module": "src/components/inputs/thumbs.js",
+      "attributes": [
+        "formAssociated",
+        "internals",
+        "value",
+        "up-count",
+        "down-count",
+        "vote",
+        "step",
+        "min",
+        "max",
+        "readonly",
+        "disabled",
+        "size",
+        "up-icon",
+        "down-icon",
+        "name",
+        "label",
+        "up-label",
+        "down-label",
+        "legacyValueOnly",
+        "voteBusy",
+        "onUp",
+        "onDown"
+      ]
+    },
+    {
       "tag": "k3-time-picker",
       "className": "K3TimePicker",
-      "description": "Material 3 Expressive time picker — dial, keyboard, or scroll wheels; 12/24h;\r\ndocked or modal.\r\n\r\nOpens empty when unset (no “now” fill-in). OK disabled until hour + minute set.\r\n'orientation' affects dial layout only; keyboard is always vertical + AM/PM beside.\r\n'mode' = initial surface; runtime dial↔keyboard or scroll↔keyboard is 'uiMode'\r\n(not reset by format). Scroll wheels use K3ScrollWheel\r\n(Compose TimeScroll / M3E).",
+      "description": "Material 3 Expressive time picker — dial, keyboard, or scroll wheels; 12/24h;\r\ndocked or modal.\r\n\r\nOpens empty when unset (no “now” fill-in). OK disabled until hour + minute set.\r\n'orientation' affects dial layout only; keyboard is always vertical + AM/PM beside.\r\n'mode' = initial surface; runtime dial↔keyboard or scroll↔keyboard is 'uiMode'\r\n(not reset by format). Scroll wheels use K3ScrollWheel\r\n(Compose TimeScroll / Material 3 Expressive).",
       "module": "src/components/pickers/time-picker.js",
       "attributes": [
         "value",
@@ -3025,7 +3805,6 @@
         "clickLockTimer",
         "scrollRaf",
         "boundScrollRoot",
-        "onLocale",
         "onScroll",
         "onScrollEnd"
       ]
@@ -3120,7 +3899,7 @@
     {
       "tag": "k3-top-app-bar",
       "className": "K3TopAppBar",
-      "description": "Material 3 Expressive Top app bar — small · center-aligned · medium/large\nflexible · two-rows, with Compose scroll behaviors + default-effects snap\nspring (m3epg / COMPONENT_SPEC §11).\n\n```html\n<k3-top-app-bar variant=\"medium-flexible\" scroll-behavior=\"exit-until-collapsed\">\n  <k3-icon-button slot=\"leading\" label=\"Menu\">…</k3-icon-button>\n  <span slot=\"headline\">Inbox</span>\n  <k3-icon-button slot=\"trailing\" label=\"Search\">…</k3-icon-button>\n</k3-top-app-bar>\n```",
+      "description": "Material 3 Expressive Top app bar — small · center-aligned · medium/large\nflexible · two-rows, with Compose scroll behaviors + default-effects snap\nspring (m3epg / COMPONENT_SPEC §11).\n\n```html\n<k3-top-app-bar variant=\"medium-flexible\" scroll-behavior=\"exit-until-collapsed\">\n  <k3-icon-button slot=\"leading\" label=\"Menu\">…</k3-icon-button>\n  <span slot=\"headline\">Inbox</span>\n  <k3-icon-button slot=\"trailing\" label=\"Search\">…</k3-icon-button>\n</k3-top-app-bar>\n```\n\nCompose-port layers: `top-app-bar.state.ts` · `top-app-bar.tokens.ts`\n(androidx @ a5e8974a91cf — AppBar.kt / AppBar*Tokens).",
       "module": "src/components/navigation/top-app-bar.js",
       "attributes": [
         "variant",
@@ -3151,8 +3930,8 @@
         "scrollSnapRaf",
         "touchActive",
         "mouseActive",
-        "resizeObs",
-        "layoutObs",
+        "unobserveRo",
+        "unobserveLayout",
         "observedHeadline",
         "ariaHiddenCollapsed",
         "collapsedPreview",

@@ -195,7 +195,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
     rollupOptions: {
       /* Lit is a peer — keep it out of the lazy base (M3 Expressive-style tree-shake). */
-      external: ['lit', 'lit/decorators.js', /^lit\//],
+      external: ['lit', 'lit/decorators.js', /^lit\//, 'chart.js', /^chart\.js\//],
       output: {
         chunkFileNames: 'chunks/[name]-[hash].js',
         manualChunks: (id, { getModuleInfo }) => chunkOf(id, getModuleInfo),

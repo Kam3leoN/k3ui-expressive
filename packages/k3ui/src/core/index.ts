@@ -33,9 +33,19 @@ export {
   normalizeMaskPreset,
   type InputMaskPreset,
 } from './input-mask.js';
-export { subscribeLocaleChange, type LocaleListener } from './locale-bus.js';
+export {
+  subscribeLocaleChange,
+  resetLocaleBusForTests,
+  type LocaleListener,
+} from './locale-bus.js';
 export { observeResize } from './shared-resize-observer.js';
-/* Interaction SFX engine → companion package 'k3ux' ('getSoundFx'). */
+export {
+  getSoundFx,
+  SoundFxController,
+  resetSoundFxForTests,
+  type SoundFxEvent,
+  type SoundFxOptions,
+} from './sound-fx.js';
 export { hasSlot, hasLightSlot, hasNamedSlot, slotHasContent } from './slots.js';
 export { LayerPortal } from './layer-portal.js';
 export {
@@ -75,7 +85,7 @@ export {
   type LifecycleDetail,
 } from './lifecycle.js';
 export { FocusTrap, tabbableElements } from './focus-trap.js';
-export { overlayStack, type OverlayEntry } from './overlay-stack.js';
+export { overlayStack, type OverlayEntry, type OverlayPushOptions } from './overlay-stack.js';
 export { yieldToMain } from './yield.js';
 export {
   annotateFocusNavResult,

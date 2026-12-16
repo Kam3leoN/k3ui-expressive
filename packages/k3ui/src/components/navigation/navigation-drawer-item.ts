@@ -4,6 +4,12 @@ import { classMap } from 'lit/directives/class-map.js';
 import { K3Element, stateLayerStyles } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { formatBadgeLabel } from '../feedback/badge.js';
+import {
+  createNavigationDrawerItemState,
+  reduceNavigationDrawerItem,
+  type NavigationDrawerItemEvent,
+  type NavigationDrawerItemState,
+} from './navigation-drawer-item.state.js';
 
 export type NavigationDrawerItemType = 'item' | 'divider' | 'section';
 
@@ -12,6 +18,8 @@ export type NavigationDrawerItemType = 'item' | 'divider' | 'section';
  *
  * Nested `k3-navigation-drawer-item` children make an expandable section.
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — NavigationDrawer.kt
+ *   (NavigationDrawerItem), tokens/NavigationDrawerTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/navigation-drawer
  */
 export class K3NavigationDrawerItem extends K3Element {
@@ -271,6 +279,7 @@ export class K3NavigationDrawerItem extends K3Element {
     );
   }
 
+  /** Nested destination children (items / expandable sections). */
   destinationItems(): K3NavigationDrawerItem[] {
     return this.childItems().filter((n) => n.type === 'item' || n.hasChildren);
   }
@@ -284,6 +293,7 @@ export class K3NavigationDrawerItem extends K3Element {
     return this.icon;
   }
 
+  /** Accessible / event label from property or light-DOM text. */
   labelText(): string {
     const fromProp = this.label.trim();
     if (fromProp) return fromProp;
@@ -303,10 +313,36 @@ export class K3NavigationDrawerItem extends K3Element {
     }
   }
 
+  private drawerItemSnapshot(): NavigationDrawerItemState {
+    return createNavigationDrawerItemState({
+      phase: 'idle',
+      kind: this.type,
+      active: this.active,
+      expanded: this.expanded,
+      disabled: this.disabled,
+      selectable: this.selectable,
+    });
+  }
+
+  /**
+   * Applies one drawer-item transition.
+   * @param e - Event for the reducer.
+   */
+  private applyDrawerItemEvent(
+    e: NavigationDrawerItemEvent,
+  ): NavigationDrawerItemState {
+    const next = reduceNavigationDrawerItem(this.drawerItemSnapshot(), e);
+    if (next.expanded !== this.expanded) this.expanded = next.expanded;
+    if (next.active !== this.active) this.active = next.active;
+    return next;
+  }
+
   /** Toggle expand — used by parent + chevron. */
   toggleExpanded(force?: boolean): void {
     if (!this.hasChildren) return;
-    this.expanded = force ?? !this.expanded;
+    if (force === true) this.applyDrawerItemEvent({ type: 'expand' });
+    else if (force === false) this.applyDrawerItemEvent({ type: 'collapse' });
+    else this.applyDrawerItemEvent({ type: 'toggle-expand' });
     this.dispatchEvent(
       new CustomEvent(this.expanded ? 'k3-expand' : 'k3-collapse', {
         bubbles: true,
@@ -326,6 +362,8 @@ export class K3NavigationDrawerItem extends K3Element {
       e.stopPropagation();
       return;
     }
+    this.applyDrawerItemEvent({ type: 'press-start' });
+    this.applyDrawerItemEvent({ type: 'press-end' });
     const isExpandOnly = this.hasChildren && !this.selectable && !this.href;
     if (isExpandOnly) {
       e.preventDefault();

@@ -1,6 +1,11 @@
 import { html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { allowsExpressiveMotion, K3Element, prefersReducedMotion } from '../../core/index.js';
+import {
+  allowsExpressiveMotion,
+  K3Element,
+  observeResize,
+  prefersReducedMotion,
+} from '../../core/index.js';
 import { i18n } from '../../i18n/index.js';
 import { canWebAnimate } from '../../motion/morph.js';
 import { onColorFor } from '../../theme/semantic.js';
@@ -18,6 +23,13 @@ import {
   type BannerVariant,
 } from './banner.specs.js';
 import { bannerStyles } from './banner.styles.js';
+import {
+  createBannerState,
+  reduceBanner,
+  type BannerEvent,
+  type BannerPhase,
+  type BannerState,
+} from './banner.state.js';
 
 export type { BannerPosition, BannerVariant } from './banner.specs.js';
 export {
@@ -29,8 +41,6 @@ export {
   resolveBannerVariant,
 } from './banner.specs.js';
 export { requestBannerOffsetSync, syncBannerOffset } from './banner-offset.js';
-
-type BannerPhase = 'idle' | 'entering' | 'open' | 'leaving';
 
 /**
  * Site / screen banner — promo, alert, or status strip above sticky app bars.
@@ -56,6 +66,11 @@ type BannerPhase = 'idle' | 'entering' | 'open' | 'leaving';
  * @cssprop --k3-banner-on-container — strip ink (overridden by 'color-on' / auto)
  * @cssprop --k3-shell-chrome-inset-start — permanent drawer / explicit start chrome (content pad)
  * @cssprop --k3-shell-rail-inline-size — collapsed rail width (≥600); added to pad-inline, not merged
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — (no Banner.kt / BannerTokens;
+ *   aligned to m3.material.io banners)
+ * @see https://m3.material.io/components/banners/overview
+ * Deviations: K3ui fixed spacer + variant roles; tokens n/a in Compose material3.
  */
 export class K3Banner extends K3Element {
   static override styles = [hostReset, bannerStyles];
@@ -91,7 +106,26 @@ export class K3Banner extends K3Element {
   @state() private hasActionSlot = false;
   @state() private phase: BannerPhase = 'idle';
 
-  private resizeObserver: ResizeObserver | null = null;
+  private bannerSnapshot(): BannerState {
+    return createBannerState({
+      phase: this.phase,
+      dismissible: this.dismissible,
+      disabled: this.hasAttribute('hidden'),
+    });
+  }
+
+  /**
+   * Applies one banner lifecycle transition from {@link reduceBanner}.
+   * @param e - Event for the reducer.
+   */
+  private applyBannerEvent(e: BannerEvent): BannerState {
+    const next = reduceBanner(this.bannerSnapshot(), e);
+    this.phase = next.phase;
+    this.dataset.phase = next.phase;
+    return next;
+  }
+
+  private unobserveRo: (() => void) | null = null;
   private animGen = 0;
   private hostAnim: Animation | null = null;
   private surfaceAnim: Animation | null = null;
@@ -99,18 +133,18 @@ export class K3Banner extends K3Element {
   override connectedCallback(): void {
     super.connectedCallback();
     this.position = resolveBannerPosition(this.position);
-    if (typeof ResizeObserver !== 'undefined') {
-      this.resizeObserver = new ResizeObserver(() => {
-        if (this.phase === 'entering' || this.phase === 'leaving') return;
-        requestBannerOffsetSync();
-      });
-    }
   }
 
   override firstUpdated(): void {
     this.applyForcedColors();
     const surface = this.renderRoot?.querySelector('.surface');
-    if (surface && this.resizeObserver) this.resizeObserver.observe(surface);
+    if (surface) {
+      this.unobserveRo?.();
+      this.unobserveRo = observeResize(surface, () => {
+        if (this.phase === 'entering' || this.phase === 'leaving') return;
+        requestBannerOffsetSync();
+      });
+    }
     if (this.position === 'fixed' && !this.hidden) {
       void this.playEnter();
     } else {
@@ -121,8 +155,8 @@ export class K3Banner extends K3Element {
 
   override disconnectedCallback(): void {
     this.cancelAnims();
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = null;
+    this.unobserveRo?.();
+    this.unobserveRo = null;
     clearBannerHostSpacer(this);
     super.disconnectedCallback();
   }
@@ -196,8 +230,8 @@ export class K3Banner extends K3Element {
   async playEnter(): Promise<void> {
     if (this.hidden) this.hidden = false;
     if (this.position !== 'fixed' || prefersReducedMotion() || !canWebAnimate(this)) {
-      this.phase = 'open';
-      this.dataset.phase = 'open';
+      this.applyBannerEvent({ type: 'show' });
+      this.applyBannerEvent({ type: 'entered' });
       requestBannerOffsetSync();
       this.emit('k3-enter');
       return;
@@ -207,8 +241,7 @@ export class K3Banner extends K3Element {
     const surface = this.renderRoot?.querySelector<HTMLElement>('.surface');
     if (!surface) return;
 
-    this.phase = 'entering';
-    this.dataset.phase = 'entering';
+    this.applyBannerEvent({ type: 'show' });
     this.style.height = 'auto';
     surface.style.transformOrigin = 'top center';
     surface.style.transform = 'scaleY(0)';
@@ -265,8 +298,7 @@ export class K3Banner extends K3Element {
     surface.style.transform = '';
     surface.style.opacity = '';
     this.cancelAnims();
-    this.phase = 'open';
-    this.dataset.phase = 'open';
+    this.applyBannerEvent({ type: 'entered' });
     requestBannerOffsetSync();
     this.emit('k3-enter');
   }
@@ -286,8 +318,8 @@ export class K3Banner extends K3Element {
     ) {
       this.hidden = true;
       clearBannerHostSpacer(this);
-      this.phase = 'idle';
-      this.dataset.phase = 'idle';
+      this.applyBannerEvent({ type: 'force-leave' });
+      this.applyBannerEvent({ type: 'leave-done' });
       this.emit('k3-dismiss');
       requestBannerOffsetSync();
       if (opts?.remove) this.remove();
@@ -299,8 +331,7 @@ export class K3Banner extends K3Element {
       0,
       Math.round(this.getBoundingClientRect().height || this.measureSurfaceHeight()),
     );
-    this.phase = 'leaving';
-    this.dataset.phase = 'leaving';
+    this.applyBannerEvent({ type: 'force-leave' });
 
     const { duration, easing } = this.motionExit();
     this.cancelAnims();
@@ -340,8 +371,7 @@ export class K3Banner extends K3Element {
     this.cancelAnims();
     this.hidden = true;
     clearBannerHostSpacer(this);
-    this.phase = 'idle';
-    this.dataset.phase = 'idle';
+    this.applyBannerEvent({ type: 'leave-done' });
     if (surface) {
       surface.style.transform = '';
       surface.style.opacity = '';

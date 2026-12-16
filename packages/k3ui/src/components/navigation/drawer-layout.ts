@@ -3,6 +3,13 @@ import { property, query, state } from 'lit/decorators.js';
 import { FocusTrap, K3Element } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { drawerLayoutStyles } from './drawer-layout.styles.js';
+import {
+  createDrawerLayoutState,
+  drawerLayoutAutoMode,
+  reduceDrawerLayout,
+  type DrawerLayoutEvent,
+  type DrawerLayoutState,
+} from './drawer-layout.state.js';
 
 export type DrawerLayoutMode = 'side' | 'push' | 'over' | 'auto';
 export type DrawerLayoutResolvedMode = 'side' | 'push' | 'over';
@@ -23,9 +30,7 @@ function resolveWindowClass(): DrawerLayoutWindowClass {
 }
 
 function autoModeFromWindow(wc: DrawerLayoutWindowClass): DrawerLayoutResolvedMode {
-  if (wc === 'expanded') return 'side';
-  if (wc === 'medium') return 'push';
-  return 'over';
+  return drawerLayoutAutoMode(wc);
 }
 
 function parseMode(value: string | null | undefined): DrawerLayoutMode | '' {
@@ -48,6 +53,10 @@ export type DrawerLayoutChangeDetail = {
  *   <aside slot="end">…</aside>
  * </k3-drawer-layout>
  * ```
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — NavigationDrawer.kt
+ *   (Modal / Permanent / Dismissible) + adaptive window classes
+ * @see https://m3.material.io/components/navigation-drawer/overview
  */
 export class K3DrawerLayout extends K3Element {
   static override styles = [hostReset, ...drawerLayoutStyles];
@@ -85,8 +94,34 @@ export class K3DrawerLayout extends K3Element {
   private escapeBound = false;
   private mqs: MediaQueryList[] = [];
 
+  private layoutSnapshot(): DrawerLayoutState {
+    return createDrawerLayoutState({
+      mode: this.mode,
+      windowClass: this.windowClass,
+      startOpened: this.startOpened,
+      endOpened: this.endOpened,
+      startMode: this.startMode,
+      endMode: this.endMode,
+    });
+  }
+
+  /**
+   * Applies one drawer-layout open / window-class transition.
+   * @param e - Event for the reducer.
+   */
+  private applyDrawerLayoutEvent(e: DrawerLayoutEvent): DrawerLayoutState {
+    const next = reduceDrawerLayout(this.layoutSnapshot(), e);
+    if (next.startOpened !== this.startOpened) this.startOpened = next.startOpened;
+    if (next.endOpened !== this.endOpened) this.endOpened = next.endOpened;
+    if (next.windowClass !== this.windowClass) this.windowClass = next.windowClass;
+    return next;
+  }
+
   private onMq = (): void => {
-    this.windowClass = resolveWindowClass();
+    this.applyDrawerLayoutEvent({
+      type: 'set-window-class',
+      windowClass: resolveWindowClass(),
+    });
     this.recomputeModes();
   };
 
@@ -200,8 +235,9 @@ export class K3DrawerLayout extends K3Element {
   private setOpened(side: DrawerLayoutSide, opened: boolean): void {
     const prev = side === 'start' ? this.startOpened : this.endOpened;
     if (prev === opened) return;
-    if (side === 'start') this.startOpened = opened;
-    else this.endOpened = opened;
+    this.applyDrawerLayoutEvent(
+      opened ? { type: 'open', side } : { type: 'close', side },
+    );
     if (opened) {
       const mode = side === 'start' ? this.resolvedStart : this.resolvedEnd;
       if (mode === 'over') this.lastOverSide = side;
@@ -215,22 +251,28 @@ export class K3DrawerLayout extends K3Element {
     this.emit<DrawerLayoutChangeDetail>('k3-drawer-change', { side, opened });
   }
 
+  /** Opens the start-side drawer. */
   openStart(): void {
     this.setOpened('start', true);
   }
+  /** Closes the start-side drawer. */
   closeStart(): void {
     this.setOpened('start', false);
   }
+  /** Toggles the start-side drawer. */
   toggleStart(): void {
     this.setOpened('start', !this.startOpened);
   }
 
+  /** Opens the end-side drawer. */
   openEnd(): void {
     this.setOpened('end', true);
   }
+  /** Closes the end-side drawer. */
   closeEnd(): void {
     this.setOpened('end', false);
   }
+  /** Toggles the end-side drawer. */
   toggleEnd(): void {
     this.setOpened('end', !this.endOpened);
   }

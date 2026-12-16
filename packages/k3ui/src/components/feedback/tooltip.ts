@@ -15,8 +15,16 @@ import {
   resolveFloatingTipPlacement,
   type TooltipPosition,
 } from './tooltip-placement.js';
+import {
+  TOOLTIP_DURATION_MS,
+  createTooltipState,
+  reduceTooltip,
+  type TooltipEvent,
+  type TooltipState,
+} from './tooltip.state.js';
 
 export type { TooltipPosition } from './tooltip-placement.js';
+export { TOOLTIP_DURATION_MS } from './tooltip.state.js';
 
 /** Popover top-layer — escapes overflow:hidden ancestors (dialogs / sheets / cards). */
 type PopoverEl = HTMLElement & {
@@ -94,8 +102,13 @@ export type TooltipVariant = 'plain' | 'rich';
  * Visual open state is `.open` only — `:popover-open` is top-layer escape,
  * not a second enter trigger (avoids mid-flight anim restart).
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — Tooltip.kt
+ *   (TooltipState), internal/BasicTooltip.kt (TooltipDuration),
+ *   tokens/PlainTooltipTokens.kt · RichTooltipTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/tooltips/overview
  * @see https://m3epg.kyralabs.dev/components/tooltip/
+ * Deviations: placement owned by `tooltip-placement.ts`; persistent rich tips
+ *   skip Compose 1500 ms auto-dismiss.
  */
 export class K3Tooltip extends K3Element {
   static override styles = [
@@ -177,7 +190,7 @@ export class K3Tooltip extends K3Element {
          * Material You Expressive enter (already wired):
          * - opacity → effects-fast (no overshoot)
          * - transform → spatial-fast (bounce / scheme via data-k3-motion)
-         * - axial slide from attachment edge + scale from 0.8 (Compose / m3e)
+         * - axial slide from attachment edge + scale from 0.8 (Compose / Material 3 Expressive)
          */
         --k3-tooltip-slide: 0.75rem; /* 12dp — expressive travel along ax/ay */
         --k3-tooltip-enter: 1;
@@ -496,7 +509,7 @@ export class K3Tooltip extends K3Element {
    */
   @property({ reflect: true }) position: TooltipPosition = 'top';
   /**
-   * Stay open until outside click or Escape (m3e `persistent`).
+   * Stay open until outside click or Escape (Material 3 Expressive `persistent`).
    * Rich + actions defaults to persistent so the tip does not vanish
    * before the action can be pressed.
    */
@@ -524,6 +537,25 @@ export class K3Tooltip extends K3Element {
 
   private get isRich(): boolean {
     return this.variant === 'rich';
+  }
+
+  private tooltipSnapshot(): TooltipState {
+    return createTooltipState({
+      phase: this.open ? 'visible' : 'hidden',
+      variant: this.variant === 'rich' ? 'rich' : 'plain',
+      persistent: this.isPersistent,
+      disabled: this.disabled,
+    });
+  }
+
+  /**
+   * Applies one tooltip visibility transition from {@link reduceTooltip}.
+   * @param e - Event for the reducer.
+   */
+  private applyTooltipEvent(e: TooltipEvent): TooltipState {
+    const next = reduceTooltip(this.tooltipSnapshot(), e);
+    this.open = next.phase === 'visible';
+    return next;
   }
 
   /** Persistent = explicit attr, or rich tip that exposes actions. */
@@ -663,7 +695,7 @@ export class K3Tooltip extends K3Element {
           if (this.open) return;
           /* Escape overflow first; `.open` then runs a single enter in top-layer */
           this.armFloatingTip();
-          this.open = true;
+          this.applyTooltipEvent({ type: 'show' });
           await this.updateComplete;
           if (this._wantOpen) {
             this.armShowDuration();
@@ -679,7 +711,7 @@ export class K3Tooltip extends K3Element {
       /* Leave raced the open sequence — ensure closed */
       if (!this._wantOpen && this.open) {
         this.cancelShowDuration();
-        this.open = false;
+        this.applyTooltipEvent({ type: 'dismiss' });
         await this.updateComplete;
         this.disarmFloatingTip();
       }
@@ -703,7 +735,7 @@ export class K3Tooltip extends K3Element {
          * Keep fixed/popover through fade-out. Cap wait at effects-fast —
          * waiting full spatial-fast left an invisible tip stuck ~200ms.
          */
-        this.open = false;
+        this.applyTooltipEvent({ type: 'dismiss' });
         this.toggleAttribute('data-open', false);
         await this.updateComplete;
         const tip = this.tipEl();
@@ -735,7 +767,7 @@ export class K3Tooltip extends K3Element {
     this.showDurationTimer = window.setTimeout(() => {
       this.showDurationTimer = 0;
       void this.hide();
-    }, 1500);
+    }, TOOLTIP_DURATION_MS);
   };
 
   /**

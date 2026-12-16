@@ -1,7 +1,7 @@
 import { html, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import { K3Element, prefersReducedMotion } from '../../core/index.js';
+import { K3Element, prefersReducedMotion, observeResize } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { i18n } from '../../i18n/index.js';
 import '../actions/button.js';
@@ -84,7 +84,7 @@ export class K3CodeBlock extends K3Element {
   /** Cancels in-flight panel height springs on rapid tab switches. */
   private panelAnimGen = 0;
   private measureRaf = 0;
-  private resizeObserver: ResizeObserver | null = null;
+  private unobserveRo: (() => void) | null = null;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -127,17 +127,16 @@ export class K3CodeBlock extends K3Element {
 
   private observeCode(): void {
     const code = this.renderRoot?.querySelector('.code');
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = null;
-    if (code && typeof ResizeObserver !== 'undefined') {
-      this.resizeObserver = new ResizeObserver(() => this.scheduleMeasureOverflow());
-      this.resizeObserver.observe(code);
+    this.unobserveRo?.();
+    this.unobserveRo = null;
+    if (code) {
+      this.unobserveRo = observeResize(code, () => this.scheduleMeasureOverflow());
     }
   }
 
   override disconnectedCallback(): void {
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = null;
+    this.unobserveRo?.();
+    this.unobserveRo = null;
     super.disconnectedCallback();
   }
 
@@ -586,6 +585,7 @@ export class K3CodeBlock extends K3Element {
               part="content"
             >
               <pre><code class=${this.languageClass()}>${unsafeHTML(
+                /* highlightCode → escapeHtml + span wrappers only */
                 this.highlighted,
               )}</code></pre>
             </div>

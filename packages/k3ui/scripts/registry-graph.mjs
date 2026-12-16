@@ -21,10 +21,10 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
  * Value exports from `src/index.ts` that are not on `src/base.ts`.
  * Keep in sync with the full-bundle entry (entries.test.ts).
  */
+/* Full CDN entry extras (not on `k3ui/lazy`). UX helpers (Confetti*, getSoundFx, …)
+ * live on `@kam3leon/k3ui/ux` — keep them off this list so they stay out of k3ui.js. */
 export const LAZY_OMITTED_EXPORTS = [
   'CoverflowSpecs',
-  'DEFAULT_MOOD_LEGEND',
-  'DEFAULT_MOOD_YEARS',
   'GAP_DP',
   'K3Coverflow',
   'K3CoverflowItem',
@@ -40,7 +40,6 @@ export const LAZY_OMITTED_EXPORTS = [
   'M3_DISMISS_VELOCITY',
   'MATERIAL_SHAPE_NAMES',
   'MATERIAL_SHAPE_SVG',
-  'MOOD_ORDER',
   'SLIDER_HANDLE_GAP',
   'SLIDER_HANDLE_GAP_PRESSED',
   'SLIDER_HANDLE_WIDTH_PRESSED',
@@ -64,10 +63,8 @@ export const LAZY_OMITTED_EXPORTS = [
   'buttonsFromBitfield',
   'chordId',
   'clearAxisTranslate',
-  'countByMood',
   'coverflowOffset',
   'coverflowPose',
-  'defaultMoodYears',
   'defineGestureElements',
   'detectGesture',
   'dnd',
@@ -75,7 +72,6 @@ export const LAZY_OMITTED_EXPORTS = [
   'drawOscillationBars',
   'drawStop',
   'drawWavyBar',
-  'generateDemoYear',
   'gestures',
   'getActiveDndPayload',
   'indicatorAmplitudeFactor',
@@ -121,9 +117,13 @@ export const LAZY_OMITTED_EXPORTS = [
 
 /** `[{ tag, file }]` — `file` is relative to src/components, without extension. */
 export function readCatalog() {
-  const src = fs.readFileSync(path.join(root, 'src/registry/catalog.ts'), 'utf8');
   const re = /tag:\s*'(k3-[a-z0-9-]+)',\s*load:\s*\(\)\s*=>\s*import\('\.\.\/components\/([\w/.-]+?)\.js'\)/g;
-  return [...src.matchAll(re)].map((m) => ({ tag: m[1], file: m[2] }));
+  const parse = (rel) => {
+    const src = fs.readFileSync(path.join(root, rel), 'utf8');
+    return [...src.matchAll(re)].map((m) => ({ tag: m[1], file: m[2] }));
+  };
+  /* UI + UX (ex-k3ux) — lazy / pack builder see the full surface. */
+  return [...parse('src/registry/catalog.ts'), ...parse('src/registry/ux-catalog.ts')];
 }
 
 /** `{ tag: [children it renders] }` */

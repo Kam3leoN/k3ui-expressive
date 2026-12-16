@@ -141,23 +141,6 @@
   gap: 0.75rem;
 }
 
-.pack-ux-divider {
-  margin-block: var(--k3-sys-spacing-space400, 1.5rem) var(--k3-sys-spacing-space200, 0.75rem);
-  padding-block-start: var(--k3-sys-spacing-space300, 1rem);
-  border-block-start: 1px solid var(--k3-sys-color-outline-variant);
-}
-.pack-ux-title {
-  margin: 0 0 0.25rem;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--k3-sys-color-on-surface);
-}
-.pack-ux-blurb {
-  margin: 0 0 var(--k3-sys-spacing-space200, 0.75rem);
-  color: var(--k3-sys-color-on-surface-variant);
-  font-size: 0.875rem;
-  line-height: 1.43;
-}
 .pack-summary {
   padding: 1.25rem;
   border-radius: var(--k3-sys-shape-corner-extra-large, 1.75rem);

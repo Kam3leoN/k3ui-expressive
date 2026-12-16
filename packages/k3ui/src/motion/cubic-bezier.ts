@@ -3,7 +3,6 @@
  * control points (a,b) and (c,d). Bisects x(t) (monotonic for x in [0,1]).
  *
  * @see androidx.compose.animation.core.Easing / ui-graphics Bezier.kt
- * @see https://github.com/kyra-labs/m3exp-web (m3e-motion cubic-bezier.ts)
  */
 
 export type EasingFn = (fraction: number) => number;

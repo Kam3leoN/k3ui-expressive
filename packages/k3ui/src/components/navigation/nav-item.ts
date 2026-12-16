@@ -4,6 +4,12 @@ import { classMap } from 'lit/directives/class-map.js';
 import { K3Element } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { formatBadgeLabel } from '../feedback/badge.js';
+import {
+  createNavItemState,
+  reduceNavItem,
+  type NavItemEvent,
+  type NavItemState,
+} from './nav-item.state.js';
 
 export type NavItemLayout = 'vertical' | 'horizontal';
 
@@ -25,6 +31,9 @@ export type NavItemLayout = 'vertical' | 'horizontal';
  * 'menu-open' keeps the pill while a secondary menu/sheet is open and the
  * pointer has left the item.
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — NavigationItem.kt,
+ *   tokens/NavigationBar*ItemTokens.kt · NavigationRail*ItemTokens.kt
+ *   (VERSION 41.1.19)
  * @see https://m3.material.io/components/navigation-rail/guidelines
  * @see https://github.com/material-components/material-components-android/blob/master/lib/java/com/google/android/material/navigationrail/NavigationRailView.java
  * @see https://m3.material.io/foundations/interaction/states/state-layers
@@ -643,7 +652,31 @@ export class K3NavItem extends K3Element {
   private selectGen = 0;
   private highlightGen = 0;
 
+  private navItemSnapshot(): NavItemState {
+    return createNavItemState({
+      phase: 'idle',
+      active: this.active,
+      menuOpen: this.menuOpen,
+      layout: this.layout,
+      hideLabel: this.hideLabel,
+      disabled: false,
+    });
+  }
+
+  /**
+   * Applies one nav-item state transition.
+   * @param e - Event for the reducer.
+   */
+  private applyNavItemEvent(e: NavItemEvent): NavItemState {
+    const next = reduceNavItem(this.navItemSnapshot(), e);
+    if (next.active !== this.active) this.active = next.active;
+    if (next.menuOpen !== this.menuOpen) this.menuOpen = next.menuOpen;
+    return next;
+  }
+
   private onClick = (e: Event): void => {
+    this.applyNavItemEvent({ type: 'press-start' });
+    this.applyNavItemEvent({ type: 'press-end' });
     this.emit('k3-nav-select', { href: this.href, label: this.label });
     if (!this.href) e.preventDefault();
   };

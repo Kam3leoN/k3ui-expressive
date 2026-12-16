@@ -336,7 +336,7 @@ describe('k3-top-app-bar', () => {
     el.scrollTarget = scroller;
     el.scrollBehavior = 'enter-always';
     await el.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     expect(el.getAttribute('data-scroll-behavior')).toBe('enter-always');
     scroller.remove();
   });
@@ -352,7 +352,7 @@ describe('k3-top-app-bar', () => {
     el.scrollTarget = scroller;
     el.scrollBehavior = 'enter-always';
     await el.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     Object.defineProperty(scroller, 'scrollTop', { value: 40, configurable: true, writable: true });
     scroller.dispatchEvent(new Event('scroll'));
     /* Mid-collapse: bar layout height would read smaller — must not shrink the limit. */
@@ -373,7 +373,7 @@ describe('k3-top-app-bar', () => {
     el.scrollTarget = scroller;
     el.scrollBehavior = 'enter-always';
     await el.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     Object.defineProperty(scroller, 'scrollTop', { value: 40, configurable: true, writable: true });
     scroller.dispatchEvent(new Event('scroll'));
     const offset = parseFloat(el.style.getPropertyValue('--k3-top-app-bar-offset'));
@@ -402,7 +402,7 @@ describe('k3-top-app-bar', () => {
     el.scrollTarget = scroller;
     el.scrollBehavior = 'pinned';
     await el.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     expect(el.hasAttribute('data-two-rows')).toBe(true);
     expect(el.getAttribute('data-scroll-behavior')).toBe('pinned');
     Object.defineProperty(scroller, 'scrollTop', {
@@ -693,7 +693,7 @@ describe('k3-top-app-bar', () => {
     el.scrollTarget = scroller;
     el.scrollBehavior = 'exit-until-collapsed';
     await el.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     expect(el.hasAttribute('data-two-rows')).toBe(true);
     expect(el.getAttribute('data-scroll-behavior')).toBe('exit-until-collapsed');
     const row = el.style.getPropertyValue('--k3-top-app-bar-expanded-row');
@@ -730,7 +730,7 @@ describe('k3-top-app-bar', () => {
     el.subtitle = 'Supporting line';
     el.scrollBehavior = 'none';
     await el.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     expect(el.hasAttribute('data-two-rows')).toBe(true);
 
     el.setCollapsed(false, { animate: false });
@@ -756,7 +756,7 @@ describe('k3-top-app-bar', () => {
     el.subtitle = 'With subtitle';
     el.scrollBehavior = 'none';
     await el.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
 
     el.setCollapsed(false, { animate: false });
     expect(el.getAttribute('data-scroll-behavior')).toBe('exit-until-collapsed');

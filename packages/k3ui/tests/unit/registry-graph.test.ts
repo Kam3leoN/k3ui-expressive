@@ -1,18 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { catalog } from '../../src/registry/catalog.js';
+import { uxCatalog } from '../../src/registry/ux-catalog.js';
 import { COMPONENT_DEPS } from '../../src/registry/deps.js';
 import { parseArgs, resolvePack } from '../../scripts/build-pack.mjs';
 import { filterCatalog, packHeader, stripDocLocales } from '../../scripts/build-plugins.mjs';
 import { PACK_BUILDER_URL, closure, normalizeTag, readCatalog, readDeps } from '../../scripts/registry-graph.mjs';
 import { PACK_BUILDER_URL as RUNTIME_BUILDER_URL } from '../../src/registry/missing.js';
 
+/** Full pack surface = main UI catalog + UX (ex-k3ux) tags. */
+const fullCatalog = [...catalog, ...uxCatalog];
+
 type Hook = (this: unknown, code: string, id: string) => { code: string } | string | null;
 const call = (hook: unknown, ...args: [string, string?]): ReturnType<Hook> =>
   (hook as (...a: unknown[]) => ReturnType<Hook>).call({}, ...args);
 
 describe('registry graph (build scripts)', () => {
+  it('keeps Chart.js / QR / firework out of the CDN main catalog (A5)', () => {
+    const mainTags = new Set(catalog.map((c) => c.tag));
+    const uxHeavy = ['k3-chart', 'k3-qr-code', 'k3-firework', 'k3-confetti', 'k3-sound-fx'];
+    for (const tag of uxHeavy) {
+      expect(mainTags.has(tag), `${tag} must stay in ux-catalog only`).toBe(false);
+      expect(uxCatalog.some((c) => c.tag === tag), tag).toBe(true);
+    }
+  });
+
   it('reads the same catalog and dependencies as the runtime registry', () => {
-    expect(readCatalog().map((c) => c.tag)).toEqual(catalog.map((c) => c.tag));
+    expect(readCatalog().map((c) => c.tag)).toEqual(fullCatalog.map((c) => c.tag));
     expect(readDeps()).toEqual(COMPONENT_DEPS);
   });
 
@@ -34,8 +47,8 @@ describe('registry graph (build scripts)', () => {
   });
 
   it('every dependency closure only holds catalog tags', () => {
-    const tags = new Set(catalog.map((c) => c.tag));
-    for (const { tag } of catalog) {
+    const tags = new Set(fullCatalog.map((c) => c.tag));
+    for (const { tag } of fullCatalog) {
       for (const dep of closure([tag])) expect(tags.has(dep), `${tag} → ${dep}`).toBe(true);
     }
   });
@@ -83,7 +96,7 @@ describe('custom pack builder', () => {
   it('filterCatalog keeps every tag but only the selected loaders', () => {
     const plugin = filterCatalog(['k3-select', 'k3-text-field']);
     const out = call(plugin.load, '/repo/src/registry/catalog.ts') as string;
-    expect(out.match(/tag: '/g)).toHaveLength(catalog.length);
+    expect(out.match(/tag: '/g)).toHaveLength(fullCatalog.length);
     expect(out.match(/import\(/g)).toHaveLength(2);
     expect(out).toContain("import('../components/inputs/select.js')");
     expect(out).toContain("{ tag: 'k3-dialog', load: excluded }");

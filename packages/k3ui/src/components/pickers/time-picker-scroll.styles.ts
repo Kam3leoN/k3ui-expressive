@@ -3,7 +3,7 @@ import { css } from 'lit';
 /**
  * TimeScroll layout — hour / minute [/ second] wheels + period.
  *
- * @source m3e-css .m3e-time-scroll / __fields / __separator
+ * @source androidx compose/material3 @ a5e8974a91cf — TimePicker.kt (TimeScroll layout)
  */
 export const timePickerScrollStyles = css`
   :host {
@@ -36,7 +36,7 @@ export const timePickerScrollStyles = css`
     user-select: none;
   }
 
-  /* Wheels use default size=xl (100×152, M3E type emphasis). */
+  /* Wheels use default size=xl (100×152, Material 3 Expressive type emphasis). */
 
   .period {
     display: flex;
@@ -74,3 +74,4 @@ export const timePickerScrollStyles = css`
     cursor: default;
   }
 `;
+

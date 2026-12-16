@@ -18,6 +18,15 @@ import { i18n } from '../../i18n/index.js';
 import { hostReset } from '../_shared.js';
 import { textFieldStyles } from './text-field.styles.js';
 import { TEMPORAL_FIELD_TYPES, type TextFieldType, type TextFieldVariant } from './field-types.js';
+import {
+  createTextFieldState,
+  reduceTextField,
+  textFieldFloated,
+  textFieldShowClear,
+  textFieldShowPasswordToggle,
+  type TextFieldEvent,
+  type TextFieldState,
+} from './text-field.state.js';
 
 export type { TextFieldType, TextFieldVariant } from './field-types.js';
 
@@ -32,8 +41,13 @@ const LABEL_MS = 150;
  * Outlined (Material Web): 3-part outline · dual labels · WAAPI 150 ms
  * float · cutout scaleX from center. Filled: fixed 56dp, same float engine.
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — TextField.kt /
+ *   OutlinedTextField.kt, tokens/FilledTextFieldTokens.kt ·
+ *   OutlinedTextFieldTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/text-fields/specs
  * @see https://material-web.dev/components/text-field/
+ * Deviations: `standard` underline variant; password reveal / clearable are
+ *   web affordances.
  */
 export class K3TextField extends K3Element {
   static formAssociated = true;
@@ -49,10 +63,12 @@ export class K3TextField extends K3Element {
   @property() label = '';
   @property() name = '';
   private _value = '';
+  /** Current field value (empty string when cleared). */
   @property()
   get value(): string {
     return this._value;
   }
+  /** Sets the field value (coerces nullish to empty string). */
   set value(v: string) {
     const next = v == null ? '' : String(v);
     if (next === this._value) return;
@@ -114,31 +130,48 @@ export class K3TextField extends K3Element {
     return this.variant === 'standard';
   }
 
+  /** Snapshot for the pure reducer (no DOM). */
+  private textFieldSnapshot(): TextFieldState {
+    return createTextFieldState({
+      phase: this.focused ? 'focused' : 'idle',
+      value: this.value,
+      disabled: this.disabled,
+      readonly: this.readonly,
+      floatEnabled: !this.isStandard,
+      hasPrefix: !!this.prefixText,
+      hasSuffix: !!this.suffixText,
+      forceFloated: TEMPORAL_FIELD_TYPES.has(this.type),
+      revealPassword: this.revealPassword,
+      clearable: this.clearable,
+      passwordToggle: this.passwordToggle && !this.multiline,
+      isPassword: this.type === 'password' && !this.multiline,
+    });
+  }
+
+  /**
+   * Applies one text-field transition from {@link reduceTextField}.
+   * @param e - Event for the reducer.
+   */
+  private applyTextFieldEvent(e: TextFieldEvent): TextFieldState {
+    const next = reduceTextField(this.textFieldSnapshot(), e);
+    this.focused = next.phase === 'focused';
+    if (next.value !== this.value) this.value = next.value;
+    if (next.revealPassword !== this.revealPassword) {
+      this.revealPassword = next.revealPassword;
+    }
+    return next;
+  }
+
   private get floated(): boolean {
-    if (this.isStandard) return false;
-    // date / time / datetime-local render a native mask — never under the label
-    // prefix/suffix share the value row — keep label floated so they never overlap
-    return (
-      this.focused ||
-      !!this.value ||
-      !!this.prefixText ||
-      !!this.suffixText ||
-      TEMPORAL_FIELD_TYPES.has(this.type)
-    );
+    return textFieldFloated(this.textFieldSnapshot());
   }
 
   private get showPasswordToggle(): boolean {
-    return this.type === 'password' && this.passwordToggle && !this.multiline;
+    return textFieldShowPasswordToggle(this.textFieldSnapshot());
   }
 
   private get showClear(): boolean {
-    return (
-      this.clearable &&
-      !!this.value &&
-      !this.disabled &&
-      !this.readonly &&
-      !this.showPasswordToggle
-    );
+    return textFieldShowClear(this.textFieldSnapshot());
   }
 
   private get controlType(): TextFieldType | 'text' {
@@ -206,11 +239,13 @@ export class K3TextField extends K3Element {
     return this.internals.validity;
   }
 
+  /** Constraint validation message (mirrors the inner control). */
   get validationMessage(): string {
     this.syncValidity();
     return this.internals.validationMessage;
   }
 
+  /** Whether the field participates in constraint validation. */
   get willValidate(): boolean {
     return this.internals.willValidate;
   }
@@ -220,6 +255,7 @@ export class K3TextField extends K3Element {
     return this.internals.form;
   }
 
+  /** Validate without showing the browser UI. */
   checkValidity(): boolean {
     this.syncValidity();
     return this.internals.checkValidity();
@@ -401,8 +437,9 @@ export class K3TextField extends K3Element {
   private togglePasswordReveal = (e: Event): void => {
     e.preventDefault();
     e.stopPropagation();
-    if (this.disabled) return;
-    this.revealPassword = !this.revealPassword;
+    const before = this.revealPassword;
+    this.applyTextFieldEvent({ type: 'toggle-reveal' });
+    if (this.revealPassword === before) return;
     this.emit('k3-password-toggle', { revealed: this.revealPassword });
     queueMicrotask(() => this.controlEl?.focus());
   };
@@ -410,8 +447,9 @@ export class K3TextField extends K3Element {
   private clearValue = (e: Event): void => {
     e.preventDefault();
     e.stopPropagation();
-    if (this.disabled || this.readonly) return;
-    this.value = '';
+    const before = this.value;
+    this.applyTextFieldEvent({ type: 'clear' });
+    if (this.value === before) return;
     this.writeFormValue(null);
     this.syncSlots();
     this.syncHostState();
@@ -602,11 +640,11 @@ export class K3TextField extends K3Element {
 
   // ── Events ──────────────────────────────────────────────────────────────
   private onFocus = (): void => {
-    this.focused = true;
+    this.applyTextFieldEvent({ type: 'focus' });
   };
 
   private onBlur = (): void => {
-    this.focused = false;
+    this.applyTextFieldEvent({ type: 'blur' });
   };
 
   private onInput = (e: Event): void => {
@@ -621,7 +659,7 @@ export class K3TextField extends K3Element {
       v = v.slice(0, this.maxLength);
       el.value = v;
     }
-    this.value = v;
+    this.applyTextFieldEvent({ type: 'input', value: v });
     this.writeFormValue(v || null);
     this.emit('k3-input', { value: v });
   };

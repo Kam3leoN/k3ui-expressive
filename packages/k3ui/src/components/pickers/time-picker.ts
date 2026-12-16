@@ -68,6 +68,12 @@ import {
   snapToStep,
   syncTriggerAria,
 } from './time-picker.utils.js';
+import {
+  createTimePickerState,
+  reduceTimePicker,
+  type TimePickerEvent,
+  type TimePickerState,
+} from './time-picker.state.js';
 
 if (!customElements.get('k3-time-picker-dial')) {
   customElements.define('k3-time-picker-dial', K3TimePickerDial);
@@ -87,14 +93,19 @@ if (!customElements.get('k3-button')) {
  * 'orientation' affects dial layout only; keyboard is always vertical + AM/PM beside.
  * 'mode' = initial surface; runtime dial↔keyboard or scroll↔keyboard is 'uiMode'
  * (not reset by format). Scroll wheels use {@link K3ScrollWheel}
- * (Compose TimeScroll / M3E).
+ * (Compose TimeScroll / Material 3 Expressive).
  *
  * @see https://m3.material.io/components/time-pickers
- * @see https://m3e.kyralabs.dev/components/time-picker/
  *
  * @fires k3-input — draft changes
  * @fires k3-change — confirmed with OK
  * @fires k3-open-start / k3-open-end / k3-close-start / k3-close-end
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — TimePicker.kt
+ *   (TimePickerState, TimePickerSelectionMode), TimePickerDialog.kt,
+ *   tokens/TimePickerTokens.kt (VERSION 41.1.19)
+ * @see https://m3.material.io/components/time-pickers/overview
+ * Deviations: scroll mode + optional seconds; draft null hour/minute until OK.
  *
  * @example
  * ```html
@@ -162,6 +173,32 @@ export class K3TimePicker extends K3Element {
     observe: () => this,
   });
   private _outsideDismiss: OutsideDismissController | null = null;
+
+  private timePickerSnapshot(): TimePickerState {
+    return createTimePickerState({
+      phase: this.open ? 'open' : 'closed',
+      selection: this.view === 'second' ? 'second' : this.view === 'minute' ? 'minute' : 'hour',
+      uiMode: this.uiMode,
+      hour: this.draft.hour,
+      minute: this.draft.minute,
+      second: this.draft.second,
+      is24Hour: this.clockFormat === '24',
+      period: this.period,
+      disabled: this.disabled,
+    });
+  }
+
+  /**
+   * Applies one time-picker transition from {@link reduceTimePicker}.
+   * @param e - Event for the reducer.
+   */
+  private applyTimePickerEvent(e: TimePickerEvent): TimePickerState {
+    const next = reduceTimePicker(this.timePickerSnapshot(), e);
+    this.open = next.phase === 'open';
+    this.view = next.selection;
+    this.uiMode = next.uiMode;
+    return next;
+  }
 
   private get clockFormat(): '12' | '24' {
     return resolveFormat(this.format, i18n.locale);
@@ -231,6 +268,10 @@ export class K3TimePicker extends K3Element {
     }
   }
 
+  /**
+   * Open the time picker surface.
+   * @param anchor - Docked positioning host (ignored for modal).
+   */
   async show(anchor?: HTMLElement | null): Promise<boolean> {
     if (this.open || this.disabled) return false;
     this.anchor = anchor ?? this.findAnchor();
@@ -245,8 +286,16 @@ export class K3TimePicker extends K3Element {
     this.draft = seeded ? clampParts(seeded, this.minParts, this.maxParts) : emptyDraft();
     if (!seeded) this.value = '';
     this.editRaw = null;
-    this.view = 'hour';
-    this.uiMode = resolveUiMode(this.mode);
+    this.applyTimePickerEvent({
+      type: 'reconfigure',
+      selection: 'hour',
+      uiMode: resolveUiMode(this.mode),
+      hour: this.draft.hour,
+      minute: this.draft.minute,
+      second: this.draft.second,
+      is24Hour: this.clockFormat === '24',
+      period: this.period,
+    });
     this.resolveLayout();
 
     return runOpenClose(
@@ -257,7 +306,7 @@ export class K3TimePicker extends K3Element {
         const dockedEnter =
           this.resolvedVariant === 'docked' && allowsExpressiveMotion();
         if (dockedEnter) this.setAttribute('data-enter', '');
-        this.open = true;
+        this.applyTimePickerEvent({ type: 'open' });
         await this.updateComplete;
         await afterPaint();
         if (!openPopoverLayer(this)) {
@@ -280,15 +329,20 @@ export class K3TimePicker extends K3Element {
         this.positionDocked();
         this.trap.activate(this.surfaceEl ?? this);
         this.bindDismiss();
-        if (this.resolvedVariant === 'modal') {
-          overlayStack.push(this, () => void this.hide(false));
-        }
+        /* Modal → scroll lock / beside-scrim; docked → Escape stack only. */
+        overlayStack.push(this, () => void this.hide(false), {
+          modal: this.resolvedVariant === 'modal',
+        });
         this.focusActiveInput();
       },
       { source: 'api' },
     );
   }
 
+  /**
+   * Close the surface.
+   * @param commit - When true, write the draft back to the bound field.
+   */
   async hide(commit = false): Promise<boolean> {
     if (!this.open) return false;
     return runOpenClose(
@@ -323,6 +377,10 @@ export class K3TimePicker extends K3Element {
     );
   }
 
+  /**
+   * Toggle open / closed.
+   * @param anchor - Docked positioning host when opening.
+   */
   toggle(anchor?: HTMLElement | null): Promise<boolean> {
     if (this.disabled) return Promise.resolve(false);
     return this.open ? this.hide() : this.show(anchor);
@@ -596,8 +654,8 @@ export class K3TimePicker extends K3Element {
   }
 
   private onKeydown = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape') {
-      e.stopPropagation();
+    if (e.key === 'Escape' && overlayStack.isTop(this)) {
+      e.preventDefault();
       void this.hide(false);
     }
   };

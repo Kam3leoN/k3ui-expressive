@@ -38,6 +38,14 @@ import {
   clearSheetChromeOpening,
 } from './sheet-chrome-shift.js';
 import { sheetStyles } from './sheet.styles.js';
+import {
+  createSheetState,
+  reduceSheet,
+  sheetClampValue,
+  sheetDefaultOpenValue,
+  type SheetEvent,
+  type SheetState,
+} from './sheet.state.js';
 
 export type SheetPlacement = 'bottom' | 'side';
 export type SheetSide = 'start' | 'end';
@@ -69,6 +77,14 @@ export type SheetValue = 'hidden' | 'partially-expanded' | 'expanded';
  *   Content
  * </k3-sheet>
  * ```
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — BottomSheet.kt ·
+ *   ModalBottomSheet.kt (SheetState / SheetValue), tokens/SheetBottomTokens.kt
+ *   (VERSION 41.1.19)
+ * @see https://m3.material.io/components/bottom-sheets/overview
+ * @see https://m3.material.io/components/side-sheets/overview
+ * Deviations: unified `placement` bottom|side; Compose-port layers:
+ *   `sheet.state.ts` · `sheet.tokens.ts`.
  */
 export class K3Sheet extends K3Element {
   static override styles: CSSResultGroup = [
@@ -217,9 +233,28 @@ export class K3Sheet extends K3Element {
     this.homeNext = null;
   }
 
+  /** Snapshot for the pure reducer (no DOM). */
+  private sheetSnapshot(): SheetState {
+    return createSheetState({
+      value: this.value,
+      target: this.value,
+      placement: this.placement,
+      modal: this.modal,
+      skipPartiallyExpanded: this.skipPartiallyExpanded,
+      skipHiddenState: this.skipHiddenState,
+    });
+  }
+
+  /**
+   * Applies one sheet-anchor transition from {@link reduceSheet}.
+   * @param e - Event for the reducer.
+   */
+  private applySheetEvent(e: SheetEvent): SheetState {
+    return reduceSheet(this.sheetSnapshot(), e);
+  }
+
   private defaultOpenValue(): SheetValue {
-    if (this.placement !== 'bottom' || this.skipPartiallyExpanded) return 'expanded';
-    return 'partially-expanded';
+    return sheetDefaultOpenValue(this.sheetSnapshot());
   }
 
   /** Effective open anchor — never `hidden` (falls back to default). */
@@ -237,17 +272,14 @@ export class K3Sheet extends K3Element {
   }
 
   private normalizeValue(next: SheetValue): SheetValue {
-    if (this.placement !== 'bottom') {
-      return next === 'hidden' ? 'hidden' : 'expanded';
-    }
-    if (next === 'partially-expanded' && this.skipPartiallyExpanded) return 'expanded';
-    if (next === 'hidden' && this.skipHiddenState) return 'partially-expanded';
-    return next;
+    return sheetClampValue(this.sheetSnapshot(), next);
   }
 
   /**
    * Request a value change — emits cancelable `k3-value-change`, then syncs `open`
    * and runs enter/exit when crossing hidden.
+   * @param next - Target Compose sheet value.
+   * @param source - Who requested the change.
    */
   async setValue(
     next: SheetValue,
@@ -476,14 +508,24 @@ export class K3Sheet extends K3Element {
     return ok;
   }
 
+  /** Opens to the default anchor (partial or expanded). */
   async show(): Promise<boolean> {
     if (this.value !== 'hidden' && this.visible && !this.lifecycleBusy) return true;
-    return this.setValue(this.defaultOpenValue(), 'api');
+    const next = this.applySheetEvent({
+      type: 'request-value',
+      value: this.defaultOpenValue(),
+    });
+    return this.setValue(next.target, 'api');
   }
 
+  /**
+   * Hides the sheet (Compose `Hidden`).
+   * @param source - Who requested the close.
+   */
   async hide(
     source: 'user' | 'api' | 'backdrop' | 'escape' | 'drag' = 'api',
   ): Promise<boolean> {
+    this.applySheetEvent({ type: 'dismiss' });
     return this.setValue('hidden', source);
   }
 

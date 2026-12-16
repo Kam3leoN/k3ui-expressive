@@ -6,6 +6,7 @@ import {
   handleFocusNavKey,
   isRtl,
   runWhenConnected,
+  observeResize,
 } from '../../core/index.js';
 import { attachSortable, type SortableController } from '../../core/dnd.js';
 import { hostReset } from '../_shared.js';
@@ -91,7 +92,7 @@ export class K3CardSet extends K3Element {
 
   private sortableCtrl: SortableController | null = null;
   private sortingActive = false;
-  private resizeObs: ResizeObserver | null = null;
+  private unobserveRo: (() => void)[] = [];
   private connectedRaf = 0;
 
   private cards(): K3Card[] {
@@ -216,13 +217,14 @@ export class K3CardSet extends K3Element {
   }
 
   private bindResizeObserver(): void {
-    this.resizeObs?.disconnect();
-    this.resizeObs = null;
+    for (const stop of this.unobserveRo) stop();
+    this.unobserveRo = [];
     if (this.variant !== 'connected') return;
-    if (typeof ResizeObserver === 'undefined') return;
-    this.resizeObs = new ResizeObserver(() => this.scheduleConnectedSync());
-    this.resizeObs.observe(this);
-    for (const card of this.cards()) this.resizeObs.observe(card);
+    const onResize = (): void => this.scheduleConnectedSync();
+    this.unobserveRo.push(observeResize(this, onResize));
+    for (const card of this.cards()) {
+      this.unobserveRo.push(observeResize(card, onResize));
+    }
   }
 
   // ── Sortable ──────────────────────────────────────────────────────────────
@@ -445,8 +447,8 @@ export class K3CardSet extends K3Element {
   override disconnectedCallback(): void {
     if (this.connectedRaf) cancelAnimationFrame(this.connectedRaf);
     this.connectedRaf = 0;
-    this.resizeObs?.disconnect();
-    this.resizeObs = null;
+    for (const stop of this.unobserveRo) stop();
+    this.unobserveRo = [];
     this.unbindSortable();
     this.removeEventListener('k3-dismiss', this.onCardDismiss);
     this.removeEventListener('k3-actions-request', this.onActionsRequest);

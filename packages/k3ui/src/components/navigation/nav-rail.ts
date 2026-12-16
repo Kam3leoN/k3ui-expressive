@@ -17,6 +17,12 @@ import {
   type ArmNavHandle,
 } from './nav-selection.js';
 import { navRailStyles } from './nav-rail.styles.js';
+import {
+  createNavRailState,
+  reduceNavRail,
+  type NavRailEvent,
+  type NavRailState,
+} from './nav-rail.state.js';
 /** Width / destination layout */
 export type NavRailSize = 'compact' | 'large';
 /**
@@ -62,6 +68,8 @@ const WIDTH_SETTLE_FALLBACK_MS = 700;
  * during collapse flight, then settle vertical. Extended FAB via
  * 'data-rail-collapsed' (modal defers pill until overlay release).
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — NavigationRail.kt ·
+ *   WideNavigationRailState.kt, tokens/NavigationRail*Tokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/navigation-rail/guidelines
  * @see https://bug-on-m3.vercel.app/components/navigation-rail
  * @see https://github.com/material-components/material-components-android/blob/master/lib/java/com/google/android/material/navigationrail/NavigationRailView.java
@@ -114,6 +122,26 @@ export class K3NavRail extends K3Element {
   @state() private hasFab = false;
   /** Slot 'trailing' / deprecated 'foot'. */
   @state() private hasTrailing = false;
+
+  private navRailSnapshot(count: number): NavRailState {
+    return createNavRailState({
+      width: this.isExpanded() ? 'expanded' : 'collapsed',
+      animating: this.expanding || this.collapsing,
+      active: this.active,
+      count,
+      collapsible: this.collapsible,
+      disabled: false,
+    });
+  }
+
+  /**
+   * Applies one nav-rail width / selection transition.
+   * @param e - Event for the reducer.
+   * @param count - Destination count.
+   */
+  private applyNavRailEvent(e: NavRailEvent, count: number): NavRailState {
+    return reduceNavRail(this.navRailSnapshot(count), e);
+  }
 
   /** Width spring ms for the active motion scheme (+ buffer). */
   private morphSettleMs(): number {
@@ -314,6 +342,11 @@ export class K3NavRail extends K3Element {
   private setExpanded(next: boolean): void {
     if (this.isExpanded() === next) return;
     if (!emitLifecycle(this, 'change-start', { source: 'user', expanded: next })) return;
+    /* Authoritative expand/collapse — reducer tracks width after lifecycle OK. */
+    this.applyNavRailEvent(
+      next ? { type: 'expand' } : { type: 'collapse' },
+      queryNavItems(this).length,
+    );
     if (next) {
       void this.armExpandMorph();
     } else {
@@ -375,9 +408,12 @@ export class K3NavRail extends K3Element {
     const t = navItemFromEvent(e, this);
     if (!t) return;
     if (!emitLifecycle(this, 'change-start', { source: 'user' })) return;
-    const idx = queryNavItems(this).indexOf(t);
-    if (idx < 0 || idx === this.active) return;
-    this.active = idx;
+    const items = queryNavItems(this);
+    const idx = items.indexOf(t);
+    if (idx < 0) return;
+    const next = this.applyNavRailEvent({ type: 'select', index: idx }, items.length);
+    if (next.active === this.active) return;
+    this.active = next.active;
     emitLifecycle(this, 'change-end', { source: 'user', index: this.active });
     this.emit('k3-change', { index: this.active });
   };

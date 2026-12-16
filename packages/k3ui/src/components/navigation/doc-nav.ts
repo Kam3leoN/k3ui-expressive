@@ -153,20 +153,6 @@ export class K3DocNav extends K3Element {
   /** Override eyebrow; empty → 'doc-nav.next'. */
   @property({ attribute: 'next-label' }) nextLabel = '';
 
-  private onLocale = (): void => {
-    this.requestUpdate();
-  };
-
-  override connectedCallback(): void {
-    super.connectedCallback();
-    document.addEventListener('k3-locale-change', this.onLocale);
-  }
-
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    document.removeEventListener('k3-locale-change', this.onLocale);
-  }
-
   private onActivate = (dir: 'previous' | 'next', href: string): void => {
     this.emit('k3-navigate', { direction: dir, href });
   };

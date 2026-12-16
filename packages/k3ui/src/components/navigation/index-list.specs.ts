@@ -18,6 +18,10 @@ const KEY_TO_SLUG: Readonly<Record<string, string>> = {
   ' ': 'space',
 };
 
+/**
+ * Directory row. Prefer plain 'label'. Optional 'html' is allowlist-sanitized
+ * in 'k3-index-list' before render (script / handlers / unknown tags dropped).
+ */
 export type IndexListItem = { label: string; key?: string; html?: string };
 
 export const IndexListSpecs = {

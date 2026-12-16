@@ -15,7 +15,12 @@ describe('k3-time-picker', () => {
     document.body.appendChild(host);
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    /* Drop any open picker so overlay-stack pollution cannot block later show(). */
+    for (const el of host.querySelectorAll('k3-time-picker')) {
+      const picker = el as K3TimePicker;
+      if (picker.open) await picker.hide(false);
+    }
     host.remove();
   });
 
@@ -211,7 +216,8 @@ describe('k3-time-picker', () => {
     expect(inputs?.length).toBeGreaterThanOrEqual(2);
     const headline = el.shadowRoot?.querySelector('.headline');
     expect(headline?.textContent?.toLowerCase()).toMatch(/enter|saisir/);
-    expect(el.shadowRoot?.querySelector('k3-time-picker-dial')).toBeTruthy();
+    /* Input mode keeps the dial-host slot empty — dial mounts only for mode=dial. */
+    expect(el.shadowRoot?.querySelector('k3-time-picker-dial')).toBeNull();
     expect(el.shadowRoot?.querySelector('.dial-host')).toBeTruthy();
     await el.hide(false);
   });

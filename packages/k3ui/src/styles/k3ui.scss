@@ -329,3 +329,10 @@
     outline-offset: 2px;
   }
 }
+
+/* UX FOUC placeholders (formerly k3ux.css) */
+k3-chart:not(:defined) {
+  display: block;
+  block-size: var(--k3-chart-height, 17.5rem);
+  block-size: attr(height px, var(--k3-chart-height, 17.5rem));
+}

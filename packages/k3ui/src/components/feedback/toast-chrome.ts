@@ -10,6 +10,7 @@ import {
   measureFloatingChromeInsetInlineStart,
   syncFloatingChromeInsets,
 } from '../../core/floating-chrome-inset.js';
+import { observeResize } from '../../core/shared-resize-observer.js';
 
 const CHROME_GAP_DP = 8;
 
@@ -91,8 +92,7 @@ export function observeToastChrome(host: HTMLElement): () => void {
 
   applyToastChromeInsets(host);
 
-  const ro =
-    typeof ResizeObserver === 'function' ? new ResizeObserver(() => schedule()) : null;
+  const unobservePeers: (() => void)[] = [];
   const mo =
     typeof MutationObserver === 'function'
       ? new MutationObserver(() => schedule())
@@ -100,7 +100,9 @@ export function observeToastChrome(host: HTMLElement): () => void {
 
   const watchPeers = (): void => {
     document.querySelectorAll(FLOATING_CHROME_PEER_SELECTOR).forEach((node) => {
-      if (node instanceof HTMLElement) ro?.observe(node);
+      if (node instanceof HTMLElement) {
+        unobservePeers.push(observeResize(node, () => schedule()));
+      }
     });
   };
   watchPeers();
@@ -131,7 +133,8 @@ export function observeToastChrome(host: HTMLElement): () => void {
   return () => {
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
-    ro?.disconnect();
+    for (const stop of unobservePeers) stop();
+    unobservePeers.length = 0;
     mo?.disconnect();
     window.removeEventListener('resize', schedule);
     window.removeEventListener('scroll', schedule, true);

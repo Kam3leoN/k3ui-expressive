@@ -4,6 +4,13 @@ import { K3Element, resolveIdRef } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import type K3DatePicker from './date-picker.js';
 import { syncTriggerAria, TOGGLE_HOST_SELECTOR } from './time-picker.utils.js';
+import {
+  createDatePickerToggleState,
+  datePickerToggleCanActivate,
+  reduceDatePickerToggle,
+  type DatePickerToggleEvent,
+  type DatePickerToggleState,
+} from './date-picker-toggle.state.js';
 
 /**
  * Invisible hit-target nested inside a clickable host.
@@ -11,6 +18,10 @@ import { syncTriggerAria, TOGGLE_HOST_SELECTOR } from './time-picker.utils.js';
  *
  * For range, one or two fields share the same picker — 'edge' is kept for
  * markup compatibility but ignored (Noph: both fields open the same dialog).
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — DatePicker.kt
+ *   (field affordance / DisplayModeToggleButton pattern)
+ * @see https://m3.material.io/components/date-pickers/overview
  */
 export class K3DatePickerToggle extends K3Element {
   static override styles = [
@@ -30,6 +41,18 @@ export class K3DatePickerToggle extends K3Element {
   @property({ reflect: true }) edge: '' | 'start' | 'end' = '';
 
   private hostEl: HTMLElement | null = null;
+
+  private toggleSnapshot(): DatePickerToggleState {
+    return createDatePickerToggleState({ forId: this.for, disabled: false });
+  }
+
+  /**
+   * Applies one toggle transition from {@link reduceDatePickerToggle}.
+   * @param e - Event for the reducer.
+   */
+  private applyToggleEvent(e: DatePickerToggleEvent): DatePickerToggleState {
+    return reduceDatePickerToggle(this.toggleSnapshot(), e);
+  }
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -59,7 +82,8 @@ export class K3DatePickerToggle extends K3Element {
   };
 
   private async openPicker(): Promise<void> {
-    if (!this.for) return;
+    this.applyToggleEvent({ type: 'activate' });
+    if (!datePickerToggleCanActivate(this.toggleSnapshot())) return;
     await customElements.whenDefined('k3-date-picker');
     const picker = resolveIdRef<K3DatePicker>(this, this.for);
     if (!picker || typeof picker.show !== 'function' || picker.disabled) return;

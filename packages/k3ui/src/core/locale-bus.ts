@@ -32,3 +32,9 @@ export function subscribeLocaleChange(fn: LocaleListener): () => void {
     listeners.delete(fn);
   };
 }
+
+/** Clear subscribers + allow re-bind (unit tests with stubbed 'document'). */
+export function resetLocaleBusForTests(): void {
+  listeners.clear();
+  bound = false;
+}

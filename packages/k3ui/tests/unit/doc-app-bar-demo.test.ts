@@ -128,14 +128,14 @@ describe('doc-app-bar-demo applyAppBarAlign', () => {
 
     applyAppBarFlexible(block, true);
     await bar.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     expect(bar.querySelector('[slot="headline"]')?.textContent).toBe('Medium flexible Expanded');
     expect(block.querySelector('.ab-flex-mode')?.hasAttribute('data-open')).toBe(true);
 
     applyAppBarFlexMode(block, block.querySelector('[data-flex-mode="collapsed"]')!);
     await bar.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     expect(bar.querySelector('[slot="headline"]')?.textContent).toBe('Medium flexible Collapsed');
     expect(bar.getAttribute('data-scroll-behavior')).toBe('exit-until-collapsed');
     /* Spring may still be running — offset should leave expanded (0). */
@@ -146,7 +146,7 @@ describe('doc-app-bar-demo applyAppBarAlign', () => {
 
     applyAppBarFlexible(block, false);
     await bar.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     expect(bar.querySelector('[slot="headline"]')?.textContent).toBe('Medium');
     expect(block.querySelector('.ab-flex-mode')?.hasAttribute('data-open')).toBe(false);
     /* Turning Flexible off resets Collapsed/Expanded to Expanded. */
@@ -159,7 +159,7 @@ describe('doc-app-bar-demo applyAppBarAlign', () => {
 
     applyAppBarFlexible(block, true);
     await bar.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     expect(bar.querySelector('[slot="headline"]')?.textContent).toBe('Medium flexible Expanded');
     const tip = block.querySelector('[data-ab-flexible-tip]') as HTMLElement & {
       disabled?: boolean;
@@ -211,8 +211,8 @@ describe('doc-app-bar-demo applyAppBarAlign', () => {
     await bar.updateComplete;
     applyAppBarFlexible(block, true);
     await bar.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     expect(bar.getAttribute('data-scroll-behavior')).toBe('exit-until-collapsed');
     expect(bar.hasAttribute('data-subtitle')).toBe(true);
     const withSub = parseFloat(bar.style.getPropertyValue('--k3-top-app-bar-expanded-row'));
@@ -220,8 +220,8 @@ describe('doc-app-bar-demo applyAppBarAlign', () => {
 
     applyAppBarSubtitle(block, false);
     await bar.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     expect(bar.hasAttribute('data-subtitle')).toBe(false);
     expect(bar.getAttribute('data-scroll-behavior')).toBe('exit-until-collapsed');
     const noSub = parseFloat(bar.style.getPropertyValue('--k3-top-app-bar-expanded-row'));
@@ -232,8 +232,8 @@ describe('doc-app-bar-demo applyAppBarAlign', () => {
 
     applyAppBarSubtitle(block, true);
     await bar.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     const again = parseFloat(bar.style.getPropertyValue('--k3-top-app-bar-expanded-row'));
     expect(again).toBeGreaterThan(noSub);
   });
@@ -247,8 +247,8 @@ describe('doc-app-bar-demo applyAppBarAlign', () => {
     await bar.updateComplete;
     applyAppBarFlexible(block, true);
     await bar.updateComplete;
-    await new Promise((r) => queueMicrotask(r));
-    await new Promise((r) => queueMicrotask(r));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
+    await new Promise<void>((r) => queueMicrotask(() => r()));
     const variantBefore = bar.variant;
     applyAppBarFlexMode(block, block.querySelector('[data-flex-mode="collapsed"]')!);
     expect(bar.variant).toBe(variantBefore);

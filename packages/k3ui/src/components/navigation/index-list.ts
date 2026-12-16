@@ -8,6 +8,7 @@ import {
   haptic,
   prefersReducedMotion,
 } from '../../core/index.js';
+import { sanitizeHTML } from '../../core/sanitize.js';
 import { i18n } from '../../i18n/index.js';
 import { hostReset } from '../_shared.js';
 import {
@@ -21,6 +22,13 @@ import {
   type IndexListItem,
 } from './index-list.specs.js';
 import { indexListStyles } from './index-list.styles.js';
+
+/** Sanitize optional item.html, then feed Lit via unsafeHTML (fragment → markup). */
+function itemHtmlDirective(raw: string) {
+  const box = document.createElement('div');
+  box.append(sanitizeHTML(raw));
+  return unsafeHTML(box.innerHTML);
+}
 
 export {
   IndexListSpecs,
@@ -458,7 +466,7 @@ export class K3IndexList extends K3Element {
               <ul class="items" role="list">
                 ${sectionItems.map(
                   (item) => html`<li class="item index-list__item">
-                    ${item.html ? unsafeHTML(item.html) : item.label}
+                    ${item.html ? itemHtmlDirective(item.html) : item.label}
                   </li>`,
                 )}
               </ul>

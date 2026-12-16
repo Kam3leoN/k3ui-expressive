@@ -19337,18 +19337,21 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
           </k3-dialog>
         </article>
 
-        <!-- ANIMATION: FIREWORK (K3ui v1 canvas engine) -->
+        <!-- ANIMATION: FIREWORK -->
         <article class="comp-page" data-page="firework" id="page-firework" hidden>
           <header class="section-head">
             <p class="comp-category" data-i18n="doc.nav.animation">Animation</p>
             <h1 data-i18n="doc.firework.title">Firework</h1>
             <p data-i18n="doc.firework.blurb">
-              Fullscreen canvas fireworks — ported from K3ui v1 · pointer-events none.
+              Fullscreen canvas fireworks · pointer-events none.
             </p>
             <p class="doc-intro" data-i18n="doc.firework.intro">
               k3-firework mounts a transparent overlay and fires shells (burst, finale, celebrate).
-              Clicks pass through. Sound uses the exact K3ui v1 mp3 samples by default (enable after
-              a user gesture; synth via sound-mode). Reduced motion is honored by default.
+              Clicks pass through. With dark-mode (default), each shot switches to full k3ui dark
+              while only the page surface becomes the colour-reactive sky. When the show ends:
+              restore light if that was the prior theme, or stay on classic dark (sky → normal
+              surface). Sound uses embedded MP3 samples (loaded on demand after a user gesture).
+              Reduced motion is honored by default.
             </p>
           </header>
           <k3-firework
@@ -19358,7 +19361,6 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
             size="3"
             quality="3"
             sound
-            sound-mode="samples"
           ></k3-firework>
           <section class="doc-section">
             <h2 data-i18n="doc.firework.section.overlay">Fullscreen overlay</h2>
@@ -19466,6 +19468,9 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
               </k3-switch>
               <k3-switch id="fw-finale-mode">
                 <span data-i18n="doc.firework.knob.finale">Finale mode</span>
+              </k3-switch>
+              <k3-switch id="fw-dark-mode" selected>
+                <span data-i18n="doc.firework.knob.darkMode">Sky dark mode</span>
               </k3-switch>
             </div>
             <k3-button slot="actions" variant="filled" id="fw-options-done" data-i18n="doc.firework.dialog.done"

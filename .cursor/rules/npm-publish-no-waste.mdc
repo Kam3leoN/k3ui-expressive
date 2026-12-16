@@ -1,0 +1,45 @@
+---
+description: npm publish — ne jamais cramer tokens / bump après HTTP 202
+alwaysApply: true
+---
+
+# npm publish — un seul essai, pas de gaspillage
+
+Incident : après `HTTP 202` sur `@kam3leon/k3ui@2.4.0`, l’agent a cru à un échec,
+a bumpé en 2.4.1 et relancé le publish → tokens / OTP brûlés pour rien. La 2.4.0
+était déjà acceptée (index async).
+
+## Règles dures
+
+1. **Une seule commande publish** par version demandée (`npm run release:k3ui` /
+   `node scripts/npm-publish.mjs @kam3leon/k3ui`). Pas de 2ᵉ publish « au cas où ».
+2. **`HTTP 202` ≠ échec** — c’est l’indexation async npm. Attendre et vérifier avec
+   `npm view @kam3leon/k3ui@X.Y.Z version` (plusieurs minutes OK). **Ne pas** bumper
+   ni republier pendant l’attente.
+3. **Bump patch uniquement** si `npm view` confirme l’absence **et** le script
+   renvoie explicitement `E409` / « déjà staged » **après** une attente ≥ 3–5 min —
+   et seulement avec accord utilisateur si la version demandée était précise
+   (ex. « publie 2.4.0 »).
+4. **2FA / OTP** : l’humain peut fournir la 2FA express. Utiliser le token bypass
+   (`~/.config/k3ui/npm-publish-token`) en priorité ; `--otp-ok` seulement si
+   demandé ou si EOTP sans bypass. **Jamais** enchaîner plusieurs challenges OTP.
+5. **Stop immédiat** si l’utilisateur dit d’arrêter — tuer le process, retirer le
+   lock `%TEMP%\k3-npm-publish.lock`, ne rien republier.
+
+```bash
+# ❌ BAD — 202 puis bump + 2e publish
+node scripts/npm-publish.mjs @kam3leon/k3ui   # → 202
+# … 2 min …
+npm run version:bump -- patch && rebuild && publish encore
+
+# ✅ GOOD — 202 → attendre → view
+node scripts/npm-publish.mjs @kam3leon/k3ui   # → 202
+npm view @kam3leon/k3ui@2.4.0 version         # jusqu’à OK
+```
+
+## Checklist
+
+- [ ] Version demandée = celle du `package.json` (pas de bump spontané)
+- [ ] Un seul publish ; après 202 → `npm view` seulement
+- [ ] Pas de 2ᵉ challenge OTP / Hello
+- [ ] Stop utilisateur respecté immédiatement

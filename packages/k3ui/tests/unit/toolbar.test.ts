@@ -59,6 +59,7 @@ describe('k3-toolbar options', () => {
     fabPosition: string;
     flat: boolean;
     collapsed: boolean;
+    expanded: boolean;
     scrollBehavior: string;
     scrollThreshold: number;
     scrollTarget: HTMLElement | Window | null;
@@ -69,6 +70,7 @@ describe('k3-toolbar options', () => {
     show(): Tb;
     hide(): Tb;
     isVisible(): boolean;
+    setExpanded(next: boolean): Tb;
     setColor(c: string): Tb;
     getColor(): string;
     add(item: HTMLElement): HTMLElement;

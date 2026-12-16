@@ -6,7 +6,7 @@ export type {
 
 /**
  * Selection surface — dial clock · keyboard fields · scroll wheels · auto.
- * `scroll` matches Compose TimeScroll / M3E `m3e-time-scroll`.
+ * `scroll` matches Compose TimeScroll / Material 3 Expressive scroll wheels.
  */
 export type TimePickerMode = 'dial' | 'input' | 'scroll' | 'auto';
 

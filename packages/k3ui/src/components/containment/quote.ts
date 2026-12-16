@@ -1,6 +1,6 @@
 import { html, nothing } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
-import { K3Element, hasNamedSlot } from '../../core/index.js';
+import { K3Element, hasNamedSlot, observeResize } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import {
   QuoteSpecs,
@@ -95,7 +95,7 @@ export class K3Quote extends K3Element {
   @query('.author') private authorEl?: HTMLElement;
   @query('.author__name') private nameEl?: HTMLElement;
 
-  private resizeObserver?: ResizeObserver;
+  private unobserveRo?: () => void;
 
   setAuthor(author: string): void {
     this.author = author;
@@ -168,8 +168,8 @@ export class K3Quote extends K3Element {
 
   override disconnectedCallback(): void {
     this.removeEventListener('slotchange', this.syncSlots, true);
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = undefined;
+    this.unobserveRo?.();
+    this.unobserveRo = undefined;
     super.disconnectedCallback();
   }
 
@@ -179,11 +179,10 @@ export class K3Quote extends K3Element {
 
   private observeName(): void {
     this.fitAuthorWidth();
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = undefined;
-    if (typeof ResizeObserver !== 'undefined' && this.nameEl) {
-      this.resizeObserver = new ResizeObserver(() => this.fitAuthorWidth());
-      this.resizeObserver.observe(this.nameEl);
+    this.unobserveRo?.();
+    this.unobserveRo = undefined;
+    if (this.nameEl) {
+      this.unobserveRo = observeResize(this.nameEl, () => this.fitAuthorWidth());
     }
   }
 

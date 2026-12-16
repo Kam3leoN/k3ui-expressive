@@ -43,6 +43,27 @@ await K3UI.init({
 });
 ```
 
+### Which entry?
+
+| Entry | When |
+| --- | --- |
+| `@kam3leon/k3ui` → `dist/k3ui.js` | CDN / single-file drop-in (UI catalog inlined; **no** Chart.js / QR / firework audio / Confetti helpers) |
+| `@kam3leon/k3ui/lazy` | Apps that want chunks on demand — default `components: 'auto'` |
+| `@kam3leon/k3ui/components/<tag>` | Bundler apps: import only the tags you use |
+| `@kam3leon/k3ui/es/*` | Deep ES imports (tree-shakeable modules under `dist/es/`) |
+| `@kam3leon/k3ui/ux` | UX extras (confetti presets, SoundFx, charts, QR, masonry, …) |
+
+```ts
+// Bundled app — pay only for what you import
+import { init } from '@kam3leon/k3ui/lazy';
+await init(); // components: 'auto' — defines tags present in the DOM, then watches for new ones
+
+import 'k3ui/components/k3-select'; // or: import '@kam3leon/k3ui/es/components/inputs/select.js'
+
+// Imperative UX helpers (kept off the CDN full bundle)
+import { ConfettiPresets, getSoundFx } from '@kam3leon/k3ui/ux';
+```
+
 `init()` can be called again at any time: options **deep-merge** with the previous call
 (`K3UI.init({ theme: { mode: 'dark' } })` keeps the seed), calls run one after the other,
 and only what changed is re-applied. Unknown keys and invalid values are ignored with a
@@ -129,10 +150,12 @@ defines `k3-button` (`src/registry/deps.ts`, kept in sync by
 
 ## On-demand loading
 
-`k3ui` is one file with every component (~446 kB gzip). `k3ui/lazy` is the same API split
-in chunks: a base (init, theme, registry, i18n, core helpers — ≈ 37 kB gzip) and one chunk
-per component, fetched only when the page uses it. Lit stays a peer dependency of the lazy
-entry; the Pack Builder embeds a pre-bundled Lit vendor so downloads stay self-contained.
+`k3ui` is one file with the **UI** catalog (CDN story). UX-heavy tags (chart, QR, firework,
+confetti CE, …) are **not** inlined there — use `k3ui/lazy` + `components: 'auto'`, or
+`@kam3leon/k3ui/ux` for a drop-in / named helpers. `k3ui/lazy` is the shared API split in
+chunks: a base (init, theme, registry, i18n, core helpers) and one chunk per component,
+fetched only when the page uses it. Lit stays a peer dependency of the lazy entry; the Pack
+Builder embeds a pre-bundled Lit vendor so downloads stay self-contained.
 
 ```html
 <link rel="stylesheet" href="k3ui/dist/k3ui.css" />
@@ -160,6 +183,8 @@ await init(); // components: 'auto' is the default of this entry
 - Exports that embed component code are only in the full bundle: the Material shapes
   helpers, `K3Coverflow` / `K3CoverflowItem` and the snackbar constants. With `k3ui/lazy`
   take the classes from their entry (`k3ui/components/k3-coverflow`).
+- Confetti presets, SoundFx, Chart.js helpers and QR APIs: `@kam3leon/k3ui/ux` (not the
+  CDN full entry).
 - `k3ui/components.json` lists every tag with its file, dependencies and gzip size.
 
 ## Custom pack
@@ -239,23 +264,26 @@ own `inks`), each ink gets its own rotated screen and dot sizes follow the tones
 Cross-origin images need CORS (`crossorigin="anonymous"`) — otherwise the component falls back
 to its CSS dot overlay and fires `k3-error`. Any other slotted content keeps that overlay.
 
-## Animations & card effects (`k3ux`)
+## Animations & UX extras (`@kam3leon/k3ui/ux`)
 
-Decorative UX effects (confetti, text bounce/scramble, heart burst, halftone, holo / scratch /
-lenticular cards) live in the companion package **`k3ux`** so `k3ui` stays UI-only.
+Decorative / heavy UX (confetti, snow, firework, charts, QR, masonry, rating, holo / scratch /
+lenticular cards, …) ships in the same package behind **`@kam3leon/k3ui/ux`**, so the CDN
+`dist/k3ui.js` stays a lean UI drop-in. Prefer lazy + `components: 'auto'` when you only need
+custom elements on demand.
 
 ```bash
-npm i @kam3leon/k3ui k3ux
+npm i @kam3leon/k3ui
 ```
 
 ```js
-import '@kam3leon/k3ui';
 import '@kam3leon/k3ui/k3ui.css';
-import 'k3ux';
-import 'k3ux/holo-effects.css'; // optional GPL-3.0 foils for k3-holo-card
+import { ConfettiPresets, getSoundFx } from '@kam3leon/k3ui/ux';
+import '@kam3leon/k3ui/holo-effects.css'; // optional GPL-3.0 foils for k3-holo-card
+
+// Or: import '@kam3leon/k3ui/ux' to define every UX CE in one shot (vendor drop-in).
 ```
 
-`k3ux` is **not** a separate GitHub repo — it ships from the same monorepo (`packages/k3ux`).
+Legacy `@kam3leon/k3ux` is a deprecated re-export stub — new code should use `/ux`.
 
 ## Cover flow
 

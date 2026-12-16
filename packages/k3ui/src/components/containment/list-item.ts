@@ -17,6 +17,12 @@ import K3Checkbox from '../inputs/checkbox.js';
 import K3Radio from '../inputs/radio.js';
 import K3Switch from '../inputs/switch.js';
 import { listItemStyles } from './list-item.styles.js';
+import {
+  createListItemState,
+  reduceListItem,
+  type ListItemEvent,
+  type ListItemState,
+} from './list-item.state.js';
 
 if (!customElements.get('k3-checkbox')) customElements.define('k3-checkbox', K3Checkbox);
 if (!customElements.get('k3-radio')) customElements.define('k3-radio', K3Radio);
@@ -67,8 +73,13 @@ function contentTypeOf(els: Element[]): ListItemContentType {
  * Lifecycle: 'k3-expand-start' / 'k3-collapse-start' (cancelable on user
  * toggle) · 'k3-expand-end' / 'k3-collapse-end' after motion.
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — ListItem.kt
+ *   (ListItemDefaults), tokens/ListTokens.kt · ExpandedListTokens.kt
+ *   (VERSION 41.1.19)
  * @see https://m3.material.io/components/lists/specs
  * @see https://m3.material.io/components/lists/guidelines
+ * Deviations: expandable / href rows; Compose-port layers: `list-item.state.ts`
+ *   (tokens via `list.tokens.ts`).
  */
 export class K3ListItem extends K3Element {
   static override styles = [
@@ -212,6 +223,29 @@ export class K3ListItem extends K3Element {
   private notifyParentList(): void {
     const parent = this.parentElement as (HTMLElement & { requestSync?: () => void }) | null;
     if (parent?.localName === 'k3-list') parent.requestSync?.();
+  }
+
+  /** Snapshot for the pure reducer (no DOM). */
+  private itemSnapshot(): ListItemState {
+    return createListItemState({
+      phase: this.pressed ? 'pressed' : 'idle',
+      selected: this.selected,
+      expanded: this.expanded,
+      expandable: this.expandable,
+      disabled: this.disabled,
+    });
+  }
+
+  /**
+   * Applies one press / expand / select transition from {@link reduceListItem}.
+   * @param e - Event for the reducer.
+   */
+  private applyItemEvent(e: ListItemEvent): ListItemState {
+    const next = reduceListItem(this.itemSnapshot(), e);
+    this.pressed = next.phase === 'pressed';
+    if (next.selected !== this.selected) this.selected = next.selected;
+    if (next.expanded !== this.expanded) this.expanded = next.expanded;
+    return next;
   }
 
   /** Detected kind of leading content (slot 'leading' / 'start' / 'icon' / 'leading-icon'). */
@@ -366,6 +400,10 @@ export class K3ListItem extends K3Element {
     window.setTimeout(settle, 400);
   }
 
+  /**
+   * Programmatic dismiss (menu / API) — animates out then emits 'k3-dismiss'.
+   * @param source - Who requested the dismiss.
+   */
   dismiss(source: DismissSource = 'api'): void {
     if (this.disabled || this.hasAttribute('dismissing')) return;
     this.playDismissOut(source, 1);
@@ -512,7 +550,7 @@ export class K3ListItem extends K3Element {
     }, 500);
 
     if (!this.isActionable) return;
-    this.pressed = true;
+    this.applyItemEvent({ type: 'press-start' });
     emitLifecycle(this, 'press-start', { source: 'user' });
   };
 
@@ -526,16 +564,18 @@ export class K3ListItem extends K3Element {
   private onPointerUp = (): void => {
     this.clearLongPress();
     if (!this.pressed) return;
-    this.pressed = false;
+    this.applyItemEvent({ type: 'press-end' });
     emitLifecycle(this, 'press-end', { source: 'user' });
   };
 
   private toggleExpand(): void {
-    const next = !this.expanded;
-    const phase = next ? 'expand-start' : 'collapse-start';
+    const before = this.expanded;
+    const nextState = reduceListItem(this.itemSnapshot(), { type: 'toggle-expand' });
+    if (nextState.expanded === before) return;
+    const phase = nextState.expanded ? 'expand-start' : 'collapse-start';
     if (!emitLifecycle(this, phase, { source: 'user', item: this })) return;
     this.expandFromUser = true;
-    this.expanded = next;
+    this.applyItemEvent({ type: 'set-expand', expanded: nextState.expanded });
     this.emit('k3-expand', { expanded: this.expanded, item: this });
   }
 

@@ -3,34 +3,36 @@ import { init } from '../../src/index.js';
 
 /**
  * Elements moved in the DOM run disconnectedCallback → connectedCallback, but
- * never firstUpdated again: observers created there must be re-attached on
- * reconnect (doc shells, drag-and-drop and framework reparenting move nodes).
+ * never firstUpdated again: shared observeResize subscriptions must be
+ * re-attached on reconnect (doc shells, drag-and-drop, framework reparenting).
+ *
+ * With a single shared ResizeObserver, we spy observe/unobserve counts rather
+ * than expecting a new observer instance per host.
  */
-type Rec = { observed: number; disconnected: boolean };
-const created: Rec[] = [];
+type SpyRec = {
+  observeCalls: number;
+  unobserveCalls: number;
+};
+
+let spy: SpyRec;
 let original: typeof ResizeObserver;
 
 class SpyResizeObserver {
-  private rec: Rec = { observed: 0, disconnected: false };
-  constructor(_cb: ResizeObserverCallback) {
-    created.push(this.rec);
-  }
+  constructor(_cb: ResizeObserverCallback) {}
   observe(): void {
-    this.rec.observed++;
+    spy.observeCalls++;
   }
-  unobserve(): void {}
-  disconnect(): void {
-    this.rec.disconnected = true;
+  unobserve(): void {
+    spy.unobserveCalls++;
   }
+  disconnect(): void {}
 }
-
-const live = (): number => created.filter((r) => r.observed > 0 && !r.disconnected).length;
 
 describe('resize observers survive a DOM move', () => {
   beforeEach(async () => {
+    spy = { observeCalls: 0, unobserveCalls: 0 };
     original = globalThis.ResizeObserver;
     globalThis.ResizeObserver = SpyResizeObserver as unknown as typeof ResizeObserver;
-    created.length = 0;
     window.K3UI_MANUAL = true;
     await init({
       components: ['k3-tabs', 'k3-carousel', 'k3-quote', 'k3-codeblock'],
@@ -57,15 +59,16 @@ describe('resize observers survive a DOM move', () => {
       const el = a.firstElementChild as HTMLElement & { updateComplete: Promise<unknown> };
       await el.updateComplete;
       await Promise.resolve();
-      const before = live();
-      const made = created.length;
-      expect(before, 'observing after first render').toBeGreaterThan(0);
+      const observedAfterMount = spy.observeCalls;
+      expect(observedAfterMount, 'observing after first render').toBeGreaterThan(0);
+
       b.append(el);
       await el.updateComplete;
       await Promise.resolve();
-      /* Every observer dropped by disconnectedCallback is back. */
-      expect(live(), 'observing again after the move').toBe(before);
-      expect(created.length).toBeGreaterThan(made);
+
+      /* Disconnect unobserves; reconnect observes again on the shared observer. */
+      expect(spy.unobserveCalls, 'unobserve on disconnect').toBeGreaterThan(0);
+      expect(spy.observeCalls, 'observe again after the move').toBeGreaterThan(observedAfterMount);
     });
   }
 });

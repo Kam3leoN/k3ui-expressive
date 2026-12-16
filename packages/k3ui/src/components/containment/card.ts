@@ -12,6 +12,14 @@ import { attachDrag, type DragController } from '../../core/drag.js';
 import { hostReset, dropSlotStyles } from '../_shared.js';
 import K3Chip from '../inputs/chip.js';
 import { cardStyles } from './card.styles.js';
+import {
+  cardCanActivate,
+  cardCanDismiss,
+  createCardState,
+  reduceCard,
+  type CardEvent,
+  type CardState,
+} from './card.state.js';
 
 if (!customElements.get('k3-chip')) customElements.define('k3-chip', K3Chip);
 
@@ -50,9 +58,14 @@ type DismissSource = 'swipe' | 'menu' | 'api';
  * Connected sets ('k3-card-set variant="connected"') set per-corner tokens
  * '--k3-card-rss|rse|ree|res' and 'data-connected' (skips uniform hover morph).
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — Card.kt
+ *   (Filled / Elevated / Outlined), tokens/FilledCardTokens.kt ·
+ *   ElevatedCardTokens.kt · OutlinedCardTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/cards/specs
  * @see https://m3.material.io/components/cards/guidelines
  * @see https://m3.material.io/styles/shape
+ * Deviations: web `interactive` / `dismissible` / tariff slots (Compose
+ *   Modifier.clickable); Compose-port layers: `card.state.ts` · `card.tokens.ts`.
  */
 export class K3Card extends K3Element {
   static override styles = [
@@ -118,6 +131,28 @@ export class K3Card extends K3Element {
   @state() private hasPricePercentSlot = false;
 
   private dismissDrag: DragController | null = null;
+
+  /** Snapshot for the pure reducer (no DOM). */
+  private cardSnapshot(): CardState {
+    return createCardState({
+      phase: this.pressed ? 'pressed' : 'idle',
+      interactive: this.interactive,
+      disabled: this.disabled,
+      dismissible: this.dismissible,
+      dragged: this.dragged,
+    });
+  }
+
+  /**
+   * Applies one press / dismiss transition from {@link reduceCard}.
+   * @param e - Event for the reducer.
+   */
+  private applyCardEvent(e: CardEvent): CardState {
+    const next = reduceCard(this.cardSnapshot(), e);
+    this.pressed = next.phase === 'pressed';
+    return next;
+  }
+
   private longPressTimer: number | null = null;
   private longPressOrigin: { x: number; y: number } | null = null;
 
@@ -228,7 +263,7 @@ export class K3Card extends K3Element {
     }, 500);
 
     if (!this.interactive) return;
-    this.pressed = true;
+    this.applyCardEvent({ type: 'press-start' });
     emitLifecycle(this, 'press-start', { source: 'user' });
   };
 
@@ -242,13 +277,14 @@ export class K3Card extends K3Element {
   private onPointerUp = (): void => {
     this.clearLongPress();
     if (!this.pressed) return;
-    this.pressed = false;
+    this.applyCardEvent({ type: 'press-end' });
     emitLifecycle(this, 'press-end', { source: 'user' });
   };
 
   private onActivate = (e: Event): void => {
-    if (!this.interactive || this.disabled) return;
+    if (!cardCanActivate(this.cardSnapshot())) return;
     if (this.fromActionSlot(e)) return;
+    this.applyCardEvent({ type: 'activate' });
     this.emit('k3-click', { source: 'user' });
   };
 
@@ -263,20 +299,22 @@ export class K3Card extends K3Element {
   };
 
   private onKeyDown = (e: KeyboardEvent): void => {
-    if (!this.interactive || this.disabled) return;
+    if (!cardCanActivate(this.cardSnapshot())) return;
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
-    this.pressed = true;
+    this.applyCardEvent({ type: 'press-start' });
+    this.applyCardEvent({ type: 'activate' });
     this.emit('k3-click', { source: 'user' });
   };
 
   private onKeyUp = (e: KeyboardEvent): void => {
-    if (e.key === ' ' || e.key === 'Enter') this.pressed = false;
+    if (e.key === ' ' || e.key === 'Enter') this.applyCardEvent({ type: 'press-end' });
   };
 
   /** Programmatic dismiss (menu / API) — animates out then emits 'k3-dismiss'. */
   dismiss(source: DismissSource = 'api'): void {
-    if (this.disabled || this.hasAttribute('dismissing')) return;
+    if (!cardCanDismiss(this.cardSnapshot()) || this.hasAttribute('dismissing')) return;
+    this.applyCardEvent({ type: 'dismiss' });
     this.playDismissOut(source, 1);
   }
 

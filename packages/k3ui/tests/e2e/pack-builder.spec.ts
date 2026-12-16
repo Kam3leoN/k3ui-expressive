@@ -89,9 +89,7 @@ test('pack stays inside the docs shell (nav rail)', async ({ page, isMobile }) =
   await expect(page.locator('#pack-app')).toBeVisible();
 });
 
-test('opening Pack via Démarrage mounts the unified builder (k3ui then k3ux)', async ({
-  page,
-}) => {
+test('opening Pack via Démarrage mounts the k3ui builder', async ({ page }) => {
   await page.goto('/#/');
   await expect(page.locator('#home-hero-title')).toContainText(/Material K3ui/i);
   await expect(page.locator('#home-hero-title .hero-title__accent')).toBeVisible();
@@ -100,21 +98,44 @@ test('opening Pack via Démarrage mounts the unified builder (k3ui then k3ux)', 
   await page.locator('#page-quick-start .qs-card--pack a.qs-pack-cta').click();
   await expect(page).toHaveURL(/#\/pack/);
   await expect(page.locator('#pack-layout')).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('#pack-app')).toHaveAttribute('data-pack-product', 'unified');
+  await expect(page.locator('#pack-app')).toHaveAttribute('data-pack-product', 'k3ui');
   await expect(page.locator('#pack-download')).toContainText(/Custom/i);
   await expect(page.locator('#pack-product-switch')).toHaveCount(0);
+  await expect(page.locator('.pack-ux-divider')).toHaveCount(0);
 });
 
-const hasK3uxLazy = existsSync(resolve(process.cwd(), '../k3ux/dist/lazy/components.json'));
-
-test('unified pack lists k3ux after k3ui when sibling lazy build exists', async ({ page }) => {
-  test.skip(!hasK3uxLazy, 'k3ux/dist/lazy missing — sibling k3ux optional');
+test('pack lists UI and UX tags once in the same catalog', async ({ page }) => {
   await page.goto('/#/pack');
   await expect(page.locator('#pack-layout')).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('#pack-app')).toHaveAttribute('data-pack-product', 'unified');
-  await expect(page.locator('.pack-ux-divider')).toBeVisible();
+  await expect(page.locator('#pack-app')).toHaveAttribute('data-pack-product', 'k3ui');
   await expect(page.locator('k3-checkbox[data-tag="k3-select"]')).toHaveCount(1);
   await expect(page.locator('k3-checkbox[data-tag="k3-confetti"]')).toHaveCount(1);
+  await expect(page.locator('k3-checkbox[data-tag="k3-snow"]')).toHaveCount(1);
+  await expect(page.locator('.pack-ux-divider')).toHaveCount(0);
+});
+
+test('animation selection downloads a self-describing k3ui pack', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto('/?components=confetti#/pack');
+  await expect(page.locator('#pack-layout')).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => checked(page)).toEqual(['core*', 'k3-confetti']);
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 150_000 }),
+    page.locator('#pack-download').click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('k3ui.custom.js');
+  const stream = await download.createReadStream();
+  let code = '';
+  for await (const chunk of stream) code += String(chunk);
+
+  expect(code).toMatch(/^\/\*! K3UI \d+\.\d+\.\d+ — custom pack "k3ui\.custom"/);
+  expect(code).not.toContain('\n');
+  expect(code).toContain('globalThis.K3UI_PACK=');
+  expect(code).toContain('dataset.k3PackCss');
+  expect(code).toContain('k3-confetti');
+  expect(code).toContain('#/pack');
+  expect(code).not.toMatch(/\bfrom\s*["']lit["']/);
 });
 
 test('two summary cards show raw + gzip; full download yields a complete file', async ({ page }) => {

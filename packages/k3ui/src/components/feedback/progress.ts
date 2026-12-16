@@ -42,6 +42,14 @@ import {
   type ProgressVariant as WaveVariant,
   type WaveDirection,
 } from './progress-wave.js';
+import {
+  clampProgressValue,
+  createProgressState,
+  progressCanSeek,
+  reduceProgress,
+  type ProgressEvent,
+  type ProgressState,
+} from './progress.state.js';
 
 export type ProgressVariant = 'linear' | 'circular';
 /** 'flat' · 'wavy' (M3 Expressive / Android 13 squiggly). */
@@ -76,8 +84,13 @@ export type PercentPosition = 'inside' | 'below' | 'trailing';
  * @fires k3-input - '{ value }' while seeking (interactive)
  * @fires k3-change - '{ value }' on seek commit (interactive)
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — ProgressIndicator.kt ·
+ *   WavyProgressIndicator.kt, tokens/CircularProgressIndicatorTokens.kt ·
+ *   LinearProgressIndicatorTokens.kt · ProgressIndicatorTokens.kt
+ *   (VERSION 41.1.19)
  * @see https://m3.material.io/components/progress-indicators/specs
  * @see https://m3.material.io/components/progress-indicators/guidelines
+ * Deviations: web `interactive` seek is a K3ui extension.
  */
 export class K3Progress extends K3Element {
   static override styles = [hostReset, progressStyles];
@@ -240,18 +253,35 @@ export class K3Progress extends K3Element {
 
   /* ── Seek (interactive) ──────────────────────────────────── */
 
+  private progressSnapshot(): ProgressState {
+    return createProgressState({
+      value: this.value,
+      max: this.max,
+      determinate: !this.indeterminate,
+      variant: this.variant === 'circular' ? 'circular' : 'linear',
+      shape: this.isWavy ? 'wavy' : 'flat',
+      interactive: this.interactive,
+      disabled: false,
+      phase: this.dragging ? 'seeking' : 'idle',
+    });
+  }
+
+  /**
+   * Applies one progress seek transition from {@link reduceProgress}.
+   * @param e - Event for the reducer.
+   */
+  private applyProgressEvent(e: ProgressEvent): ProgressState {
+    const next = reduceProgress(this.progressSnapshot(), e);
+    this.value = next.value;
+    return next;
+  }
+
   private get canSeek(): boolean {
-    return (
-      this.interactive &&
-      !this.indeterminate &&
-      this.variant === 'linear' &&
-      this.max > 0
-    );
+    return progressCanSeek(this.progressSnapshot());
   }
 
   private clampValue(raw: number): number {
-    const max = this.max > 0 ? this.max : 1;
-    return Math.min(max, Math.max(0, raw));
+    return clampProgressValue(raw, this.max > 0 ? this.max : 1);
   }
 
   private valueFromClientX(clientX: number): number {
@@ -262,11 +292,13 @@ export class K3Progress extends K3Element {
   }
 
   private commitSeek(v: number, emitChange: boolean): void {
-    const next = this.clampValue(v);
-    this.value = next;
+    const next = this.applyProgressEvent({
+      type: 'seek',
+      value: this.clampValue(v),
+    });
     this.displayProgress = this.fraction();
-    this.emit('k3-input', { value: next });
-    if (emitChange) this.emit('k3-change', { value: next });
+    this.emit('k3-input', { value: next.value });
+    if (emitChange) this.emit('k3-change', { value: next.value });
     this.kickPaint();
   }
 

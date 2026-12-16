@@ -1,20 +1,37 @@
 /**
- * Modal overlay stack — shared by 'k3-dialog' and modal 'k3-sheet'.
+ * Shared Escape / overlay stack — modals ('k3-dialog', modal 'k3-sheet', …)
+ * and transient floating layers (menu, select listbox, docked pickers).
  *
- * - **Escape**: only the top-most overlay closes. Inner widgets (menu, select,
- *   autocomplete, tooltip…) that consume Escape call 'preventDefault()'; the
- *   overlay then ignores that key press (existing K3UI convention).
+ * - **Escape**: only the top-most entry closes. Local handlers that still
+ *   consume Escape call 'preventDefault()' so a lower modal does not also close
+ *   (existing K3UI convention for submenu step-out, etc.).
  * - **Scroll lock** (opt-in, 'K3UI.init({ overlays: { scrollLock: true } })'):
- *   ref-counted 'overflow: hidden' on '<html>' while ≥ 1 modal is open, with
- *   'scrollbar-gutter: stable' so the layout does not shift.
+ *   ref-counted 'overflow: hidden' on '<html>' while ≥ 1 **modal** is open, with
+ *   'scrollbar-gutter: stable' so the layout does not shift. Transient layers
+ *   ('modal: false') join Escape only and do not lock scroll.
  */
 
 export interface OverlayEntry {
-  /** Element registered as an open modal overlay. */
+  /** Element registered as an open overlay. */
   readonly host: HTMLElement;
   /** Close request when Escape reaches this overlay while it is top-most. */
   readonly onEscape: () => void;
+  /**
+   * When 'true' (default), counts for scroll lock and 'wouldOpenBeside'.
+   * Transient layers (menu, select, docked pickers) pass 'false'.
+   */
+  readonly modal: boolean;
 }
+
+/** Options for 'overlayStack.push'. */
+export type OverlayPushOptions = {
+  /**
+   * Modal overlays (dialog, sheet, modal pickers) contribute to scroll lock
+   * and 'wouldOpenBeside'. Transient layers only join the Escape stack.
+   * @default true
+   */
+  modal?: boolean;
+};
 
 const stack: OverlayEntry[] = [];
 let scrollLockEnabled = false;
@@ -34,10 +51,16 @@ function syncListener(): void {
   else if (stack.length === 0) document.removeEventListener('keydown', onDocumentKeydown);
 }
 
+function modalCount(): number {
+  let n = 0;
+  for (const e of stack) if (e.modal) n += 1;
+  return n;
+}
+
 function syncScrollLock(): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  const shouldLock = scrollLockEnabled && stack.length > 0;
+  const shouldLock = scrollLockEnabled && modalCount() > 0;
   if (shouldLock && !lockedStyle) {
     lockedStyle = { overflow: root.style.overflow, gutter: root.style.getPropertyValue('scrollbar-gutter') };
     root.style.setProperty('scrollbar-gutter', 'stable');
@@ -53,11 +76,15 @@ function syncScrollLock(): void {
 }
 
 export const overlayStack = {
-  /** Register 'host' as the top-most open modal (idempotent — moves it to the top). */
-  push(host: HTMLElement, onEscape: () => void): void {
+  /**
+   * Register 'host' as the top-most open overlay (idempotent — moves it to the top).
+   * Pass '{ modal: false }' for menus / select / docked pickers (Escape only).
+   */
+  push(host: HTMLElement, onEscape: () => void, opts?: OverlayPushOptions): void {
+    const modal = opts?.modal !== false;
     const i = stack.findIndex((e) => e.host === host);
     if (i !== -1) stack.splice(i, 1);
-    stack.push({ host, onEscape });
+    stack.push({ host, onEscape, modal });
     if (i === -1) syncListener();
     syncScrollLock();
   },
@@ -71,35 +98,43 @@ export const overlayStack = {
     syncScrollLock();
   },
 
-  /** True when 'host' is the top-most open modal. */
+  /** True when 'host' is the top-most open overlay (any kind). */
   isTop(host: HTMLElement): boolean {
     return stack[stack.length - 1]?.host === host;
   },
 
-  /** Top-most modal host, or 'null'. */
+  /** Top-most overlay host (modal or layer), or 'null'. */
   topHost(): HTMLElement | null {
     return stack[stack.length - 1]?.host ?? null;
+  },
+
+  /** Top-most **modal** host, or 'null' (ignores transient Escape layers). */
+  topModalHost(): HTMLElement | null {
+    for (let i = stack.length - 1; i >= 0; i -= 1) {
+      if (stack[i]!.modal) return stack[i]!.host;
+    }
+    return null;
   },
 
   /**
    * True when opening 'host' from 'anchor' would sit beside an existing
    * modal scrim (anchor outside the top modal). Nested opens from inside
-   * the top modal (confirm, etc.) are allowed.
+   * the top modal (confirm, menu, etc.) are allowed. Transient layers are ignored.
    */
   wouldOpenBeside(host: HTMLElement, anchor?: HTMLElement | null): boolean {
-    const top = this.topHost();
+    const top = this.topModalHost();
     if (!top || top === host) return false;
     if (anchor && top.contains(anchor)) return false;
     if (top.contains(host)) return false;
     return true;
   },
 
-  /** Open modal overlays, bottom → top. */
+  /** Open overlays (modal + transient), bottom → top. */
   get size(): number {
     return stack.length;
   },
 
-  /** Lock page scroll while a modal is open (default off — opt-in). */
+  /** Lock page scroll while a **modal** is open (default off — opt-in). */
   setScrollLock(enabled: boolean): void {
     scrollLockEnabled = enabled;
     syncScrollLock();

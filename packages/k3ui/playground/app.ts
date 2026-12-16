@@ -1015,7 +1015,7 @@ function isColorSettingsDirty(): boolean {
   }
   if (seedIdx !== DEFAULT_THEME.seedIdx) return true;
   if (THEME_SEEDS.some((s, i) => !hexEq(seeds[i] ?? '', s))) return true;
-  const defSecondary = THEME_SEEDS[2] || '#8B1A4A';
+  return false;
 }
 
 function isMotionSettingsDirty(): boolean {
@@ -4088,7 +4088,7 @@ async function ensureDocTables(pageId?: string): Promise<void> {
   applyPlaygroundI18n();
 }
 
-/** Pack builder lives in the shell — unified k3ui then k3ux checklist. */
+/** Pack builder lives in the shell — single k3ui catalog. */
 let packPageDisposer: (() => void) | null = null;
 
 async function ensurePackPageMounted(force = false): Promise<void> {
@@ -4098,13 +4098,10 @@ async function ensurePackPageMounted(force = false): Promise<void> {
   packPageDisposer?.();
   packPageDisposer = null;
   await registry.registerAll(['k3-checkbox', 'k3-button', 'k3-button-group']);
-  if (k3uxSibling) await ensureK3ux();
   const { mountPackBuilder } = await import('./pack/mount.js');
   const locale = document.documentElement.lang?.toLowerCase().startsWith('fr') ? 'fr' : 'en';
   packPageDisposer = await mountPackBuilder(root, {
-    product: 'k3ui',
     embedded: true,
-    unified: true,
     locale,
   });
 }
@@ -4502,8 +4499,6 @@ async function boot(): Promise<void> {
         await ensureK3ux();
       }
       if (articleId === 'pack') {
-        /* Trust the shell product (home switch / docStore) — do not let a stale
-           `?product=k3ux` from a previous Pack visit override K3ui. */
         await ensurePackPageMounted();
         return;
       }
@@ -7599,6 +7594,7 @@ type FireworkHost = HTMLElement & {
   trails?: boolean;
   autoLaunch?: boolean;
   finale?: boolean;
+  darkMode?: boolean;
   isRunning?: boolean;
   disableForReducedMotion?: boolean;
 };
@@ -7669,6 +7665,7 @@ function wireFireworkDemo(): void {
     const trails = document.getElementById('fw-trails') as Sw | null;
     const auto = document.getElementById('fw-auto') as Sw | null;
     const finale = document.getElementById('fw-finale-mode') as Sw | null;
+    const darkMode = document.getElementById('fw-dark-mode') as Sw | null;
     if (quality?.value != null) host.quality = Math.round(quality.value) as 1 | 2 | 3;
     if (size?.value != null) host.size = size.value;
     if (scale?.value != null) host.scaleFactor = scale.value;
@@ -7680,6 +7677,7 @@ function wireFireworkDemo(): void {
     if (trails) host.trails = !!trails.selected;
     if (auto) host.autoLaunch = !!auto.selected;
     if (finale) host.finale = !!finale.selected;
+    if (darkMode) host.darkMode = !!darkMode.selected;
     syncSliderLabels();
   };
 
@@ -7717,6 +7715,8 @@ function wireFireworkDemo(): void {
       return;
     }
     syncFw();
+    /* Unlock audio in this click gesture before async sample load. */
+    if (host.soundEnabled) host.enableSound?.();
     if (!host.isRunning) host.start?.();
     if (action === 'burst') {
       const n = Number(btn.getAttribute('data-fw-count') || '2');
@@ -7738,7 +7738,14 @@ function wireFireworkDemo(): void {
     node?.addEventListener('k3-input', () => syncFw());
     node?.addEventListener('k3-change', () => syncFw());
   }
-  for (const id of ['fw-sound', 'fw-trails', 'fw-auto', 'fw-finale-mode', 'fw-shell']) {
+  for (const id of [
+    'fw-sound',
+    'fw-trails',
+    'fw-auto',
+    'fw-finale-mode',
+    'fw-dark-mode',
+    'fw-shell',
+  ]) {
     document.getElementById(id)?.addEventListener('k3-change', () => syncFw());
   }
 

@@ -73,6 +73,21 @@ describe('k3-index-list', () => {
     expect(el.shadowRoot!.querySelectorAll('.section').length).toBe(2);
   });
 
+  it('sanitizes item.html before injecting markup', async () => {
+    el.setItems([
+      {
+        label: 'XSS',
+        html: '<b>safe</b><img src=x onerror="window.__k3_xss=1"><script>window.__k3_xss=1</script>',
+      },
+    ]);
+    await el.updateComplete;
+    const item = el.shadowRoot!.querySelector('.item');
+    expect(item?.querySelector('b')?.textContent).toBe('safe');
+    expect(item?.querySelector('script')).toBeNull();
+    expect(item?.querySelector('img')?.getAttribute('onerror')).toBeNull();
+    expect((window as unknown as { __k3_xss?: number }).__k3_xss).toBeUndefined();
+  });
+
   it('scrollToKey emits k3-section-change', async () => {
     const onSection = vi.fn();
     el.addEventListener('k3-section-change', onSection as EventListener);

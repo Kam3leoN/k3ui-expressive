@@ -17,6 +17,12 @@ import {
   snapToStep,
   steppedRange,
 } from './time-picker.utils.js';
+import {
+  createTimePickerDialState,
+  reduceTimePickerDial,
+  type TimePickerDialEvent,
+  type TimePickerDialState,
+} from './time-picker-dial.state.js';
 
 type DialKind = 'hour' | 'minute' | 'second';
 
@@ -25,6 +31,11 @@ type DialKind = 'hour' | 'minute' | 'second';
  * Pointer + keyboard (listbox / options).
  *
  * @fires k3-change — '{ hour?, minute?, second? }' when selection moves
+ *
+ * @source androidx compose/material3 @ a5e8974a91cf — TimePicker.kt
+ *   (ClockFace, ClockDial), tokens/TimePickerTokens.kt (VERSION 41.1.19)
+ * @see https://m3.material.io/components/time-pickers/specs
+ * Deviations: optional seconds ring; hand unwrap in the element.
  */
 export class K3TimePickerDial extends K3Element {
   static override styles = [hostReset, focusRingStyles, timePickerDialStyles];
@@ -46,6 +57,29 @@ export class K3TimePickerDial extends K3Element {
   private dragRect: DOMRect | null = null;
   /** Unwrapped hand angle so 11→12 turns +30°, not −330° (Noph ClockDial). */
   private handUnwrapped = 0;
+
+  private dialSnapshot(): TimePickerDialState {
+    return createTimePickerDialState({
+      view: this.view === 'second' ? 'second' : this.view === 'minute' ? 'minute' : 'hour',
+      hour: this.hour,
+      minute: this.minute,
+      second: this.second,
+      is24Hour: this.format === '24',
+      period: this.period,
+      phase: this.dragging ? 'dragging' : 'idle',
+      disabled: false,
+    });
+  }
+
+  /**
+   * Applies one dial transition from {@link reduceTimePickerDial}.
+   * @param e - Event for the reducer.
+   */
+  private applyDialEvent(e: TimePickerDialEvent): TimePickerDialState {
+    const next = reduceTimePickerDial(this.dialSnapshot(), e);
+    this.dragging = next.phase === 'dragging';
+    return next;
+  }
 
   override firstUpdated(): void {
     this.updateHand();
@@ -128,7 +162,7 @@ export class K3TimePickerDial extends K3Element {
     if (e.pointerType === 'mouse' && e.button > 0) return;
     const base = e.currentTarget as HTMLElement;
     base.setPointerCapture(e.pointerId);
-    this.dragging = true;
+    this.applyDialEvent({ type: 'drag-start' });
     this.dragRect = base.getBoundingClientRect();
     this.applyPointer(e);
   }
@@ -142,7 +176,7 @@ export class K3TimePickerDial extends K3Element {
   private onPointerUp(e: PointerEvent): void {
     const base = e.currentTarget as HTMLElement;
     if (base.hasPointerCapture(e.pointerId)) base.releasePointerCapture(e.pointerId);
-    this.dragging = false;
+    this.applyDialEvent({ type: 'drag-end' });
     this.dragRect = null;
   }
 

@@ -12,13 +12,24 @@ import {
   haptic,
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
+import {
+  checkboxCheckFrom,
+  createCheckboxState,
+  reduceCheckbox,
+  type CheckboxEvent,
+  type CheckboxState,
+} from './checkbox.state.js';
 
 /**
  * M3 Checkbox — 18dp box · Material Symbols check / remove · Material 3 Expressive check-in.
  * 48×48 state target on the control (see 'selectionTargetStyles').
  * Toggle fires 'haptic.selection' (Android selection / toggle pattern).
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — Checkbox.kt
+ *   (TriStateCheckbox), tokens/CheckboxTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/checkbox
+ * Deviations: web `checked` + `indeterminate` attributes; `disabled-interactive`
+ *   is a K3ui a11y extension.
  */
 export class K3Checkbox extends K3Element {
   static formAssociated = true;
@@ -116,10 +127,29 @@ export class K3Checkbox extends K3Element {
     return isNativeControlDisabled(this.disabled, this.disabledInteractive);
   }
 
+  /** Snapshot for the pure reducer (no DOM). */
+  private checkboxSnapshot(): CheckboxState {
+    return createCheckboxState({
+      check: checkboxCheckFrom(this.checked, this.indeterminate),
+      disabled: this.disabled,
+    });
+  }
+
+  /**
+   * Applies one checkbox transition from {@link reduceCheckbox}.
+   * @param e - Event for the reducer.
+   */
+  private applyCheckboxEvent(e: CheckboxEvent): CheckboxState {
+    const next = reduceCheckbox(this.checkboxSnapshot(), e);
+    this.indeterminate = next.check === 'indeterminate';
+    this.checked = next.check === 'checked';
+    return next;
+  }
+
   private toggle = (): void => {
-    if (this.disabled) return;
-    this.indeterminate = false;
-    this.checked = !this.checked;
+    const before = this.checkboxSnapshot();
+    const next = this.applyCheckboxEvent({ type: 'toggle' });
+    if (next === before || next.check === before.check) return;
     setFormValue(this.internals, this.checked ? this.value : null);
     haptic.selection();
     this.emit('k3-change', { checked: this.checked });

@@ -1,7 +1,7 @@
 {
   "name": "k3-expressive",
   "private": true,
-  "description": "Monorepo — k3ui (Material 3 Expressive web components) + k3ux (UX companion). Each package is published on its own.",
+  "description": "Monorepo — @kam3leon/k3ui (Material 3 Expressive + UX). Deprecated @kam3leon/k3ux stub re-exports for migration.",
   "license": "MIT",
   "type": "module",
   "workspaces": [
@@ -16,13 +16,12 @@
   "scripts": {
     "check:mcu": "node scripts/check-mcu-update.mjs",
     "dev": "npm run dev -w @kam3leon/k3ui",
-    "dev:k3ux": "npm run dev -w @kam3leon/k3ux",
     "lint": "npm run lint --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm run test --workspaces",
     "build": "npm run build -w @kam3leon/k3ui && npm run build -w @kam3leon/k3ux",
-    "build:lazy": "npm run build:lazy -w @kam3leon/k3ui && npm run build:lazy -w @kam3leon/k3ux",
+    "build:lazy": "npm run build:lazy -w @kam3leon/k3ui",
     "build:playground": "npm run build:playground -w @kam3leon/k3ui",
     "dev:qr": "vite --config apps/qr-generator/vite.config.ts",
     "build:qr": "vite build --config apps/qr-generator/vite.config.ts",
@@ -31,8 +30,10 @@
     "test:e2e": "npm run test:e2e -w @kam3leon/k3ui",
     "check": "npm run lint && npm test && npm run build",
     "pack:dry": "npm pack --dry-run -w @kam3leon/k3ui && npm pack --dry-run -w @kam3leon/k3ux",
-    "release:k3ui": "npm publish -w @kam3leon/k3ui",
-    "release:k3ux": "npm publish -w @kam3leon/k3ux",
+    "release": "node scripts/npm-publish.mjs --all",
+    "release:setup": "node scripts/npm-publish-setup.mjs",
+    "release:k3ui": "node scripts/npm-publish.mjs @kam3leon/k3ui",
+    "release:k3ux": "node scripts/npm-publish.mjs @kam3leon/k3ux",
     "release:hello": "powershell -NoProfile -File scripts/publish-hello.ps1"
   },
   "optionalDependencies": {

@@ -11,8 +11,15 @@ import { attachSortable, type SortableController } from '../../core/dnd.js';
 import { hostReset } from '../_shared.js';
 import type { K3Chip } from './chip.js';
 import { chipSetStyles } from './chip-set.styles.js';
+import {
+  createChipSetState,
+  reduceChipSet,
+  type ChipSetEvent,
+  type ChipSetSelectionMode,
+  type ChipSetState,
+} from './chip-set.state.js';
 
-export type ChipSetSelection = 'multi' | 'single' | 'none';
+export type ChipSetSelection = ChipSetSelectionMode;
 
 /**
  * M3 chip set — groups chips, selection + arrow-key focus + optional sortable.
@@ -24,7 +31,10 @@ export type ChipSetSelection = 'multi' | 'single' | 'none';
  * </k3-chip-set>
  * ```
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — ChipGroup / FilterChip
+ *   selection, tokens/ChipsTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/chips/guidelines
+ * Deviations: `sortable` is a K3ui DnD extension; focus nav follows APG.
  */
 export class K3ChipSet extends K3Element {
   static formAssociated = true;
@@ -57,6 +67,33 @@ export class K3ChipSet extends K3Element {
     }) as K3Chip[];
   }
 
+  /** Snapshot for the pure reducer (interactive chips only). */
+  private chipSetSnapshot(): ChipSetState {
+    const list = this.interactiveChips();
+    const selectedIndices = list
+      .map((c, i) => (c.selected ? i : -1))
+      .filter((i) => i >= 0);
+    return createChipSetState({
+      selection: this.selection,
+      selectedIndices,
+      chipCount: list.length,
+    });
+  }
+
+  /**
+   * Applies one chip-set transition from {@link reduceChipSet}.
+   * @param e - Event for the reducer.
+   */
+  private applyChipSetEvent(e: ChipSetEvent): ChipSetState {
+    const next = reduceChipSet(this.chipSetSnapshot(), e);
+    const list = this.interactiveChips();
+    const selected = new Set(next.selectedIndices);
+    list.forEach((chip, i) => {
+      chip.selected = selected.has(i);
+    });
+    return next;
+  }
+
   private onChipChange = (e: Event) => {
     const chip = e.target as K3Chip;
     if (!(chip instanceof HTMLElement) || chip.localName !== 'k3-chip') return;
@@ -64,14 +101,11 @@ export class K3ChipSet extends K3Element {
       this.emit('k3-change', { chip, values: this.selectedValues() });
       return;
     }
+    /* Multi: chip already toggled itself — only enforce single exclusivity. */
     if (this.selection === 'single') {
-      if (chip.selected) {
-        this.chips().forEach((el) => {
-          if (el !== chip) (el as K3Chip).selected = false;
-        });
-      } else {
-        chip.selected = true;
-      }
+      const list = this.interactiveChips();
+      const index = list.indexOf(chip);
+      if (index >= 0) this.applyChipSetEvent({ type: 'toggle', index });
     }
     this.emit('k3-change', { chip, values: this.selectedValues() });
     this.syncFormValue();
@@ -96,6 +130,7 @@ export class K3ChipSet extends K3Element {
     this.sortableCtrl?.refresh();
   };
 
+  /** Values of currently selected chips (value attr or label text). */
   selectedValues(): string[] {
     return this.chips()
       .filter((c) => (c as K3Chip).selected)
@@ -210,12 +245,14 @@ export class K3ChipSet extends K3Element {
     super.disconnectedCallback();
   }
 
+  /** Form reset — clears selection on every chip. */
   formResetCallback(): void {
     for (const chip of this.chips()) (chip as K3Chip).selected = false;
     this.syncFormValue();
     this.requestUpdate();
   }
 
+  /** Disabled fieldset — mirrors disabled onto child chips. */
   formDisabledCallback(disabled: boolean): void {
     for (const chip of this.chips()) (chip as K3Chip).disabled = disabled;
   }

@@ -14,6 +14,7 @@ import {
   haptic,
   prefersReducedMotion,
   allowsExpressiveMotion,
+  observeResize,
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { i18n } from '../../i18n/index.js';
@@ -25,6 +26,14 @@ import {
 } from './snackbar-queue.js';
 import { PauseableTimeout } from './snackbar-timer.js';
 import { applyChromeInset } from './snackbar-chrome.js';
+import {
+  createSnackbarState,
+  reduceSnackbar,
+  type SnackbarDurationToken,
+  type SnackbarEvent,
+  type SnackbarPhase,
+  type SnackbarState,
+} from './snackbar.state.js';
 /** Horizontal placement on the anchored edge. */
 export type SnackbarPosition = 'auto' | 'center' | 'start' | 'end';
 /** Screen edge the snackbar enters from and leaves through. */
@@ -84,7 +93,7 @@ function durationConverter(value: string | null): SnackbarDuration {
  *   the circle) → leaving (out through the edge) → hidden
  * - standard: hidden → entering → expanded → leaving → hidden
  */
-type Phase = 'hidden' | 'entering' | 'icon' | 'expanded' | 'collapsing' | 'leaving';
+type Phase = SnackbarPhase;
 type LeadingKind = 'loading' | 'slot' | 'avatar' | 'svg' | 'font' | null;
 type ExitKind = 'slide' | 'swipe' | null;
 
@@ -119,8 +128,12 @@ const sleep = (ms: number): Promise<void> =>
  * Stack mode ('snackbarQueue.setStack(3)'): up to 3 visible in vertical
  * perspective, the rest queued.
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — Snackbar.kt ·
+ *   SnackbarHost.kt, tokens/SnackbarTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/snackbar/overview
  * @see https://m3.material.io/components/snackbar/specs
+ * Deviations: expressive icon→expand phases beyond Compose standard bar;
+ *   web duration tokens `short`/`long`/`indefinite` (not Kotlin enum names).
  */
 export class K3Snackbar extends K3Element {
   static override styles = [hostReset, stateLayerStyles, snackbarStyles];
@@ -230,7 +243,7 @@ export class K3Snackbar extends K3Element {
 
   private readonly portal = new LayerPortal();
   private readonly dismissTimer = new PauseableTimeout(() => void this.hide('auto'));
-  private chromeRo?: ResizeObserver;
+  private unobserveChrome?: () => void;
   private onWinResize?: () => void;
   private reduced = false;
   private hovering = false;
@@ -250,6 +263,34 @@ export class K3Snackbar extends K3Element {
   /** True from the start of the opening until the close begins. */
   get isOpen(): boolean {
     return this.phase === 'entering' || this.phase === 'icon' || this.phase === 'expanded';
+  }
+
+  private snackbarDurationToken(): SnackbarDurationToken {
+    if (typeof this.duration === 'number') {
+      return this.duration <= 0 ? 'indefinite' : 'short';
+    }
+    if (this.duration === 'long' || this.duration === 'indefinite') return this.duration;
+    return 'short';
+  }
+
+  private snackbarSnapshot(): SnackbarState {
+    return createSnackbarState({
+      phase: this.phase,
+      open: this.isOpen,
+      duration: this.snackbarDurationToken(),
+      hasAction: this.hasActionSlot || Boolean(this.action),
+      mode: this.effMode,
+    });
+  }
+
+  /**
+   * Applies one snackbar lifecycle transition from {@link reduceSnackbar}.
+   * @param e - Event for the reducer.
+   */
+  private applySnackbarEvent(e: SnackbarEvent): SnackbarState {
+    const next = reduceSnackbar(this.snackbarSnapshot(), e);
+    this.phase = next.phase;
+    return next;
   }
 
   override connectedCallback(): void {
@@ -376,18 +417,17 @@ export class K3Snackbar extends K3Element {
 
   private setupChrome(): void {
     this.syncChromeInset();
-    if (typeof ResizeObserver !== 'undefined') {
-      this.chromeRo?.disconnect();
-      this.chromeRo = new ResizeObserver(() => this.syncChromeInset());
-      this.chromeRo.observe(document.documentElement);
-    }
+    this.unobserveChrome?.();
+    this.unobserveChrome = observeResize(document.documentElement, () =>
+      this.syncChromeInset(),
+    );
     this.onWinResize = () => this.syncChromeInset();
     window.addEventListener('resize', this.onWinResize);
   }
 
   private teardownChrome(): void {
-    this.chromeRo?.disconnect();
-    this.chromeRo = undefined;
+    this.unobserveChrome?.();
+    this.unobserveChrome = undefined;
     if (this.onWinResize) {
       window.removeEventListener('resize', this.onWinResize);
       this.onWinResize = undefined;
@@ -443,7 +483,7 @@ export class K3Snackbar extends K3Element {
 
     this.elevateLayer();
     this.setupChrome();
-    this.phase = 'entering';
+    this.applySnackbarEvent({ type: 'show' });
     await this.updateComplete;
 
     /* Long action → stacked layout, which always uses the standard motion */
@@ -459,12 +499,13 @@ export class K3Snackbar extends K3Element {
     if (this.phase !== 'entering') return; /* closed meanwhile */
 
     if (this.enterBehind || this.effMode === 'standard') {
-      this.phase = 'expanded';
+      this.applySnackbarEvent({ type: 'force-expanded' });
     } else {
-      this.phase = 'icon';
+      this.applySnackbarEvent({ type: 'entered' });
       await sleep(TIMING.iconHold);
-      if (this.phase !== 'icon') return; /* closed meanwhile */
-      this.phase = 'expanded';
+      /* Re-read after await — TS still narrows pre-await `entering`. */
+      if ((this.phase as Phase) !== 'icon') return; /* closed meanwhile */
+      this.applySnackbarEvent({ type: 'icon-ready' });
     }
     this.startTimer();
   }
@@ -490,34 +531,41 @@ export class K3Snackbar extends K3Element {
     this.enterBehind = false;
     if (source === 'drag' && this.exitKind === 'swipe') {
       this.dragState = null;
-      this.phase = 'leaving';
+      this.applySnackbarEvent({ type: 'reconfigure', mode: 'standard' });
+      this.applySnackbarEvent({ type: 'dismiss' });
       await sleep(TIMING.swipeOut);
       return;
     }
     if (this.reduced || this.effMode === 'standard') {
-      this.phase = 'leaving';
+      this.applySnackbarEvent({ type: 'reconfigure', mode: 'standard' });
+      this.applySnackbarEvent({ type: 'dismiss' });
       await sleep(this.reduced ? TIMING.reducedLeave : TIMING.standardLeave);
       return;
     }
     if (this.stackSlideExit) {
       this.exitKind = 'slide';
-      this.phase = 'leaving';
+      this.applySnackbarEvent({ type: 'reconfigure', mode: 'standard' });
+      this.applySnackbarEvent({ type: 'dismiss' });
       await sleep(TIMING.slideOut);
       return;
     }
-    this.phase = 'collapsing';
+    this.applySnackbarEvent({ type: 'dismiss' });
     await sleep(TIMING.collapse);
-    this.phase = 'leaving';
+    this.applySnackbarEvent({ type: 'collapse-done' });
     await sleep(TIMING.leave);
   }
 
+  /**
+   * Dismiss the snackbar.
+   * @param source - Who requested the close (`api` · user · auto · drag).
+   */
   async hide(source: 'user' | 'api' | 'auto' | 'drag' = 'api'): Promise<boolean> {
     if (!this.isOpen) return true;
     this.dismissTimer.clear();
     const ok = await runOpenClose(this, 'close', () => this.playExit(source), { source });
     if (ok) {
       this.teardownChrome();
-      this.phase = 'hidden';
+      this.applySnackbarEvent({ type: 'leave-done' });
       this.exitKind = null;
       this.hovering = false;
       await this.updateComplete;

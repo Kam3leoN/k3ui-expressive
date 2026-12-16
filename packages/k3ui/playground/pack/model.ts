@@ -51,8 +51,6 @@ export interface Totals {
   everythingCount: number;
 }
 
-export type PackProduct = 'k3ui' | 'k3ux';
-
 export const GROUP_ORDER = [
   'actions',
   'inputs',
@@ -65,10 +63,6 @@ export const GROUP_ORDER = [
   'charts',
   'media',
 ];
-
-export function packProductFromSearch(search: string): PackProduct {
-  return new URLSearchParams(search).get('product') === 'k3ux' ? 'k3ux' : 'k3ui';
-}
 
 const TAG = /^k3-[a-z0-9-]+$/;
 
@@ -178,41 +172,18 @@ export function parseLocationSelection(manifest: Manifest, loc: Location = locat
 
 /**
  * Shareable SPA link: `/?components=select+dialog#/pack`.
- * Legacy `product=k3ux` is omitted in the unified builder (both packs on one page).
+ * Second arg may be an origin string, or a legacy unused product token.
  */
-export function formatPackHref(
-  tags: readonly string[],
-  _product: PackProduct | 'unified' = 'k3ui',
-  origin = '',
-): string {
+export function formatPackHref(tags: readonly string[], originOrLegacy = ''): string {
+  const origin =
+    originOrLegacy === 'k3ui' || originOrLegacy === 'unified' || originOrLegacy === 'k3ux'
+      ? ''
+      : originOrLegacy;
   const params = new URLSearchParams();
   if (tags.length) params.set('components', tags.map((t) => t.replace(/^k3-/, '')).join(' '));
   const q = params.toString().replace(/%20/g, '+');
   const base = origin ? `${origin.replace(/\/$/, '')}/` : '/';
   return `${base}${q ? `?${q}` : ''}#/pack`;
-}
-
-/** Tags from the URL that appear in either manifest (k3ui first, then k3ux). */
-export function parseLocationSelectionDual(
-  ui: Manifest,
-  ux: Manifest | null,
-  loc: Location = location,
-): string[] {
-  const fromQuery = new URLSearchParams(loc.search).get('components');
-  const names = fromQuery
-    ? fromQuery.split(/[\s+,]+/).filter(Boolean)
-    : /components=/i.test(loc.hash)
-      ? (new URLSearchParams(loc.hash.replace(/^#/, '')).get('components') ?? '')
-          .split(/[\s+,]+/)
-          .filter(Boolean)
-      : [];
-  const uiTags = Object.keys(ui.components).filter((t) =>
-    names.map(normalizeTag).includes(t),
-  );
-  const uxTags = ux
-    ? Object.keys(ux.components).filter((t) => names.map(normalizeTag).includes(t))
-    : [];
-  return [...uiTags, ...uxTags];
 }
 
 export function resolveSelection(manifest: Manifest, names: Iterable<string>): Selection {
@@ -294,11 +265,8 @@ export function excludedChunks(manifest: Manifest, included: readonly string[]):
 }
 
 /** Same pack from a clone of the repository. */
-export function cliCommand(explicit: readonly string[], product: PackProduct = 'k3ui'): string {
+export function cliCommand(explicit: readonly string[]): string {
   const tags = explicit.map((t) => t.replace(/^k3-/, '')).join(' ');
-  if (product === 'k3ux') {
-    return `npm run build:pack --prefix ../k3ux -- ${tags}`.trim();
-  }
   return `npm run build:pack -- ${tags}`.trim();
 }
 
@@ -314,21 +282,24 @@ export function packKindLabel(name: string): string {
   return 'pack';
 }
 
-/** Banner + `globalThis.K3UI_PACK` / `K3UX_PACK` — same shape as the CLI builders. */
-export function packHeader(
-  info: { name: string; version: string; components: readonly string[]; builder: string },
-  product: PackProduct = 'k3ui',
-): {
+/** Banner + `globalThis.K3UI_PACK` — same shape as the CLI builders. */
+export function packHeader(info: {
+  name: string;
+  version: string;
+  components: readonly string[];
+  builder: string;
+}): {
   banner: string;
   intro: string;
 } {
-  const brand = product === 'k3ux' ? 'K3UX' : 'K3UI';
-  const globalName = product === 'k3ux' ? 'K3UX_PACK' : 'K3UI_PACK';
-  const url = formatPackHref(info.components, product, info.builder.replace(/\/?#.*$/, '').replace(/\?.*$/, '') || 'https://k3ui-expressive.vercel.app');
+  const origin =
+    info.builder.replace(/\/?#.*$/, '').replace(/\?.*$/, '') ||
+    'https://k3ui-expressive.vercel.app';
+  const url = formatPackHref(info.components, origin);
   const kind = packKindLabel(info.name);
   return {
     /* One line — pack downloads stay GSAP-dense (no banner line-break). */
-    banner: `/*! ${brand} ${info.version} — ${kind} "${info.name}" (${info.components.length} components) ${url} */`,
-    intro: `globalThis.${globalName}=${JSON.stringify(info)};`,
+    banner: `/*! K3UI ${info.version} — ${kind} "${info.name}" (${info.components.length} components) ${url} */`,
+    intro: `globalThis.K3UI_PACK=${JSON.stringify(info)};`,
   };
 }

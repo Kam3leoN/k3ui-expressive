@@ -1,13 +1,12 @@
 /**
  * Scroll wheel geometry — Material 3 Expressive TimeScroll / ScrollField.
  *
- * @source androidx compose/material3 @ 19991f2c — TimePicker.kt (TimeScrollImpl),
- *   ScrollField.kt; m3e-css time-picker.css (--m3e-comp-time-picker-scroll-*)
- * @see https://m3e.kyralabs.dev/components/time-picker/
+ * @source androidx compose/material3 @ a5e8974a91cf — TimePicker.kt (TimeScrollImpl),
+ *   ScrollField.kt
  * @see https://m3.material.io/components/time-pickers/overview
  * Deviations: public API uses px / rem web vocabulary (no Dp); items may be
  *   arbitrary strings (scroll-picker), not only zero-padded integers; web adds
- *   a size ladder (xs–xl). Centre emphasis matches M3E typography (not CSS scale).
+ *   a size ladder (xs–xl). Centre emphasis matches Material 3 Expressive typography (not CSS scale).
  */
 
 /** Convention A size ladder for scroll wheels / scroll-picker columns. */
@@ -23,7 +22,7 @@ export const SCROLL_WHEEL_SIZES: readonly ScrollWheelSize[] = [
 ] as const;
 
 /**
- * Per-size geometry (dp @ 1×). Width matches M3E at XL (100).
+ * Per-size geometry (dp @ 1×). Width matches Material 3 Expressive at XL (100).
  * Viewport is ~0.76 × ScrollFieldHeight so neighbours stay readable while clipped.
  */
 export interface ScrollWheelSizeTokens {
@@ -47,17 +46,17 @@ export const SCROLL_WHEEL_SIZE_TOKENS: Readonly<
 };
 
 /**
- * Compose ScrollField · TimePickerTokens / M3E TimeScroll.
+ * Compose ScrollField · TimePickerTokens / Material 3 Expressive TimeScroll.
  * Viewport matches vibrant time fields (120dp); item pitch stays
  * ScrollFieldHeight / pages (200 / 3) so neighbours clip at the edges.
  */
 export const ScrollWheelSpecs = {
-  /** Default size — M3E TimeScroll vibrant field (XL). */
+  /** Default size — Material 3 Expressive TimeScroll vibrant field (XL). */
   defaultSize: 'xl' as ScrollWheelSize,
   /** Field width (100dp) at XL. */
   fieldWidthPx: 100,
   /**
-   * Visible viewport height at XL — slightly taller than M3E vibrant 120 so
+   * Visible viewport height at XL — slightly taller than Material 3 Expressive vibrant 120 so
    * clipped neighbours remain readable (still &lt; ScrollFieldHeight 200).
    */
   fieldHeightPx: 152,
@@ -124,3 +123,4 @@ export function indexOfScrollWheelValue(items: readonly string[], value: string)
   }
   return 0;
 }
+

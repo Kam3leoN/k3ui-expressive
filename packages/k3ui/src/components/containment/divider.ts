@@ -2,6 +2,12 @@ import { html, css, nothing, type PropertyValues, type TemplateResult } from 'li
 import { property } from 'lit/decorators.js';
 import { K3Element, hasSlot } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
+import {
+  createDividerState,
+  reduceDivider,
+  type DividerEvent,
+  type DividerState,
+} from './divider.state.js';
 
 /** Label typography for the middle-title horizontal divider. */
 export type DividerSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -34,12 +40,18 @@ function isDividerAlign(v: string): v is DividerAlign {
  * '--k3-divider-inset-end-size' (list-driven) · '--k3-divider-gap' ·
  * '--k3-divider-thickness'.
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — Divider.kt
+ *   (HorizontalDivider / VerticalDivider), tokens/DividerTokens.kt
+ *   (VERSION 41.1.19)
  * @slot - Optional title when 'label' is empty (horizontal labeled mode)
  * @csspart line - Hairline segment(s)
  * @csspart label - Middle title
  * @cssprop --k3-divider-space - Block margin around a plain hr
  * @cssprop --k3-divider-gap - Space between lines and title
  * @cssprop --k3-divider-thickness - Line thickness (default 1px)
+ * @see https://m3.material.io/components/divider/overview
+ * Deviations: labeled middle-title pattern is a K3ui extension; Compose-port
+ *   layers: `divider.state.ts` · `divider.tokens.ts`.
  */
 export class K3Divider extends K3Element {
   static override styles = [
@@ -172,10 +184,33 @@ export class K3Divider extends K3Element {
   /** Label placement relative to the lines. */
   @property({ reflect: true }) align: DividerAlign = 'center';
 
+  /** Snapshot for the pure reducer (no DOM). */
+  private dividerSnapshot(): DividerState {
+    return createDividerState({
+      orientation: this.vertical ? 'vertical' : 'horizontal',
+      inset: this.inset,
+      labeled: this.isLabeled(),
+    });
+  }
+
+  /**
+   * Applies one configuration transition from {@link reduceDivider}.
+   * @param e - Event for the reducer.
+   */
+  private applyDividerEvent(e: DividerEvent): DividerState {
+    return reduceDivider(this.dividerSnapshot(), e);
+  }
+
   protected override willUpdate(changed: PropertyValues<this>): void {
     if (changed.has('size') && !isDividerSize(this.size)) this.size = 'md';
     if (changed.has('align') && !isDividerAlign(this.align)) this.align = 'center';
     const labeled = this.isLabeled();
+    this.applyDividerEvent({
+      type: 'reconfigure',
+      orientation: this.vertical ? 'vertical' : 'horizontal',
+      inset: this.inset,
+      labeled,
+    });
     this.toggleAttribute('data-labeled', labeled);
     if (labeled) {
       this.setAttribute('role', 'separator');

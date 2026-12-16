@@ -28,40 +28,46 @@ export const menuItemStyles: CSSResultGroup = [
     width: auto;
     min-width: 100%;
     align-self: stretch;
-    /*
-     * Do not re-declare --k3-menu-item-* here when the parent may set them —
-     * a child declaration always wins over inheritance. Defaults live in
-     * var(..., fallback) at use sites. Never --x: var(--x, …) (invalid cycle).
-     */
     --k3-menu-item-h: var(--k3-menu-density-item-h, 3rem);
+    /*
+     * Own the row radius from the menu mid token — never inherit a sibling
+     * parent's first/last/connected '--k3-menu-item-radius' into this host
+     * (that leaked into flyout rows). Connected ::slotted may still override
+     * this on direct menu children (higher specificity). Never --x: var(--x).
+     */
+    --k3-menu-item-radius: var(
+      --k3-menu-row-radius,
+      var(--k3-sys-shape-corner-extra-small, 0.25rem)
+    );
   }
 
   /*
    * Hover edge morph (Material 3 Expressive vertical) — middle stays 4dp.
    * First / last (incl. against divider="gap") → 12 on the outer end.
-   * Baseline menu sets --k3-menu-item-radius-edge-* to 0 (full-bleed).
+   * Paint '.item' only (not a host custom property). Baseline zeros
+   * '--k3-menu-item-radius-edge-*'. Connected menus skip data-menu-edge.
    */
-  :host([data-menu-edge='first']),
-  :host([data-menu-edge='gap-first']) {
-    --k3-menu-item-radius: var(
+  :host([data-menu-edge='first']) .item,
+  :host([data-menu-edge='gap-first']) .item {
+    border-radius: var(
       --k3-menu-item-radius-edge-first,
       var(--k3-sys-shape-corner-medium) var(--k3-sys-shape-corner-medium)
         var(--k3-sys-shape-corner-extra-small) var(--k3-sys-shape-corner-extra-small)
     ); /* 12 12 4 4 */
   }
-  :host([data-menu-edge='last']),
-  :host([data-menu-edge='gap-last']) {
-    --k3-menu-item-radius: var(
+  :host([data-menu-edge='last']) .item,
+  :host([data-menu-edge='gap-last']) .item {
+    border-radius: var(
       --k3-menu-item-radius-edge-last,
       var(--k3-sys-shape-corner-extra-small) var(--k3-sys-shape-corner-extra-small)
         var(--k3-sys-shape-corner-medium) var(--k3-sys-shape-corner-medium)
     ); /* 4 4 12 12 */
   }
-  :host([data-menu-edge='only']),
-  :host([data-menu-edge='gap-only-start']),
-  :host([data-menu-edge='gap-only-end']),
-  :host([data-menu-edge='gap-only-mid']) {
-    --k3-menu-item-radius: var(
+  :host([data-menu-edge='only']) .item,
+  :host([data-menu-edge='gap-only-start']) .item,
+  :host([data-menu-edge='gap-only-end']) .item,
+  :host([data-menu-edge='gap-only-mid']) .item {
+    border-radius: var(
       --k3-menu-item-radius-edge-only,
       var(--k3-sys-shape-corner-medium)
     ); /* 12 */
@@ -143,10 +149,11 @@ export const menuItemStyles: CSSResultGroup = [
     line-height: var(--k3-sys-typescale-label-large-line-height, 1.25rem);
     text-align: start;
     cursor: pointer;
+    /* short2 — short4 left a hover trail when sweeping the parent list */
     transition:
-      border-radius var(--k3-sys-motion-duration-spatial-fast)
+      border-radius var(--k3-sys-motion-duration-short2, 100ms)
         var(--k3-sys-motion-easing-expressive-spatial),
-      background-color var(--k3-sys-motion-duration-short4)
+      background-color var(--k3-sys-motion-duration-short2, 100ms)
         var(--k3-sys-motion-easing-expressive-effects);
   }
 

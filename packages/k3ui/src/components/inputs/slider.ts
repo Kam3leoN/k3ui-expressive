@@ -11,6 +11,7 @@ import {
   focusRingStyles,
   stateLayerStyles,
   haptic,
+  observeResize,
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import { i18n } from '../../i18n/index.js';
@@ -35,6 +36,16 @@ import {
   type SliderVariant,
 } from './slider-tokens.js';
 import { sliderStyles } from './slider.styles.js';
+import {
+  createSliderState,
+  reduceSlider,
+  sliderFraction,
+  sliderValueFromFraction,
+  snapSliderValue,
+  type SliderEvent,
+  type SliderHandle,
+  type SliderState,
+} from './slider.state.js';
 
 export type {
   SliderColor,
@@ -86,8 +97,12 @@ interface SegDesc {
  * - Linked fields via 'for' / 'for-start' / 'for-end'
  * - Optional 'slot="start"' / 'slot="end"' addons (±)
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — Slider.kt
+ *   (SliderState, slideOnKeyEvents), tokens/SliderTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/sliders/specs
  * @see https://m3.material.io/components/sliders/guidelines
+ * Deviations: range / centered / Expressive sizes are K3ui extensions; Page
+ *   keys move by 10× step.
  */
 export class K3Slider extends K3Element {
   static formAssociated = true;
@@ -162,7 +177,7 @@ export class K3Slider extends K3Element {
   @state() private trackLenPx = 200;
 
   private dragCleanup: (() => void) | null = null;
-  private trackRo: ResizeObserver | null = null;
+  private unobserveTrack: (() => void) | null = null;
   private trackEl: HTMLElement | null = null;
   private jumpRaf = 0;
   private linkedCleanup: (() => void) | null = null;
@@ -195,21 +210,48 @@ export class K3Slider extends K3Element {
     return this.variant === 'centered';
   }
 
+  /** Snapshot for the pure reducer (no DOM). */
+  private sliderSnapshot(activeHandle: SliderHandle = this.activeHandle): SliderState {
+    return createSliderState({
+      value: this.value,
+      valueStart: this.valueStart,
+      valueEnd: this.valueEnd,
+      min: this.min,
+      max: this.max,
+      step: this.step,
+      phase: this.pressed ? 'dragging' : 'idle',
+      activeHandle,
+      disabled: this.disabled,
+      minAtTop: this.minAtTop,
+      vertical: this.vertical,
+      range: this.range,
+    });
+  }
+
+  /**
+   * Applies one slider transition from {@link reduceSlider}.
+   * @param e - Event for the reducer.
+   */
+  private applySliderEvent(e: SliderEvent): SliderState {
+    const next = reduceSlider(this.sliderSnapshot(), e);
+    this.value = next.value;
+    this.valueStart = next.valueStart;
+    this.valueEnd = next.valueEnd;
+    this.activeHandle = next.activeHandle;
+    this.pressed = next.phase === 'dragging' || next.phase === 'pressed';
+    return next;
+  }
+
   private clamp(v: number): number {
-    const lo = this.min;
-    const hi = this.max;
-    let x = Math.min(hi, Math.max(lo, v));
-    /* Always snap to step so VI / aria / geometry agree at the ends while dragging. */
-    const step = this.step > 0 ? this.step : 1;
-    const n = Math.round((x - lo) / step);
-    x = lo + n * step;
-    return Math.min(hi, Math.max(lo, x));
+    return snapSliderValue(v, {
+      min: this.min,
+      max: this.max,
+      step: this.step,
+    });
   }
 
   private fraction(v: number): number {
-    const span = this.max - this.min;
-    if (span <= 0) return 0;
-    return Math.min(1, Math.max(0, (v - this.min) / span));
+    return sliderFraction(v, { min: this.min, max: this.max });
   }
 
   /** True min — epsilon covers float residue after pointer mapping. */
@@ -223,7 +265,11 @@ export class K3Slider extends K3Element {
   }
 
   private valueFromFraction(f: number): number {
-    return this.clamp(this.min + f * (this.max - this.min));
+    return sliderValueFromFraction(f, {
+      min: this.min,
+      max: this.max,
+      step: this.step,
+    });
   }
 
   private centerFraction(): number {
@@ -427,59 +473,45 @@ export class K3Slider extends K3Element {
   private onHandleKey = (e: KeyboardEvent, handle: 'value' | 'start' | 'end'): void => {
     if (this.disabled) return;
     const step = this.step > 0 ? this.step : 1;
-    const big = step * 10;
-    let delta = 0;
     const vert = this.vertical;
     /* Vertical: ArrowUp moves toward the visual top. */
     const upDelta = this.minAtTop ? -step : step;
     const downDelta = this.minAtTop ? step : -step;
+    let event: SliderEvent | null = null;
     switch (e.key) {
       case 'ArrowRight':
         if (vert) return;
-        delta = step;
+        event = { type: 'step', delta: step };
         break;
       case 'ArrowLeft':
         if (vert) return;
-        delta = -step;
+        event = { type: 'step', delta: -step };
         break;
       case 'ArrowUp':
-        delta = vert ? upDelta : step;
+        event = { type: 'step', delta: vert ? upDelta : step };
         break;
       case 'ArrowDown':
-        delta = vert ? downDelta : -step;
+        event = { type: 'step', delta: vert ? downDelta : -step };
         break;
       case 'PageUp':
-        delta = this.minAtTop && vert ? -big : big;
+        event = { type: 'page', direction: 1 };
         break;
       case 'PageDown':
-        delta = this.minAtTop && vert ? big : -big;
+        event = { type: 'page', direction: -1 };
         break;
       case 'Home':
-        this.activeHandle = handle;
-        this.setFromFraction(0, handle);
-        this.emitChange();
-        e.preventDefault();
-        return;
+        event = { type: 'edge', to: 'min' };
+        break;
       case 'End':
-        this.activeHandle = handle;
-        this.setFromFraction(1, handle);
-        this.emitChange();
-        e.preventDefault();
-        return;
+        event = { type: 'edge', to: 'max' };
+        break;
       default:
         return;
     }
     e.preventDefault();
     this.activeHandle = handle;
-    const cur =
-      handle === 'start'
-        ? this.valueStart
-        : handle === 'end'
-          ? this.valueEnd
-          : this.value;
-    const next = this.clamp(cur + delta);
-    const f = this.fraction(next);
-    this.setFromFraction(f, handle);
+    this.applySliderEvent({ type: 'reconfigure', activeHandle: handle });
+    this.applySliderEvent(event);
     this.emitChange();
   };
 
@@ -487,8 +519,8 @@ export class K3Slider extends K3Element {
     this.cancelJump();
     this.dragCleanup?.();
     this.unlinkFields();
-    this.trackRo?.disconnect();
-    this.trackRo = null;
+    this.unobserveTrack?.();
+    this.unobserveTrack = null;
     this.trackEl = null;
     super.disconnectedCallback();
   }
@@ -579,7 +611,7 @@ export class K3Slider extends K3Element {
   private bindTrackObserver(): void {
     const el = this.renderRoot?.querySelector('.track') as HTMLElement | null;
     if (!el || el === this.trackEl) return;
-    this.trackRo?.disconnect();
+    this.unobserveTrack?.();
     this.trackEl = el;
     const measure = () => {
       const len = this.vertical ? el.clientHeight : el.clientWidth;
@@ -588,10 +620,7 @@ export class K3Slider extends K3Element {
       }
     };
     measure();
-    if (typeof ResizeObserver !== 'undefined') {
-      this.trackRo = new ResizeObserver(measure);
-      this.trackRo.observe(el);
-    }
+    this.unobserveTrack = observeResize(el, measure);
   }
 
   private syncSlots = (): void => {

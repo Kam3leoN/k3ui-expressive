@@ -6,6 +6,7 @@ import {
   afterFrames,
   afterPaint,
   edgeScrollbarStyles,
+  overlayStack,
   runOpenClose,
   waitForMotion,
   handleFocusNavKey,
@@ -13,10 +14,11 @@ import {
   haptic,
   TypeaheadBuffer,
   handleTypeaheadKeydown,
+  observeResize,
 } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import type { K3MenuItem } from './menu-item.js';
-import { markMenuTreeEdges } from './menu-edges.js';
+import { clearMenuTreeEdges, markMenuTreeEdges } from './menu-edges.js';
 import { menuHasGroupSurfaces, normalizeMenuGaps } from './menu-gaps.js';
 import {
   clearMenuPanelFit,
@@ -25,6 +27,12 @@ import {
   sideAnchorRect,
 } from './menu-fit.js';
 import { menuStyles } from './menu.styles.js';
+import {
+  createMenuState,
+  reduceMenu,
+  type MenuEvent,
+  type MenuState,
+} from './menu.state.js';
 import {
   canHoverOpen,
   isSideMenuPosition,
@@ -87,7 +95,12 @@ export type MenuMotionOptions = {
  * - 'menu-edges.ts' — first/last hover radii
  * - 'menu-item.ts' / 'menu-group.ts' — children
  *
+ * @source androidx compose/material3 @ a5e8974a91cf — Menu.kt · DropdownMenu.kt,
+ *   tokens/MenuTokens.kt · StandardMenuTokens.kt · VibrantMenuTokens.kt ·
+ *   SegmentedMenuTokens.kt (VERSION 41.1.19)
  * @see https://m3.material.io/components/menus/specs
+ * Deviations: APG keyboard + `open-on` hover; Compose-port layers:
+ *   `menu.state.ts` · `menu.tokens.ts`.
  */
 export class K3Menu extends K3Element {
   static override styles = [hostReset, edgeScrollbarStyles, menuStyles];
@@ -153,6 +166,21 @@ export class K3Menu extends K3Element {
     return this.openOn === 'hover' && canHoverOpen();
   }
 
+  /** Snapshot for the pure reducer (no DOM). */
+  private menuSnapshot(): MenuState {
+    return createMenuState({
+      phase: this.open || this.visible ? 'open' : 'closed',
+    });
+  }
+
+  /**
+   * Applies one open/close transition from {@link reduceMenu}.
+   * @param e - Event for the reducer.
+   */
+  private applyMenuEvent(e: MenuEvent): MenuState {
+    return reduceMenu(this.menuSnapshot(), e);
+  }
+
   /** Extend outside-click ignore (call synchronously from the opening gesture). */
   armDismissGuard(ms = POINTER_IGNORE_MS): void {
     this._pointerIgnoreUntil = performance.now() + Math.max(0, ms);
@@ -187,7 +215,7 @@ export class K3Menu extends K3Element {
   private readonly _typeahead = new TypeaheadBuffer();
   private _pointerIgnoreUntil = 0;
   private _fitListening = false;
-  private _fitRo: ResizeObserver | null = null;
+  private _unobserveFit: (() => void)[] = [];
   // ── DOM helpers ───────────────────────────────────────────────────────────
 
   private panelEl(): HTMLElement | null {
@@ -195,11 +223,11 @@ export class K3Menu extends K3Element {
   }
 
   /**
-   * Select menus use the Popover API (Noph) so the panel always paints in the
-   * top layer — never under the next field in a stacked form.
+   * Popover top-layer so the panel escapes overflow clipping (dialogs / sheets /
+   * cards / stacked fields) — same pattern as tooltip. Positioning stays
+   * 'position:fixed' + menu-fit top/left; UA popover inset is neutralized in CSS.
    */
-  private syncMatchWidthPopover(open: boolean): void {
-    if (!this.matchWidth) return;
+  private syncPanelPopover(open: boolean): void {
     const panel = this.panelEl();
     if (!panel || typeof panel.showPopover !== 'function') return;
     if (panel.getAttribute('popover') !== 'manual') {
@@ -214,6 +242,16 @@ export class K3Menu extends K3Element {
     } catch {
       /* already open/closed */
     }
+  }
+
+  private onStackEscape = (): void => {
+    void this.hide('escape');
+  };
+
+  /** Register / unregister on the shared Escape stack (non-modal). */
+  private syncOverlayStack(open: boolean): void {
+    if (open) overlayStack.push(this, this.onStackEscape, { modal: false });
+    else overlayStack.remove(this);
   }
 
   private isRtl(): boolean {
@@ -299,7 +337,14 @@ export class K3Menu extends K3Element {
 
   private syncGroups(): void {
     this.toggleAttribute('data-has-groups', menuHasGroupSurfaces(this));
-    if (this.variant !== 'baseline') markMenuTreeEdges(this);
+    /* Connected joins use ::slotted radii — skip / clear data-menu-edge morph. */
+    if (this.variant === 'baseline') {
+      /* baseline: full-bleed, no edge morph */
+    } else if (this.connected) {
+      clearMenuTreeEdges(this);
+    } else {
+      markMenuTreeEdges(this);
+    }
     this.querySelectorAll('k3-menu-item').forEach((el) => {
       const item = el as K3MenuItem;
       if (typeof item.syncSlots === 'function') item.syncSlots();
@@ -323,11 +368,14 @@ export class K3Menu extends K3Element {
    * Open the menu. Focus goes to the panel (not an item) so nothing looks
    * hovered until the user presses ↑↓ / Tab.
    * Resolves after viewport fit settles (safe to open submenus afterwards).
+   * @param focus - Whether to focus the panel after open.
+   * @param opts - Optional motion shortcuts.
    */
   async show(
     focus: 'menu' | 'none' = 'menu',
     opts?: MenuMotionOptions,
   ): Promise<boolean> {
+    this.applyMenuEvent({ type: 'open' });
     const fast = Boolean(opts?.fast);
     return this.enqueueMotion(async () => {
       const now = performance.now();
@@ -357,8 +405,9 @@ export class K3Menu extends K3Element {
             try {
               this.open = true;
               await this.updateComplete;
-              this.syncMatchWidthPopover(true);
+              this.syncPanelPopover(true);
               this.fitPanel();
+              this.syncOverlayStack(true);
               await afterPaint();
             } finally {
               this._enterLock = false;
@@ -375,8 +424,9 @@ export class K3Menu extends K3Element {
             await this.scheduleFit(FIT_PASSES);
             this.open = true;
             await this.updateComplete;
-            this.syncMatchWidthPopover(true);
+            this.syncPanelPopover(true);
             this.fitPanel();
+            this.syncOverlayStack(true);
             this._enterLock = true;
             try {
               await afterPaint();
@@ -393,10 +443,16 @@ export class K3Menu extends K3Element {
     });
   }
 
+  /**
+   * Close the menu.
+   * @param source - Who requested the close.
+   * @param opts - Optional motion shortcuts.
+   */
   async hide(
     source: 'user' | 'api' | 'escape' | 'auto' = 'api',
     opts?: MenuMotionOptions,
   ): Promise<boolean> {
+    this.applyMenuEvent({ type: 'close' });
     const fast = Boolean(opts?.fast);
     return this.enqueueMotion(async () =>
       runOpenClose(
@@ -421,7 +477,8 @@ export class K3Menu extends K3Element {
           this.visible = false;
           this.removeAttribute('data-closing');
           await this.updateComplete;
-          this.syncMatchWidthPopover(false);
+          this.syncPanelPopover(false);
+          this.syncOverlayStack(false);
           this.clearFit();
           this.positioningAnchor = null;
           this.positioningEdge = null;
@@ -630,16 +687,22 @@ export class K3Menu extends K3Element {
     this._fitListening = true;
     window.addEventListener('resize', this.fitPanel, { passive: true });
     window.addEventListener('scroll', this.fitPanel, true);
-    if (typeof ResizeObserver === 'undefined') return;
-    this._fitRo?.disconnect();
-    this._fitRo = new ResizeObserver(() => this.fitPanel());
+    for (const stop of this._unobserveFit) stop();
+    this._unobserveFit = [];
+    const onFit = (): void => this.fitPanel();
     const panel = this.panelEl();
-    if (panel) this._fitRo.observe(panel);
-    if (this.positioningAnchor?.isConnected) this._fitRo.observe(this.positioningAnchor);
-    if (this.positioningEdge?.isConnected) this._fitRo.observe(this.positioningEdge);
+    if (panel) this._unobserveFit.push(observeResize(panel, onFit));
+    if (this.positioningAnchor?.isConnected) {
+      this._unobserveFit.push(observeResize(this.positioningAnchor, onFit));
+    }
+    if (this.positioningEdge?.isConnected) {
+      this._unobserveFit.push(observeResize(this.positioningEdge, onFit));
+    }
     /* match-width: keep panel flush when the field / trigger resizes */
     const trigger = this.triggerAnchor();
-    if (this.matchWidth && trigger?.isConnected) this._fitRo.observe(trigger);
+    if (this.matchWidth && trigger?.isConnected) {
+      this._unobserveFit.push(observeResize(trigger, onFit));
+    }
   }
 
   private unbindFitListeners(): void {
@@ -647,8 +710,8 @@ export class K3Menu extends K3Element {
     this._fitListening = false;
     window.removeEventListener('resize', this.fitPanel);
     window.removeEventListener('scroll', this.fitPanel, true);
-    this._fitRo?.disconnect();
-    this._fitRo = null;
+    for (const stop of this._unobserveFit) stop();
+    this._unobserveFit = [];
   }
 
   private clearFit(): void {
@@ -716,19 +779,25 @@ export class K3Menu extends K3Element {
     const focused = this.itemFromPath(path);
 
     if (e.key === 'Escape') {
-      e.preventDefault();
+      /* Submenu step-out consumes Escape so a parent dialog does not close. */
       if (focused?.submenuOpen) {
+        e.preventDefault();
         focused.closeSubmenu();
         focused.focusItem();
         return;
       }
       const parent = focused?.parentElement;
       if (parent instanceof HTMLElement && parent.localName === 'k3-menu-item') {
+        e.preventDefault();
         (parent as K3MenuItem).closeSubmenu();
         (parent as K3MenuItem).focusItem();
         return;
       }
-      void this.hide('escape');
+      /* Root close — only when this menu is the top Escape layer. */
+      if (overlayStack.isTop(this)) {
+        e.preventDefault();
+        void this.hide('escape');
+      }
       return;
     }
 
@@ -823,6 +892,8 @@ export class K3Menu extends K3Element {
   }
 
   override disconnectedCallback(): void {
+    this.syncOverlayStack(false);
+    this.syncPanelPopover(false);
     super.disconnectedCallback();
     this._typeahead.dispose();
     this.clearHoverClose();

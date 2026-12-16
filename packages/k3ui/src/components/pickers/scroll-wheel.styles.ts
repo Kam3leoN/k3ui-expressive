@@ -1,12 +1,12 @@
 import { css } from 'lit';
 
 /**
- * Scroll wheel visuals — TimeScroll ScrollField contract (M3E / Compose).
+ * Scroll wheel visuals — TimeScroll ScrollField contract (Material 3 Expressive / Compose).
  *
  * Viewport shorter than ScrollFieldHeight so neighbours clip (overflow:hidden).
  * Centre emphasis = larger type + glyph scale. Soft edge fade keeps neighbours readable.
  *
- * @source m3e-css time-picker.css (.m3e-time-scroll__field / __item)
+ * @source androidx compose/material3 @ a5e8974a91cf — TimePicker.kt (TimeScroll / ScrollField)
  */
 export const scrollWheelStyles = css`
   :host {
@@ -97,9 +97,9 @@ export const scrollWheelStyles = css`
   }
 
   :host([size='xl']) {
-    --k3-scroll-wheel-width: 6.25rem; /* 100 — M3E */
+    --k3-scroll-wheel-width: 6.25rem; /* 100 — Material 3 Expressive */
     --k3-scroll-wheel-height: 9.5rem; /* 152 — more neighbour than vibrant 120 */
-    --k3-scroll-wheel-item-height: calc(12.5rem / 3); /* 200/3 — M3E page */
+    --k3-scroll-wheel-item-height: calc(12.5rem / 3); /* 200/3 — Material 3 Expressive page */
     --k3-scroll-wheel-size: var(--k3-sys-typescale-display-medium-size, 2.8125rem);
     --k3-scroll-wheel-line-height: var(
       --k3-sys-typescale-display-medium-line-height,
@@ -194,7 +194,7 @@ export const scrollWheelStyles = css`
     font-variant-numeric: tabular-nums;
     cursor: grab;
     will-change: transform, font-size, font-weight, color;
-    /* M3E: type lerps on fast spatial when the centred row changes */
+    /* Material 3 Expressive: type lerps on fast spatial when the centred row changes */
     transition-property: color, font-size, font-weight, line-height, letter-spacing;
     transition-duration: var(--k3-sys-motion-duration-medium2, 300ms);
     transition-timing-function: var(
@@ -255,3 +255,4 @@ export const scrollWheelStyles = css`
     touch-action: none;
   }
 `;
+
