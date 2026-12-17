@@ -47,4 +47,5 @@ k3ui-only extras:
 
 ## Versioning & releases
 
-Each package is released independently. Tags look like `k3ui@1.2.8` (see root `README.md`).
+Release with `npm run release:k3ui` from the repo root (see `docs/PUBLISH.md` and root `README.md`).
+Current npm: `@kam3leon/k3ui@2.4.4`.
