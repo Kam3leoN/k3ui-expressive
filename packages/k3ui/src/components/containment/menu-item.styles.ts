@@ -184,14 +184,16 @@ export const menuItemStyles: CSSResultGroup = [
 
   /*
    * Submenu open — same fill as selected, but keep first/last hover radii
-   * (e.g. last → 4 top · 12 bottom).
+   * (e.g. last → 4 top · 12 bottom). Drop fill immediately on data-closing so
+   * sweeping parents does not leave a tertiary trail while the flyout exits
+   * (children hover already uses short2 only — match that snap).
    */
-  :host([submenu-open]:not([selected])) .item {
+  :host([submenu-open]:not([selected]):not([data-closing])) .item {
     background: var(--k3-menu-item-selected-bg, var(--k3-sys-color-tertiary-container));
     color: var(--k3-menu-item-selected-fg, var(--k3-sys-color-on-tertiary-container));
   }
-  :host([submenu-open]:not([selected])) .icon,
-  :host([submenu-open]:not([selected])) .supporting {
+  :host([submenu-open]:not([selected]):not([data-closing])) .icon,
+  :host([submenu-open]:not([selected]):not([data-closing])) .supporting {
     color: inherit;
   }
 
@@ -353,6 +355,12 @@ export const menuItemStyles: CSSResultGroup = [
       --k3-menu-surface-radius,
       var(--k3-sys-shape-corner-large, 1rem)
     );
+  }
+  /* Top-layer — UA inset/margin would fight fixed left/top (nested L3+) */
+  .flyout[popover] {
+    margin: 0;
+    border: none;
+    inset: unset;
   }
   /* Reinforce stretch — slotted hosts are the flex items (slot = contents) */
   .flyout ::slotted(k3-menu-item) {

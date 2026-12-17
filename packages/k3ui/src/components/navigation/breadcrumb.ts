@@ -5,9 +5,13 @@ import { K3Element } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 import {
   BreadcrumbSpecs,
+  breadcrumbCurrentIndex,
   buildVisibleBreadcrumbItems,
+  isNavigableBreadcrumbHref,
+  metroStepState,
   parseBreadcrumbItems,
   parseBreadcrumbSize,
+  parseBreadcrumbVariant,
   type BreadcrumbItem,
   type BreadcrumbSeparator,
   type BreadcrumbSize,
@@ -25,13 +29,17 @@ export type {
 export {
   BreadcrumbSpecs,
   buildVisibleBreadcrumbItems,
+  isNavigableBreadcrumbHref,
   parseBreadcrumbItems,
 } from './breadcrumb.specs.js';
 
 /**
  * M3 Expressive breadcrumb — items via property or 'items' JSON attribute.
  *
- * @fires k3-select — '{ item, index }' when a non-current crumb is activated
+ * Variants: plain · tonal · filled · clean (emphasized chevron) · metro (line + nodes).
+ * Non-current crumbs are links; 'k3-select' is cancelable — preventDefault to keep SPA routing.
+ *
+ * @fires k3-select — '{ item, index }' when a crumb is activated (cancelable)
  */
 export class K3Breadcrumb extends K3Element {
   static override styles = [hostReset, breadcrumbStyles];
@@ -46,7 +54,13 @@ export class K3Breadcrumb extends K3Element {
   })
   items: BreadcrumbItem[] = [];
 
-  @property({ reflect: true })
+  @property({
+    reflect: true,
+    converter: {
+      fromAttribute: parseBreadcrumbVariant,
+      toAttribute: (v: BreadcrumbVariant) => v,
+    },
+  })
   variant: BreadcrumbVariant = BreadcrumbSpecs.defaultVariant;
 
   @property({ reflect: true })
@@ -83,14 +97,20 @@ export class K3Breadcrumb extends K3Element {
   ariaLabel = '';
 
   private onItemClick(item: BreadcrumbItem, index: number, e: Event): void {
-    if (item.current) return;
-    e.preventDefault();
-    this.emit('k3-select', { item, index });
+    const allowed = this.emit('k3-select', { item, index }, true);
+    const navigable = isNavigableBreadcrumbHref(item.href);
+    /* SPA: listener called preventDefault on k3-select → block the anchor. */
+    if (!allowed || !navigable) e.preventDefault();
   }
 
-  private renderIcon(name: string) {
+  private renderIcon(name: string, extraClass = '') {
     return html`<span
-      class="breadcrumb__icon ms notranslate"
+      class=${classMap({
+        breadcrumb__icon: true,
+        ms: true,
+        notranslate: true,
+        [extraClass]: Boolean(extraClass),
+      })}
       translate="no"
       lang="zxx"
       data-k3-icon=${name}
@@ -98,37 +118,52 @@ export class K3Breadcrumb extends K3Element {
     ></span>`;
   }
 
+  private effectiveSeparator(): BreadcrumbSeparator {
+    /* Clean always uses the emphasized chevron trail. */
+    if (this.variant === 'clean') return 'chevron';
+    return this.separator;
+  }
+
   private renderSeparator() {
-    const iconName = BreadcrumbSpecs.separatorIcons[this.separator];
+    const sep = this.effectiveSeparator();
+    const iconName = BreadcrumbSpecs.separatorIcons[sep];
     if (iconName) {
       return html`<span
         class=${classMap({
           breadcrumb__separator: true,
-          [`breadcrumb__separator--${this.separator}`]: true,
+          [`breadcrumb__separator--${sep}`]: true,
+          'breadcrumb__separator--emphasized': this.variant === 'clean',
         })}
         aria-hidden="true"
-        >${this.renderIcon(iconName)}</span
+        >${this.renderIcon(iconName, this.variant === 'clean' ? 'breadcrumb__icon--emphasized' : '')}</span
       >`;
     }
-    const text = BreadcrumbSpecs.separators[this.separator] ?? '›';
+    const text = BreadcrumbSpecs.separators[sep] ?? '›';
     return html`<span
       class=${classMap({
         breadcrumb__separator: true,
-        [`breadcrumb__separator--${this.separator}`]: true,
+        [`breadcrumb__separator--${sep}`]: true,
       })}
       aria-hidden="true"
       >${text}</span
     >`;
   }
 
-  private renderItem(item: BreadcrumbItem, index: number) {
-    const isCurrent = !!item.current;
-    const content = html`
-      ${this.showIcons && item.icon ? this.renderIcon(item.icon) : nothing}
+  private renderItemContent(item: BreadcrumbItem) {
+    const showIcon = this.variant !== 'metro' && this.variant !== 'clean' && this.showIcons;
+    return html`
+      ${showIcon && item.icon ? this.renderIcon(item.icon) : nothing}
       <span class="breadcrumb__text">${item.text}</span>
     `;
+  }
 
-    if (isCurrent) {
+  private renderItem(item: BreadcrumbItem, index: number) {
+    const isCurrent = !!item.current;
+    const content = this.renderItemContent(item);
+    const href = item.href;
+    const navigable = isNavigableBreadcrumbHref(href);
+
+    if (isCurrent && !navigable) {
       return html`<li class="breadcrumb__item breadcrumb__item--current">
         <span
           class="breadcrumb__link breadcrumb__link--current"
@@ -140,42 +175,99 @@ export class K3Breadcrumb extends K3Element {
       </li>`;
     }
 
-    const href = item.href ?? '#';
-    return html`<li class="breadcrumb__item">
+    const linkHref = navigable ? href! : '#';
+    return html`<li
+      class=${classMap({
+        breadcrumb__item: true,
+        'breadcrumb__item--current': isCurrent,
+      })}
+    >
       <a
-        class="breadcrumb__link"
+        class=${classMap({
+          breadcrumb__link: true,
+          'breadcrumb__link--current': isCurrent,
+        })}
         part="item"
-        href=${href}
+        href=${linkHref}
+        aria-current=${isCurrent ? 'page' : nothing}
         @click=${(e: Event) => this.onItemClick(item, index, e)}
         >${content}</a
       >
     </li>`;
   }
 
-  override render() {
-    const visible = buildVisibleBreadcrumbItems(this.items, this.collapseAfter);
-
+  private renderMetro() {
+    const currentIdx = breadcrumbCurrentIndex(this.items);
     return html`
-      <nav aria-label=${this.ariaLabel || i18n.t('breadcrumb.ariaLabel', BreadcrumbSpecs.accessibility.defaultLabel)}>
-        <ol class="breadcrumb__list">
-          ${visible.map((entry, i) => {
-            const sep =
-              i < visible.length - 1
-                ? html`<li class="breadcrumb__item breadcrumb__item--sep">
-                    ${this.renderSeparator()}
-                  </li>`
-                : nothing;
+      <ol class="breadcrumb__metro" part="list">
+        ${this.items.map((item, index) => {
+          const state = metroStepState(index, currentIdx);
+          const isCurrent = state === 'current';
+          const navigable = isNavigableBreadcrumbHref(item.href);
+          const content = html`<span class="breadcrumb__metro-label">${item.text}</span>
+            <span class="breadcrumb__metro-node" aria-hidden="true"></span>`;
 
-            if (entry.kind === 'ellipsis') {
-              return html`<li class="breadcrumb__item breadcrumb__item--ellipsis">
-                  <span class="breadcrumb__ellipsis" aria-hidden="true">…</span>
-                </li>
-                ${sep}`;
-            }
+          const inner =
+            isCurrent && !navigable
+              ? html`<span
+                  class="breadcrumb__metro-step-btn"
+                  aria-current="page"
+                  part="item"
+                  >${content}</span
+                >`
+              : html`<a
+                  class="breadcrumb__metro-step-btn"
+                  part="item"
+                  href=${navigable ? item.href! : '#'}
+                  aria-current=${isCurrent ? 'page' : nothing}
+                  @click=${(e: Event) => this.onItemClick(item, index, e)}
+                  >${content}</a
+                >`;
 
-            return html`${this.renderItem(entry.item, entry.index)} ${sep}`;
-          })}
-        </ol>
+          return html`<li
+            class=${classMap({
+              'breadcrumb__metro-step': true,
+              [`breadcrumb__metro-step--${state}`]: true,
+            })}
+          >
+            ${inner}
+          </li>`;
+        })}
+      </ol>
+    `;
+  }
+
+  private renderTrail() {
+    const visible = buildVisibleBreadcrumbItems(this.items, this.collapseAfter);
+    return html`
+      <ol class="breadcrumb__list" part="list">
+        ${visible.map((entry, i) => {
+          const sep =
+            i < visible.length - 1
+              ? html`<li class="breadcrumb__item breadcrumb__item--sep">
+                  ${this.renderSeparator()}
+                </li>`
+              : nothing;
+
+          if (entry.kind === 'ellipsis') {
+            return html`<li class="breadcrumb__item breadcrumb__item--ellipsis">
+                <span class="breadcrumb__ellipsis" aria-hidden="true">…</span>
+              </li>
+              ${sep}`;
+          }
+
+          return html`${this.renderItem(entry.item, entry.index)} ${sep}`;
+        })}
+      </ol>
+    `;
+  }
+
+  override render() {
+    const label =
+      this.ariaLabel || i18n.t('breadcrumb.ariaLabel', BreadcrumbSpecs.accessibility.defaultLabel);
+    return html`
+      <nav aria-label=${label}>
+        ${this.variant === 'metro' ? this.renderMetro() : this.renderTrail()}
       </nav>
     `;
   }

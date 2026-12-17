@@ -33,7 +33,7 @@ export const topAppBarStyles = [
       box-sizing: border-box;
       inline-size: 100%;
       max-inline-size: 100%;
-      z-index: 10;
+      z-index: var(--k3-z-appbar, 995);
       color: var(--k3-top-app-bar-fg);
     }
 

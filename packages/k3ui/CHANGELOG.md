@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [2.4.3] — 2026-12-17
+
+### Added
+
+- Layout + Helpers playground hubs (breakpoints · containers · grid · gutters · z-index · clearfix · focus · ratio · truncate · visually hidden · display · a11y)
+- Light-DOM focus ring tokens (`_focus.scss`) mirroring Compose 3→6→3 `focusRingStyles`
+- Shell chrome reveal by scroll direction; floating FAB/STT clear `--k3-shell-*-chrome-h`
+
+### Changed
+
+- npm `homepage` → live playground demo (`https://k3ui-expressive.vercel.app/`)
+- Accessibility + Display helpers moved out of Styles (Styles stays the 7 M3 foundations)
+- Marketing footer breakout + full-gap above the bottom copyright bar
+
 ## [2.4.2] — 2026-12-16
 
 ### Added

@@ -228,7 +228,7 @@ export class K3Tooltip extends K3Element {
         bottom: unset;
         left: unset;
         margin: 0;
-        z-index: var(--k3-tooltip-floating-z, 1200);
+        z-index: var(--k3-z-tooltip, 1400);
       }
       span[part='anchor'] {
         display: inline-flex;

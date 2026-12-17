@@ -95,10 +95,17 @@ describe('shell appbar scroll elevation', () => {
     expect(drawer).toMatch(/--k3-sys-scrim-fill/);
   });
 
-  it('rail shell: full-bleed fill, row starts beside the 96dp rail', () => {
-    expect(css).toMatch(
-      /\n\.app\[data-nav='rail'\]:has\(#nav-rail\[layout='modal'\]\) \.shell-appbar::part\(container\) \{\s*padding-inline-start:\s*var\(--k3-shell-rail-inline-size, 6rem\);/,
+  it('rail shell: full-bleed fill; single start pad via component token (no ::part double)', () => {
+    /* Playground must NOT re-pad ::part(container) — top-app-bar .bar already
+       uses --k3-shell-rail-inline-size (double offset was non-conformant). */
+    expect(css).not.toMatch(
+      /\.shell-appbar::part\(container\)\s*\{[^}]*padding-inline-start:\s*var\(--k3-shell-rail-inline-size/,
     );
+    const barStyles = fs.readFileSync(
+      path.resolve(__dirname, '../../src/components/navigation/top-app-bar.styles.ts'),
+      'utf8',
+    );
+    expect(barStyles).toMatch(/--k3-shell-rail-inline-size/);
     /* The bar itself stays full-bleed under the overlay rail. */
     expect(css).toMatch(/k3-top-app-bar\.shell-appbar\s*\{[\s\S]*?inset-inline:\s*0;[\s\S]*?width:\s*100%;/);
   });

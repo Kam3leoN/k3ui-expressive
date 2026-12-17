@@ -104,7 +104,11 @@ const PAGE_TAGS: Record<string, string[]> = {
 };
 
 const CATALOG_IDS = DOC_COMPONENTS.filter(
-  (c) => c.category !== 'Styles' && c.category !== 'Resources',
+  (c) =>
+    c.category !== 'Styles' &&
+    c.category !== 'Resources' &&
+    c.category !== 'Layout' &&
+    c.category !== 'Helpers',
 ).map((c) => c.id);
 
 /**

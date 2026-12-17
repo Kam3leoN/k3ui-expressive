@@ -18,13 +18,27 @@ describe('nav destinations — unified catalog', () => {
     expect(navDestinationsForProduct('k3ux').map((d) => d.id)).not.toContain('pack');
   });
 
-  it('lists five primary destinations on the rail (Utilities kept)', () => {
-    const ids = ['quick-start', 'components', 'utilities', 'animations', 'styles'];
+  it('lists rail destinations including Layout + Helpers', () => {
+    const ids = [
+      'quick-start',
+      'components',
+      'layout',
+      'helpers',
+      'utilities',
+      'animations',
+      'styles',
+    ];
     expect(navDestinationsForProduct('k3ui').map((d) => d.id)).toEqual(ids);
     expect(navDestinationsForProduct('k3ux').map((d) => d.id)).toEqual(ids);
     expect(navDestinationsForProduct().map((d) => d.id)).toEqual(ids);
     expect(navDestinationsForShell('rail').map((d) => d.id)).toEqual(ids);
     expect(NAV_DESTINATIONS.find((d) => d.id === 'quick-start')?.href).toBe('');
+  });
+
+  it('arms Layout / Helpers for their catalog pages', () => {
+    expect(destinationForPage('grid', () => 'Layout')?.id).toBe('layout');
+    expect(destinationForPage('z-index', () => 'Layout')?.id).toBe('layout');
+    expect(destinationForPage('helpers', () => 'Helpers')?.id).toBe('helpers');
   });
 
   it('replaces Utilities with Actions on the compact nav-bar', () => {

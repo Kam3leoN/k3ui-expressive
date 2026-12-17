@@ -1,6 +1,6 @@
 {
   "name": "@kam3leon/k3ui",
-  "version": "2.4.2",
+  "version": "2.4.3",
   "description": "K3ui — Material 3 Expressive web components + UX (Lit + TypeScript + SCSS + Tailwind)",
   "author": "Kam3leoN",
   "license": "MIT",
@@ -150,7 +150,7 @@
   "engines": {
     "node": ">=18.18"
   },
-  "homepage": "https://github.com/Kam3leoN/k3ui-expressive/tree/main/packages/k3ui#readme",
+  "homepage": "https://k3ui-expressive.vercel.app/",
   "bugs": "https://github.com/Kam3leoN/k3ui-expressive/issues",
   "repository": {
     "type": "git",

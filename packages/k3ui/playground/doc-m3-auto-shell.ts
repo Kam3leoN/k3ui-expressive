@@ -60,65 +60,20 @@ const TAB_META: Record<DocPageTab, { key: string; en: string; icon: string }> = 
 };
 
 /**
- * Hero stage: categories whose demos need page wiring, overlays or canvases
- * show the page icon instead of a cloned sample.
+ * Hero stage: only canvas / heavy page-wiring surfaces fall back to an icon
+ * tile. Prefer a live interactive sample (1–2 controls) like Buttons.
  */
-const ICON_HERO_CATEGORIES: ReadonlySet<string> = new Set([
-  'Animation',
-  'Charts',
-  'Utilities',
-  'Styles',
-]);
+const ICON_HERO_CATEGORIES: ReadonlySet<string> = new Set(['Charts']);
 
-/** Pages whose first demo is an overlay, fixed bar or heavy layout. */
+/** Last-resort icon when no safe interactive piece exists in the overview. */
 const ICON_HERO_PAGES: ReadonlySet<string> = new Set([
-  'snackbar',
-  'toast',
-  'banner',
-  'dialog',
-  'sheet',
-  'tooltip',
-  'menu',
-  'command-palette',
-  'scroll-to-top',
-  'drawer-layout',
-  'split-pane',
-  'content-pane',
-  'table',
-  'codeblock',
   'coverflow',
-  'carousel',
-  'lazy',
-  'app-bar',
-  'footer-bar',
-  'navigation-bar',
-  'navigation-rail',
-  'nav-menu',
   'sound-fx',
   'card-holo',
   'card-lenticular',
   'card-scratch',
-  'swipe-deck',
-  'photo-stack',
   'iso-filter',
-  'masonry',
-  'marquee',
-  'countdown',
-  'date-picker',
-  'time-picker',
-  'scroll-picker',
-  'signature',
-  'search-view',
-  'index-list',
-  'tree',
-  'list',
-  'card',
-  'stepper',
-  'fab-menu',
-  'fab-rail',
-  'fab-dial',
-  'ripple',
-  'toc',
+  'lazy',
 ]);
 
 /** Never clone these into the hero (portals, fixed position, page wiring). */
@@ -127,8 +82,8 @@ const HERO_DENY =
   'k3-scroll-to-top, k3-drawer-layout, k3-split-pane, k3-table, ' +
   'k3-codeblock, k3-toc, .k3-toc-layout, k3-nav-rail, canvas, video, iframe, [popover]';
 
-/** Hero sample: at most this many top-level pieces (a stack of 8 fields is a page, not a hero). */
-const HERO_SAMPLE_MAX_ITEMS = 3;
+/** Hero sample: 1–2 live pieces (Buttons pattern) — not a full option grid. */
+const HERO_SAMPLE_MAX_ITEMS = 2;
 
 /** Marks an overview heading (or section head) listed in the TOC. */
 const TOC_ATTR = 'data-doc-m3-toc';
@@ -264,7 +219,7 @@ function stripIds(root: HTMLElement): void {
 
 /**
  * Keep the first HERO_SAMPLE_MAX_ITEMS pieces of a cloned sample — through
- * plain wrappers ('.demo-field-col' of 8 fields → 3), never inside a component.
+ * plain wrappers ('.demo-field-col' of many fields → 2), never inside a component.
  */
 function trimSample(root: Element): void {
   let box = root;
@@ -279,7 +234,63 @@ function trimSample(root: Element): void {
   }
 }
 
-/** First self-contained demo stage on the page, cloned for the hero. */
+function isK3Host(node: Element): boolean {
+  return node.localName.startsWith('k3-');
+}
+
+/**
+ * Collect up to HERO_SAMPLE_MAX_ITEMS interactive hosts from a stage, skipping
+ * portals / fixed chrome listed in HERO_DENY (e.g. take the trigger button next
+ * to a dialog, not the dialog itself).
+ */
+function pickHeroPieces(stage: HTMLElement): Element[] {
+  const out: Element[] = [];
+  const visit = (parent: Element): void => {
+    for (const child of parent.children) {
+      if (out.length >= HERO_SAMPLE_MAX_ITEMS) return;
+      if (child.matches(HERO_DENY)) continue;
+      if (isK3Host(child)) {
+        out.push(child);
+        continue;
+      }
+      if (child.querySelector(HERO_DENY)) {
+        visit(child);
+        continue;
+      }
+      if ([...child.querySelectorAll('*')].some(isK3Host)) {
+        out.push(child);
+      }
+    }
+  };
+  visit(stage);
+  return out.slice(0, HERO_SAMPLE_MAX_ITEMS);
+}
+
+function wrapHeroSample(doc: Document, pieces: Element[]): HTMLElement | null {
+  if (!pieces.length) return null;
+  const wrap = el(doc, 'div', {
+    class: 'doc-hero__sample',
+    role: 'group',
+    'aria-label': 'Interactive example',
+  });
+  for (const piece of pieces) wrap.append(piece.cloneNode(true));
+  wrap.querySelectorAll('.demo-case-num').forEach((n) => n.remove());
+  trimSample(wrap);
+  stripIds(wrap);
+  if (![...wrap.querySelectorAll('*')].some(isK3Host)) return null;
+  return wrap;
+}
+
+function isSafeHeroHost(node: Element): boolean {
+  return (
+    isK3Host(node) &&
+    !node.matches(HERO_DENY) &&
+    !node.closest(HERO_DENY) &&
+    !node.querySelector(HERO_DENY)
+  );
+}
+
+/** First self-contained demo stage on the page — live interactive hero (1–2). */
 function heroSample(doc: Document, pageId: string, overview: HTMLElement): HTMLElement | null {
   const category = findComponent(pageId)?.category ?? '';
   if (ICON_HERO_CATEGORIES.has(category) || ICON_HERO_PAGES.has(pageId)) return null;
@@ -287,25 +298,21 @@ function heroSample(doc: Document, pageId: string, overview: HTMLElement): HTMLE
     ...overview.querySelectorAll<HTMLElement>(
       '.demo-frame--live .demo-case:not([hidden]) > .demo-case-stage, .demo-frame .demo-case-stage',
     ),
-  ].slice(0, 8);
+  ].slice(0, 12);
   for (const stage of stages) {
-    if (stage.querySelector(HERO_DENY)) continue;
-    if (![...stage.querySelectorAll('*')].some((n) => n.tagName.toLowerCase().startsWith('k3-'))) {
-      continue;
-    }
-    /*
-     * Inert + hidden from AT: a clone has no ids / labels left and its
-     * overlays (menus, pickers) cannot anchor under the zoom — the live
-     * demo is right below.
-     */
-    const wrap = el(doc, 'div', { class: 'doc-hero__sample', 'aria-hidden': 'true', inert: '' });
-    for (const child of stage.childNodes) wrap.append(child.cloneNode(true));
-    wrap.querySelectorAll('.demo-case-num').forEach((n) => n.remove());
-    trimSample(wrap);
-    stripIds(wrap);
-    return wrap;
+    const pieces = pickHeroPieces(stage);
+    const sample = wrapHeroSample(doc, pieces);
+    if (sample) return sample;
   }
-  return null;
+  /* Fallback: first safe k3-* hosts in overview (skip portals / nested slots). */
+  const loose: Element[] = [];
+  for (const node of overview.querySelectorAll('*')) {
+    if (!isSafeHeroHost(node)) continue;
+    if (node.parentElement && isK3Host(node.parentElement)) continue;
+    loose.push(node);
+    if (loose.length >= HERO_SAMPLE_MAX_ITEMS) break;
+  }
+  return wrapHeroSample(doc, loose);
 }
 
 function heroIconTile(doc: Document, pageId: string): HTMLElement {

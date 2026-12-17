@@ -28,7 +28,8 @@ export const scrollToTopStyles = css`
     inset-inline-end: var(--k3-scroll-to-top-right, ${inset});
     inset-block-end: calc(
       var(--k3-scroll-to-top-bottom, ${inset}) +
-        var(--k3-nav-chrome-inset-block-end, 0px)
+        var(--k3-nav-chrome-inset-block-end, 0px) +
+        var(--k3-shell-bottom-chrome-h, 0px)
     );
     display: block;
     width: var(--k3-scroll-to-top-size);
@@ -41,8 +42,11 @@ export const scrollToTopStyles = css`
         var(--k3-sys-motion-easing-expressive-effects),
       transform var(--k3-sys-motion-duration-spatial-fast)
         var(--k3-sys-motion-easing-expressive-spatial),
-      inset-block-end var(--k3-sys-motion-duration-medium2, 300ms)
-        var(--k3-sys-motion-easing-expressive-spatial),
+      inset-block-end var(--k3-sys-motion-duration-spatial-fast, 350ms)
+        var(
+          --k3-sys-motion-easing-spatial-fast,
+          var(--k3-sys-motion-easing-expressive-spatial)
+        ),
       visibility var(--k3-sys-motion-duration-short4)
         var(--k3-sys-motion-easing-expressive-effects);
   }

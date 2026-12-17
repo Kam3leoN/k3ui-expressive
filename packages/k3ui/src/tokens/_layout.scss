@@ -26,6 +26,25 @@
    * Permanent drawer: --k3-shell-chrome-inset-start (set rail size to 0 if both exist).
    */
   --k3-shell-rail-inline-size: 0px;
+  /*
+   * Inverse-reveal app bars — height reserved while the edge is shown.
+   * Fixed FAB / fab-menu / dial / rail / scroll-to-top add these to their
+   * block insets (same motion as the bar transform when @property is live).
+   */
+  --k3-shell-top-chrome-h: 0px;
+  --k3-shell-bottom-chrome-h: 0px;
+}
+
+/* Animatable shell chrome heights (FAB / STT follow the app-bar reveal). */
+@property --k3-shell-top-chrome-h {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --k3-shell-bottom-chrome-h {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
 }
 
 /* ≥600 — tablet: 8 columns (gutter stays 8dp — same as m3.material.io) */

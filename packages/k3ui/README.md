@@ -2,7 +2,9 @@
 
 **Material 3 Expressive** for the web — by **Kam3leoN**.
 
-Complete product rewrite of the legacy class-based K3ui (same product name, new architecture — **not** a semver reset). Published on npm as **`@kam3leon/k3ui@2.1.0`**. Lit custom elements, TypeScript, SCSS design tokens, Tailwind CSS with purge. One JS + one CSS drop-in. Source of truth: this monorepo ([k3ui-expressive](https://github.com/Kam3leoN/k3ui-expressive)).
+**Demo:** [k3ui-expressive.vercel.app](https://k3ui-expressive.vercel.app/) · **npm:** [`@kam3leon/k3ui`](https://www.npmjs.com/package/@kam3leon/k3ui)
+
+Complete product rewrite of the legacy class-based K3ui (same product name, new architecture — **not** a semver reset). Lit custom elements, TypeScript, SCSS design tokens, Tailwind CSS with purge. One JS + one CSS drop-in. Source of truth: this monorepo ([k3ui-expressive](https://github.com/Kam3leoN/k3ui-expressive)).
 
 > Not affiliated with Google. “Material Design” and “Material 3” are trademarks of Google LLC.
 

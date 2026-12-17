@@ -83,14 +83,23 @@ export const fabMenuStyles = css`
     inset-inline-end: var(--k3-fab-menu-edge);
     inset-inline-start: auto;
     bottom: calc(
-      var(--k3-fab-menu-edge) + var(--k3-nav-chrome-inset-block-end, 0px)
+      var(--k3-fab-menu-edge) + var(--k3-nav-chrome-inset-block-end, 0px) +
+        var(--k3-shell-bottom-chrome-h, 0px)
     );
     top: auto;
     /* Below modal sheet/dialog (1200+) — raised only while no overlay. */
     z-index: 1100;
     transition:
-      bottom var(--k3-sys-motion-duration-medium2, 300ms)
-        var(--k3-sys-motion-easing-expressive-spatial, cubic-bezier(0.2, 0, 0, 1)),
+      bottom var(--k3-sys-motion-duration-spatial-fast, 350ms)
+        var(
+          --k3-sys-motion-easing-spatial-fast,
+          var(--k3-sys-motion-easing-expressive-spatial, cubic-bezier(0.2, 0, 0, 1))
+        ),
+      top var(--k3-sys-motion-duration-spatial-fast, 350ms)
+        var(
+          --k3-sys-motion-easing-spatial-fast,
+          var(--k3-sys-motion-easing-expressive-spatial, cubic-bezier(0.2, 0, 0, 1))
+        ),
       opacity var(--k3-sys-motion-duration-short4, 200ms)
         var(--k3-sys-motion-easing-expressive-effects, cubic-bezier(0.2, 0, 0, 1)),
       visibility var(--k3-sys-motion-duration-short4, 200ms)
@@ -113,7 +122,9 @@ export const fabMenuStyles = css`
   :host([fixed][placement='top-end']),
   :host([fixed][placement='top-start']) {
     bottom: auto;
-    top: var(--k3-fab-menu-edge);
+    top: calc(
+      var(--k3-fab-menu-edge) + var(--k3-shell-top-chrome-h, 0px)
+    );
   }
 
   /*

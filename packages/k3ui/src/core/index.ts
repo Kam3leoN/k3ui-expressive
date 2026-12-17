@@ -53,6 +53,8 @@ export {
   FLOATING_CHROME_INSET_INLINE_START_VAR,
   FLOATING_CHROME_PEER_SELECTOR,
   NAV_CHROME_INSET_BLOCK_END_VAR,
+  SHELL_TOP_CHROME_H_VAR,
+  SHELL_BOTTOM_CHROME_H_VAR,
   isBottomEndFloatingChrome,
   isBottomFloatingChrome,
   measureFloatingChromeInsetInlineEnd,

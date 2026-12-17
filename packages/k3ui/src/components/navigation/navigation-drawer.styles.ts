@@ -33,7 +33,6 @@ export const navigationDrawerStyles = [
       overflow: visible;
       position: fixed;
       inset: 0;
-      z-index: 1200;
       pointer-events: none;
     }
 
@@ -57,7 +56,7 @@ export const navigationDrawerStyles = [
       opacity: 0;
       pointer-events: none;
       transition: opacity var(--k3-sys-motion-duration-short4, 200ms) linear;
-      z-index: 0;
+      z-index: var(--k3-z-offcanvas-backdrop, 1200);
     }
     :host([variant='modal'][open]) .scrim {
       opacity: 1;
@@ -101,6 +100,7 @@ export const navigationDrawerStyles = [
     /* Modal — full-height panel sliding from edge; max = viewport − 56dp */
     :host([variant='modal']) .sheet {
       position: fixed;
+      z-index: var(--k3-z-offcanvas, 1250);
       inset-block: 0;
       width: min(var(--k3-navigation-drawer-width), calc(100vw - 3.5rem));
       max-width: calc(100vw - 3.5rem);

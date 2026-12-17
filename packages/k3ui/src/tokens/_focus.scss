@@ -1,0 +1,75 @@
+/* Light-DOM M3 Expressive focus ring (3 → 6 → 3 grow-shrink).
+ *
+ * Mirrors src/core/focus-ring.ts for non-shadow surfaces / helper docs.
+ * Lit components keep importing focusRingStyles into static styles.
+ *
+ * @see src/core/focus-ring.ts
+ */
+
+@keyframes k3-focus-ring-grow-shrink {
+  0%,
+  100% {
+    outline-width: var(--k3-focus-ring-width, 3px);
+    outline-offset: var(--k3-focus-ring-offset, 2px);
+  }
+  50% {
+    outline-width: var(--k3-focus-ring-active-width, 6px);
+    outline-offset: var(--k3-focus-ring-offset, 2px);
+  }
+}
+
+.k3-focus-ring {
+  --k3-focus-ring-color: var(--k3-sys-color-secondary);
+  --k3-focus-ring-width: 3px;
+  --k3-focus-ring-active-width: 6px;
+  --k3-focus-ring-offset: 2px;
+  --k3-focus-ring-duration: var(--k3-sys-motion-duration-long2, 500ms);
+  overflow: visible;
+  outline: none;
+}
+
+.k3-focus-ring--inset {
+  --k3-focus-ring-offset: -5px;
+}
+
+.k3-focus-ring:focus {
+  outline: none;
+}
+
+.k3-focus-ring:focus-visible,
+.k3-focus-ring[data-k3-focus] {
+  outline: var(--k3-focus-ring-width) solid var(--k3-focus-ring-color);
+  outline-offset: var(--k3-focus-ring-offset);
+  animation: k3-focus-ring-grow-shrink var(--k3-focus-ring-duration) ease-out;
+}
+
+.k3-focus-escape {
+  --k3-focus-ring-outset: calc(
+    var(--k3-focus-ring-active-width, 6px) + var(--k3-focus-ring-offset, 2px)
+  );
+  box-sizing: border-box;
+  padding: var(--k3-focus-ring-outset);
+  margin: calc(-1 * var(--k3-focus-ring-outset));
+}
+
+.k3-focus-escape:focus-within {
+  overflow: visible;
+  overflow-x: visible;
+  overflow-y: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k3-focus-ring:focus-visible,
+  .k3-focus-ring[data-k3-focus] {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .k3-focus-ring:focus-visible,
+  .k3-focus-ring[data-k3-focus] {
+    outline: 2px solid Highlight;
+    outline-offset: var(--k3-focus-ring-offset, 2px);
+    animation: none;
+  }
+}

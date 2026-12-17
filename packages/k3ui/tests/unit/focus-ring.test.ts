@@ -18,9 +18,11 @@ describe('focus-ring', () => {
     expect(escape).toMatch(/:host\(:focus-within\)\s*\{[\s\S]*z-index:\s*5/);
   });
 
-  it('is re-exported from core/index', () => {
-    const src = readFileSync(resolve(__dirname, '../../src/core/index.ts'), 'utf8');
-    expect(src).toContain('focusRingStyles');
-    expect(src).toContain('focusRingEscapeStyles');
+  it('is re-exported from core/index and base (public API)', () => {
+    const core = readFileSync(resolve(__dirname, '../../src/core/index.ts'), 'utf8');
+    const base = readFileSync(resolve(__dirname, '../../src/base.ts'), 'utf8');
+    expect(core).toContain('focusRingStyles');
+    expect(core).toContain('focusRingEscapeStyles');
+    expect(base).toMatch(/focusRingStyles,\s*focusRingEscapeStyles/);
   });
 });

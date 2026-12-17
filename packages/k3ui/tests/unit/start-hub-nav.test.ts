@@ -4,8 +4,16 @@ import path from 'node:path';
 import { START_HUB_PAGES, NAV_DESTINATIONS } from '../../playground/nav-destinations.js';
 
 describe('Démarrage hub — shell destinations', () => {
-  it('keeps primary rail at five destinations without Sponsors orphan', () => {
-    expect(NAV_DESTINATIONS).toHaveLength(5);
+  it('keeps primary rail destinations without Sponsors orphan', () => {
+    expect(NAV_DESTINATIONS.map((d) => d.id)).toEqual([
+      'quick-start',
+      'components',
+      'layout',
+      'helpers',
+      'utilities',
+      'animations',
+      'styles',
+    ]);
     expect(NAV_DESTINATIONS.map((d) => d.id)).not.toContain('sponsors');
     expect(START_HUB_PAGES.some((p) => p.id === 'sponsors')).toBe(true);
   });

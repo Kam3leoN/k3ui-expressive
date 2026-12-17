@@ -64,7 +64,7 @@ export const snackbarStyles = css`
     inset-inline: 0;
     top: auto;
     bottom: var(--_inset-bottom);
-    z-index: 50;
+    z-index: var(--k3-z-snackbar, 1500);
     display: flex;
     justify-content: center;
     pointer-events: none;

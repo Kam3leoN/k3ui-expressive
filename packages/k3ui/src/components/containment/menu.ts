@@ -20,6 +20,7 @@ import { hostReset } from '../_shared.js';
 import type { K3MenuItem } from './menu-item.js';
 import { clearMenuTreeEdges, markMenuTreeEdges } from './menu-edges.js';
 import { menuHasGroupSurfaces, normalizeMenuGaps } from './menu-gaps.js';
+import { collectOpenMenuFlyouts, isNodeInMenuSubtree } from './menu-subtree-hit.js';
 import {
   clearMenuPanelFit,
   fitMenuPanel,
@@ -540,7 +541,7 @@ export class K3Menu extends K3Element {
     return false;
   }
 
-  /** Pointer still over the panel or a dismiss-ignore owner (rail bridge). */
+  /** Pointer still over the panel, a nested top-layer flyout, or dismiss-ignore. */
   private isHoverBridgeActive(): boolean {
     if (this.matches(':hover')) return true;
     for (const sel of this.dismissIgnoreSelectors()) {
@@ -551,36 +552,32 @@ export class K3Menu extends K3Element {
         /* invalid selector */
       }
     }
+    /* Top-layer L3+ flyouts leave the host ':hover' — probe under the pointer. */
+    if (this._lastPointer && typeof document.elementFromPoint === 'function') {
+      const hit = document.elementFromPoint(this._lastPointer.x, this._lastPointer.y);
+      if (this.isInMenuTree(hit)) return true;
+    }
     return false;
   }
 
   private isInMenuTree(node: EventTarget | Node | null): boolean {
-    if (!(node instanceof Node)) return false;
-    if (this.contains(node)) return true;
-    let el: Element | null = node instanceof Element ? node : node.parentElement;
-    while (el) {
-      if (el === this) return true;
-      const root = el.getRootNode();
-      if (root instanceof ShadowRoot) {
-        if (root.host === this || this.contains(root.host)) return true;
-        el = root.host;
-        continue;
-      }
-      el = el.parentElement;
-    }
-    return this.openSubmenuItems().some((item) => {
-      const flyout = item.shadowRoot?.querySelector('.flyout');
-      return flyout instanceof Node && flyout.contains(node);
-    });
+    return isNodeInMenuSubtree(this, node, collectOpenMenuFlyouts(this));
   }
 
-  private scheduleHoverClose(): void {
+  private _lastPointer: { x: number; y: number } | null = null;
+
+  private scheduleHoverClose(from?: PointerEvent): void {
+    if (from) this._lastPointer = { x: from.clientX, y: from.clientY };
     this.clearHoverClose();
     this._hoverCloseTimer = window.setTimeout(() => {
       this._hoverCloseTimer = 0;
       if (!this.usesHoverOpen || !this.visible) return;
       /* Gap between rail item and panel — stay open while either is hovered */
       if (this.isHoverBridgeActive()) return;
+      if (this._lastPointer && typeof document.elementFromPoint === 'function') {
+        const hit = document.elementFromPoint(this._lastPointer.x, this._lastPointer.y);
+        if (this.isInMenuTree(hit)) return;
+      }
       void this.hide('user');
     }, HOVER_CLOSE_MS);
   }
@@ -612,7 +609,7 @@ export class K3Menu extends K3Element {
     if (this.isInMenuTree(e.relatedTarget)) return;
     /* Moving back onto the owner (nav-rail) must not dismiss */
     if (this.isDismissIgnoreTarget(e.relatedTarget)) return;
-    this.scheduleHoverClose();
+    this.scheduleHoverClose(e);
   };
 
   // ── Viewport fit ──────────────────────────────────────────────────────────

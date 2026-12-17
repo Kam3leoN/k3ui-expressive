@@ -29,7 +29,7 @@ export const dialogStyles: CSSResultGroup = [
         opacity: 0;
         pointer-events: none;
         /* Same band as k3-sheet — above fixed FAB chrome (≤1100). */
-        z-index: 1200;
+        z-index: var(--k3-z-dialog-backdrop, 1300);
         transition: opacity var(--k3-sys-motion-duration-effects-fast, 150ms)
           var(--k3-sys-motion-easing-effects, var(--k3-sys-motion-easing-expressive-effects));
       }
@@ -42,7 +42,7 @@ export const dialogStyles: CSSResultGroup = [
 
       .panel {
         position: fixed;
-        z-index: 1201;
+        z-index: var(--k3-z-dialog, 1350);
         display: flex;
         flex-direction: column;
         box-sizing: border-box;

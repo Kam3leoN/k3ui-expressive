@@ -29,6 +29,7 @@ import {
   type MenuItemEvent,
   type MenuItemState,
 } from './menu-item.state.js';
+import { collectOpenMenuFlyouts, isNodeInMenuSubtree } from './menu-subtree-hit.js';
 import { canHoverOpen } from './menu.types.js';
 
 /**
@@ -45,8 +46,10 @@ import { canHoverOpen } from './menu.types.js';
  *
  * ## Submenu
  * Slot 'submenu' + optional 'has-submenu'. Open mode follows the root
- * 'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed'
- * ('menu-geometry'). Never put 'filter'/'transform' on flyout ancestors.
+ * 'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed' on the
+ * popover top-layer ('menu-geometry') so nested level-3+ escapes the parent
+ * flyout containing block (transform / overflow) — otherwise it visually
+ * disconnects and hover cannot bridge.
  *
  * @source androidx compose/material3 @ a5e8974a91cf — Menu.kt
  *   (DropdownMenuItem), tokens/MenuTokens.kt (VERSION 41.1.19)
@@ -208,6 +211,29 @@ export class K3MenuItem extends K3Element {
   }
 
   /**
+   * Top-layer popover so nested flyouts stay viewport-anchored.
+   * Without this, a parent flyout's transform/overflow becomes the containing
+   * block and level-3+ paints with a gap ("décroche") — hover cannot reach it.
+   */
+  private syncFlyoutPopover(open: boolean): void {
+    const flyout = this.flyoutEl();
+    if (!flyout) return;
+    if (flyout.getAttribute('popover') !== 'manual') {
+      flyout.setAttribute('popover', 'manual');
+    }
+    if (typeof flyout.showPopover !== 'function') return;
+    try {
+      if (open) {
+        if (!flyout.matches(':popover-open')) flyout.showPopover();
+      } else if (flyout.matches(':popover-open')) {
+        flyout.hidePopover();
+      }
+    } catch {
+      /* already open/closed */
+    }
+  }
+
+  /**
    * Submenus mirror root 'k3-menu' open-on:
    * hover (+ fine pointer) → open/close on pointerenter/leave;
    * click → toggle on click only (no leave dismiss).
@@ -222,34 +248,29 @@ export class K3MenuItem extends K3Element {
 
   /** True if node is in this item, its flyout, or any nested open flyout. */
   private isInSubmenuTree(node: EventTarget | Node | null): boolean {
-    if (!(node instanceof Node)) return false;
-    if (this.contains(node)) return true;
-    const flyout = this.flyoutEl();
-    if (flyout?.contains(node)) return true;
-    let el: Element | null = node instanceof Element ? node : node.parentElement;
-    while (el) {
-      if (el === this || this.contains(el)) return true;
-      const root = el.getRootNode();
-      if (root instanceof ShadowRoot) {
-        const host = root.host;
-        if (host === this || this.contains(host)) return true;
-        el = host;
-        continue;
-      }
-      el = el.parentElement;
-    }
-    return false;
+    return isNodeInMenuSubtree(this, node, collectOpenMenuFlyouts(this));
   }
 
-  private onHostPointerLeave = (e: PointerEvent): void => {
+  /** Shared hover-dismiss — never close while the pointer is on a nested flyout. */
+  private scheduleHoverClose = (e: PointerEvent): void => {
     if (!this.submenuOpen || !this.submenuUsesHoverOpen()) return;
     if (this.isInSubmenuTree(e.relatedTarget)) return;
+    const x = e.clientX;
+    const y = e.clientY;
     window.setTimeout(() => {
       if (!this.submenuOpen || !this.submenuUsesHoverOpen()) return;
-      const hovered = document.elementFromPoint?.(e.clientX, e.clientY);
+      const hovered = document.elementFromPoint?.(x, y);
       if (this.isInSubmenuTree(hovered)) return;
       this.closeSubmenu();
     }, 80);
+  };
+
+  private onHostPointerLeave = (e: PointerEvent): void => {
+    this.scheduleHoverClose(e);
+  };
+
+  private onFlyoutPointerLeave = (e: PointerEvent): void => {
+    this.scheduleHoverClose(e);
   };
 
   // ── Flyout positioning ────────────────────────────────────────────────────
@@ -361,6 +382,8 @@ export class K3MenuItem extends K3Element {
     this._placeScheduled = true;
     this.submenuOpen = true;
     markMenuItemEdges(this);
+    /* Top-layer before measure — nested coords must be viewport-relative. */
+    this.syncFlyoutPopover(true);
     this.emit('k3-submenu', { value: this.value, open: true });
     this.scheduleFlyoutPlace(opts);
   }
@@ -388,6 +411,7 @@ export class K3MenuItem extends K3Element {
       if (!this.hasAttribute('data-closing')) return;
       this.submenuOpen = false;
       if (flyout) clearFlyoutPlace(flyout);
+      this.syncFlyoutPopover(false);
       this.removeAttribute('data-closing');
     })();
   }
@@ -437,6 +461,7 @@ export class K3MenuItem extends K3Element {
     this.removeEventListener('pointerleave', this.onHostPointerLeave);
     window.removeEventListener('resize', this.repositionFlyout);
     window.removeEventListener('scroll', this.repositionFlyout, true);
+    this.syncFlyoutPopover(false);
   }
 
   override firstUpdated(): void {
@@ -546,9 +571,7 @@ export class K3MenuItem extends K3Element {
         @pointerenter=${() => {
           if (this.submenuUsesHoverOpen()) this.openSubmenu();
         }}
-        @pointerleave=${() => {
-          if (this.submenuUsesHoverOpen()) this.closeSubmenu();
-        }}
+        @pointerleave=${this.onFlyoutPointerLeave}
       >
         <slot name="submenu"></slot>
       </div>

@@ -1,0 +1,32 @@
+/* Global overlay z-index ladder — single source for fixed / popover chrome.
+ *
+ * Low → high: app chrome (bars) · permanent nav · bottom/side sheets · menus ·
+ * modal drawer / offcanvas · dialog · tooltip · snackbar · toast.
+ * Components use var(--k3-z-*, <fallback>) in shadow styles; do not invent bands.
+ */
+
+$k3-z-appbar: 995;
+$k3-z-navigation: 1000;
+$k3-z-sheet: 1050;
+$k3-z-menu: 1100;
+$k3-z-offcanvas-backdrop: 1200;
+$k3-z-offcanvas: 1250;
+$k3-z-dialog-backdrop: 1300;
+$k3-z-dialog: 1350;
+$k3-z-tooltip: 1400;
+$k3-z-snackbar: 1500;
+$k3-z-toast: 1600;
+
+:root {
+  --k3-z-appbar: #{$k3-z-appbar};
+  --k3-z-navigation: #{$k3-z-navigation}; /* rail / bar / drawer (permanent) */
+  --k3-z-sheet: #{$k3-z-sheet};
+  --k3-z-menu: #{$k3-z-menu};
+  --k3-z-offcanvas-backdrop: #{$k3-z-offcanvas-backdrop};
+  --k3-z-offcanvas: #{$k3-z-offcanvas}; /* modal drawer / offcanvas panel */
+  --k3-z-dialog-backdrop: #{$k3-z-dialog-backdrop};
+  --k3-z-dialog: #{$k3-z-dialog};
+  --k3-z-tooltip: #{$k3-z-tooltip};
+  --k3-z-snackbar: #{$k3-z-snackbar};
+  --k3-z-toast: #{$k3-z-toast};
+}

@@ -2,7 +2,7 @@
  * Specs for 'k3-breadcrumb' — M3 Expressive breadcrumb trail.
  */
 
-export type BreadcrumbVariant = 'plain' | 'tonal' | 'filled';
+export type BreadcrumbVariant = 'plain' | 'tonal' | 'filled' | 'clean' | 'metro';
 export type BreadcrumbSeparator = 'chevron' | 'slash' | 'dot' | 'arrow';
 export type BreadcrumbSize = 'sm' | 'md' | 'lg';
 
@@ -32,6 +32,19 @@ export const BreadcrumbSpecs = {
     defaultLabel: 'Breadcrumb',
   },
 } as const;
+
+const VARIANTS = new Set<BreadcrumbVariant>([
+  'plain',
+  'tonal',
+  'filled',
+  'clean',
+  'metro',
+]);
+
+export function parseBreadcrumbVariant(raw: string | null): BreadcrumbVariant {
+  if (raw && VARIANTS.has(raw as BreadcrumbVariant)) return raw as BreadcrumbVariant;
+  return BreadcrumbSpecs.defaultVariant;
+}
 
 export function parseBreadcrumbSize(raw: string | null): BreadcrumbSize {
   if (raw === 'small' || raw === 'sm') return 'sm';
@@ -63,6 +76,13 @@ export function parseBreadcrumbItems(raw: string | null): BreadcrumbItem[] {
   }
 }
 
+/** True when href should follow as a real navigation target. */
+export function isNavigableBreadcrumbHref(href: string | undefined | null): boolean {
+  if (href == null) return false;
+  const t = href.trim();
+  return t.length > 0 && t !== '#';
+}
+
 export type BreadcrumbVisibleEntry =
   | { kind: 'item'; item: BreadcrumbItem; index: number }
   | { kind: 'ellipsis' };
@@ -77,16 +97,30 @@ export function buildVisibleBreadcrumbItems(
     return items.map((item, index) => ({ kind: 'item', item, index }));
   }
   if (collapseAfter <= 1) {
-    if (items.length <= 1) return [{ kind: 'item', item: items[0], index: 0 }];
+    if (items.length <= 1) return [{ kind: 'item', item: items[0]!, index: 0 }];
     return [
-      { kind: 'item', item: items[0], index: 0 },
+      { kind: 'item', item: items[0]!, index: 0 },
       { kind: 'ellipsis' },
-      { kind: 'item', item: items[items.length - 1], index: items.length - 1 },
+      { kind: 'item', item: items[items.length - 1]!, index: items.length - 1 },
     ];
   }
   return [
-    { kind: 'item', item: items[0], index: 0 },
+    { kind: 'item', item: items[0]!, index: 0 },
     { kind: 'ellipsis' },
-    { kind: 'item', item: items[items.length - 1], index: items.length - 1 },
+    { kind: 'item', item: items[items.length - 1]!, index: items.length - 1 },
   ];
+}
+
+/** Index of the current crumb, or last item when none marked. */
+export function breadcrumbCurrentIndex(items: BreadcrumbItem[]): number {
+  const i = items.findIndex((it) => it.current);
+  return i >= 0 ? i : Math.max(0, items.length - 1);
+}
+
+export type MetroStepState = 'past' | 'current' | 'future';
+
+export function metroStepState(index: number, currentIndex: number): MetroStepState {
+  if (index < currentIndex) return 'past';
+  if (index === currentIndex) return 'current';
+  return 'future';
 }

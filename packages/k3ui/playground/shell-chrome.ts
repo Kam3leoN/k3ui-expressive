@@ -1,6 +1,7 @@
 /**
- * Persistent shell chrome: home hero word-cycle title (when present).
+ * Persistent shell chrome: home hero word-cycle title + top/bottom app bar reveal.
  */
+import { wireShellChromeReveal } from './shell-chrome-reveal.js';
 import { WordCycle } from './word-cycle.js';
 
 let cycle: WordCycle | undefined;
@@ -14,4 +15,5 @@ export function mountShellChrome(): void {
     cycle = new WordCycle(pill);
     cycle.autoplay();
   }
+  wireShellChromeReveal();
 }

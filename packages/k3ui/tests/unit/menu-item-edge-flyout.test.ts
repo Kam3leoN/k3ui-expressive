@@ -45,6 +45,19 @@ describe('menu-item flyout edge isolation', () => {
     );
   });
 
+  it('drops submenu-open tertiary fill while data-closing (no parent trail)', () => {
+    expect(itemStyles).toMatch(
+      /:host\(\[submenu-open\]:not\(\[selected\]\):not\(\[data-closing\]\)\) \.item/,
+    );
+    expect(itemStyles).not.toMatch(
+      /:host\(\[submenu-open\]:not\(\[selected\]\)\) \.item \{/,
+    );
+  });
+
+  it('neutralizes UA popover inset on nested flyouts (level-3 top-layer)', () => {
+    expect(itemStyles).toMatch(/\.flyout\[popover\]\s*\{[^}]*inset:\s*unset/s);
+  });
+
   it('marks first/last only among submenu siblings (not parent edge)', async () => {
     window.K3UI_MANUAL = true;
     await init({ components: ['k3-menu', 'k3-menu-item'], theme: { mode: 'light' } });

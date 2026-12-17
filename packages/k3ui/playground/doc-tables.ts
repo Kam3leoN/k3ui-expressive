@@ -1317,14 +1317,21 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
   },
   breadcrumb: {
     properties: [
-      ['items', 'BreadcrumbItem[]', '[]', 'Trail JSON'],
-      ['variant', "'plain'|'tonal'|'filled'", 'plain', 'Crumb chrome'],
-      ['separator', "'chevron'|'slash'|'dot'|'arrow'", 'chevron', 'Divider style'],
+      ['items', 'BreadcrumbItem[]', '[]', 'Trail JSON (text · href · icon · current)'],
+      [
+        'variant',
+        "'plain'|'tonal'|'filled'|'clean'|'metro'",
+        'plain',
+        'Crumb chrome / Clean chevron / Metro line',
+      ],
+      ['separator', "'chevron'|'slash'|'dot'|'arrow'", 'chevron', 'Divider (ignored by metro)'],
       ['size', "'sm'|'md'|'lg'", 'md', 'Type scale'],
-      ['show-icons', 'boolean', 'true', 'Leading icons'],
+      ['show-icons', 'boolean', 'true', 'Leading icons (trail variants)'],
       ['collapse-after', 'number', 'null', 'Collapse middle crumbs'],
     ],
-    events: [['k3-select', '{ item, index }', 'Crumb activated']],
+    events: [
+      ['k3-select', '{ item, index }', 'Crumb activated (cancelable — SPA)'],
+    ],
   },
   toc: {
     properties: [

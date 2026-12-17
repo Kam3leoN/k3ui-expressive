@@ -24,6 +24,12 @@ export const FLOATING_CHROME_INSET_INLINE_START_VAR =
  * @see https://m3.material.io/components/navigation-bar/guidelines
  */
 export const NAV_CHROME_INSET_BLOCK_END_VAR = '--k3-nav-chrome-inset-block-end';
+/**
+ * Inverse-reveal shell app bars — also added into fixed FAB / STT block insets
+ * (`+ var(--k3-shell-*-chrome-h)`). Playground `shell-chrome-reveal` writes these.
+ */
+export const SHELL_TOP_CHROME_H_VAR = '--k3-shell-top-chrome-h';
+export const SHELL_BOTTOM_CHROME_H_VAR = '--k3-shell-bottom-chrome-h';
 
 /** Peers that may occupy a bottom corner. */
 export const FLOATING_CHROME_PEER_SELECTOR = [

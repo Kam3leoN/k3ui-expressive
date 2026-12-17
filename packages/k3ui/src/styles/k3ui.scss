@@ -8,10 +8,12 @@
 @use '../tokens/motion-springs';
 @use '../tokens/icons';
 @use '../tokens/layout';
+@use '../tokens/z-index';
 @use '../tokens/table';
 @use '../tokens/scrollbar';
 @use '../tokens/kbd';
 @use '../tokens/helpers' as k3-helpers;
+@use '../tokens/focus';
 
 /* Fonts are shipped separately (dist/fonts) — import k3ui/fonts-ui.css or
    k3ui/fonts.css so woff2 stay external and k3ui.css stays lean. */

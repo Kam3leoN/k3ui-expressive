@@ -159,7 +159,7 @@ export {
   ariaPressedAttr,
   type ToggleA11yFlags,
 } from './core/toggle-a11y.js';
-export { focusRingStyles } from './core/focus-ring.js';
+export { focusRingStyles, focusRingEscapeStyles } from './core/focus-ring.js';
 export { stateLayerStyles } from './core/state-layer.js';
 export {
   attachOutsideDismiss,

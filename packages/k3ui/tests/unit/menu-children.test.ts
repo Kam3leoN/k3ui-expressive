@@ -133,4 +133,71 @@ describe('k3-menu children (item · divider · header)', () => {
 
     await menu.hide('api', { fast: true });
   });
+
+  it('keeps level-3 flyout on the popover top-layer flush to level-2', async () => {
+    /* jsdom often lacks rAF — scheduleFlyoutPlace needs it to set data-placed. */
+    if (typeof globalThis.requestAnimationFrame !== 'function') {
+      globalThis.requestAnimationFrame = (cb: FrameRequestCallback): number =>
+        window.setTimeout(() => cb(performance.now()), 0) as unknown as number;
+      globalThis.cancelAnimationFrame = (id: number): void => {
+        window.clearTimeout(id);
+      };
+    }
+
+    const menu = await mount(`
+      <k3-menu open-on="hover">
+        <k3-menu-item value="more" has-submenu
+          >More
+          <k3-menu-item slot="submenu" value="move" has-submenu
+            >Move
+            <k3-menu-item slot="submenu" value="docs">Documents</k3-menu-item>
+          </k3-menu-item>
+        </k3-menu-item>
+      </k3-menu>`);
+    await menu.show('none', { fast: true });
+    const l1 = menu.querySelector('k3-menu-item[value="more"]') as MenuItemEl;
+    const l2 = menu.querySelector('k3-menu-item[value="move"]') as MenuItemEl;
+    await l1.updateComplete;
+    l1.openSubmenu();
+    await l1.updateComplete;
+    await sleep(50);
+    l2.openSubmenu();
+    await l2.updateComplete;
+
+    const l1Fly = l1.shadowRoot!.querySelector('.flyout') as HTMLElement;
+    const l2Fly = l2.shadowRoot!.querySelector('.flyout') as HTMLElement;
+    expect(l1Fly.getAttribute('popover')).toBe('manual');
+    expect(l2Fly.getAttribute('popover')).toBe('manual');
+
+    for (let i = 0; i < 40 && !l1Fly.hasAttribute('data-placed'); i++) await sleep(25);
+    for (let i = 0; i < 40 && !l2Fly.hasAttribute('data-placed'); i++) await sleep(25);
+    expect(l1Fly.hasAttribute('data-placed')).toBe(true);
+    expect(l2Fly.hasAttribute('data-placed')).toBe(true);
+    expect(l1.submenuOpen).toBe(true);
+    expect(l2.submenuOpen).toBe(true);
+
+    const a = l1Fly.getBoundingClientRect();
+    const b = l2Fly.getBoundingClientRect();
+    if (a.width > 0 && b.width > 0) {
+      /* Overlap or abut horizontally — no multi-rem gap (old containing-block bug). */
+      const gap = b.left >= a.right ? b.left - a.right : a.left - b.right;
+      expect(gap).toBeLessThanOrEqual(2);
+    }
+
+    /* Pointer leave on L1 flyout while over L2 must not collapse the tree. */
+    l1Fly.dispatchEvent(
+      new MouseEvent('pointerleave', {
+        bubbles: true,
+        composed: true,
+        clientX: Math.round((b.left || 40) + 8),
+        clientY: Math.round((b.top || 40) + 8),
+        relatedTarget: l2Fly,
+      }),
+    );
+    await sleep(120);
+    expect(l1.submenuOpen).toBe(true);
+    expect(l2.submenuOpen).toBe(true);
+
+    await menu.hide('api', { fast: true });
+  });
 });

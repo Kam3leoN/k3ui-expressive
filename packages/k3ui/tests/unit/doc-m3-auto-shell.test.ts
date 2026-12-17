@@ -219,17 +219,35 @@ describe('upgradeAutoDocPage (real index.html)', () => {
     expect(outlined?.hasAttribute('data-doc-m3-toc')).toBe(false);
   });
 
-  it('caps the cloned hero sample (8 stacked fields → 3), decorative only', () => {
+  it('caps the hero sample at 1–2 live controls (interactive, not icon)', () => {
     const sample = article('text-field').querySelector('.doc-hero__sample')!;
-    expect(sample.querySelectorAll('k3-text-field').length).toBe(3);
+    expect(sample.querySelectorAll('k3-text-field').length).toBeLessThanOrEqual(2);
+    expect(sample.querySelectorAll('k3-text-field').length).toBeGreaterThanOrEqual(1);
     expect(sample.querySelector('[id]')).toBeNull();
-    /* No duplicate tab stops / unlabeled controls from the clone. */
+    expect(sample.hasAttribute('inert')).toBe(false);
+    expect(sample.getAttribute('aria-hidden')).toBeNull();
+    /* Prefer interactive samples over icon tiles on typical component pages. */
+    expect(article('switch').querySelector('.doc-hero__sample')).toBeTruthy();
+    expect(article('slider').querySelector('.doc-hero__sample')).toBeTruthy();
+    expect(article('switch').querySelector('.doc-hero__icon-tile')).toBeNull();
+    let samples = 0;
+    let icons = 0;
     for (const id of pageIds) {
-      const s = article(id).querySelector('.doc-hero__sample');
-      if (!s) continue;
-      expect(s.hasAttribute('inert'), id).toBe(true);
-      expect(s.getAttribute('aria-hidden'), id).toBe('true');
+      const page = article(id);
+      const s = page.querySelector('.doc-hero__sample');
+      const icon = page.querySelector('.doc-hero__icon-tile');
+      if (s) {
+        samples++;
+        expect(s.hasAttribute('inert'), id).toBe(false);
+        expect([...s.querySelectorAll('*')].some((n) => n.localName.startsWith('k3-')), id).toBe(
+          true,
+        );
+      }
+      if (icon) icons++;
     }
+    /* Majority of auto pages should get a live sample, not an icon tile. */
+    expect(samples).toBeGreaterThan(icons);
+    expect(samples / (samples + icons)).toBeGreaterThan(0.6);
   });
 
   it('never duplicates ids it creates', () => {

@@ -33,14 +33,23 @@ export const fabRailStyles = css`
   :host([fixed]) {
     position: fixed;
     inset-block-end: calc(
-      var(--k3-fab-rail-inset) + var(--k3-nav-chrome-inset-block-end, 0px)
+      var(--k3-fab-rail-inset) + var(--k3-nav-chrome-inset-block-end, 0px) +
+        var(--k3-shell-bottom-chrome-h, 0px)
     );
     inset-inline-end: var(--k3-fab-rail-inset);
     inset-block-start: auto;
     inset-inline-start: auto;
     transition:
-      inset-block-end var(--k3-sys-motion-duration-medium2, 300ms)
-        var(--k3-sys-motion-easing-expressive-spatial, cubic-bezier(0.2, 0, 0, 1)),
+      inset-block-end var(--k3-sys-motion-duration-spatial-fast, 350ms)
+        var(
+          --k3-sys-motion-easing-spatial-fast,
+          var(--k3-sys-motion-easing-expressive-spatial, cubic-bezier(0.2, 0, 0, 1))
+        ),
+      inset-block-start var(--k3-sys-motion-duration-spatial-fast, 350ms)
+        var(
+          --k3-sys-motion-easing-spatial-fast,
+          var(--k3-sys-motion-easing-expressive-spatial, cubic-bezier(0.2, 0, 0, 1))
+        ),
       opacity var(--k3-sys-motion-duration-short4, 200ms)
         var(--k3-sys-motion-easing-expressive-effects, cubic-bezier(0.2, 0, 0, 1)),
       visibility var(--k3-sys-motion-duration-short4, 200ms)
@@ -52,11 +61,15 @@ export const fabRailStyles = css`
   }
   :host([fixed][position='top-right']) {
     inset-block-end: auto;
-    inset-block-start: var(--k3-fab-rail-inset);
+    inset-block-start: calc(
+      var(--k3-fab-rail-inset) + var(--k3-shell-top-chrome-h, 0px)
+    );
   }
   :host([fixed][position='top-left']) {
     inset-block-end: auto;
-    inset-block-start: var(--k3-fab-rail-inset);
+    inset-block-start: calc(
+      var(--k3-fab-rail-inset) + var(--k3-shell-top-chrome-h, 0px)
+    );
     inset-inline-end: auto;
     inset-inline-start: var(--k3-fab-rail-inset);
   }

@@ -32,7 +32,7 @@ export const sheetStyles: CSSResultGroup = [
          * Above fixed shell chrome (fab-menu 1100 · scroll-to-top 1090 ·
          * dial/rail 1050) so FABs never paint over the enter animation.
          */
-        z-index: 1200;
+        z-index: var(--k3-z-sheet, 1050);
         transition: opacity var(--k3-sys-motion-duration-effects-fast, 150ms)
           var(--k3-sys-motion-easing-effects, var(--k3-sys-motion-easing-expressive-effects));
       }
@@ -58,7 +58,7 @@ export const sheetStyles: CSSResultGroup = [
       }
       .sheet {
         position: fixed;
-        z-index: 1201;
+        z-index: calc(var(--k3-z-sheet, 1050) + 1);
         box-sizing: border-box;
         display: flex;
         flex-direction: column;

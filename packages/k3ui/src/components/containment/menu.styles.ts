@@ -55,7 +55,7 @@ export const menuStyles: CSSResultGroup = [
   }
   /* Open host above sibling fields (stacked selects) while panel is absolute */
   :host([open]) {
-    z-index: 1000;
+    z-index: var(--k3-z-menu, 1100);
   }
 
   /* Baseline — capture 7 · no gap · divider = 1px only (no band pad) */
@@ -215,7 +215,7 @@ export const menuStyles: CSSResultGroup = [
   .panel[data-fitted] {
     /* Placement comes only from inline top/left/right set by menu-fit.ts */
     position: fixed;
-    z-index: 1200;
+    z-index: var(--k3-z-menu, 1100);
   }
   /*
    * Absolute presets only while NOT fitted — otherwise a 0×0 shell host

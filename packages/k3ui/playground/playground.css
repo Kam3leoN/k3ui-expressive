@@ -68,15 +68,20 @@ html[data-k3-reduce-motion=''] {
  }
 }
 
-/* Rail mode: start inset = rail width + 16 dp only when position=start */
+/* Rail mode: start inset = rail width + 16 dp; clear shell bottom bar when revealed */
 body:has(.app[data-nav='rail']) {
  --k3-snackbar-inset-inline-start: calc(var(--doc-rail) + var(--k3-snackbar-inset));
+ --k3-snackbar-inset-bottom: calc(
+  var(--k3-snackbar-inset) + env(safe-area-inset-bottom, 0px) +
+   var(--k3-shell-bottom-chrome-h, 0px)
+ );
 }
 
-/* Bar mode: nudge above the bottom nav */
+/* Bar mode: nudge above the bottom nav (+ shell copyright bar when revealed) */
 body:has(.app[data-nav='bar']) {
  --k3-snackbar-inset-bottom: calc(
- var(--doc-bar-h) + var(--k3-snackbar-inset) + env(safe-area-inset-bottom, 0px)
+  var(--doc-bar-h) + var(--k3-snackbar-inset) + env(safe-area-inset-bottom, 0px) +
+   var(--k3-shell-bottom-chrome-h, 0px)
  );
 }
 
@@ -617,12 +622,11 @@ html:has(.app[data-nav='rail']) {
 .app[data-nav='rail']:has(#nav-rail[layout='modal']) .shell-appbar {
  z-index: 20 !important;
 }
-/* The fill stays full-bleed under the overlay rail, but the 96dp rail owns
- * the leading edge: the bar's row starts beside it, so on medium windows the
- * search no longer slides under the rail and centers in the body region. */
-.app[data-nav='rail']:has(#nav-rail[layout='modal']) .shell-appbar::part(container) {
- padding-inline-start: var(--k3-shell-rail-inline-size, 6rem);
-}
+/*
+ * Rail indent lives ONLY on k3-top-app-bar .bar via --k3-shell-rail-inline-size
+ * (syncShellRailInlineSize → <html>). Do NOT also pad ::part(container) —
+ * that doubled the start offset vs Material You Expressive.
+ */
 /* Snackbar clears the compact overlay ( --doc-rail is 0 for full-bleed ambient ) */
 body:has(.app[data-nav='rail']:has(#nav-rail[layout='modal'])) {
  --k3-snackbar-inset-inline-start: calc(
@@ -876,8 +880,13 @@ k3-fab.shell-home-fab {
  position: fixed;
  inset-inline-start: 1rem; /* 16dp */
  inset-inline-end: auto;
- bottom: calc(1rem + var(--k3-nav-chrome-inset-block-end, 0px));
+ bottom: calc(
+  1rem + var(--k3-nav-chrome-inset-block-end, 0px) +
+   var(--k3-shell-bottom-chrome-h, 0px)
+ );
  z-index: 1100;
+ transition: bottom var(--k3-sys-motion-duration-spatial-fast, 350ms)
+  var(--k3-sys-motion-easing-spatial-fast, var(--k3-sys-motion-easing-spatial));
 }
 
 /* Shell chrome — scroll-to-top sits left of fixed FAB menu (edge 16 + FAB 56 + gap 16) */
@@ -1274,9 +1283,173 @@ k3-top-app-bar.shell-appbar[transparent] {
 .shell-content:has(> .shell-appbar) > .shell-scroll {
  /* Clear the overlaid app bar so first content stays reachable */
  padding-block-start: var(--doc-appbar-h, 4rem);
+ padding-block-end: var(--k3-shell-bottom-chrome-h, 0px);
 }
 .shell-appbar::part(container) {
  overflow: visible;
+}
+
+/* ── Shell chrome reveal (top ↔ bottom · scroll direction) ──────────────── */
+:root {
+ --k3-shell-top-chrome-h: 0px;
+ --k3-shell-bottom-chrome-h: 0px;
+ /* Animate chrome heights so FAB / STT track the bar reveal. */
+ transition:
+  --k3-shell-top-chrome-h var(--k3-sys-motion-duration-spatial-fast, 350ms)
+   var(--k3-sys-motion-easing-spatial-fast, var(--k3-sys-motion-easing-spatial)),
+  --k3-shell-bottom-chrome-h var(--k3-sys-motion-duration-spatial-fast, 350ms)
+   var(--k3-sys-motion-easing-spatial-fast, var(--k3-sys-motion-easing-spatial));
+}
+.shell-appbar,
+.shell-bottom-appbar {
+ transition: transform var(--k3-sys-motion-duration-spatial-fast, 350ms)
+  var(--k3-sys-motion-easing-spatial-fast, var(--k3-sys-motion-easing-spatial));
+}
+/* Shell floaters (outside the bars) follow the same spatial-fast lift. */
+k3-scroll-to-top.shell-stt,
+k3-fab-menu.shell-github-menu,
+k3-fab.shell-home-fab {
+ transition:
+  bottom var(--k3-sys-motion-duration-spatial-fast, 350ms)
+   var(--k3-sys-motion-easing-spatial-fast, var(--k3-sys-motion-easing-spatial)),
+  inset-block-end var(--k3-sys-motion-duration-spatial-fast, 350ms)
+   var(--k3-sys-motion-easing-spatial-fast, var(--k3-sys-motion-easing-spatial)),
+  opacity var(--k3-sys-motion-duration-short4, 200ms)
+   var(--k3-sys-motion-easing-expressive-effects, cubic-bezier(0.2, 0, 0, 1)),
+  transform var(--k3-sys-motion-duration-spatial-fast, 350ms)
+   var(--k3-sys-motion-easing-spatial-fast, var(--k3-sys-motion-easing-spatial)),
+  visibility var(--k3-sys-motion-duration-short4, 200ms)
+   var(--k3-sys-motion-easing-expressive-effects, cubic-bezier(0.2, 0, 0, 1));
+}
+/* Default = reveal: top shown, bottom tucked (scroll-up restores top). */
+.app[data-shell-chrome='top'] .shell-appbar,
+.app:not([data-shell-chrome]) .shell-appbar {
+ transform: translateY(0);
+}
+.app[data-shell-chrome='bottom'] .shell-appbar:not([data-shell-fixed]) {
+ transform: translateY(calc(-100% - 0.5rem));
+ pointer-events: none;
+}
+.shell-bottom-appbar {
+ position: absolute;
+ inset-inline: 0;
+ bottom: 0;
+ z-index: 20;
+ width: 100%;
+ transform: translateY(calc(100% + 0.5rem));
+ pointer-events: none;
+}
+.app[data-shell-chrome='bottom'] .shell-bottom-appbar:not([data-shell-fixed]),
+.shell-bottom-appbar[data-shell-fixed] {
+ transform: translateY(0);
+ pointer-events: auto;
+}
+/* Fixed opt-in — bar stays painted regardless of scroll direction. */
+.shell-appbar[data-shell-fixed] {
+ transform: translateY(0) !important;
+ pointer-events: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+ .shell-appbar,
+ .shell-bottom-appbar {
+  transition: none !important;
+ }
+}
+.shell-bottom-appbar::part(container) {
+ border-radius: var(--k3-sys-shape-corner-extra-large)
+  var(--k3-sys-shape-corner-extra-large) 0 0;
+ min-height: 3.5rem;
+ padding-block: var(--k3-sys-spacing-space150, 0.75rem);
+}
+.shell-bottom-appbar::part(actions) {
+ width: 100%;
+}
+.shell-bottom-appbar__row {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: var(--k3-layout-gutter, 0.5rem);
+ width: 100%;
+ font-family: var(--k3-ref-typeface-plain);
+ font-size: var(--k3-sys-typescale-label-large-size, 0.875rem);
+ color: var(--k3-sys-color-on-surface-variant);
+}
+.shell-copy-start,
+.shell-copy-end {
+ white-space: nowrap;
+}
+
+/*
+ * Marketing footer — full-bleed of shell (outside .k3-container body-max).
+ * Bottom gap = side full-gap (20dp); bar clearance is .shell-scroll
+ * padding-block-end: --k3-shell-bottom-chrome-h.
+ */
+.shell-doc-footer {
+ margin-block-start: var(--k3-sys-spacing-space600, 3rem);
+ margin-block-end: var(--k3-layout-full-gap, 1.25rem);
+}
+.shell-doc-footer__card {
+ display: flex;
+ flex-direction: column;
+ gap: var(--k3-sys-spacing-space200, 1rem);
+ padding: var(--k3-sys-spacing-space400, 2rem);
+ border-radius: var(--k3-sys-shape-corner-extra-large-increased, 2rem);
+ background: var(--k3-sys-color-primary-container);
+ color: var(--k3-sys-color-on-primary-container);
+ box-shadow: var(--k3-sys-elevation-level1);
+}
+.shell-doc-footer__brand {
+ display: flex;
+ align-items: flex-start;
+ gap: var(--k3-sys-spacing-space200, 1rem);
+}
+.shell-doc-footer__mark {
+ display: grid;
+ place-items: center;
+ flex-shrink: 0;
+ width: 3rem;
+ height: 3rem;
+ border-radius: var(--k3-sys-shape-corner-large, 1rem);
+ background: var(--k3-sys-color-primary);
+ color: var(--k3-sys-color-on-primary);
+ font-weight: var(--k3-sys-typescale-title-large-emphasized-weight, 700);
+ font-size: var(--k3-sys-typescale-title-medium-size, 1rem);
+}
+.shell-doc-footer__title {
+ margin: 0;
+ font-size: var(--k3-sys-typescale-title-medium-size, 1rem);
+ font-weight: var(--k3-sys-typescale-title-medium-weight, 500);
+ line-height: var(--k3-sys-typescale-title-medium-line-height, 1.5rem);
+}
+.shell-doc-footer__blurb {
+ margin: var(--k3-sys-spacing-space50, 0.25rem) 0 0;
+ font-size: var(--k3-sys-typescale-body-medium-size, 0.875rem);
+ line-height: var(--k3-sys-typescale-body-medium-line-height, 1.25rem);
+ opacity: 0.92;
+ max-width: none;
+}
+.shell-doc-footer__links {
+ display: flex;
+ flex-wrap: wrap;
+ gap: var(--k3-sys-spacing-space100, 0.5rem) var(--k3-sys-spacing-space300, 1.5rem);
+}
+.shell-doc-footer__links a {
+ color: var(--k3-sys-color-on-primary-container);
+ font-size: var(--k3-sys-typescale-label-large-size, 0.875rem);
+ font-weight: var(--k3-sys-typescale-label-large-weight, 500);
+ text-decoration: none;
+}
+.shell-doc-footer__links a:hover {
+ text-decoration: underline;
+}
+.shell-doc-footer__links--secondary a {
+ opacity: 0.85;
+}
+.shell-doc-footer__rule {
+ margin: 0;
+ border: 0;
+ border-block-start: 1px solid
+  color-mix(in srgb, var(--k3-sys-color-on-primary-container) 24%, transparent);
 }
 /* Brand — K3 emphasized (heavier than the rest of the small title) */
 .shell-brand-title {
@@ -2196,9 +2369,10 @@ k3-top-app-bar.shell-appbar[transparent] {
 
 .main {
  position: relative;
- padding-block: var(--doc-pad);
+ padding-block-start: var(--doc-pad);
+ /* Bottom inset = footer margin (full-gap); bar via --k3-shell-bottom-chrome-h */
+ padding-block-end: 0;
  padding-inline: 0;
- padding-bottom: 4rem;
  width: 100%;
  box-sizing: border-box;
  transition:
@@ -2220,7 +2394,7 @@ k3-top-app-bar.shell-appbar[transparent] {
  width: 100% !important;
  margin-inline: 0 !important;
  padding: var(--k3-layout-full-gap, 1.25rem);
- padding-bottom: max(4rem, var(--k3-layout-full-gap, 1.25rem));
+ padding-block-end: 0;
 }
 
 @media (max-width: 904.98px) {
@@ -2334,6 +2508,13 @@ k3-avatar [slot='badge'].ms {
   max-width: 100%;
   box-sizing: border-box;
   z-index: 2;
+  /* Demo sandbox is not shell chrome — never inherit the live rail inset. */
+  --k3-shell-rail-inline-size: 0px;
+  --k3-shell-chrome-inset-start: 0px;
+}
+#page-app-bar .demo-frame--cases k3-top-app-bar {
+  --k3-shell-rail-inline-size: 0px;
+  --k3-shell-chrome-inset-start: 0px;
 }
 
 /*
@@ -5511,11 +5692,11 @@ k3-avatar [slot='badge'].ms {
  width: 100%;
 }
 
-/* Slider playground — H | V frames + controls */
-#slider-lab.demo-frame--cases {
+/* Slider playground — H | V frames + controls (descendants of #slider-lab) */
+#slider-lab .demo-frame--cases {
  align-items: stretch;
 }
-#slider-lab.slider-lab-stage {
+#slider-lab .slider-lab-stage {
  display: flex;
  align-items: center;
  justify-content: center;
@@ -5523,17 +5704,18 @@ k3-avatar [slot='badge'].ms {
  min-width: max-content;
  padding: var(--k3-sys-spacing-space300, 1.5rem);
 }
-#slider-lab.slider-lab-stage--h {
+#slider-lab .slider-lab-stage--h {
  min-height: 7rem;
 }
-#slider-lab.slider-lab-stage--h #slider-lab-h {
+#slider-lab .slider-lab-stage--h #slider-lab-h {
  width: min(100%, 20rem);
+ min-width: 12rem;
 }
-#slider-lab.slider-lab-stage--v {
+#slider-lab .slider-lab-stage--v {
  min-height: 16rem;
 }
 /* Audio-player volume toolbar chrome (mute + slider pill) */
-#slider-lab.slider-lab-stage--toolbar {
+#slider-lab .slider-lab-stage--toolbar {
  min-height: 0;
  width: auto;
  max-width: min(20rem, 90%);
@@ -5545,16 +5727,16 @@ k3-avatar [slot='badge'].ms {
  box-shadow: var(--k3-sys-elevation-level3);
  overflow: visible;
 }
-#slider-lab.slider-lab-stage--toolbar #slider-lab-h {
+#slider-lab .slider-lab-stage--toolbar #slider-lab-h {
  flex: 1 1 auto;
  min-inline-size: 5.5rem;
  width: auto;
 }
-#slider-lab.slider-lab-mute[hidden] {
+#slider-lab .slider-lab-mute[hidden] {
  display: none !important;
 }
-#slider-lab.demo-case[hidden],
-#slider-lab.variant-guide > li[hidden] {
+#slider-lab .demo-case[hidden],
+#slider-lab .variant-guide > li[hidden] {
  display: none !important;
 }
 #slider-lab > .variant-guide {
@@ -9789,7 +9971,7 @@ k3-button[selected] [slot='trailing-icon'][data-k3-icon] {
   line-height: var(--k3-sys-typescale-body-medium-line-height, 1.25rem);
 }
 
-/* Hero stage — cloned sample or the page icon */
+/* Hero stage — live interactive sample (1–2) or last-resort icon tile */
 :is([data-doc-m3-auto], #doc-m3-auto) .doc-hero__sample {
   display: flex;
   flex-wrap: wrap;
@@ -9797,6 +9979,7 @@ k3-button[selected] [slot='trailing-icon'][data-k3-icon] {
   justify-content: center;
   gap: var(--k3-layout-gutter, 0.5rem);
   max-inline-size: 100%;
+  pointer-events: auto;
 }
 
 /* Timetable hero: table only — no chips chrome, no scrollbar in the capture. */

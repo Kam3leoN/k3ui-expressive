@@ -8,7 +8,7 @@ export const toastStyles = css`
   :host {
     display: block;
     position: fixed;
-    z-index: 50;
+    z-index: var(--k3-z-toast, 1600);
     /* Edge floor — chrome/scrollbar raise via --k3-toast-chrome-inset-* (toast-chrome.ts) */
     --k3-toast-edge: var(--k3-sys-spacing-space200, 1rem);
     --k3-toast-chrome-inset-inline-end: 0px;

@@ -1658,9 +1658,18 @@ qr.addEventListener("k3-download", (e) => {
   breadcrumb: {
     components: ['k3-breadcrumb'],
     html: `<k3-breadcrumb
-  variant="tonal"
-  items='[{"text":"Home","href":"/","icon":"home"},{"text":"Components","href":"/components"},{"text":"Bubble","current":true}]'
+  variant="clean"
+  items='[{"text":"First","href":"/"},{"text":"Second","href":"/second"},{"text":"Third","href":"/third","current":true}]'
+></k3-breadcrumb>
+<!-- Metro line -->
+<k3-breadcrumb
+  variant="metro"
+  items='[{"text":"First","href":"/"},{"text":"Second","href":"/2"},{"text":"Third","href":"/3"},{"text":"Fourth","href":"/4","current":true}]'
 ></k3-breadcrumb>`,
+    js: `breadcrumb.addEventListener('k3-select', (e) => {
+  e.preventDefault(); // SPA — keep the URL in sync yourself
+  navigate(e.detail.item.href);
+});`,
   },
   toc: {
     components: ['k3-toc'],

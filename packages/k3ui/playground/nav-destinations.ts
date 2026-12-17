@@ -49,6 +49,8 @@ export const COMPONENT_MENU_GROUPS: ComponentMenuGroup[] = [
 
 /** Top-level / non-component categories (Utilities · Animation · Styles · Resources). */
 const OTHER_CATEGORY_ICONS: Record<string, string> = {
+  Layout: 'dashboard',
+  Helpers: 'code',
   Utilities: 'tune',
   Animation: 'animation',
   Styles: 'palette',
@@ -177,6 +179,17 @@ export const COMPONENT_ITEM_ICONS: Record<string, string> = {
   elevation: 'layers',
   icons: 'mood',
   grid: 'grid_on',
+  breakpoints: 'straighten',
+  containers: 'dashboard',
+  columns: 'view_column',
+  gutters: 'space_bar',
+  'z-index': 'layers',
+  clearfix: 'layers',
+  focus: 'touch_app',
+  'layout-utilities': 'dashboard',
+  truncate: 'more_horiz',
+  ratio: 'image',
+  'visually-hidden': 'visibility_off',
   'material-symbols': 'mood',
   motion: 'animation',
   shapes: 'shapes',
@@ -282,9 +295,9 @@ export function isStartHubPage(pageId: string): boolean {
 }
 
 /**
- * Primary destinations — 5 max (M3 nav-bar).
+ * Primary rail destinations — up to 7 (M3 nav-rail).
  * Démarrage is a hub (empty href → secondary menu / sheet).
- * Rail keeps Utilities; compact bar swaps it for Actions (AI + GitHub).
+ * Compact bar stays at 5 via {@link NAV_BAR_DESTINATIONS}.
  */
 export const NAV_DESTINATIONS: NavDestination[] = [
   {
@@ -299,6 +312,20 @@ export const NAV_DESTINATIONS: NavDestination[] = [
     category: 'Components',
     icon: 'widgets',
     labelKey: 'doc.nav.components',
+    href: '',
+  },
+  {
+    id: 'layout',
+    category: 'Layout',
+    icon: 'dashboard',
+    labelKey: 'doc.nav.layout',
+    href: '',
+  },
+  {
+    id: 'helpers',
+    category: 'Helpers',
+    icon: 'code',
+    labelKey: 'doc.nav.helpers',
     href: '',
   },
   {
@@ -325,14 +352,14 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 ];
 
 /**
- * Compact nav-bar destinations — Utilities → Actions overflow
- * (AI · GitHub repo · GitHub profile). Desktop rail keeps {@link NAV_DESTINATIONS}.
+ * Compact nav-bar destinations — 5 max (M3 nav-bar).
+ * Layout / Helpers / Utilities stay rail-only; bar swaps Utilities → Actions.
  */
 export const NAV_BAR_DESTINATIONS: NavDestination[] = [
   NAV_DESTINATIONS[0]!, // quick-start
   NAV_DESTINATIONS[1]!, // components
-  NAV_DESTINATIONS[3]!, // animations
-  NAV_DESTINATIONS[4]!, // styles
+  NAV_DESTINATIONS[5]!, // animations
+  NAV_DESTINATIONS[6]!, // styles
   {
     id: 'actions',
     category: 'Actions',
@@ -383,6 +410,12 @@ export function destinationForPage(
   }
   const cat = categoryOf(pageId);
   if (!cat) return null;
+  if (cat === 'Layout') {
+    return NAV_DESTINATIONS.find((d) => d.id === 'layout') ?? null;
+  }
+  if (cat === 'Helpers') {
+    return NAV_DESTINATIONS.find((d) => d.id === 'helpers') ?? null;
+  }
   if (cat === 'Styles') {
     return NAV_DESTINATIONS.find((d) => d.id === 'styles') ?? null;
   }

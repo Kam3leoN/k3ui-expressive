@@ -13,7 +13,7 @@ export class K3FooterBar extends K3Element {
     css`
       :host {
         display: block;
-        z-index: 10;
+        z-index: var(--k3-z-appbar, 995);
       }
       :host([sticky]) {
         position: sticky;
@@ -25,7 +25,18 @@ export class K3FooterBar extends K3Element {
         justify-content: space-between;
         gap: 1rem;
         min-height: 5rem;
-        padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+        /* Shell chrome (rail / drawer): start inset like k3-top-app-bar —
+           fill stays full-bleed; content clears the navigation edge. */
+        padding-block-start: 0.75rem;
+        padding-block-end: max(0.75rem, env(safe-area-inset-bottom));
+        padding-inline-end: calc(
+          1rem + env(safe-area-inset-inline-end, env(safe-area-inset-right, 0px))
+        );
+        padding-inline-start: calc(
+          1rem + var(--k3-shell-chrome-inset-start, 0px) +
+            var(--k3-shell-rail-inline-size, 0px) +
+            env(safe-area-inset-inline-start, env(safe-area-inset-left, 0px))
+        );
         background: var(--k3-sys-color-surface-container);
         border-radius: var(--k3-sys-shape-corner-extra-large)
           var(--k3-sys-shape-corner-extra-large) 0 0;

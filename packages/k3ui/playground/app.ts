@@ -243,6 +243,7 @@ const SHELL_COMPONENTS = [
   'k3-status',
   'k3-split-button',
   'k3-top-app-bar',
+  'k3-bottom-app-bar',
   'k3-button',
   'k3-button-group',
 ] as const;
@@ -1742,7 +1743,7 @@ function buildPrimaryNav(): void {
   const railActiveIdx = activeDest
     ? railDests.findIndex((d) => d.id === activeDest.id)
     : -1;
-  /* Utilities pages have no bar pill — leave unarmed rather than fake Actions. */
+  /* Layout / Helpers / Utilities pages have no bar pill — leave unarmed. */
   const barActiveIdx = activeDest
     ? barDests.findIndex((d) => d.id === activeDest.id)
     : -1;
@@ -2148,6 +2149,24 @@ function buildNavSheet(destId: string): void {
       groupEl.append(btn, ul);
       nav.append(groupEl);
     }
+  } else if (openDest.id === 'layout') {
+    const ul = document.createElement('ul');
+    ul.className = 'shell-sheet-nav';
+    for (const c of componentsInCategory('Layout')) {
+      const li = document.createElement('li');
+      li.append(sheetNavLink(c, selectCurrent ? pageId : ''));
+      ul.append(li);
+    }
+    if (ul.childElementCount) nav.append(ul);
+  } else if (openDest.id === 'helpers') {
+    const ul = document.createElement('ul');
+    ul.className = 'shell-sheet-nav';
+    for (const c of componentsInCategory('Helpers')) {
+      const li = document.createElement('li');
+      li.append(sheetNavLink(c, selectCurrent ? pageId : ''));
+      ul.append(li);
+    }
+    if (ul.childElementCount) nav.append(ul);
   } else if (openDest.id === 'utilities') {
     const ul = document.createElement('ul');
     ul.className = 'shell-sheet-nav';
@@ -2461,6 +2480,18 @@ function fillNavMenu(destId?: string | null): {
     const gap = document.createElement('k3-menu-item');
     gap.setAttribute('divider', 'gap');
     menu.replaceChildren(overviewItem, gap, ...groupItems);
+  } else if (openDest.id === 'layout') {
+    menu.replaceChildren(
+      ...componentsInCategory('Layout').map((c) =>
+        leafMenuItem(c, pageId, { selectCurrent }),
+      ),
+    );
+  } else if (openDest.id === 'helpers') {
+    menu.replaceChildren(
+      ...componentsInCategory('Helpers').map((c) =>
+        leafMenuItem(c, pageId, { selectCurrent }),
+      ),
+    );
   } else if (openDest.id === 'utilities') {
     const links = componentsInCategory('Utilities');
     const resolved = articlePageId(pageId);
@@ -2555,6 +2586,8 @@ function fillNavMenu(destId?: string | null): {
  * Secondary destinations in an Material 3 Expressive menu (rail / tablet+):
  * - Démarrage → Quick Start · Pack · Showcase · Material Symbols · Sponsors
  * - Components → Overview · then parent categories with child pages as submenu
+ * - Layout → flat list (breakpoints · containers · grid · columns · gutters · z-index)
+ * - Helpers → flat list (a11y · clearfix · display · focus · ratio · truncate · visually-hidden)
  * - Utilities → flat list; Keyboard expands to Basics / Media
  * - Animations → flat list (text-bounce, icons-burst, …)
  * - Styles → flat list; Color expands to Roles / Palettes / Additional
@@ -4791,7 +4824,14 @@ async function boot(): Promise<void> {
      * panel paints. A flush/near panel can steal hit-testing; :hover on the
      * trigger clears without a mousemove and false-closes the first open.
      */
-    const RAIL_HOVER_CLOSE_MS = 280;
+    /*
+     * Leave-dismiss only (gap rail ↔ panel). Item↔item open is immediate.
+     * M3 Expressive hover state layers = short2 + expressive-effects (~100ms);
+     * this value is only the pointer-bridge across the rail gutter (not a
+     * state-layer duration) — slightly above effects-fast so the flyout can
+     * receive the pointer without flicker.
+     */
+    const RAIL_HOVER_CLOSE_MS = 160;
     let railHoverCloseTimer = 0;
     /** Last hub nav-item the pointer was over (from pointer events, not :hover). */
     let railHoverItem: Element | null = null;
