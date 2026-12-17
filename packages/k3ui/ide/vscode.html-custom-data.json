@@ -670,7 +670,7 @@
     },
     {
       "name": "k3-breadcrumb",
-      "description": "M3 Expressive breadcrumb — items via property or 'items' JSON attribute.",
+      "description": "M3 Expressive breadcrumb — items via property or 'items' JSON attribute.\n\nVariants: plain · tonal · filled · clean (emphasized chevron) · metro (line + nodes).\nNon-current crumbs are links; 'k3-select' is cancelable — preventDefault to keep SPA routing.",
       "attributes": [
         {
           "name": "items",
@@ -5804,6 +5804,11 @@
           "name": "onTriggerClick"
         },
         {
+          "name": "_lastPointer",
+          "description": "Type: { x: number; y: number } | null",
+          "valueSet": "v"
+        },
+        {
           "name": "onHostPointerEnter"
         },
         {
@@ -5841,7 +5846,7 @@
     },
     {
       "name": "k3-menu-item",
-      "description": "M3 menu item — leading icon, shortcut, supporting text, selected,\ndivider / gap separators, section headers, nested submenu flyout.\n\n## Children (Compose DropdownMenu triad)\n- Item (default) — actionable row with state layers\n- Divider — 'divider' / 'divider=\"\"' → 1dp hairline;\n  'divider=\"gap\"' → surface split (vertical only; baseline → line);\n  boolean 'gap' kept for compat (prefer 'divider=\"gap\"')\n- Header — 'header' → non-interactive section label (no hover/selected)\n  · Compose 'MenuDefaults.DropdownMenuGroupLabel'\n\n## Submenu\nSlot 'submenu' + optional 'has-submenu'. Open mode follows the root\n'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed'\n('menu-geometry'). Never put 'filter'/'transform' on flyout ancestors.",
+      "description": "M3 menu item — leading icon, shortcut, supporting text, selected,\ndivider / gap separators, section headers, nested submenu flyout.\n\n## Children (Compose DropdownMenu triad)\n- Item (default) — actionable row with state layers\n- Divider — 'divider' / 'divider=\"\"' → 1dp hairline;\n  'divider=\"gap\"' → surface split (vertical only; baseline → line);\n  boolean 'gap' kept for compat (prefer 'divider=\"gap\"')\n- Header — 'header' → non-interactive section label (no hover/selected)\n  · Compose 'MenuDefaults.DropdownMenuGroupLabel'\n\n## Submenu\nSlot 'submenu' + optional 'has-submenu'. Open mode follows the root\n'k3-menu' 'open-on' (click vs hover). Flyout is 'position:fixed' on the\npopover top-layer ('menu-geometry') so nested level-3+ escapes the parent\nflyout containing block (transform / overflow) — otherwise it visually\ndisconnects and hover cannot bridge.",
       "attributes": [
         {
           "name": "value",
@@ -5929,7 +5934,14 @@
           "description": "Type: boolean"
         },
         {
+          "name": "scheduleHoverClose",
+          "description": "Shared hover-dismiss — never close while the pointer is on a nested flyout."
+        },
+        {
           "name": "onHostPointerLeave"
+        },
+        {
+          "name": "onFlyoutPointerLeave"
         },
         {
           "name": "repositionFlyout",

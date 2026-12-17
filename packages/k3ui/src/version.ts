@@ -1,2 +1,2 @@
 /** Semver package version — kept in sync by scripts/bump-version.mjs */
-export const VERSION = '2.4.3';
+export const VERSION = '2.4.4';

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [2.4.4] — 2026-12-17
+
+### Changed
+
+- Re-release after npm phantom-staged `2.4.3` (HTTP 202 / E409, never indexed)
+- npm `homepage` → `https://k3ui-expressive.vercel.app/`
+- Home lift CTA: npm weekly downloads button (brand `#CB3837`)
+
 ## [2.4.3] — 2026-12-17
 
 ### Added

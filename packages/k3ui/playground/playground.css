@@ -6374,15 +6374,23 @@ html[data-k3-reduce-motion].home-lift-cta__spin {
  gap: var(--k3-sys-spacing-space200, 0.75rem);
  margin-top: var(--k3-sys-spacing-space100, 0.5rem);
 }
-.home-lift-cta__gh {
+.home-lift-cta__gh,
+.home-lift-cta__npm {
  display: inline-flex;
  text-decoration: none;
  color: inherit;
 }
-.home-lift-cta__gh k3-button::part(container) {
+.home-lift-cta__gh k3-button::part(container),
+.home-lift-cta__npm k3-button::part(container) {
  color: var(--k3-sys-color-on-primary-container);
  box-shadow: inset 0 0 0 1px
  color-mix(in srgb, var(--k3-sys-color-on-primary-container) 45%, transparent);
+}
+/* Official npm brand red — SVG path uses fill="currentColor" */
+.home-lift-cta__npm-mark {
+ flex-shrink: 0;
+ color: #cb3837;
+ display: block;
 }
 @media (width < 600px) {
 .home-lift-cta {
@@ -6393,10 +6401,12 @@ html[data-k3-reduce-motion].home-lift-cta__spin {
  align-items: stretch;
  width: min(100%, 20rem);
  }
-.home-lift-cta__gh {
+.home-lift-cta__gh,
+.home-lift-cta__npm {
  display: block;
  }
-.home-lift-cta__gh k3-button {
+.home-lift-cta__gh k3-button,
+.home-lift-cta__npm k3-button {
  width: 100%;
  }
 }
