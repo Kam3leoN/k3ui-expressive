@@ -12,7 +12,7 @@ Crée un **Granular Access Token** sur [npm Access Tokens](https://www.npmjs.com
 | --- | --- |
 | Bypass two-factor authentication | **ON** |
 | Packages permissions | **Read and write (publish and stage)** — pas *stage only* |
-| Packages | `@kam3leon/k3ui` (+ `@kam3leon/k3ux` stub si encore publié) ou All |
+| Packages | `@kam3leon/k3ui` (ou All) |
 | Expiration | ≥ 90 days |
 
 Le token est stocké hors repo : `%USERPROFILE%\.config\k3ui\npm-publish-token`  
@@ -21,13 +21,13 @@ Le token est stocké hors repo : `%USERPROFILE%\.config\k3ui\npm-publish-token`
 ## Publier
 
 ```bash
-npm run release              # k3ui (+ stub k3ux)
-node scripts/npm-publish.mjs @kam3leon/k3ui
+npm run release:k3ui
+# équivalent : node scripts/npm-publish.mjs @kam3leon/k3ui
 ```
 
-Attendu : **HTTP 200/201**, verify en quelques secondes, **aucun** Windows Hello.
+Attendu : **HTTP 200/201/202**, puis `npm view @kam3leon/k3ui@version` (HTTP 202 = index async — **ne pas** republier).
 
-Depuis **2.4.0**, tout le UX vit dans `@kam3leon/k3ui`. `@kam3leon/k3ux@0.4.x` n’est qu’un **re-export déprécié**.
+Depuis **2.4.0**, tout le UX vit dans `@kam3leon/k3ui` (`/ux`). Ne plus publier ni documenter `k3ux` comme produit.
 
 ## Pourquoi plus de Hello / staged
 

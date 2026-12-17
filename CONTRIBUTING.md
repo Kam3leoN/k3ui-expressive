@@ -27,10 +27,10 @@ From the repository root:
 | `npm run format:check` | Prettier check (CI-friendly) |
 | `npm run test` | Vitest in each workspace |
 | `npm run test:e2e` | Playwright (k3ui playground) |
-| `npm run build` | Production builds (k3ui + k3ux) |
+| `npm run build` | Production build (`@kam3leon/k3ui`) |
 | `npm run check` | lint + test + build |
 
-Package-specific scripts: `npm run <script> -w @kam3leon/k3ui` or `-w k3ux`.
+Package-specific scripts: `npm run <script> -w @kam3leon/k3ui`.
 
 k3ui-only extras:
 

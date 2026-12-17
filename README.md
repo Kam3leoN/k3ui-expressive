@@ -4,28 +4,23 @@
 
 | | |
 | --- | --- |
-| **npm** | [`@kam3leon/k3ui@2.1.0`](https://www.npmjs.com/package/@kam3leon/k3ui) |
-| **Docs** | [k3ui-expressive.vercel.app](https://k3ui-expressive.vercel.app) |
-| **Pack** | [Voir le Pack Builder](https://k3ui-expressive.vercel.app/#/pack) — bundle custom avec seulement les composants choisis |
+| **npm** | [`@kam3leon/k3ui@2.4.4`](https://www.npmjs.com/package/@kam3leon/k3ui) |
+| **Demo** | [k3ui-expressive.vercel.app](https://k3ui-expressive.vercel.app/) |
+| **Pack** | [Pack Builder](https://k3ui-expressive.vercel.app/#/pack) — bundle custom avec les composants choisis |
 | **Code** | [`packages/k3ui`](packages/k3ui) |
 
-Ce n’est **pas** plusieurs repos. Tout vit ici (npm workspaces) :
+Tout vit ici (npm workspaces) :
 
 ```
 k3ui-expressive/          ← ce dépôt
-├── packages/k3ui         ← bibliothèque principale (@kam3leon/k3ui)
-├── packages/k3ux         ← effets UX optionnels (même dépôt, publié à part sur npm)
-├── packages/k3ui-react   ← wrappers React (workspace)
-└── packages/k3ui-mcp     ← stub MCP / agents (workspace)
+├── packages/k3ui         ← bibliothèque (@kam3leon/k3ui) — UI + UX
+├── packages/k3ui-react   ← wrappers React
+└── packages/k3ui-mcp     ← stub MCP / agents
 ```
-
-`packages/k3ux` n’a **pas** de dépôt GitHub dédié : c’est un dossier de ce monorepo, publié sur npm sous le nom `k3ux` quand on en a besoin (confetti, parallax, cartes holo, etc.).
 
 > Not affiliated with Google. “Material Design” and “Material 3” are trademarks of Google LLC.
 
 ## Install
-
-UI seule (suffisant pour boutons, dialogs, navigation, formulaires, thème…) :
 
 ```bash
 npm i @kam3leon/k3ui
@@ -34,6 +29,7 @@ npm i @kam3leon/k3ui
 ```ts
 import { K3UI } from '@kam3leon/k3ui';
 import '@kam3leon/k3ui/k3ui.css';
+import '@kam3leon/k3ui/fonts-ui.css';
 
 await K3UI.init({
   locale: 'fr-FR',
@@ -41,25 +37,21 @@ await K3UI.init({
 });
 ```
 
-### Option — effets UX (`k3ux`)
+### UX (confetti, charts, QR, holo…)
 
-**Pas inclus dans k3ui.** Pour confetti, parallax, text bounce/scramble, cartes holo / scratch / lenticular, etc. :
-
-```bash
-npm i k3ux
-```
+Inclus dans le **même** package — entrée `@kam3leon/k3ui/ux` (hors du bundle CDN `k3ui.js`) :
 
 ```ts
-import 'k3ux';
-// import 'k3ux/holo-effects.css'; // optionnel — foils GPL pour k3-holo-card
+import { ConfettiPresets } from '@kam3leon/k3ui/ux';
+import '@kam3leon/k3ui/ux'; // ou enregistre tous les custom elements UX
 ```
 
-Guide complet : [`packages/k3ui/README.md`](packages/k3ui/README.md) · UX : [`packages/k3ux/README.md`](packages/k3ux/README.md) · [Voir le Pack Builder](https://k3ui-expressive.vercel.app/#/pack).
+Guide complet : [`packages/k3ui/README.md`](packages/k3ui/README.md) · [Demo](https://k3ui-expressive.vercel.app/).
 
 ## Development
 
 ```bash
-npm ci                 # un seul install pour tout le monorepo
+npm ci
 npm run dev            # playground
 npm run lint
 npm run format:check
@@ -75,21 +67,16 @@ Scripts ciblés : `npm run <script> -w @kam3leon/k3ui`.
 
 ## Releases (mainteneurs)
 
-Toujours **le même dépôt**. Les tags `k3ui@…` / `k3ux@…` ne créent pas un second repo : ce sont des déclencheurs CI pour publier le bon workspace sur npm (versions indépendantes).
-
 ```bash
-# publier la lib UI
-git tag k3ui@2.1.0 && git push origin k3ui@2.1.0
-
-# publier les effets UX — seulement quand packages/k3ux change
-git tag k3ux@0.3.0 && git push origin k3ux@0.3.0
+# depuis la racine — un publish, attendre l’index npm (HTTP 202 ≠ échec)
+npm run release:k3ui
 ```
 
-`.github/workflows/release.yml` vérifie le tag, lance lint / build / tests, puis `npm publish` du workspace concerné.
+Voir [docs/PUBLISH.md](docs/PUBLISH.md) et la règle playground `npm-publish-no-waste`.
 
 ## License
 
 - `@kam3leon/k3ui` — MIT  
-- `k3ux` (dossier `packages/k3ux`) — MIT, sauf `addons/holo-effects` (GPL-3.0-only)
+- Addon foils holo (`holo-effects.css`) — GPL-3.0-only
 
-Voir le `LICENSE` de chaque package.
+Voir le `LICENSE` du package.

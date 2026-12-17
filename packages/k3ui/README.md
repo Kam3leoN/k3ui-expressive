@@ -285,8 +285,6 @@ import '@kam3leon/k3ui/holo-effects.css'; // optional GPL-3.0 foils for k3-holo-
 // Or: import '@kam3leon/k3ui/ux' to define every UX CE in one shot (vendor drop-in).
 ```
 
-Legacy `@kam3leon/k3ux` is a deprecated re-export stub — new code should use `/ux`.
-
 ## Cover flow
 
 `<k3-coverflow>` turns a row of covers in 3D: the centred one faces you, the others turn
@@ -369,13 +367,13 @@ Lighthouse is not a dependency: the runner uses a local install, `LIGHTHOUSE_BIN
 
 ## Development
 
-k3ui lives in the [k3-expressive monorepo](../../README.md) next to `k3ux` (npm workspaces).
+k3ui lives in the [k3ui-expressive monorepo](../../README.md) (npm workspaces).
 Run the commands from the repository root:
 
 ```bash
-npm ci                # installs both packages, links k3ui ↔ k3ux
-npm run dev           # playground
-npm run check         # lint (tsc) + tests + build, both packages — same as CI
+npm ci
+npm run dev              # playground
+npm run check            # lint (tsc) + tests + build — same as CI
 npm run build:playground
 ```
 
