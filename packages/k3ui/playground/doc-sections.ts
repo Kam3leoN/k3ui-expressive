@@ -940,38 +940,6 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     a11y: { na: "Pending gabarit migration" },
     versions: { na: "Pending gabarit migration" },
   },
-  'qr-code': {
-    theming: { na: "Pending gabarit migration" },
-    keyboard: { na: "Pending gabarit migration" },
-    focus: { na: "Pending gabarit migration" },
-    motion: { na: "Pending gabarit migration" },
-    a11y: { na: "Pending gabarit migration" },
-    versions: { na: "Pending gabarit migration" },
-  },
-  'charts-bar': {
-    theming: { na: "Pending gabarit migration" },
-    keyboard: { na: "Pending gabarit migration" },
-    focus: { na: "Pending gabarit migration" },
-    motion: { na: "Pending gabarit migration" },
-    a11y: { na: "Pending gabarit migration" },
-    versions: { na: "Pending gabarit migration" },
-  },
-  'charts-line': {
-    theming: { na: "Pending gabarit migration" },
-    keyboard: { na: "Pending gabarit migration" },
-    focus: { na: "Pending gabarit migration" },
-    motion: { na: "Pending gabarit migration" },
-    a11y: { na: "Pending gabarit migration" },
-    versions: { na: "Pending gabarit migration" },
-  },
-  'charts-other': {
-    theming: { na: "Pending gabarit migration" },
-    keyboard: { na: "Pending gabarit migration" },
-    focus: { na: "Pending gabarit migration" },
-    motion: { na: "Pending gabarit migration" },
-    a11y: { na: "Pending gabarit migration" },
-    versions: { na: "Pending gabarit migration" },
-  },
   'avatar': {
     theming: [
       ['size', 'sm|md|lg', '32 · 40 · 56 face'],
@@ -1085,6 +1053,25 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     motion: { na: 'Static chrome' },
     a11y: { na: 'Expose structure via surrounding landmarks and labels' },
     versions: { na: 'Single scrollable surface — shape · scrollable · elevated' },
+  },
+  'chart': {
+    theming: [
+      ['color roles', 'primary · tertiary · secondary · error', 'Default series cycle'],
+      ['variant', 'plain|outlined|filled', 'Chrome'],
+      ['--k3-chart-height', '260px', 'Plot height'],
+    ],
+    keyboard: [
+      ['Arrow keys', 'Scrub categories or slices'],
+      ['Home / End', 'First / last point'],
+      ['Enter / Space', 'Select active point'],
+      ['Escape', 'Clear scrub'],
+    ],
+    focus: 'doc.chart.focus',
+    motion: [
+      ['Scrub / legend', 'Opacity and tooltip', 'Skipped when motion=none or reduced'],
+    ],
+    a11y: 'doc.chart.a11y',
+    versions: 'doc.chart.versions.blurb',
   },
   'card': {
     theming: [
@@ -1384,7 +1371,7 @@ export const DOC_SECTIONS: Record<string, DocSections> = {
     ],
     focus: 'doc.scroll-to-top.focus',
     motion: [
-      ['scrollToTop', 'Smooth ms duration', 'auto when reduced'],
+      ['scrollToTopShell', 'Smooth ms duration', 'auto when reduced'],
     ],
     a11y: 'doc.scroll-to-top.a11y',
     versions: { na: 'Single FAB control — variant/progress are options' },

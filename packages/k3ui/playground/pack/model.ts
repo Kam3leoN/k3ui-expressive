@@ -60,7 +60,6 @@ export const GROUP_ORDER = [
   'pickers',
   'theme',
   'animation',
-  'charts',
   'media',
 ];
 

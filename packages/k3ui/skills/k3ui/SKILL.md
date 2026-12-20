@@ -4,8 +4,8 @@ description: >-
   Build and edit UIs with the k3ui Material 3 Expressive web-component library
   (Lit custom elements, design tokens, K3UI.init). Use when installing or
   configuring k3ui, writing <k3-*> markup, theming with seeds/tokens, choosing
-  full vs lazy vs pack bundles, pairing with k3ux, or contributing components /
-  playground demos in the k3-expressive monorepo.
+  full vs lazy vs pack bundles, UX via @kam3leon/k3ui/ux, or contributing
+  components / playground demos in the k3-expressive monorepo.
 ---
 
 # k3ui — Agent skill
@@ -14,8 +14,9 @@ Material 3 Expressive for the web (Lit custom elements). Not a CSS framework of
 utility classes alone: you compose **tags** (`<k3-button>`, `<k3-dialog>`, …)
 after `K3UI.init()`.
 
-Companion package **`k3ux`** = decorative UX (confetti, holo cards, charts…).
-Keep UI in `k3ui`; effects in `k3ux`.
+UX extras (confetti, holo cards, masonry…) ship **inside** `@kam3leon/k3ui`
+(`components: 'auto'` + optional `@kam3leon/k3ui/ux`). There is **no** separate
+`k3ux` consumer package for agents.
 
 For Material 3 system design / review, also load **`material-design-3-ui`**
 (`.cursor/skills/material-design-3-ui/`) and **`k3ui-playground.md`** when
@@ -25,6 +26,8 @@ editing playground layout (overlay grid tracks).
 
 Lire **[LLM.md](LLM.md)** avant tout scaffold d’app / écran :
 
+0. **`@kam3leon/k3ui` seul** : CSS/JS + `components: 'auto'` (UX inclus) ; APIs
+   nommées extras via `@kam3leon/k3ui/ux` si besoin (pas de second package).
 1. **Toujours** `.k3-container` + `.k3-layout-grid` dès la première création.
 2. **Breakpoints M3** : Compact `<600` · Medium `600–839` · Expanded `840–1199` ·
    Large `1200–1599` · Extra-large `≥1600`.
@@ -41,13 +44,13 @@ Lire **[LLM.md](LLM.md)** avant tout scaffold d’app / écran :
 ## Quick start (consumer app)
 
 ```bash
-npm i k3ui
-# optional: npm i k3ux
+npm i @kam3leon/k3ui
+# or: npm i k3ui  (alias / older installs)
 ```
 
 ```ts
-import { K3UI } from 'k3ui';
-import 'k3ui/k3ui.css';
+import { K3UI } from '@kam3leon/k3ui';
+import '@kam3leon/k3ui/k3ui.css';
 
 await K3UI.init({
   locale: 'fr-FR',
@@ -82,12 +85,13 @@ Skip auto-init: set `window.K3UI_MANUAL = true` before the script, then call
 
 | Entry | When |
 | --- | --- |
-| `k3ui` | Full catalog in one JS — simplest |
-| `k3ui/lazy` | Base + per-component chunks; default `components: 'auto'` |
-| `import 'k3ui/components/k3-select'` | Bundler tree-shake / explicit |
+| `@kam3leon/k3ui` | Full catalog in one JS — simplest |
+| `@kam3leon/k3ui/lazy` | Base + per-component chunks; default `components: 'auto'` |
+| `import '@kam3leon/k3ui/components/k3-select'` | Bundler tree-shake / explicit |
+| `@kam3leon/k3ui/ux` | Named UX helpers (confetti presets, …) — same package |
 | Custom pack (`build:pack` / pack.html) | Fixed subset, one file + same CSS |
 
-Prefer **`k3ui/lazy` + `components: 'auto'`** for product apps. Use a pack only when
+Prefer **`lazy` + `components: 'auto'`** for product apps. Use a pack only when
 you know the closed set of tags.
 
 Catalog metadata: `k3ui/components.json` (tag → file, deps, gzip).
@@ -157,11 +161,16 @@ FAB icon-only uses `default` · `medium` · `large` (separate ladder).
 
 Read only what the task needs:
 
-- [components.md](components.md) — tag catalog by family + common deps
+- **[references/components.md](references/components.md)** — generated index;
+  then **only** the category file for the tag
+  (`references/components/{actions,inputs,pickers,feedback,containment,navigation,media-and-ux}.md`)
 - [patterns.md](patterns.md) — init variants, lazy, forms, overlays, snackbar/toast
 - [contributing.md](contributing.md) — monorepo layout, playground demos, icons subset, tests
 - Skill **`k3ui-doc-m3-page`** (+ `reference.md`) — clone the Buttons M3 tabbed doc
   (hero, sticky tabs, live connected opts ≤3-word chips, display-large titles, mounts)
+
+**Do not** load every component reference file — pick the category that matches the
+tag (e.g. `k3-button` → `actions.md`, `k3-dialog` → `containment.md`).
 
 Repo rules (always-on in this workspace): `.cursor/rules/*.mdc`
 (layout, demos, icons, scrollbar, sizes, M3 styles, tests).
@@ -175,6 +184,7 @@ Repo rules (always-on in this workspace): `.cursor/rules/*.mdc`
 | Tokenized spacing & elevation | Magic rem gaps / box-shadow hex |
 | `k3-scroll` on overflow | Native `overflow: auto` alone |
 | Register deps via registry / lazy | Assume a pack contains every tag |
-| Put effects in `k3ux` | Stuff confetti/holo into `k3ui` |
+| UX via `@kam3leon/k3ui/ux` / `components: 'auto'` | Install a separate `k3ux` package |
 | `k3-focus-ring` (+ `k3-focus-escape` / `--inset`) | Fake host `outline` / ignore overflow clip |
 | `<ol class="variant-guide"><li>…` | Loose spans as a “bullet list” under demos |
+| Load one category ref file | Ingest all `references/components/*.md` at once |

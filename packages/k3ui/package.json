@@ -1,6 +1,6 @@
 {
   "name": "@kam3leon/k3ui",
-  "version": "2.4.4",
+  "version": "3.0.0",
   "description": "K3ui — Material 3 Expressive web components + UX (Lit + TypeScript + SCSS + Tailwind)",
   "author": "Kam3leoN",
   "license": "MIT",
@@ -110,7 +110,10 @@
     "build:theme-defaults": "node scripts/gen-default-theme.mjs",
     "build:pack": "node scripts/build-pack.mjs",
     "manifest": "cem analyze --config custom-elements-manifest.config.mjs",
-    "gen:ide": "node scripts/gen-ide-artifacts.mjs",
+    "gen:ide": "node scripts/gen-ide-artifacts.mjs && npm run skills:gen",
+    "skills:gen": "node scripts/gen-skill-component-refs.mjs",
+    "skills:check": "node scripts/gen-skill-component-refs.mjs --check",
+    "skills:sync-cursor": "node scripts/sync-skills-to-cursor.mjs",
     "build:fonts": "node scripts/copy-fonts.mjs",
     "build:playground": "npm run build:lazy && node scripts/playground-prebuild.mjs && vite build --config playground/vite.config.ts",
     "build:showcase": "vite build --config apps/showcase/vite.config.ts",
@@ -162,7 +165,6 @@
   },
   "dependencies": {
     "@material/material-color-utilities": "^0.4.0",
-    "chart.js": "^4.6.1",
     "material-shapes-ts": "^0.3.0"
   },
   "devDependencies": {

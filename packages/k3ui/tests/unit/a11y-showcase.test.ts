@@ -34,10 +34,10 @@ describe('a11y showcase', () => {
     vi.unstubAllGlobals();
   });
 
-  it('catalog lists Styles → a11y', () => {
+  it('catalog lists Helpers → a11y', () => {
     const entry = DOC_COMPONENTS.find((c) => c.id === 'a11y');
     expect(entry).toBeTruthy();
-    expect(entry?.category).toBe('Styles');
+    expect(entry?.category).toBe('Helpers');
     expect(entry?.titleKey).toBe('doc.a11y.title');
   });
 

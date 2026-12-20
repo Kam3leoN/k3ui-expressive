@@ -195,8 +195,20 @@ export class K3ScrollToTop extends K3Element {
     return true;
   }
 
-  /** Smooth-scrolls the active scroll root to the top. */
+  /**
+   * Smooth-scrolls the shell scroll root to the top.
+   * Distinct from `k3-toc.scrollToTopToc`.
+   */
+  scrollToTopShell(): void {
+    this.runScrollToTop();
+  }
+
+  /** Alias of {@link scrollToTopShell} for existing callers. */
   scrollToTop(): void {
+    this.scrollToTopShell();
+  }
+
+  private runScrollToTop(): void {
     const { top } = this.getScrollState();
     if (top <= 0) return;
 
@@ -307,7 +319,7 @@ export class K3ScrollToTop extends K3Element {
           'scrollToTop.ariaLabel',
           ScrollToTopSpecs.accessibility.ariaLabel,
         )}
-        @click=${() => this.scrollToTop()}
+        @click=${() => this.scrollToTopShell()}
         @pointerdown=${() => {
           this.pressed = true;
         }}

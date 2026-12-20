@@ -40,14 +40,16 @@ describe('k3-scroll-to-top', () => {
     expect(el.hasAttribute('data-visible')).toBe(true);
   });
 
-  it('scrollToTop dispatches k3-scroll-top when motion reduced', async () => {
+  it('scrollToTopShell dispatches k3-scroll-top when motion reduced', async () => {
     Object.defineProperty(window, 'scrollY', { value: 200, configurable: true });
     document.documentElement.setAttribute('data-k3-reduce-motion', '');
 
     const onTop = vi.fn();
     el.addEventListener('k3-scroll-top', onTop as EventListener);
-    el.scrollToTop();
+    el.scrollToTopShell();
     expect(onTop).toHaveBeenCalledTimes(1);
+    el.scrollToTop();
+    expect(onTop).toHaveBeenCalledTimes(2);
     document.documentElement.removeAttribute('data-k3-reduce-motion');
   });
 

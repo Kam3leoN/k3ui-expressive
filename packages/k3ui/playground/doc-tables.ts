@@ -166,6 +166,61 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
     ],
     events: [['k3-navigate', '{ direction, href }', 'Card activated']],
   },
+  chart: {
+    properties: [
+      ['type', "'area'|'line'|'bar'|'donut'|'pie'|'sparkline'", 'area', 'Plot kind'],
+      ['layout', "'vertical'|'horizontal'", 'vertical', 'Bar orientation'],
+      ['stacked', 'boolean', 'false', 'Stack series; off + multi series = grouped bars'],
+      ['data', 'JSON array', '[]', 'Rows, donut slices, or sparkline numbers'],
+      ['config', 'JSON object', '{}', 'Series label / color role / shape / dashed'],
+      ['index', 'string', 'label', 'Category field on each row'],
+      ['series', 'JSON string[]', '[]', 'Explicit series order'],
+      ['hidden-series', 'JSON string[]', '[]', 'Series toggled off'],
+      ['variant', "'plain'|'outlined'|'filled'", 'plain', 'Chrome'],
+      ['curve', "'monotone'|'linear'|'step'", 'monotone', 'Line / area interpolation'],
+      ['height', 'number', '0', 'Plot height px (0 = type default)'],
+      ['gradient', 'boolean', 'true', 'Area fill fade'],
+      ['show-dots', 'boolean', 'false', 'Resting point markers'],
+      ['marker', "'dot'|'shape'", 'dot', 'Point marker style'],
+      ['show-grid', 'boolean', 'true', 'Grid lines'],
+      ['show-x-axis', 'boolean', 'true', 'Category labels'],
+      ['show-y-axis', 'boolean', 'true', 'Value labels'],
+      ['show-tooltip', 'boolean', 'true', 'Pointer / keyboard readout'],
+      ['show-values', 'boolean', 'false', 'Numeric labels on bars'],
+      ['show-legend', 'boolean', 'true', 'Series legend'],
+      ['legend-interactive', 'boolean', 'true', 'Legend hides / isolates series'],
+      ['legend-marker', "'shape'|'dot'|'line'", 'shape', 'Legend swatch'],
+      ['legend-align', "'start'|'center'|'end'", 'start', 'Legend alignment'],
+      ['radius', 'number', '8', 'Bar cap radius px'],
+      ['bar-gap', 'number', '4', 'Gap between grouped bars px'],
+      ['size', 'number', '220', 'Donut / pie diameter px'],
+      ['thickness', 'number', '28', 'Donut ring thickness px'],
+      ['pad-angle', 'number', '0', 'Extra slice gap degrees'],
+      ['corner-radius', 'number', '6', 'Slice corner radius px'],
+      ['center-label', 'string', "''", 'Donut center caption'],
+      ['center-value', 'string', "''", 'Donut center value override'],
+      ['static-center', 'boolean', 'false', 'Keep total in the hole'],
+      ['sparkline-variant', "'area'|'line'|'bar'", 'area', 'Sparkline style'],
+      ['interactive', 'boolean', 'false', 'Sparkline scrubbing'],
+      ['color', 'string', 'primary', 'Sparkline role or CSS color'],
+      ['motion', "'expressive'|'standard'|'fluid'|'none'", 'expressive', 'Transitions'],
+    ],
+    events: [
+      ['k3-chart-active', '{ index, label, values }', 'While scrubbing'],
+      ['k3-chart-select', '{ index, label, values }', 'Click or Enter'],
+      ['k3-hidden-series', '{ hidden }', 'Legend toggle'],
+    ],
+    slots: [
+      ['title', 'Heading above the plot'],
+      ['description', 'Supporting text'],
+    ],
+    'css-parts': [
+      ['frame', 'Outer chrome'],
+      ['plot', 'Focusable plot'],
+      ['legend', 'Series toggles'],
+      ['tooltip', 'Floating readout'],
+    ],
+  },
   card: {
     properties: [
       ['variant', "'filled'|'outlined'|'elevated'", 'filled', 'Surface style'],
@@ -301,8 +356,8 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
   },
   table: {
     properties: [
-      ['variant', "'outlined'|'filled'", 'outlined', 'Frame style'],
-      ['density', "'default'|'compact'", 'default', 'Row height'],
+      ['variant', "'outlined'|'filled'|'plain'", 'outlined', 'Frame style'],
+      ['density', "'default'|'compact'", 'default', 'Row height 52 / 40'],
       ['columns', 'string', "''", 'CSV headers (generated mode)'],
       ['rows', 'string (JSON)', "''", 'JSON string[][]'],
       ['align', 'string', "''", 'CSV start|end|center'],
@@ -641,41 +696,6 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['role', 'Job title'],
       ['fillet-a', 'SVG fillet A (inset)'],
       ['fillet-b', 'SVG fillet B (inset)'],
-    ],
-  },
-  'qr-code': {
-    properties: [
-      ['value', 'string', "''", 'Text to encode (see buildQrPayload)'],
-      ['ecc', "'L'|'M'|'Q'|'H'", 'M', 'Error correction 7 · 15 · 25 · 30 %'],
-      ['size', "'xs'|'sm'|'md'|'lg'|'xl'", 'md', 'XS 96 · SM 128 · MD 192 · LG 256 · XL 320'],
-      ['fluid', 'boolean', 'false', 'Fill the container width'],
-      ['margin', 'number', '2', 'Quiet zone (modules)'],
-      ['dot-style', "'square'|'rounded'|'extra-rounded'|'dots'|'classy'|'diamond'|'vertical'|'horizontal'|'tiny'", 'square', 'Pattern'],
-      ['eye-frame-style / eye-ball-style', "'square'|'rounded'|'extra-rounded'|'circle'|'leaf'|'diamond'", 'square', 'Finder shapes'],
-      ['color / background', 'string', '#000000 / #ffffff', 'Ink and background (transparent ok)'],
-      ['gradient · gradient-color · gradient-rotation', "'none'|'linear'|'radial' · string · number", 'none', 'Dots gradient'],
-      ['eye-frame-color / eye-ball-color', 'string', "''", 'Finder colours (empty = dots)'],
-      ['logo / logo-icon', 'string', "''", 'Image URL or preset vector icon'],
-      ['logo-size · logo-margin · logo-keep-dots', 'number · number · boolean', '0.22 · 1 · false', 'Clamped to the ECC budget'],
-      ['frame', "'none'|'box'|'box-top'|'bubble'|'pill'|'corners'|'clipboard'|'bag'|'phone'|'circle'|'banner'", 'none', 'CTA frame (qr.io + classic)'],
-      ['frame-text · frame-color · frame-font', "string · string · 'sans'|'serif'|'mono'", 'Scan me', 'Frame phrase'],
-      ['export-size · filename', 'number · string', '1024 · qr-code', 'Download defaults'],
-    ],
-    methods: [
-      ['toSvg', '(size?) => string', 'Standalone SVG markup'],
-      ['toBlob / toDataUrl', '(format?, size?) => Promise', 'png · svg · jpeg · webp'],
-      ['download', '(format?, { size, filename }) => Promise<boolean>', 'Fires k3-download first'],
-      ['copy', '(format?) => Promise<boolean>', 'PNG image or SVG text'],
-    ],
-    events: [
-      ['k3-render', '{ version, modules, ecc, mask, mode, length }', 'New code drawn'],
-      ['k3-error', "{ reason: 'overflow' }", 'Payload too long'],
-      ['k3-download', '{ format, filename, blob, width }', 'Cancelable — save it yourself'],
-      ['k3-copy', '{ format, ok }', 'After copy()'],
-    ],
-    'css-parts': [
-      ['code', 'Wrapper of the rendered SVG'],
-      ['state', 'Empty / overflow placeholder'],
     ],
   },
   codeblock: {
@@ -1261,60 +1281,6 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['reveal', 'Keyboard “Reveal all” button'],
     ],
   },
-  'charts-bar': {
-    properties: [
-      ['type', "'bar'|…", 'bar', 'Chart type (bar on this page)'],
-      ['data', 'ChartData', '{}', 'labels + datasets'],
-      ['options', 'ChartOptions', 'null', 'Merged over K3 theme defaults'],
-      ['height', 'number', '280', 'Frame height (CSS px); unset → --k3-chart-height'],
-      ['update-mode', 'UpdateMode', 'default', 'Update mode on data / options change'],
-      ['label', 'string', "''", 'aria-label override'],
-    ],
-    methods: [
-      ['getChart', '() => Chart|null', 'Underlying chart instance'],
-      ['refresh', '(mode?) => void', 'Force a chart update'],
-      ['toBase64Image', '(type?, quality?) => string', 'PNG / JPEG data URL'],
-    ],
-    'css-parts': [
-      ['frame', 'Sized chart frame'],
-      ['canvas', 'Chart canvas'],
-    ],
-  },
-  'charts-line': {
-    properties: [
-      ['type', "'line'|…", 'line', 'Chart type (line on this page)'],
-      ['data', 'ChartData', '{}', 'labels + datasets (fill / tension supported)'],
-      ['options', 'ChartOptions', 'null', 'Merged over K3 theme defaults'],
-      ['height', 'number', '280', 'Frame height (CSS px); unset → --k3-chart-height'],
-    ],
-    methods: [
-      ['getChart / refresh / toBase64Image', '—', 'Same as Bar charts'],
-    ],
-    'css-parts': [
-      ['frame', 'Sized chart frame'],
-      ['canvas', 'Chart canvas'],
-    ],
-  },
-  'charts-other': {
-    properties: [
-      [
-        'type',
-        "'pie'|'doughnut'|'radar'|'polarArea'|'bubble'|'scatter'",
-        'pie',
-        'Non bar/line chart types',
-      ],
-      ['data', 'ChartData', '{}', 'Type-specific datasets'],
-      ['options', 'ChartOptions', 'null', 'Merged over K3 theme defaults'],
-      ['height', 'number', '280', 'Frame height (CSS px); unset → --k3-chart-height'],
-    ],
-    methods: [
-      ['getChart / refresh / toBase64Image', '—', 'Same as Bar charts'],
-    ],
-    'css-parts': [
-      ['frame', 'Sized chart frame'],
-      ['canvas', 'Chart canvas'],
-    ],
-  },
   breadcrumb: {
     properties: [
       ['items', 'BreadcrumbItem[]', '[]', 'Trail JSON (text · href · icon · current)'],
@@ -1348,11 +1314,16 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['aria-label', 'string', "''", 'Nav landmark name'],
     ],
     events: [['k3-select', '{ item, index }', 'Entry activated']],
+    methods: [['scrollToTopToc', '() => void', 'Scroll the TOC root to top']],
     'css-parts': [
       ['container', 'Surface panel'],
       ['label', 'Eyebrow'],
+      ['progress', 'Mini circular reading progress'],
+      ['percent', 'Reading percent'],
+      ['rail', 'Curved connector between stops'],
       ['list', 'Scrollable link list'],
       ['item', 'Each anchor'],
+      ['back', 'Back to top'],
     ],
   },
   'index-list': {
@@ -1390,7 +1361,10 @@ export const COMPONENT_API: Record<string, ComponentApiTables> = {
       ['scroll-duration', 'number', '450', 'Smooth scroll ms'],
     ],
     events: [['k3-scroll-top', '—', 'Scroll animation finished']],
-    methods: [['scrollToTop', '() => void', 'Scroll active root to top']],
+    methods: [
+      ['scrollToTopShell', '() => void', 'Scroll the shell root to top'],
+      ['scrollToTop', '() => void', 'Alias of scrollToTopShell'],
+    ],
   },
   'buttons-menu': {
     properties: [

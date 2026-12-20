@@ -1,8 +1,8 @@
 /**
- * Inverse reveal for shell top / bottom app bars — scroll direction.
+ * Inverse reveal for shell top app bar / bottom copyright footer — scroll direction.
  *
  * - Scroll up → top bar
- * - Scroll down → bottom copyright bar
+ * - Scroll down → bottom copyright footer
  * - Near document top → force top (natural rest)
  * - `[data-shell-fixed]` on a bar → that bar stays visible; the other still
  *   follows direction (default is reveal on both).
@@ -37,7 +37,7 @@ function topBar(): HTMLElement | null {
 }
 
 function bottomBar(): HTMLElement | null {
-  return document.getElementById('shell-bottom-appbar');
+  return document.getElementById('shell-footer');
 }
 
 function isShellFixed(el: HTMLElement | null): boolean {

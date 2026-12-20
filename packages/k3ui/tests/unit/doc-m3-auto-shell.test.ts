@@ -199,7 +199,7 @@ describe('upgradeAutoDocPage (real index.html)', () => {
     expect(article('switch').hidden).toBe(true);
     expect(article('switch').querySelectorAll('[data-doc-m3-toc]').length).toBeGreaterThanOrEqual(3);
     const withToc = pageIds.filter((id) => article(id).querySelector('[data-doc-m3-toc]'));
-    expect(withToc.length).toBeGreaterThanOrEqual(110);
+    expect(withToc.length).toBeGreaterThanOrEqual(100);
     for (const id of pageIds) {
       const overview = article(id).querySelector(`[${AUTO_TAB_ATTR}="overview"]`)!;
       overview.querySelectorAll<HTMLElement>('[data-doc-m3-toc]').forEach((t) => {
@@ -302,14 +302,14 @@ describe('prepareAutoDocPageBody (stamp time — before the nodes connect)', () 
   }
 
   it('creates no component at stamp time — only plain structure', () => {
-    for (const id of ['text-field', 'charts-bar', 'switch', 'buttons-split', 'loading', 'tree']) {
+    for (const id of ['text-field', 'rating', 'switch', 'buttons-split', 'loading', 'tree']) {
       const { components } = stamp(id);
       expect(components[1], id).toBe(components[0]);
     }
   });
 
   it('builds the same shell on a detached body as on the live page', () => {
-    for (const id of ['text-field', 'charts-bar', 'switch', 'buttons-split', 'loading']) {
+    for (const id of ['text-field', 'rating', 'switch', 'buttons-split', 'loading']) {
       const { live, body: detached, nodes } = stamp(id);
       expect(nodes, id).not.toBeNull();
       expect(live.getAttribute(AUTO_SHELL_ATTR), id).toBe(id);

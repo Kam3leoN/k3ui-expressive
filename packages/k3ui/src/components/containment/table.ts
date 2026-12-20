@@ -9,7 +9,7 @@ import { buildTablePagerPages, TABLE_PAGER_ELLIPSIS } from './table-pager.js';
 import { tableStyles } from './table.styles.js';
 
 export type TableDensity = 'default' | 'compact';
-export type TableVariant = 'outlined' | 'filled';
+export type TableVariant = 'outlined' | 'filled' | 'plain';
 export type TableSelect = 'none' | 'single' | 'multiple';
 export type TableSortDirection = 'asc' | 'desc' | 'none';
 
@@ -156,7 +156,7 @@ export class K3Table extends K3Element {
 
   private get rowHeightPx(): number {
     if (this.virtualRowHeight > 0) return this.virtualRowHeight;
-    return this.density === 'compact' ? 40 : 56;
+    return this.density === 'compact' ? 40 : 52;
   }
 
   /** Sorted + indexed views of all rows (before pagination). */
@@ -337,6 +337,11 @@ export class K3Table extends K3Element {
     if (this.hasSelection) void registry.register('k3-checkbox');
   }
 
+  protected override willUpdate(): void {
+    if (this.variant !== 'filled' && this.variant !== 'plain') this.variant = 'outlined';
+    if (this.density !== 'compact') this.density = 'default';
+  }
+
   override firstUpdated(): void {
     this.frameEl?.addEventListener('scroll', this.onFrameScroll, { passive: true });
     this.shadowRoot
@@ -388,17 +393,16 @@ export class K3Table extends K3Element {
 
   private renderSortIcon(col: number): TemplateResult {
     const active = this.sortColumn === col && this.sortDirection !== 'none';
-    const name =
-      !active
-        ? 'swap_vert'
-        : this.sortDirection === 'asc'
-          ? 'arrow_upward'
-          : 'keyboard_arrow_down';
     return html`<span
-      class="sort-icon ms notranslate"
+      class=${classMap({
+        'sort-icon': true,
+        ms: true,
+        notranslate: true,
+        desc: active && this.sortDirection === 'desc',
+      })}
       translate="no"
       lang="zxx"
-      data-k3-icon=${name}
+      data-k3-icon="arrow_upward"
       aria-hidden="true"
     ></span>`;
   }
@@ -476,19 +480,20 @@ export class K3Table extends K3Element {
     </th>`;
   }
 
-  private renderSelectCell(rowIndex: number, displayCol: number): TemplateResult {
+  private renderSelectCell(view: TableRowView, displayCol: number): TemplateResult {
     const left = this.stickyLeftFor(displayCol);
     const sticky = this.stickyClass(displayCol);
-    const checked = this.selected.has(rowIndex);
+    const checked = this.selected.has(view.index);
+    const rowName = view.cells[0] ?? `row ${view.index + 1}`;
     return html`<td
       class=${classMap({ 'sel-cell': true, 'sticky-col': !!sticky })}
       style=${ifDefined(left ? `--k3-table-sticky-left:${left}` : undefined)}
     >
       <k3-checkbox
         .checked=${checked}
-        aria-label="Select row"
+        aria-label=${`Select ${rowName}`}
         @k3-change=${(e: CustomEvent<{ checked: boolean }>) =>
-          this.toggleRow(rowIndex, e.detail.checked)}
+          this.toggleRow(view.index, e.detail.checked)}
         @click=${(e: Event) => e.stopPropagation()}
       ></k3-checkbox>
     </td>`;
@@ -506,7 +511,7 @@ export class K3Table extends K3Element {
         ? () => this.toggleRow(view.index, !selected)
         : nothing}
     >
-      ${this.hasSelection ? this.renderSelectCell(view.index, 0) : nothing}
+      ${this.hasSelection ? this.renderSelectCell(view, 0) : nothing}
       ${cols.map((_, i) => {
         const displayCol = this.hasSelection ? i + 1 : i;
         const a = aligns[i] ?? 'start';

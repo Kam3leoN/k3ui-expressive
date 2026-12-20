@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 
 /**
  * Opt-in UX drop-in (ex-k3ux) — outside the main k3ui.js gzip budget.
- * Bundles Lit + chart.js so /vendor/k3ui/ux.js works without an import map
+ * Bundles Lit so /vendor/k3ui/ux.js works without an import map
  * (Blog theme, static hosts).
  */
 export default defineConfig({

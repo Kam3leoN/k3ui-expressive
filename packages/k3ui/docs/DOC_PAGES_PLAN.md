@@ -43,7 +43,7 @@ Tous les `DOC_COMPONENTS` hors catégories `Styles` et `Resources`.
 
 `breadcrumb`, `app-bar`, `footer-bar`, `tabs`, `navigation-bar`, `navigation-rail`, `index-list`, `prev-next`
 
-### Charts / Animation / Utilities
+### Animation / Utilities
 
 Selon catalogue `k3ui` actif au moment du lot — ignorer les pages `product: 'k3ux'` hors scope k3ui, ou les traiter après.
 

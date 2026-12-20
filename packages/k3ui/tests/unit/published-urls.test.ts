@@ -141,9 +141,13 @@ describe('published-urls registry', () => {
     expect(linkStatus('swap-panel')).toBe(301);
     expect(resolvePageId('swap-panel')).toBe('swipe-deck');
     expect(resolvePageId('k3-swap-panel')).toBe('swipe-deck');
-    expect(linkStatus('truncate')).toBe(301);
-    expect(resolvePageId('truncate')).toBe('tooltip');
-    expect(resolvePageId('k3-truncate')).toBe('tooltip');
+    expect(linkStatus('truncate')).toBe(200);
+    expect(resolvePageId('truncate')).toBe('truncate');
+    expect(resolvePageId('k3-truncate')).toBe('truncate');
+    expect(linkStatus('charts-bar')).toBe(301);
+    expect(resolvePageId('charts-bar')).toBe('chart');
+    expect(linkStatus('qr-code')).toBe(301);
+    expect(resolvePageId('qr-code')).toBe('overview');
   });
 });
 

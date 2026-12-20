@@ -1,152 +1,150 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import '../../src/components/containment/chart.js';
+import type { K3Chart } from '../../src/components/containment/chart.js';
 
-const destroy = vi.fn();
-const update = vi.fn();
-const resize = vi.fn();
-const toBase64Image = vi.fn(() => 'data:image/png;base64,xx');
-const ChartMock = vi.fn(function ChartMock(this: {
-  destroy: typeof destroy;
-  update: typeof update;
-  resize: typeof resize;
-  toBase64Image: typeof toBase64Image;
-  data: unknown;
-  options: unknown;
-}) {
-  this.destroy = destroy;
-  this.update = update;
-  this.resize = resize;
-  this.toBase64Image = toBase64Image;
-  this.data = {};
-  this.options = {};
-});
-
-vi.mock('chart.js', () => ({
-  Chart: Object.assign(ChartMock, { register: vi.fn() }),
-  BarController: {},
-  BarElement: {},
-  LineController: {},
-  LineElement: {},
-  PointElement: {},
-  PieController: {},
-  DoughnutController: {},
-  ArcElement: {},
-  RadarController: {},
-  PolarAreaController: {},
-  BubbleController: {},
-  ScatterController: {},
-  CategoryScale: {},
-  LinearScale: {},
-  RadialLinearScale: {},
-  Filler: {},
-  Legend: {},
-  Title: {},
-  Tooltip: {},
-  Colors: {},
-}));
+async function mount(attrs: Record<string, string> = {}): Promise<K3Chart> {
+  const el = document.createElement('k3-chart') as K3Chart;
+  el.setAttribute('aria-label', 'Demo chart');
+  el.data = [
+    { month: 'Jan', revenue: 28, expenses: 17 },
+    { month: 'Feb', revenue: 32, expenses: 19 },
+    { month: 'Mar', revenue: 30, expenses: 18 },
+  ];
+  el.config = {
+    revenue: { label: 'Revenue', color: 'primary', shape: 'Circle' },
+    expenses: { label: 'Expenses', color: 'tertiary', shape: 'Clover4Leaf' },
+  };
+  el.index = 'month';
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  document.body.append(el);
+  await el.updateComplete;
+  return el;
+}
 
 describe('k3-chart', () => {
-  beforeEach(async () => {
-    ChartMock.mockClear();
-    destroy.mockClear();
-    update.mockClear();
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-      canvas: document.createElement('canvas'),
-    } as unknown as CanvasRenderingContext2D);
-    await import('../../src/components/charts/chart.js');
-  });
-
   afterEach(() => {
-    document.body.querySelectorAll('k3-chart').forEach((el) => el.remove());
-    vi.restoreAllMocks();
+    document.querySelectorAll('k3-chart').forEach((n) => n.remove());
   });
 
-  it('registers and renders a canvas', async () => {
-    const el = document.createElement('k3-chart') as HTMLElement & {
-      updateComplete: Promise<unknown>;
-      height: number;
+  it('renders an area plot, legend buttons and a data table', async () => {
+    const el = await mount({ type: 'area', stacked: '' });
+    const plot = el.shadowRoot?.querySelector('.plot');
+    expect(plot?.getAttribute('role')).toBe('img');
+    expect(el.shadowRoot?.querySelectorAll('.legend button').length).toBe(2);
+    expect(el.shadowRoot?.querySelector('table')?.textContent).toContain('Jan');
+    expect(el.shadowRoot?.querySelectorAll('path').length).toBeGreaterThan(0);
+  });
+
+  it('scrubs with arrow keys and announces the active point', async () => {
+    const el = await mount({ type: 'line' });
+    const plot = el.shadowRoot!.querySelector<HTMLElement>('.plot')!;
+    plot.focus();
+    plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await el.updateComplete;
+    const live = el.shadowRoot?.querySelector('[aria-live="polite"]');
+    expect(live?.textContent).toMatch(/Jan|Feb|Revenue/);
+    plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await el.updateComplete;
+    expect(live?.textContent ?? '').toBe('');
+  });
+
+  it('toggles a series from the legend without hiding the last one', async () => {
+    const el = await mount({ type: 'bar' });
+    const buttons = [...el.shadowRoot!.querySelectorAll<HTMLButtonElement>('.legend button')];
+    buttons[0]!.click();
+    await el.updateComplete;
+    expect(el.hiddenSeries).toEqual(['revenue']);
+    buttons[1]!.click();
+    await el.updateComplete;
+    expect(el.hiddenSeries).toEqual(['revenue']);
+  });
+
+  it('draws grouped and stacked bars horizontally and vertically', async () => {
+    for (const layout of ['vertical', 'horizontal'] as const) {
+      for (const stacked of [false, true]) {
+        const el = await mount({
+          type: 'bar',
+          layout,
+          ...(stacked ? { stacked: '' } : {}),
+        });
+        const paths = el.shadowRoot?.querySelectorAll('.plot path') ?? [];
+        expect(paths.length, `${layout} stacked=${stacked}`).toBeGreaterThanOrEqual(6);
+        el.remove();
+      }
+    }
+  });
+
+  it('renders a gapped donut with a center readout and a sparkline', async () => {
+    const donut = document.createElement('k3-chart') as K3Chart;
+    donut.type = 'donut';
+    donut.data = [
+      { name: 'Organic', value: 46, key: 'organic' },
+      { name: 'Direct', value: 28, key: 'direct' },
+    ];
+    donut.centerLabel = 'Visits';
+    document.body.append(donut);
+    await donut.updateComplete;
+    expect(donut.shadowRoot?.querySelector('.center-label')?.textContent).toContain('Visits');
+    expect(donut.shadowRoot?.querySelector('.center-value')?.textContent).toMatch(/74/);
+    expect(donut.shadowRoot?.querySelectorAll('.plot path').length).toBe(2);
+    expect(donut.shadowRoot?.querySelector('.donut-seg')).toBeTruthy();
+    expect(donut.shadowRoot?.querySelector('.donut-seg')?.getAttribute('d')).toContain('Q');
+    const marker = donut.shadowRoot?.querySelector('svg.marker');
+    expect(marker).toBeTruthy();
+
+    const spark = document.createElement('k3-chart') as K3Chart;
+    spark.type = 'sparkline';
+    spark.setAttribute('interactive', '');
+    spark.data = [12, 18, 15, 24];
+    document.body.append(spark);
+    await spark.updateComplete;
+    expect(spark.shadowRoot?.querySelector('.plot svg')).toBeTruthy();
+  });
+
+  it('hides a polar slice without filling the circle', async () => {
+    const donut = document.createElement('k3-chart') as K3Chart;
+    donut.type = 'donut';
+    donut.data = [
+      { name: 'Search', value: 32, key: 'search' },
+      { name: 'Direct', value: 21, key: 'direct' },
+      { name: 'Email', value: 13, key: 'email' },
+    ];
+    document.body.append(donut);
+    await donut.updateComplete;
+    const paths = () => [...(donut.shadowRoot?.querySelectorAll('.plot .donut-seg') ?? [])];
+    expect(paths()).toHaveLength(3);
+    const before = paths().map((p) => p.getAttribute('d'));
+    donut.shadowRoot!.querySelector<HTMLButtonElement>('.legend button')!.click();
+    await donut.updateComplete;
+    expect(paths()).toHaveLength(2);
+    expect(paths().map((p) => p.getAttribute('d'))).toEqual(before.slice(1));
+  });
+
+  it('draws a dashed line series and a 6 dp round hover pad', async () => {
+    const el = await mount({ type: 'line', 'show-dots': '', marker: 'shape' });
+    el.config = {
+      revenue: { label: 'Revenue', color: 'primary', shape: 'Circle' },
+      expenses: { label: 'Expenses', color: 'tertiary', shape: 'Diamond', dashed: true },
     };
-    el.height = 200;
-    document.body.appendChild(el);
     await el.updateComplete;
-    expect(customElements.get('k3-chart')).toBeTruthy();
-    expect(el.shadowRoot?.querySelector('canvas')).toBeTruthy();
-    expect(ChartMock).toHaveBeenCalled();
+    expect(el.shadowRoot?.querySelector('.series-line[data-dashed]')).toBeTruthy();
+    const plot = el.shadowRoot!.querySelector<HTMLElement>('.plot')!;
+    plot.focus();
+    await el.updateComplete;
+    const halo = el.shadowRoot?.querySelector('.halo-pad');
+    expect(halo).toBeTruthy();
+    expect(halo?.tagName.toLowerCase()).toBe('circle');
+    expect(Number(halo?.getAttribute('r'))).toBe(11);
   });
 
-  it('updates when data changes and destroys on disconnect', async () => {
-    const el = document.createElement('k3-chart') as HTMLElement & {
-      updateComplete: Promise<unknown>;
-      data: unknown;
-      refresh: (mode?: string) => void;
-      toBase64Image: () => string;
-      getChart: () => unknown;
-    };
-    document.body.appendChild(el);
-    await el.updateComplete;
-    el.data = {
-      labels: ['A', 'B'],
-      datasets: [{ data: [1, 2] }],
-    };
-    await el.updateComplete;
-    expect(update).toHaveBeenCalled();
-    expect(el.toBase64Image()).toContain('data:image/png');
-    expect(el.getChart()).toBeTruthy();
-    el.remove();
-    expect(destroy).toHaveBeenCalled();
-  });
-
-  it('recreates the chart after a DOM move (disconnect → reconnect)', async () => {
-    const el = document.createElement('k3-chart') as HTMLElement & {
-      updateComplete: Promise<unknown>;
-      getChart: () => unknown;
-    };
-    const a = document.createElement('div');
-    const b = document.createElement('div');
-    document.body.append(a, b);
-    a.append(el);
-    await el.updateComplete;
-    expect(ChartMock).toHaveBeenCalledTimes(1);
-    b.append(el);
-    await el.updateComplete;
-    await Promise.resolve();
-    expect(destroy).toHaveBeenCalledTimes(1);
-    expect(ChartMock).toHaveBeenCalledTimes(2);
-    expect(el.getChart()).toBeTruthy();
-    a.remove();
-    b.remove();
-  });
-
-  it('follows --k3-chart-height unless a height is given', async () => {
-    type El = HTMLElement & { updateComplete: Promise<unknown>; height?: number };
-    const free = document.createElement('k3-chart') as El;
-    document.body.appendChild(free);
-    await free.updateComplete;
-    const frame = (el: El) => el.shadowRoot!.querySelector<HTMLElement>('.frame')!;
-    /* No inline height: the frame reads the CSS variable, as the page did before upgrade */
-    expect(frame(free).style.getPropertyValue('--k3-chart-height')).toBe('');
-    const sized = document.createElement('k3-chart') as El;
-    sized.setAttribute('height', '300');
-    document.body.appendChild(sized);
-    await sized.updateComplete;
-    expect(frame(sized).style.getPropertyValue('--k3-chart-height')).toBe('300px');
-  });
-
-  it('keeps its space before the element upgrades (no layout jump)', async () => {
-    const fs = await import('node:fs');
-    const css = fs.readFileSync(`${process.cwd()}/src/styles/k3ux.scss`, 'utf8');
-    const rule = /k3-chart:not\(:defined\)\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
-    expect(rule).toContain('display: block');
-    expect(rule).toContain('block-size: var(--k3-chart-height, 17.5rem)');
-  });
-
-  it('reflects type', async () => {
-    const el = document.createElement('k3-chart') as HTMLElement & {
-      updateComplete: Promise<unknown>;
-      type: string;
-    };
-    document.body.appendChild(el);
-    el.type = 'line';
-    await el.updateComplete;
-    expect(el.getAttribute('type')).toBe('line');
+  it('runs line and area series from the left plot edge to the right edge', async () => {
+    const el = await mount({ type: 'area' });
+    const grid = el.shadowRoot?.querySelector('.plot line.grid');
+    const d = el.shadowRoot?.querySelector('.series-line')?.getAttribute('d') ?? '';
+    const pairs = [...d.matchAll(/(-?\d*\.?\d+)\s+(-?\d*\.?\d+)/g)];
+    const firstX = Number(pairs[0]?.[1]);
+    const lastX = Number(pairs[pairs.length - 1]?.[1]);
+    expect(Math.abs(firstX - Number(grid?.getAttribute('x1')))).toBeLessThan(0.6);
+    expect(Math.abs(lastX - Number(grid?.getAttribute('x2')))).toBeLessThan(0.6);
   });
 });

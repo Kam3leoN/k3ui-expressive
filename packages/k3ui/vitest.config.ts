@@ -14,7 +14,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    /* Sample apps under packages/k3ui/apps (showcase). QR wizard lives at monorepo apps/qr-generator. */
+    /* Sample apps under packages/k3ui/apps (showcase). */
     include: ['tests/unit/**/*.test.ts', 'apps/*/tests/**/*.test.ts'],
     setupFiles: ['tests/setup.ts'],
     css: true,
@@ -30,7 +30,7 @@ export default defineConfig({
       deps: {
         /* MCU 0.4.0 ships extension-less relative ESM imports Node cannot resolve —
            let Vite transform it like in the browser build. */
-        inline: [/@material\/material-color-utilities/, /chart\.js/],
+        inline: [/@material\/material-color-utilities/],
       },
     },
   },

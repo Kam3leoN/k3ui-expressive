@@ -48,4 +48,4 @@ k3ui-only extras:
 ## Versioning & releases
 
 Release with `npm run release:k3ui` from the repo root (see `docs/PUBLISH.md` and root `README.md`).
-Current npm: `@kam3leon/k3ui@2.4.4`.
+Current npm: `@kam3leon/k3ui@3.0.0`.

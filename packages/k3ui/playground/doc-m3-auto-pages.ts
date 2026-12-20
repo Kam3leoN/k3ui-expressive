@@ -22,10 +22,11 @@ const AUTO_CATEGORIES: ReadonlySet<string> = new Set([
   'Actions',
   'Inputs',
   'Feedback',
-  'Charts',
   'Animation',
   'Containment',
   'Navigation',
+  'Layout',
+  'Helpers',
   'Utilities',
   'Styles',
 ]);

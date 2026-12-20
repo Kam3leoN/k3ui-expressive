@@ -4,8 +4,8 @@ description: >-
   Build and edit UIs with the k3ui Material 3 Expressive web-component library
   (Lit custom elements, design tokens, K3UI.init). Use when installing or
   configuring k3ui, writing <k3-*> markup, theming with seeds/tokens, choosing
-  full vs lazy vs pack bundles, pairing with k3ux, or contributing components /
-  playground demos in the k3-expressive monorepo.
+  full vs lazy vs pack bundles, UX via @kam3leon/k3ui/ux, or contributing
+  components / playground demos in the k3-expressive monorepo.
 ---
 
 # k3ui — Agent skill
@@ -14,8 +14,9 @@ Material 3 Expressive for the web (Lit custom elements). Not a CSS framework of
 utility classes alone: you compose **tags** (`<k3-button>`, `<k3-dialog>`, …)
 after `K3UI.init()`.
 
-UX extras (confetti, holo cards, charts, masonry…) ship **inside** `@kam3leon/k3ui`
-(lazy catalog + optional `@kam3leon/k3ui/ux`). The old `@kam3leon/k3ux` package is deprecated.
+UX extras (confetti, holo cards, masonry…) ship **inside** `@kam3leon/k3ui`
+(`components: 'auto'` + optional `@kam3leon/k3ui/ux`). There is **no** separate
+`k3ux` consumer package for agents.
 
 For Material 3 system design / review, also load **`material-design-3-ui`**
 (`.cursor/skills/material-design-3-ui/`) and **`k3ui-playground.md`** when
@@ -33,29 +34,23 @@ Lire **[LLM.md](LLM.md)** avant tout scaffold d’app / écran :
 3. **Nav (swappable M3)** : Compact → `k3-nav-bar` ; Medium+ (`≥600`) →
    `k3-nav-rail layout="modal"`.
 4. **App bar jamais au-dessus du rail** (`≥600`) — inset start = colonne compacte **seule**.
-5. **App bar 16dp** : `--k3-top-app-bar-pad-inline: 1rem` (titre / trailing) ;
-   avatar + pseudo ; **theme toggle toujours le plus à droite** ; ne pas clipper
-   le pad des `k3-button`.
+5. **App bar 16dp** : `--k3-top-app-bar-pad-inline: 1rem` (titre / trailing).
 6. **Thème** : `variant: 'tonalspot'`, seed **`#0099ff`**.
 7. **Fond page** : `--k3-sys-color-surface` (pas de canvas hardcodé).
 8. **Toujours** une `<k3-top-app-bar>`.
 9. **Cards** : `filled` sans elevation · média `bleed` (vertical + horizontal) ·
    actions uniquement en `slot="actions"`.
-10. **Material Symbols self-host** dès le jour 0 (woff2 local + preload +
-    cache immutable) — **jamais** Google Fonts CDN / `@import`.
-11. **Live sync** (Blog / multi-clients) : SSE + bump génération — pas
-    BroadcastChannel seul.
 
 ## Quick start (consumer app)
 
 ```bash
 npm i @kam3leon/k3ui
+# or: npm i k3ui  (alias / older installs)
 ```
 
 ```ts
-import { K3UI, ConfettiPresets } from '@kam3leon/k3ui';
+import { K3UI } from '@kam3leon/k3ui';
 import '@kam3leon/k3ui/k3ui.css';
-// optional named UX engines: import { SnowEngine } from '@kam3leon/k3ui/ux';
 
 await K3UI.init({
   locale: 'fr-FR',
@@ -71,7 +66,7 @@ await K3UI.init({
   motion: { reduce: 'system' },
   interaction: { ripple: true },
   overlays: { scrollLock: false },
-  components: 'auto',     // UI + UX tags (masonry, chart, …)
+  components: 'auto',     // or 'all' | ['k3-button', 'k3-dialog']
 });
 ```
 
@@ -79,9 +74,7 @@ CDN / drop-in:
 
 ```html
 <link rel="stylesheet" href="dist/k3ui.css" />
-<link rel="stylesheet" href="dist/k3ux.css" />
 <script type="module" src="dist/k3ui.js"></script>
-<script type="module" src="dist/k3ux.js"></script>
 <k3-button variant="filled">Hello</k3-button>
 ```
 
@@ -92,12 +85,13 @@ Skip auto-init: set `window.K3UI_MANUAL = true` before the script, then call
 
 | Entry | When |
 | --- | --- |
-| `k3ui` | Full catalog in one JS — simplest |
-| `k3ui/lazy` | Base + per-component chunks; default `components: 'auto'` |
-| `import 'k3ui/components/k3-select'` | Bundler tree-shake / explicit |
+| `@kam3leon/k3ui` | Full catalog in one JS — simplest |
+| `@kam3leon/k3ui/lazy` | Base + per-component chunks; default `components: 'auto'` |
+| `import '@kam3leon/k3ui/components/k3-select'` | Bundler tree-shake / explicit |
+| `@kam3leon/k3ui/ux` | Named UX helpers (confetti presets, …) — same package |
 | Custom pack (`build:pack` / pack.html) | Fixed subset, one file + same CSS |
 
-Prefer **`k3ui/lazy` + `components: 'auto'`** for product apps. Use a pack only when
+Prefer **`lazy` + `components: 'auto'`** for product apps. Use a pack only when
 you know the closed set of tags.
 
 Catalog metadata: `k3ui/components.json` (tag → file, deps, gzip).
@@ -167,11 +161,16 @@ FAB icon-only uses `default` · `medium` · `large` (separate ladder).
 
 Read only what the task needs:
 
-- [components.md](components.md) — tag catalog by family + common deps
+- **[references/components.md](references/components.md)** — generated index;
+  then **only** the category file for the tag
+  (`references/components/{actions,inputs,pickers,feedback,containment,navigation,media-and-ux}.md`)
 - [patterns.md](patterns.md) — init variants, lazy, forms, overlays, snackbar/toast
 - [contributing.md](contributing.md) — monorepo layout, playground demos, icons subset, tests
 - Skill **`k3ui-doc-m3-page`** (+ `reference.md`) — clone the Buttons M3 tabbed doc
   (hero, sticky tabs, live connected opts ≤3-word chips, display-large titles, mounts)
+
+**Do not** load every component reference file — pick the category that matches the
+tag (e.g. `k3-button` → `actions.md`, `k3-dialog` → `containment.md`).
 
 Repo rules (always-on in this workspace): `.cursor/rules/*.mdc`
 (layout, demos, icons, scrollbar, sizes, M3 styles, tests).
@@ -185,6 +184,7 @@ Repo rules (always-on in this workspace): `.cursor/rules/*.mdc`
 | Tokenized spacing & elevation | Magic rem gaps / box-shadow hex |
 | `k3-scroll` on overflow | Native `overflow: auto` alone |
 | Register deps via registry / lazy | Assume a pack contains every tag |
-| Put effects in `k3ux` | Stuff confetti/holo into `k3ui` |
+| UX via `@kam3leon/k3ui/ux` / `components: 'auto'` | Install a separate `k3ux` package |
 | `k3-focus-ring` (+ `k3-focus-escape` / `--inset`) | Fake host `outline` / ignore overflow clip |
 | `<ol class="variant-guide"><li>…` | Loose spans as a “bullet list” under demos |
+| Load one category ref file | Ingest all `references/components/*.md` at once |

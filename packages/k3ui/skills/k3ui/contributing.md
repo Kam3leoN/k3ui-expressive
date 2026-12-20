@@ -1,15 +1,17 @@
 # k3ui — contributing in this monorepo
 
-Workspace root: `k3-expressive` (`packages/k3ui`, `packages/k3ux`).
+Workspace root: `k3-expressive` (`packages/k3ui` — UI + UX in one package).
 
 ## Commands
 
 ```bash
 npm ci
-npm run dev              # playground (includes k3ux docs)
-npm run build -w k3ui
-npm test -w k3ui
-npm run test:e2e -w k3ui
+npm run dev              # playground (UI + UX catalog)
+npm run build -w @kam3leon/k3ui
+npm test -w @kam3leon/k3ui
+npm run test:e2e -w @kam3leon/k3ui
+npm run skills:gen -w @kam3leon/k3ui   # regenerate agent component refs
+npm run skills:check -w @kam3leon/k3ui # fail if refs drift
 npm run check            # lint + test + build (CI parity)
 ```
 
@@ -38,6 +40,7 @@ npm run check            # lint + test + build (CI parity)
 - [ ] Unit tests + e2e if interaction/overlay
 - [ ] Playground page + `USAGE_BY_PAGE` entry (`playground/usage-snippets.ts`)
 - [ ] Registry deps if the element renders children (`src/registry/deps.ts`)
+- [ ] Regenerate agent refs: `npm run skills:gen` (catalog ↔ `skills/k3ui/references/`)
 
 See also `docs/COMPONENT_CHECKLIST.md`, `docs/TESTING.md`.
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/JetBrains/web-types/master/schema/web-types.json",
   "name": "k3ui",
-  "version": "2.4.3",
+  "version": "3.0.0",
   "description": "K3ui Material 3 Expressive custom elements",
   "default-icon": "module",
   "contributions": {
@@ -3000,83 +3000,361 @@
         },
         {
           "name": "k3-chart",
-          "description": "K3ui canvas chart (bars, lines, radar, pie / doughnut, polar, bubble, scatter).\r\n\r\n```html\r\n<k3-chart type=\"bar\" .data=${data} height=\"280\"></k3-chart>\r\n```\r\n\r\nWithout a `height` attribute the frame follows `--k3-chart-height` (default 280px)\r\nso the space can be reserved in CSS before the element upgrades.",
+          "description": "Native SVG chart — area, line, bar (grouped / stacked, vertical / horizontal),\ngapped donut / pie, and sparkline. Colors come from HCT system roles;\nlegend markers use Material shapes. Keyboard scrubbing inspects points.\n\n```html\n<k3-chart type=\"area\" index=\"month\" variant=\"outlined\"\n  data='[{\"month\":\"Jan\",\"revenue\":28,\"expenses\":17}]'\n  config='{\"revenue\":{\"label\":\"Revenue\",\"color\":\"primary\",\"shape\":\"Circle\"},\n           \"expenses\":{\"label\":\"Expenses\",\"color\":\"tertiary\",\"shape\":\"Clover4Leaf\"}}'>\n</k3-chart>\n```",
           "attributes": [
             {
               "name": "type",
-              "description": "Chart type.",
+              "description": "`area` · `line` · `bar` · `donut` · `pie` · `sparkline`",
               "value": {
-                "type": "K3ChartType"
+                "type": "ChartType"
               }
             },
             {
-              "name": "data",
-              "description": "Labels and datasets.",
+              "name": "layout",
+              "description": "Bar orientation: `vertical` (default) · `horizontal`",
               "value": {
-                "type": "ChartData"
+                "type": "ChartLayout"
               }
             },
             {
-              "name": "options",
-              "description": "Partial options (merged over the K3 theme defaults).",
+              "name": "stacked",
+              "description": "Stack series. Off with multiple series → grouped bars.",
               "value": {
-                "type": "ChartOptions | null"
+                "type": "boolean"
               }
             },
             {
-              "name": "height",
-              "description": "Frame height in CSS px. Unset: `--k3-chart-height` (default 280px) — size\r\ncharts in CSS that way and the space is reserved even before upgrade.",
+              "name": "gradient",
+              "description": "Area fill fade into the surface.",
               "value": {
-                "type": "number | undefined"
+                "type": "boolean"
               }
             },
             {
-              "name": "update-mode",
-              "description": "Update mode when data / options change.",
+              "name": "show-dots",
+              "description": "Resting point markers on line / area.",
               "value": {
-                "type": "UpdateMode | 'default'"
+                "type": "boolean"
               }
             },
             {
-              "name": "label",
-              "description": "Accessible name (defaults to i18n).",
+              "name": "marker",
+              "description": "Point marker style when dots are shown.",
+              "value": {
+                "type": "'dot' | 'shape'"
+              }
+            },
+            {
+              "name": "show-grid",
+              "description": "Cartesian grid lines.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "show-x-axis",
+              "description": "Category axis labels.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "show-y-axis",
+              "description": "Value axis labels.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "show-tooltip",
+              "description": "Pointer / keyboard tooltip.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "show-values",
+              "description": "Numeric labels on bars.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "interactive",
+              "description": "Sparkline pointer / keyboard inspection.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "static-center",
+              "description": "Donut center stays at the total instead of following the active slice.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "legend-interactive",
+              "description": "Legend can hide / isolate series.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "show-legend",
+              "description": "Show the series legend.",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
+              "name": "variant",
+              "description": "`plain` · `outlined` · `filled` chrome.",
+              "value": {
+                "type": "ChartVariant"
+              }
+            },
+            {
+              "name": "curve",
+              "description": "Interpolation: `monotone` · `linear` · `step`",
+              "value": {
+                "type": "ChartCurve"
+              }
+            },
+            {
+              "name": "sparkline-variant",
+              "description": "Sparkline style.",
+              "value": {
+                "type": "ChartSparklineVariant"
+              }
+            },
+            {
+              "name": "legend-marker",
+              "description": "Legend marker: `shape` · `dot` · `line`",
+              "value": {
+                "type": "ChartLegendMarker"
+              }
+            },
+            {
+              "name": "legend-align",
+              "description": "Legend alignment.",
+              "value": {
+                "type": "ChartLegendAlign"
+              }
+            },
+            {
+              "name": "motion",
+              "description": "Motion scheme. `none` skips transitions.",
+              "value": {
+                "type": "ChartMotion"
+              }
+            },
+            {
+              "name": "index",
+              "description": "Category field on each row.",
               "value": {
                 "type": "string"
               }
             },
             {
-              "name": "canvas",
-              "description": "HTMLCanvasElement | undefined",
+              "name": "height",
+              "description": "Plot height in px (0 = type default).",
               "value": {
-                "type": "HTMLCanvasElement | undefined"
+                "type": "number"
               }
             },
             {
-              "name": "chart",
-              "description": "ChartInstance | null",
+              "name": "size",
+              "description": "Donut / pie diameter in px.",
               "value": {
-                "type": "ChartInstance | null"
+                "type": "string"
               }
             },
             {
-              "name": "unobserveRo",
-              "description": "() => void | undefined",
+              "name": "thickness",
+              "description": "Donut ring thickness in px.",
               "value": {
-                "type": "() => void | undefined"
+                "type": "string"
               }
             },
             {
-              "name": "pendingType",
+              "name": "pad-angle",
+              "description": "Angular gap between slices, in degrees.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "corner-radius",
+              "description": "Slice / bar corner radius in px.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "radius",
+              "description": "Outer bar cap radius in px.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "bar-gap",
+              "description": "Gap between grouped bars in px.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "color",
+              "description": "Sparkline stroke color (role or CSS).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "center-label",
+              "description": "Donut center label.",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "center-value",
+              "description": "Donut center value override (otherwise sum / active slice).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "aria-label",
+              "description": "Accessible name for the plot and data table (mirrors `aria-label`).",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "data",
+              "description": "Dataset: rows, donut slices, or sparkline numbers.",
+              "value": {
+                "type": "unknown"
+              }
+            },
+            {
+              "name": "config",
+              "description": "Series map `{ key: { label, color?, shape?, dashed? } }`.",
+              "value": {
+                "type": "unknown"
+              }
+            },
+            {
+              "name": "series",
+              "description": "Explicit series order.",
+              "value": {
+                "type": "unknown"
+              }
+            },
+            {
+              "name": "hidden-series",
+              "description": "Hidden series keys.",
+              "value": {
+                "type": "unknown"
+              }
+            },
+            {
+              "name": "labels",
+              "description": "Optional sparkline labels when `data` is numeric.",
+              "value": {
+                "type": "unknown"
+              }
+            },
+            {
+              "name": "valueFormatter",
+              "description": "Formats numeric readouts.",
+              "value": {
+                "type": "((value: number, key?: string) => string) | null"
+              }
+            },
+            {
+              "name": "labelFormatter",
+              "description": "Formats category labels.",
+              "value": {
+                "type": "((label: string) => string) | null"
+              }
+            },
+            {
+              "name": "plotW",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "plotH",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "scrub",
+              "description": "ChartScrubState",
+              "value": {
+                "type": "ChartScrubState"
+              }
+            },
+            {
+              "name": "isolateKey",
               "description": "string",
               "value": {
                 "type": "string"
               }
             },
             {
-              "name": "ready",
-              "description": "boolean",
+              "name": "tipX",
+              "description": "number",
               "value": {
-                "type": "boolean"
+                "type": "number"
+              }
+            },
+            {
+              "name": "tipY",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "live",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "plotEl",
+              "description": "HTMLElement | undefined",
+              "value": {
+                "type": "HTMLElement | undefined"
+              }
+            },
+            {
+              "name": "uid",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "unobserve",
+              "description": "(() => void) | null",
+              "value": {
+                "type": "(() => void) | null"
+              }
+            },
+            {
+              "name": "isolateTimer",
+              "description": "number",
+              "value": {
+                "type": "number"
               }
             }
           ]
@@ -11980,305 +12258,6 @@
           ]
         },
         {
-          "name": "k3-qr-code",
-          "description": "Styled QR code — dots / eyes / gradient / logo / call-to-action frame.\r\nZero-dependency encoder (ISO/IEC 18004, v1–40, ECC L–H) and SVG renderer;\r\none SVG feeds the preview and every export.",
-          "attributes": [
-            {
-              "name": "value",
-              "description": "Text to encode (use `buildQrPayload()` for Wi-Fi, vCard, events…).",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "ecc",
-              "description": "Error-correction level — L 7 % · M 15 % · Q 25 % · H 30 %.",
-              "value": {
-                "type": "QrEcc"
-              }
-            },
-            {
-              "name": "size",
-              "description": "Display size (convention A). Ignored with `fluid`.",
-              "value": {
-                "type": "QrCodeSize"
-              }
-            },
-            {
-              "name": "fluid",
-              "description": "Fill the container width.",
-              "value": {
-                "type": "boolean"
-              }
-            },
-            {
-              "name": "margin",
-              "description": "Quiet zone, in modules.",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "dot-style",
-              "description": "QrDotStyle",
-              "value": {
-                "type": "QrDotStyle"
-              }
-            },
-            {
-              "name": "eye-frame-style",
-              "description": "QrEyeFrameStyle",
-              "value": {
-                "type": "QrEyeFrameStyle"
-              }
-            },
-            {
-              "name": "eye-ball-style",
-              "description": "QrEyeBallStyle",
-              "value": {
-                "type": "QrEyeBallStyle"
-              }
-            },
-            {
-              "name": "color",
-              "description": "Dots colour (gradient start).",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "gradient",
-              "description": "QrGradient",
-              "value": {
-                "type": "QrGradient"
-              }
-            },
-            {
-              "name": "gradient-color",
-              "description": "Gradient end colour.",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "gradient-rotation",
-              "description": "number",
-              "value": {
-                "type": "number"
-              }
-            },
-            {
-              "name": "eye-frame-color",
-              "description": "Finder frame colour (empty → dots paint).",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "eye-ball-color",
-              "description": "Finder centre colour (empty → dots paint).",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "background",
-              "description": "Background colour or `transparent`.",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "radius",
-              "description": "Background corner radius in modules (no frame).",
-              "value": {
-                "type": "number"
-              }
-            },
-            {
-              "name": "logo",
-              "description": "Logo image URL (data:, https:, blob:, relative).",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "logo-icon",
-              "description": "Preset vector logo (`link`, `wifi`, `mail`…).",
-              "value": {
-                "type": "QrLogoIcon | ''"
-              }
-            },
-            {
-              "name": "logo-size",
-              "description": "Logo width as a fraction of the code (clamped to the ECC budget).",
-              "value": {
-                "type": "number"
-              }
-            },
-            {
-              "name": "logo-margin",
-              "description": "Clear space around the logo, in modules.",
-              "value": {
-                "type": "number"
-              }
-            },
-            {
-              "name": "logo-keep-dots",
-              "description": "Keep the dots under the logo (default clears them).",
-              "value": {
-                "type": "boolean"
-              }
-            },
-            {
-              "name": "frame",
-              "description": "Call-to-action frame.",
-              "value": {
-                "type": "QrFrameStyle"
-              }
-            },
-            {
-              "name": "frame-text",
-              "description": "Frame phrase (empty → localized “Scan me”).",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "frame-color",
-              "description": "string",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "frame-text-color",
-              "description": "string",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "frame-font",
-              "description": "QrFrameFont",
-              "value": {
-                "type": "QrFrameFont"
-              }
-            },
-            {
-              "name": "min-version",
-              "description": "Smallest QR version allowed (1–40).",
-              "value": {
-                "type": "number"
-              }
-            },
-            {
-              "name": "mask",
-              "description": "Mask 0–7, or -1 for automatic selection.",
-              "value": {
-                "type": "number"
-              }
-            },
-            {
-              "name": "export-size",
-              "description": "Default export width in px.",
-              "value": {
-                "type": "number"
-              }
-            },
-            {
-              "name": "filename",
-              "description": "Default download filename (extension added per format).",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "label",
-              "description": "Accessible name (defaults to “QR code”).",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "svg",
-              "description": "string",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "status",
-              "description": "'empty' | 'ready' | 'overflow'",
-              "value": {
-                "type": "'empty' | 'ready' | 'overflow'"
-              }
-            },
-            {
-              "name": "matrix",
-              "description": "QrMatrix | null",
-              "value": {
-                "type": "QrMatrix | null"
-              }
-            },
-            {
-              "name": "aspect",
-              "description": "number",
-              "value": {
-                "type": "number"
-              }
-            },
-            {
-              "name": "idPrefix",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "renderedKey",
-              "description": "string",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "announcedKey",
-              "description": "string",
-              "value": {
-                "type": "string"
-              }
-            },
-            {
-              "name": "wasReady",
-              "description": "boolean",
-              "value": {
-                "type": "boolean"
-              }
-            },
-            {
-              "name": "enter",
-              "description": "boolean",
-              "value": {
-                "type": "boolean"
-              }
-            },
-            {
-              "name": "info",
-              "description": "Encoding facts for the current code (`null` when empty or overflowing).",
-              "value": {
-                "type": "QrRenderDetail | null"
-              }
-            },
-            {
-              "name": "qrMatrix",
-              "description": "The underlying module matrix (read-only use).",
-              "value": {
-                "type": "QrMatrix | null"
-              }
-            }
-          ]
-        },
-        {
           "name": "k3-quote",
           "description": "Material You quote — citation card with concave SVG author chip.\r\n\r\nDefault 'chip=\"inset\"' carves the author at bottom-end (bas-droite).\r\n'chip=\"tab\"' protrudes at top-start (haut-gauche) unless corner is set.\r\nSet `--k3-quote-notch-fill` to the surface behind the card so fillets match.\r\n\r\n```html\r\n<k3-quote author=\"Naruto Uzumaki\">Inset · bottom-end.</k3-quote>\r\n<k3-quote author=\"Alex\" chip=\"tab\">Tab · top-start.</k3-quote>\r\n```",
           "attributes": [
@@ -19254,10 +19233,87 @@
               }
             },
             {
+              "name": "progress",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "railPath",
+              "description": "string",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "railHeight",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "railWidth",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "activeShape",
+              "description": "MaterialShapeName",
+              "value": {
+                "type": "MaterialShapeName"
+              }
+            },
+            {
+              "name": "leavingHref",
+              "description": "string | null",
+              "value": {
+                "type": "string | null"
+              }
+            },
+            {
+              "name": "leavingShape",
+              "description": "MaterialShapeName | null",
+              "value": {
+                "type": "MaterialShapeName | null"
+              }
+            },
+            {
+              "name": "stopEnter",
+              "description": "boolean",
+              "value": {
+                "type": "boolean"
+              }
+            },
+            {
               "name": "observer",
               "description": "IntersectionObserver | null",
               "value": {
                 "type": "IntersectionObserver | null"
+              }
+            },
+            {
+              "name": "resizeObs",
+              "description": "ResizeObserver | null",
+              "value": {
+                "type": "ResizeObserver | null"
+              }
+            },
+            {
+              "name": "watchedList",
+              "description": "HTMLElement | null",
+              "value": {
+                "type": "HTMLElement | null"
+              }
+            },
+            {
+              "name": "layoutRaf",
+              "description": "number",
+              "value": {
+                "type": "number"
               }
             },
             {
@@ -19275,6 +19331,13 @@
             },
             {
               "name": "clickLockTimer",
+              "description": "number",
+              "value": {
+                "type": "number"
+              }
+            },
+            {
+              "name": "leaveTimer",
               "description": "number",
               "value": {
                 "type": "number"
@@ -19302,6 +19365,12 @@
             },
             {
               "name": "onScrollEnd",
+              "value": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "onListScroll",
               "value": {
                 "type": "string"
               }

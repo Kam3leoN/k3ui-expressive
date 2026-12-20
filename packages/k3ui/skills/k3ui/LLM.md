@@ -3,6 +3,9 @@
 Charge ce fichier **en premier** pour toute création de projet ou d’écran
 consumer avec `@kam3leon/k3ui` / `k3ui`. Complète le skill [`SKILL.md`](SKILL.md).
 
+Pour l’API d’un tag précis, charge **un seul** fichier catégorie sous
+[`references/components/`](references/components.md) (pas tout le dossier).
+
 Source M3 :
 [Breakpoints](https://m3.material.io/foundations/layout/breakpoints) ·
 [Applying layout](https://m3.material.io/foundations/layout/applying-layout) ·

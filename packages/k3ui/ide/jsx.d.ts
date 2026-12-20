@@ -93,7 +93,6 @@ declare namespace JSX {
     'k3-photo-stack': any;
     'k3-pin-field': any;
     'k3-progress': any;
-    'k3-qr-code': any;
     'k3-quote': any;
     'k3-radio': any;
     'k3-rating': any;

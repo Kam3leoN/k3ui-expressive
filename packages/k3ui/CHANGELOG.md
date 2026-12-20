@@ -1,6 +1,25 @@
 # Changelog
 
-## [Unreleased]
+## [3.0.0] — 2026-12-20
+
+### Added
+
+- `k3-chart` — native SVG charts (area, line, bar grouped and stacked in vertical and horizontal layouts, gapped donut / pie, sparkline) with HCT color roles, Material shape markers, interactive legends and keyboard scrubbing
+
+### Fixed
+
+- `k3-chart` stacked vertical bars keep the same stack gap as horizontal stacks; polar slices use 6 dp corners, a 2 dp straight gap, and hide/show from the legend without filling the circle; donut hover offsets the active slice; line points show a 6 dp round hover pad and dashed series; line and area series run from the left plot edge to the right edge
+- `k3-table` sort and pager icons use Translate-safe Material ligatures; playground table resource icons use `data-k3-icon`
+
+### Removed
+
+- Chart.js `k3-chart` (bar / line / pie / doughnut / radar / polar / bubble / scatter) and the Chart.js dependency; playground pages `charts-bar`, `charts-line`, `charts-other` and the Charts nav group
+- `k3-qr-code` (encoder, renderer, payloads, qr.io assets) and the sample app `apps/qr-generator`; playground page `qr-code`
+
+### Changed
+
+- `k3-toc` shows reading progress, a straight stop rail with outlined round idle dots, a random Material shape on the active entry, an expressive half-turn with overshoot when the active stop changes, emphasized percent type, a tonal filled-card shell, and `scrollToTopToc`; the shell control uses `scrollToTopShell`
+- `k3-table` adds a `plain` frame, 52 dp default rows, pill sort headers, and labelled row selection
 
 ## [2.4.4] — 2026-12-17
 

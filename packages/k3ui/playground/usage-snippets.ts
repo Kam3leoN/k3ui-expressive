@@ -683,6 +683,36 @@ palette.addEventListener('k3-command-select', (e) => console.log(e.detail.value)
     html: `<k3-avatar label="Ada Lovelace"></k3-avatar>
 <k3-avatar src="/avatar.jpg" label="Photo"></k3-avatar>`,
   },
+  chart: {
+    components: ['k3-chart'],
+    html: `<k3-chart
+  type="area"
+  stacked
+  variant="outlined"
+  index="month"
+  aria-label="Monthly revenue and expenses"
+  data='[{"month":"Jan","revenue":28,"expenses":17},{"month":"Feb","revenue":32,"expenses":19}]'
+  config='{"revenue":{"label":"Revenue","color":"primary","shape":"Circle"},"expenses":{"label":"Expenses","color":"tertiary","shape":"Clover4Leaf"}}'
+>
+  <span slot="title">Revenue vs. expenses</span>
+</k3-chart>
+
+<k3-chart type="bar" stacked layout="horizontal" index="day"
+  data='[{"day":"Mon","desktop":365,"mobile":248}]'
+  config='{"desktop":{"label":"Desktop","color":"primary"},"mobile":{"label":"Mobile","color":"tertiary"}}'>
+</k3-chart>
+
+<k3-chart type="donut" center-label="Visits"
+  data='[{"name":"Search","value":3180},{"name":"Direct","value":2140}]'>
+</k3-chart>
+
+<k3-chart type="sparkline" sparkline-variant="area" interactive
+  data="[12,18,15,24,30]" aria-label="Weekly trend">
+</k3-chart>`,
+    jsExtra: `const chart = document.querySelector('k3-chart');
+chart.valueFormatter = (n) => n.toLocaleString();
+chart.addEventListener('k3-chart-select', (e) => console.log(e.detail));`,
+  },
   card: {
     components: ['k3-card', 'k3-card-set', 'k3-button', 'k3-chip', 'k3-avatar', 'k3-icon-button'],
     html: `<k3-card variant="filled">
@@ -1583,41 +1613,6 @@ card.addEventListener('k3-scratch', (e) => console.log(Math.round(e.detail.perce
 card.addEventListener('k3-reveal', () => console.log('revealed'));
 // card.type = 'spray' · card.cover = 'gold' · card.reset()`,
   },
-  'charts-bar': {
-    components: ['k3-chart'],
-    html: `<k3-chart id="revenue" type="bar" height="280"></k3-chart>`,
-    jsExtra: `const el = document.getElementById('revenue');
-el.data = {
-  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-  datasets: [{ label: 'Revenue', data: [12, 19, 14, 22, 18, 25] }],
-};
-// Horizontal bars:
-// el.options = { indexAxis: 'y' };`,
-  },
-  'charts-line': {
-    components: ['k3-chart'],
-    html: `<k3-chart id="trend" type="line" height="280"></k3-chart>`,
-    jsExtra: `const el = document.getElementById('trend');
-el.data = {
-  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-  datasets: [{
-    label: 'Users',
-    data: [120, 145, 132, 168, 190, 210],
-    tension: 0.35,
-    fill: true,
-  }],
-};`,
-  },
-  'charts-other': {
-    components: ['k3-chart'],
-    html: `<k3-chart id="share" type="doughnut" height="260"></k3-chart>`,
-    jsExtra: `const el = document.getElementById('share');
-el.data = {
-  labels: ['Product', 'Services', 'Support', 'Other'],
-  datasets: [{ data: [42, 28, 18, 12] }],
-};
-// Also: pie · radar · polarArea · bubble · scatter`,
-  },
   'sound-fx': {
     components: ['k3-sound-fx', 'k3-button'],
     html: `<k3-sound-fx sounds-path="/sounds/"></k3-sound-fx>
@@ -1627,33 +1622,6 @@ el.data = {
   data-k3-sound-enter="enter"
   data-k3-sound-leave="leave"
 >Interactive</k3-button>`,
-  },
-  'qr-code': {
-    components: ['k3-qr-code'],
-    html: `<k3-qr-code value="https://github.com/Kam3leoN/k3ui-expressive"></k3-qr-code>
-
-<!-- Styled: rounded dots · round eyes · gradient · logo · frame -->
-<k3-qr-code
-  value="https://k3ui.dev"
-  ecc="H"
-  size="lg"
-  dot-style="ellipse"
-  eye-frame-style="rounded"
-  eye-ball-style="circle"
-  color="#00639b"
-  gradient="linear"
-  gradient-color="#6750a4"
-  logo-icon="link"
-  frame="box"
-  frame-text="Scannez-moi"
-></k3-qr-code>`,
-    jsExtra: `const qr = document.querySelector("k3-qr-code");
-await qr.download("png", { size: 1024, filename: "k3ui" });
-// Sandboxed host? Handle the file yourself:
-qr.addEventListener("k3-download", (e) => {
-  e.preventDefault();
-  share(e.detail.blob, e.detail.filename);
-});`,
   },
   breadcrumb: {
     components: ['k3-breadcrumb'],
@@ -1666,7 +1634,7 @@ qr.addEventListener("k3-download", (e) => {
   variant="metro"
   items='[{"text":"First","href":"/"},{"text":"Second","href":"/2"},{"text":"Third","href":"/3"},{"text":"Fourth","href":"/4","current":true}]'
 ></k3-breadcrumb>`,
-    js: `breadcrumb.addEventListener('k3-select', (e) => {
+    jsExtra: `breadcrumb.addEventListener('k3-select', (e) => {
   e.preventDefault(); // SPA — keep the URL in sync yourself
   navigate(e.detail.item.href);
 });`,

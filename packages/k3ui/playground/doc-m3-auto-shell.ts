@@ -63,8 +63,6 @@ const TAB_META: Record<DocPageTab, { key: string; en: string; icon: string }> = 
  * Hero stage: only canvas / heavy page-wiring surfaces fall back to an icon
  * tile. Prefer a live interactive sample (1–2 controls) like Buttons.
  */
-const ICON_HERO_CATEGORIES: ReadonlySet<string> = new Set(['Charts']);
-
 /** Last-resort icon when no safe interactive piece exists in the overview. */
 const ICON_HERO_PAGES: ReadonlySet<string> = new Set([
   'coverflow',
@@ -292,8 +290,7 @@ function isSafeHeroHost(node: Element): boolean {
 
 /** First self-contained demo stage on the page — live interactive hero (1–2). */
 function heroSample(doc: Document, pageId: string, overview: HTMLElement): HTMLElement | null {
-  const category = findComponent(pageId)?.category ?? '';
-  if (ICON_HERO_CATEGORIES.has(category) || ICON_HERO_PAGES.has(pageId)) return null;
+  if (ICON_HERO_PAGES.has(pageId)) return null;
   const stages = [
     ...overview.querySelectorAll<HTMLElement>(
       '.demo-frame--live .demo-case:not([hidden]) > .demo-case-stage, .demo-frame .demo-case-stage',
@@ -743,7 +740,7 @@ const ARTICLE_ATTRS = [AUTO_SHELL_ATTR, 'data-doc-m3-shell', 'data-doc-mount-pre
  * Stamp-time path: enhance + restructure a page body while it is still
  * detached (a shallow copy of its article holds it), so the nodes connect —
  * and their components upgrade and first-render — already in place. Moving a
- * rendered component later runs its disconnect teardown (charts, signature
+ * rendered component later runs its disconnect teardown (signature
  * pads, resize observers…), which firstUpdated never rebuilds.
  * Returns the nodes to stream into `article`, or null for other pages.
  */

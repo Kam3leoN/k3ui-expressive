@@ -65,6 +65,7 @@ const PAGE_TAGS: Record<string, string[]> = {
   codeblock: ['k3-codeblock'],
   carousel: ['k3-carousel'],
   coverflow: ['k3-coverflow'],
+  chart: ['k3-chart'],
   card: ['k3-card'],
   menu: ['k3-menu', 'k3-menu-item'],
   list: ['k3-list', 'k3-list-item'],
@@ -169,6 +170,7 @@ export const PENDING_PAGES: string[] = CATALOG_IDS.filter(
     id !== 'codeblock' &&
     id !== 'carousel' &&
     id !== 'coverflow' &&
+    id !== 'chart' &&
     id !== 'card' &&
     id !== 'menu' &&
     id !== 'list' &&

@@ -1,6 +1,6 @@
 /*
- * UX entry (`@kam3leon/k3ui/ux` → dist/ux.js): animations, charts, masonry,
- * QR, extras formerly published as `@kam3leon/k3ux`. Kept out of the main
+ * UX entry (`@kam3leon/k3ui/ux` → dist/ux.js): animations, masonry,
+ * extras formerly published as `@kam3leon/k3ux`. Kept out of the main
  * `k3ui.js` budget — use lazy catalog via K3UI.init({ components: 'auto' })
  * when you only need custom elements on demand.
  */
@@ -29,8 +29,6 @@ import './components/animation/cards/swipe-deck.js';
 import './components/feedback/countdown.js';
 import './components/feedback/marquee.js';
 import './components/feedback/sound-fx.js';
-import './components/media/qr-code.js';
-import './components/charts/chart.js';
 import './components/inputs/rating.js';
 import './components/inputs/thumbs.js';
 import './components/inputs/signature.js';
@@ -168,65 +166,6 @@ export {
   type SoundFxEvent,
   type SoundFxOptions,
 } from './components/feedback/sound-fx.js';
-export {
-  QrCodeSpecs,
-  encodeQr,
-  QrCapacityError,
-  qrDetectMode,
-  qrByteCapacity,
-  renderQr,
-  renderQrSvg,
-  contrastRatio,
-  QR_DOT_STYLES,
-  QR_EYE_FRAME_STYLES,
-  QR_EYE_BALL_STYLES,
-  QR_FRAME_STYLES,
-  QR_FRAME_FONTS,
-  QR_LOGO_ICONS,
-  type QrEcc,
-  type QrMatrix,
-  type QrMode,
-  type QrEncodeOptions,
-  type QrDotStyle,
-  type QrEyeFrameStyle,
-  type QrEyeBallStyle,
-  type QrGradient,
-  type QrFrameStyle,
-  type QrFrameFont,
-  type QrLogoIcon,
-  type QrRenderOptions,
-  type QrCodeSize,
-  type QrExportFormat,
-  type QrRenderDetail,
-  type QrDownloadDetail,
-  type QrExportOptions,
-} from './components/media/qr-code.js';
-export {
-  QR_CONTENT_TYPES,
-  buildQrPayload,
-  emptyQrPayloads,
-  validateQrPayload,
-  normalizeUrl,
-  normalizePhone,
-  type QrContentType,
-  type QrPayloadMap,
-  type QrFieldError,
-  type QrFieldErrors,
-  type QrWifiEncryption,
-} from './components/media/qr-code.payload.js';
-export type { K3QrCode } from './components/media/qr-code.js';
-export { K3Chart, ChartSpecs, type K3ChartType } from './components/charts/chart.js';
-export {
-  ensureChartEngine,
-  ensureChartJsRegistered,
-  Chart as ChartEngine,
-  Chart as ChartJs,
-  type ChartConfiguration,
-  type ChartData,
-  type ChartOptions,
-  type ChartType,
-} from './components/charts/chart.register.js';
-export { buildDefaultOptions, mergeChartOptions } from './components/charts/chart.theme.js';
 export { K3Masonry, MasonrySpecs } from './components/containment/masonry.js';
 export {
   packMasonryItems,

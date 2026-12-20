@@ -5,9 +5,21 @@ LLM-oriented summary for agents lives in the published package:
 → packages/k3ui/llms.txt
 
 Packages (same repo):
-- `@kam3leon/k3ui` **2.4.4** — Material 3 Expressive web components + UX (`@kam3leon/k3ui/ux`)
+- `@kam3leon/k3ui` **3.0.0** — Material 3 Expressive web components + UX (`@kam3leon/k3ui/ux`)
 - `k3ui-react` — React wrappers
 - `k3ui-mcp` — MCP / agent catalog stub
+
+## Agent skills (k3ui)
+
+Source of truth: `packages/k3ui/skills/k3ui/`
+Cursor mirror: `.cursor/skills/k3ui/` (`npm run skills:sync-cursor -w @kam3leon/k3ui`)
+
+- SKILL.md + LLM.md — consumer entry / scaffold defaults
+- references/components.md — generated index
+- references/components/{actions,inputs,pickers,feedback,containment,navigation,media-and-ux}.md — per-tag API
+
+Regenerate: `npm run skills:gen -w @kam3leon/k3ui`
+Check: `npm run skills:check -w @kam3leon/k3ui`
 
 Quick start: see README.md, CONTRIBUTING.md, and packages/k3ui/README.md.
 Demo: https://k3ui-expressive.vercel.app/

@@ -1802,57 +1802,214 @@
     },
     {
       "name": "k3-chart",
-      "description": "K3ui canvas chart (bars, lines, radar, pie / doughnut, polar, bubble, scatter).\r\n\r\n```html\r\n<k3-chart type=\"bar\" .data=${data} height=\"280\"></k3-chart>\r\n```\r\n\r\nWithout a `height` attribute the frame follows `--k3-chart-height` (default 280px)\r\nso the space can be reserved in CSS before the element upgrades.",
+      "description": "Native SVG chart — area, line, bar (grouped / stacked, vertical / horizontal),\ngapped donut / pie, and sparkline. Colors come from HCT system roles;\nlegend markers use Material shapes. Keyboard scrubbing inspects points.\n\n```html\n<k3-chart type=\"area\" index=\"month\" variant=\"outlined\"\n  data='[{\"month\":\"Jan\",\"revenue\":28,\"expenses\":17}]'\n  config='{\"revenue\":{\"label\":\"Revenue\",\"color\":\"primary\",\"shape\":\"Circle\"},\n           \"expenses\":{\"label\":\"Expenses\",\"color\":\"tertiary\",\"shape\":\"Clover4Leaf\"}}'>\n</k3-chart>\n```",
       "attributes": [
         {
           "name": "type",
-          "description": "Type: K3ChartType — Chart type."
+          "description": "Type: ChartType — `area` · `line` · `bar` · `donut` · `pie` · `sparkline`"
         },
         {
-          "name": "data",
-          "description": "Type: ChartData — Labels and datasets."
+          "name": "layout",
+          "description": "Type: ChartLayout — Bar orientation: `vertical` (default) · `horizontal`"
         },
         {
-          "name": "options",
-          "description": "Type: ChartOptions | null — Partial options (merged over the K3 theme defaults).",
+          "name": "stacked",
+          "description": "Type: boolean — Stack series. Off with multiple series → grouped bars."
+        },
+        {
+          "name": "gradient",
+          "description": "Type: boolean — Area fill fade into the surface."
+        },
+        {
+          "name": "show-dots",
+          "description": "Type: boolean — Resting point markers on line / area."
+        },
+        {
+          "name": "marker",
+          "description": "Type: 'dot' | 'shape' — Point marker style when dots are shown.",
           "valueSet": "v"
+        },
+        {
+          "name": "show-grid",
+          "description": "Type: boolean — Cartesian grid lines."
+        },
+        {
+          "name": "show-x-axis",
+          "description": "Type: boolean — Category axis labels."
+        },
+        {
+          "name": "show-y-axis",
+          "description": "Type: boolean — Value axis labels."
+        },
+        {
+          "name": "show-tooltip",
+          "description": "Type: boolean — Pointer / keyboard tooltip."
+        },
+        {
+          "name": "show-values",
+          "description": "Type: boolean — Numeric labels on bars."
+        },
+        {
+          "name": "interactive",
+          "description": "Type: boolean — Sparkline pointer / keyboard inspection."
+        },
+        {
+          "name": "static-center",
+          "description": "Type: boolean — Donut center stays at the total instead of following the active slice."
+        },
+        {
+          "name": "legend-interactive",
+          "description": "Type: boolean — Legend can hide / isolate series."
+        },
+        {
+          "name": "show-legend",
+          "description": "Type: boolean — Show the series legend."
+        },
+        {
+          "name": "variant",
+          "description": "Type: ChartVariant — `plain` · `outlined` · `filled` chrome."
+        },
+        {
+          "name": "curve",
+          "description": "Type: ChartCurve — Interpolation: `monotone` · `linear` · `step`"
+        },
+        {
+          "name": "sparkline-variant",
+          "description": "Type: ChartSparklineVariant — Sparkline style."
+        },
+        {
+          "name": "legend-marker",
+          "description": "Type: ChartLegendMarker — Legend marker: `shape` · `dot` · `line`"
+        },
+        {
+          "name": "legend-align",
+          "description": "Type: ChartLegendAlign — Legend alignment."
+        },
+        {
+          "name": "motion",
+          "description": "Type: ChartMotion — Motion scheme. `none` skips transitions."
+        },
+        {
+          "name": "index",
+          "description": "Type: string — Category field on each row."
         },
         {
           "name": "height",
-          "description": "Type: number | undefined — Frame height in CSS px. Unset: `--k3-chart-height` (default 280px) — size\r\ncharts in CSS that way and the space is reserved even before upgrade.",
+          "description": "Type: number — Plot height in px (0 = type default)."
+        },
+        {
+          "name": "size",
+          "description": "Donut / pie diameter in px."
+        },
+        {
+          "name": "thickness",
+          "description": "Donut ring thickness in px."
+        },
+        {
+          "name": "pad-angle",
+          "description": "Angular gap between slices, in degrees."
+        },
+        {
+          "name": "corner-radius",
+          "description": "Slice / bar corner radius in px."
+        },
+        {
+          "name": "radius",
+          "description": "Outer bar cap radius in px."
+        },
+        {
+          "name": "bar-gap",
+          "description": "Gap between grouped bars in px."
+        },
+        {
+          "name": "color",
+          "description": "Type: string — Sparkline stroke color (role or CSS)."
+        },
+        {
+          "name": "center-label",
+          "description": "Type: string — Donut center label."
+        },
+        {
+          "name": "center-value",
+          "description": "Type: string — Donut center value override (otherwise sum / active slice)."
+        },
+        {
+          "name": "aria-label",
+          "description": "Type: string — Accessible name for the plot and data table (mirrors `aria-label`)."
+        },
+        {
+          "name": "data",
+          "description": "Type: unknown — Dataset: rows, donut slices, or sparkline numbers."
+        },
+        {
+          "name": "config",
+          "description": "Type: unknown — Series map `{ key: { label, color?, shape?, dashed? } }`."
+        },
+        {
+          "name": "series",
+          "description": "Type: unknown — Explicit series order."
+        },
+        {
+          "name": "hidden-series",
+          "description": "Type: unknown — Hidden series keys."
+        },
+        {
+          "name": "labels",
+          "description": "Type: unknown — Optional sparkline labels when `data` is numeric."
+        },
+        {
+          "name": "valueFormatter",
+          "description": "Type: ((value: number, key?: string) => string) | null — Formats numeric readouts.",
           "valueSet": "v"
         },
         {
-          "name": "update-mode",
-          "description": "Type: UpdateMode | 'default' — Update mode when data / options change.",
+          "name": "labelFormatter",
+          "description": "Type: ((label: string) => string) | null — Formats category labels.",
           "valueSet": "v"
         },
         {
-          "name": "label",
-          "description": "Type: string — Accessible name (defaults to i18n)."
+          "name": "plotW",
+          "description": "Type: number"
         },
         {
-          "name": "canvas",
-          "description": "Type: HTMLCanvasElement | undefined",
-          "valueSet": "v"
+          "name": "plotH"
         },
         {
-          "name": "chart",
-          "description": "Type: ChartInstance | null",
-          "valueSet": "v"
+          "name": "scrub",
+          "description": "Type: ChartScrubState"
         },
         {
-          "name": "unobserveRo",
-          "description": "Type: () => void | undefined",
-          "valueSet": "v"
-        },
-        {
-          "name": "pendingType",
+          "name": "isolateKey",
           "description": "Type: string"
         },
         {
-          "name": "ready",
-          "description": "Type: boolean"
+          "name": "tipX",
+          "description": "Type: number"
+        },
+        {
+          "name": "tipY",
+          "description": "Type: number"
+        },
+        {
+          "name": "live",
+          "description": "Type: string"
+        },
+        {
+          "name": "plotEl",
+          "description": "Type: HTMLElement | undefined",
+          "valueSet": "v"
+        },
+        {
+          "name": "uid"
+        },
+        {
+          "name": "unobserve",
+          "description": "Type: (() => void) | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "isolateTimer",
+          "description": "Type: number"
         }
       ]
     },
@@ -7193,184 +7350,6 @@
       ]
     },
     {
-      "name": "k3-qr-code",
-      "description": "Styled QR code — dots / eyes / gradient / logo / call-to-action frame.\r\nZero-dependency encoder (ISO/IEC 18004, v1–40, ECC L–H) and SVG renderer;\r\none SVG feeds the preview and every export.",
-      "attributes": [
-        {
-          "name": "value",
-          "description": "Type: string — Text to encode (use `buildQrPayload()` for Wi-Fi, vCard, events…)."
-        },
-        {
-          "name": "ecc",
-          "description": "Type: QrEcc — Error-correction level — L 7 % · M 15 % · Q 25 % · H 30 %."
-        },
-        {
-          "name": "size",
-          "description": "Type: QrCodeSize — Display size (convention A). Ignored with `fluid`."
-        },
-        {
-          "name": "fluid",
-          "description": "Type: boolean — Fill the container width."
-        },
-        {
-          "name": "margin",
-          "description": "Quiet zone, in modules."
-        },
-        {
-          "name": "dot-style",
-          "description": "Type: QrDotStyle"
-        },
-        {
-          "name": "eye-frame-style",
-          "description": "Type: QrEyeFrameStyle"
-        },
-        {
-          "name": "eye-ball-style",
-          "description": "Type: QrEyeBallStyle"
-        },
-        {
-          "name": "color",
-          "description": "Type: string — Dots colour (gradient start)."
-        },
-        {
-          "name": "gradient",
-          "description": "Type: QrGradient"
-        },
-        {
-          "name": "gradient-color",
-          "description": "Type: string — Gradient end colour."
-        },
-        {
-          "name": "gradient-rotation",
-          "description": "Type: number"
-        },
-        {
-          "name": "eye-frame-color",
-          "description": "Type: string — Finder frame colour (empty → dots paint)."
-        },
-        {
-          "name": "eye-ball-color",
-          "description": "Type: string — Finder centre colour (empty → dots paint)."
-        },
-        {
-          "name": "background",
-          "description": "Type: string — Background colour or `transparent`."
-        },
-        {
-          "name": "radius",
-          "description": "Type: number — Background corner radius in modules (no frame)."
-        },
-        {
-          "name": "logo",
-          "description": "Type: string — Logo image URL (data:, https:, blob:, relative)."
-        },
-        {
-          "name": "logo-icon",
-          "description": "Type: QrLogoIcon | '' — Preset vector logo (`link`, `wifi`, `mail`…).",
-          "valueSet": "v"
-        },
-        {
-          "name": "logo-size",
-          "description": "Type: number — Logo width as a fraction of the code (clamped to the ECC budget)."
-        },
-        {
-          "name": "logo-margin",
-          "description": "Type: number — Clear space around the logo, in modules."
-        },
-        {
-          "name": "logo-keep-dots",
-          "description": "Type: boolean — Keep the dots under the logo (default clears them)."
-        },
-        {
-          "name": "frame",
-          "description": "Type: QrFrameStyle — Call-to-action frame."
-        },
-        {
-          "name": "frame-text",
-          "description": "Type: string — Frame phrase (empty → localized “Scan me”)."
-        },
-        {
-          "name": "frame-color",
-          "description": "Type: string"
-        },
-        {
-          "name": "frame-text-color",
-          "description": "Type: string"
-        },
-        {
-          "name": "frame-font",
-          "description": "Type: QrFrameFont"
-        },
-        {
-          "name": "min-version",
-          "description": "Type: number — Smallest QR version allowed (1–40)."
-        },
-        {
-          "name": "mask",
-          "description": "Type: number — Mask 0–7, or -1 for automatic selection."
-        },
-        {
-          "name": "export-size",
-          "description": "Type: number — Default export width in px."
-        },
-        {
-          "name": "filename",
-          "description": "Type: string — Default download filename (extension added per format)."
-        },
-        {
-          "name": "label",
-          "description": "Type: string — Accessible name (defaults to “QR code”)."
-        },
-        {
-          "name": "svg",
-          "description": "Type: string"
-        },
-        {
-          "name": "status",
-          "description": "Type: 'empty' | 'ready' | 'overflow'",
-          "valueSet": "v"
-        },
-        {
-          "name": "matrix",
-          "description": "Type: QrMatrix | null",
-          "valueSet": "v"
-        },
-        {
-          "name": "aspect",
-          "description": "Type: number"
-        },
-        {
-          "name": "idPrefix"
-        },
-        {
-          "name": "renderedKey",
-          "description": "Type: string"
-        },
-        {
-          "name": "announcedKey",
-          "description": "Type: string"
-        },
-        {
-          "name": "wasReady",
-          "description": "Type: boolean"
-        },
-        {
-          "name": "enter",
-          "description": "Type: boolean"
-        },
-        {
-          "name": "info",
-          "description": "Type: QrRenderDetail | null — Encoding facts for the current code (`null` when empty or overflowing).",
-          "valueSet": "v"
-        },
-        {
-          "name": "qrMatrix",
-          "description": "Type: QrMatrix | null — The underlying module matrix (read-only use).",
-          "valueSet": "v"
-        }
-      ]
-    },
-    {
       "name": "k3-quote",
       "description": "Material You quote — citation card with concave SVG author chip.\r\n\r\nDefault 'chip=\"inset\"' carves the author at bottom-end (bas-droite).\r\n'chip=\"tab\"' protrudes at top-start (haut-gauche) unless corner is set.\r\nSet `--k3-quote-notch-fill` to the surface behind the card so fillets match.\r\n\r\n```html\r\n<k3-quote author=\"Naruto Uzumaki\">Inset · bottom-end.</k3-quote>\r\n<k3-quote author=\"Alex\" chip=\"tab\">Tab · top-start.</k3-quote>\r\n```",
       "attributes": [
@@ -11555,9 +11534,57 @@
           "valueSet": "v"
         },
         {
+          "name": "progress",
+          "description": "Type: number"
+        },
+        {
+          "name": "railPath",
+          "description": "Type: string"
+        },
+        {
+          "name": "railHeight",
+          "description": "Type: number"
+        },
+        {
+          "name": "railWidth",
+          "description": "Type: number"
+        },
+        {
+          "name": "activeShape",
+          "description": "Type: MaterialShapeName"
+        },
+        {
+          "name": "leavingHref",
+          "description": "Type: string | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "leavingShape",
+          "description": "Type: MaterialShapeName | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "stopEnter",
+          "description": "Type: boolean"
+        },
+        {
           "name": "observer",
           "description": "Type: IntersectionObserver | null",
           "valueSet": "v"
+        },
+        {
+          "name": "resizeObs",
+          "description": "Type: ResizeObserver | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "watchedList",
+          "description": "Type: HTMLElement | null",
+          "valueSet": "v"
+        },
+        {
+          "name": "layoutRaf",
+          "description": "Type: number"
         },
         {
           "name": "visibleIds"
@@ -11569,6 +11596,10 @@
         },
         {
           "name": "clickLockTimer",
+          "description": "Type: number"
+        },
+        {
+          "name": "leaveTimer",
           "description": "Type: number"
         },
         {
@@ -11585,6 +11616,9 @@
         },
         {
           "name": "onScrollEnd"
+        },
+        {
+          "name": "onListScroll"
         }
       ]
     },

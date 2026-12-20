@@ -44,7 +44,6 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
       - run: npm run build:playground
-      - run: npm run build:qr
       # Each package must still pack on its own (what npm publish ships).
       - run: npm run pack:dry
 

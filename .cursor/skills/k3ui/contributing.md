@@ -1,15 +1,17 @@
 # k3ui — contributing in this monorepo
 
-Workspace root: `k3-expressive` (`packages/k3ui`, `packages/k3ux`).
+Workspace root: `k3-expressive` (`packages/k3ui` — UI + UX in one package).
 
 ## Commands
 
 ```bash
 npm ci
-npm run dev              # playground (includes k3ux docs)
-npm run build -w k3ui
-npm test -w k3ui
-npm run test:e2e -w k3ui
+npm run dev              # playground (UI + UX catalog)
+npm run build -w @kam3leon/k3ui
+npm test -w @kam3leon/k3ui
+npm run test:e2e -w @kam3leon/k3ui
+npm run skills:gen -w @kam3leon/k3ui   # regenerate agent component refs
+npm run skills:check -w @kam3leon/k3ui # fail if refs drift
 npm run check            # lint + test + build (CI parity)
 ```
 
@@ -38,6 +40,7 @@ npm run check            # lint + test + build (CI parity)
 - [ ] Unit tests + e2e if interaction/overlay
 - [ ] Playground page + `USAGE_BY_PAGE` entry (`playground/usage-snippets.ts`)
 - [ ] Registry deps if the element renders children (`src/registry/deps.ts`)
+- [ ] Regenerate agent refs: `npm run skills:gen` (catalog ↔ `skills/k3ui/references/`)
 
 See also `docs/COMPONENT_CHECKLIST.md`, `docs/TESTING.md`.
 
@@ -55,28 +58,14 @@ Follow `.cursor/rules/demo-cases-m3.mdc` + `demo-layout-columns.mdc` +
     </div>
     <!-- … -->
   </div>
-  <ol class="variant-guide" aria-hidden="true">
-    <li>
-      <span class="pill-num">1</span>
-      <span class="variant-label" data-i18n="…">Label</span>
-    </li>
-  </ol>
+  <div class="variant-guide">…</div>
 </div>
 ```
 
-- Frame surface = tonal `surface-container` + dots — not outline-only
+- Frame surface = MaterialMe stage (`transparent` + 4dp soft `circle` dots) — not outline-only
 - `overflow: visible` so menus/tooltips are not clipped
 - Doc blurbs full-width (no invented `max-width: 40rem`)
 - Page template order: `.cursor/rules/doc-page-template.mdc`
-- **Legend** — always `<ol class="variant-guide">` + `<li>` + `.pill-num` +
-  `.variant-label` (never loose `<div>` / bare `<span>` siblings — pills break)
-- **Focus** — `focusRingStyles` + class `k3-focus-ring` (3px / 2px,
-  secondary). Clip containers (`overflow: hidden|auto`, `k3-scroll`): also
-  `focusRingEscapeStyles` + class `k3-focus-escape` on the clip ancestor
-  (pad + `:focus-within { overflow: visible }` — z-index alone cannot escape).
-  Pill / inset tracks: `k3-focus-ring--inset`. Live demos: real Tab targets;
-  optional still `data-focus-demo` → `[data-k3-focus]`. **Never** fake a host
-  `outline` in playground CSS.
 
 ## Icons subset (blocking)
 

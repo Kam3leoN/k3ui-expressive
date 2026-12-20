@@ -516,6 +516,13 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'group.stack', value: '40% size overlap · ring 2 dp · LTR/RTL' },
     { token: 'group.grid', value: 'auto-fill · layout gutter' },
   ],
+  chart: [
+    { token: 'height', value: '260 dp plot · 40 dp sparkline · 220 dp donut' },
+    { token: 'bar', value: 'radius 8 · gap 4 · stack gap 2' },
+    { token: 'donut', value: 'thickness 28 · pad 4° · corner 8' },
+    { token: 'color', value: 'HCT roles primary → tertiary → secondary → error' },
+    { token: 'marker', value: 'Material shape cycle' },
+  ],
   card: [
     { token: 'shape', value: 'medium 12 dp → large on hover' },
     { token: 'variants', value: 'filled · outlined · elevated' },

@@ -243,7 +243,6 @@ const SHELL_COMPONENTS = [
   'k3-status',
   'k3-split-button',
   'k3-top-app-bar',
-  'k3-bottom-app-bar',
   'k3-button',
   'k3-button-group',
 ] as const;
@@ -2730,10 +2729,6 @@ const K3UX_PAGES = new Set([
   'countdown',
   'marquee',
   'sound-fx',
-  'qr-code',
-  'charts-bar',
-  'charts-line',
-  'charts-other',
   'rating',
   'thumbs',
   'signature',
@@ -2904,7 +2899,7 @@ function wireCreditsOrb(): void {
  * the "smooth on localhost, janky on Vercel" effect. Now it:
  *  - starts only after the first intent (as before) and never with Save-Data;
  *  - waits WARM_QUIET_MS without any input, any new input pauses it again;
- *  - skips animation-heavy pages (k3ux demos, carousels, charts…) and hidden tabs;
+ *  - skips animation-heavy pages (k3ux demos, carousels…) and hidden tabs;
  *  - defines one component per idle callback.
  */
 const WARM_QUIET_MS = 2500;
@@ -4722,13 +4717,6 @@ async function boot(): Promise<void> {
         wireHoloCardDemo();
       }
       if (articleId === 'card-scratch') wireScratchCardDemo();
-      if (
-        articleId === 'charts-bar' ||
-        articleId === 'charts-line' ||
-        articleId === 'charts-other'
-      ) {
-        await wireChartDemos();
-      }
       if (articleId === 'iso-filter') await wireIsoFilterDemo();
       if (articleId === 'masonry') await wireMasonryDemo();
       if (articleId === 'a11y') {
@@ -6304,7 +6292,6 @@ function wireDemoPages(): void {
   wireFireworkDemo();
   wireTextBounceDemo();
   wireTextScrambleDemo();
-  wireChartDemos();
   void import('./text-field-stepper-demo.js').then((m) => m.wireTextFieldStepperDemo());
 }
 
@@ -6909,45 +6896,6 @@ async function wireMasonryDemo(): Promise<void> {
   if (!el) return;
   await customElements.whenDefined('k3-masonry');
   el.layout?.();
-}
-
-/** Chart demos — assign data/options after k3-chart upgrades. */
-async function wireChartDemos(): Promise<void> {
-  const data = await import('./charts-demo-data.js');
-  type ChartEl = HTMLElement & {
-    data: unknown;
-    options: unknown;
-    updateComplete?: Promise<unknown>;
-  };
-  const assign = async (
-    id: string,
-    chartData: unknown,
-    options?: unknown,
-  ): Promise<void> => {
-    const el = document.getElementById(id) as ChartEl | null;
-    if (!el) return;
-    await customElements.whenDefined('k3-chart');
-    await el.updateComplete;
-    el.data = chartData;
-    if (options !== undefined) el.options = options;
-  };
-
-  await Promise.all([
-    assign('demo-bar-vertical', data.barVertical),
-    assign('demo-bar-horizontal', data.barHorizontal, data.barHorizontalOpts),
-    assign('demo-bar-stacked', data.barStacked, data.barStackedOpts),
-    assign('demo-bar-grouped', data.barGrouped),
-    assign('demo-line-simple', data.lineSimple),
-    assign('demo-line-multi', data.lineMulti),
-    assign('demo-line-smooth', data.lineSmooth),
-    assign('demo-line-area', data.lineArea),
-    assign('demo-other-pie', data.pieData),
-    assign('demo-other-doughnut', data.doughnutData),
-    assign('demo-other-radar', data.radarData),
-    assign('demo-other-polar', data.polarData),
-    assign('demo-other-bubble', data.bubbleData),
-    assign('demo-other-scatter', data.scatterData),
-  ]);
 }
 
 /** Text scramble — change-text button + braille/blocks/numbers presets. */

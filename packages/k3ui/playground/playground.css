@@ -1301,7 +1301,7 @@ k3-top-app-bar.shell-appbar[transparent] {
    var(--k3-sys-motion-easing-spatial-fast, var(--k3-sys-motion-easing-spatial));
 }
 .shell-appbar,
-.shell-bottom-appbar {
+.shell-footer {
  transition: transform var(--k3-sys-motion-duration-spatial-fast, 350ms)
   var(--k3-sys-motion-easing-spatial-fast, var(--k3-sys-motion-easing-spatial));
 }
@@ -1330,19 +1330,47 @@ k3-fab.shell-home-fab {
  transform: translateY(calc(-100% - 0.5rem));
  pointer-events: none;
 }
-.shell-bottom-appbar {
+/*
+ * Copyright footer — same chrome as k3-top-app-bar.shell-appbar:
+ * full-bleed of shell-content, square corners, 64dp, rail inset on start.
+ */
+.shell-footer {
  position: absolute;
  inset-inline: 0;
  bottom: 0;
  z-index: 20;
+ box-sizing: border-box;
  width: 100%;
+ min-block-size: 4rem; /* 64dp — match small top app bar */
+ display: flex;
+ align-items: center;
+ margin: 0;
+ padding-block: 0;
+ padding-block-end: env(safe-area-inset-bottom, 0px);
+ padding-inline-end: calc(
+  var(--k3-sys-spacing-space200, 1rem) +
+   env(safe-area-inset-inline-end, env(safe-area-inset-right, 0px))
+ );
+ padding-inline-start: calc(
+  var(--k3-sys-spacing-space200, 1rem) +
+   var(--k3-shell-chrome-inset-start, 0px) +
+   var(--k3-shell-rail-inline-size, 0px) +
+   env(safe-area-inset-inline-start, env(safe-area-inset-left, 0px))
+ );
+ border-radius: 0;
+ background: var(--k3-sys-color-surface, #fbf8fe);
+ color: var(--k3-sys-color-on-surface-variant);
+ box-shadow: none;
  transform: translateY(calc(100% + 0.5rem));
  pointer-events: none;
 }
-.app[data-shell-chrome='bottom'] .shell-bottom-appbar:not([data-shell-fixed]),
-.shell-bottom-appbar[data-shell-fixed] {
+.app[data-shell-chrome='bottom'] .shell-footer:not([data-shell-fixed]),
+.shell-footer[data-shell-fixed] {
  transform: translateY(0);
  pointer-events: auto;
+}
+html[data-k3-appbar-shadow='on'] .shell-footer {
+ box-shadow: var(--k3-sys-elevation-level1);
 }
 /* Fixed opt-in — bar stays painted regardless of scroll direction. */
 .shell-appbar[data-shell-fixed] {
@@ -1351,25 +1379,17 @@ k3-fab.shell-home-fab {
 }
 @media (prefers-reduced-motion: reduce) {
  .shell-appbar,
- .shell-bottom-appbar {
+ .shell-footer {
   transition: none !important;
  }
 }
-.shell-bottom-appbar::part(container) {
- border-radius: var(--k3-sys-shape-corner-extra-large)
-  var(--k3-sys-shape-corner-extra-large) 0 0;
- min-height: 3.5rem;
- padding-block: var(--k3-sys-spacing-space150, 0.75rem);
-}
-.shell-bottom-appbar::part(actions) {
- width: 100%;
-}
-.shell-bottom-appbar__row {
+.shell-footer__row {
  display: flex;
  align-items: center;
  justify-content: space-between;
  gap: var(--k3-layout-gutter, 0.5rem);
  width: 100%;
+ min-inline-size: 0;
  font-family: var(--k3-ref-typeface-plain);
  font-size: var(--k3-sys-typescale-label-large-size, 0.875rem);
  color: var(--k3-sys-color-on-surface-variant);
@@ -4231,6 +4251,31 @@ html[data-theme='dark'] .demo-frame,
  gap: 0.75rem; /* 12dp between siblings in one case */
  min-width: max-content;
 }
+/* Charts fill the case track — hug + max-content would lock the SVG viewBox.
+ * Live M3 frames drop `--cases`, so target every chart stage on the page. */
+#page-chart .demo-case,
+#page-chart .demo-case-stage,
+#page-chart .demo-frame--live > .demo-case,
+#page-chart .demo-frame--live > .demo-case > .demo-case-stage {
+ min-width: 0;
+ width: 100%;
+ max-width: 100%;
+}
+#page-chart .demo-case-stage {
+ align-items: stretch;
+ justify-content: stretch;
+}
+#page-chart .demo-case-stage > k3-chart {
+ width: 100%;
+ max-width: 100%;
+ min-width: 0;
+}
+#page-chart .demo-frame--stack > .demo-case > .demo-case-stage {
+ display: grid;
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ gap: var(--k3-layout-gutter, 0.5rem);
+ align-items: center;
+}
 /*
  * icons-burst demos — particles rise above the control; never clip the rain
  * at the stage / frame edge. Content + pouces centered in each column.
@@ -4424,28 +4469,6 @@ html[data-theme='dark'] .demo-frame,
  var(--k3-sys-typescale-label-large-line-height) var(--k3-ref-typeface-plain);
  font-variant-numeric: tabular-nums;
  text-align: end;
-}
-
-/* Charts demos */
-.demo-frame--charts {
- align-items: stretch;
-}
-.demo-case-stage--chart {
- width: 100%;
- min-width: 0;
-}
-.demo-case-stage--chart > k3-chart {
- display: block;
- width: 100%;
- /* Sized in CSS: the same space is reserved before the element upgrades */
- --k3-chart-height: 240px;
- background: var(--k3-sys-color-surface-container-lowest, transparent);
- border-radius: var(--k3-sys-shape-corner-large, 1rem);
- padding: var(--k3-sys-spacing-space200, 0.75rem);
- box-sizing: border-box;
-}
-.demo-frame--charts.grid-3.demo-case-stage--chart > k3-chart {
- --k3-chart-height: 220px;
 }
 
 /*
@@ -7509,151 +7532,6 @@ k3-fab.ms-fill-icon {
  var(--k3-sys-motion-easing-expressive-spatial, cubic-bezier(0.2, 0, 0, 1));
 }
 
-/* QR code generator lab */
-.qr-lab-layout {
- display: flex;
- flex-direction: column;
- gap: var(--k3-sys-spacing-space400, 2rem);
- align-items: stretch;
-}
-.qr-lab-preview {
- justify-items: center;
-}
-.qr-lab-controls {
- gap: var(--k3-layout-gutter);
- align-items: start;
-}
-.qr-lab-controls.slider-lab-field {
- grid-column: span 4;
-}
-/* Pattern pickers take a full row — avoids Size sliding onto eye/body colors. */
-.qr-lab-controls.qr-lab-field--wide {
- grid-column: span 12;
-}
-.qr-lab-controls.qr-lab-field--logo {
- grid-column: span 8;
-}
-@media (max-width: 904px) {
-.qr-lab-controls.slider-lab-field,
-.qr-lab-controls.qr-lab-field--wide,
-.qr-lab-controls.qr-lab-field--logo {
- grid-column: span 4;
- }
-}
-.qr-lab-rotate-row {
- display: flex;
- flex-wrap: wrap;
- align-items: end;
- gap: var(--k3-sys-spacing-space100, 0.5rem);
- margin-top: var(--k3-sys-spacing-space200, 1rem);
-}
-.qr-lab-rotate-row.qr-lab-rotate-label {
- flex: 0 0 100%;
- font: var(--k3-sys-typescale-label-medium-font, inherit);
- color: var(--k3-sys-color-on-surface-variant, inherit);
-}
-.qr-lab-rotate-row k3-select {
- flex: 1 1 6rem;
- min-width: 5.5rem;
- max-width: 9rem;
-}
-.qr-lab-controls k3-text-field,
-.qr-lab-controls k3-select,
-.qr-lab-controls k3-slider {
- width: 100%;
- max-width: 100%;
-}
-.qr-lab-controls k3-button-group {
- max-width: 100%;
- flex-wrap: wrap;
-}
-
-/* QR pattern picker (body / eye / ball) — single horizontal row */
-.qr-pattern-grid {
- display: flex;
- flex-wrap: nowrap;
- align-items: center;
- gap: var(--k3-sys-spacing-space100, 0.5rem);
- overflow-x: auto;
- overflow-y: hidden;
- padding: var(--k3-sys-spacing-space100, 0.5rem);
- border-radius: var(--k3-sys-shape-corner-medium, 0.75rem);
- background: var(--k3-sys-color-surface-container-low);
- --k3-scroll-track-inset: var(--k3-sys-shape-corner-medium, 0.75rem);
-}
-.qr-pattern-grid > k3-tooltip,
-.qr-pattern-grid > .qr-pattern-btn {
- flex: 0 0 auto;
-}
-.qr-pattern-grid > k3-tooltip::part(anchor) {
- display: flex;
-}
-.qr-pattern-btn {
- appearance: none;
- border: 2px solid transparent;
- border-radius: var(--k3-sys-shape-corner-small, 0.5rem);
- background: var(--k3-sys-color-surface);
- color: var(--k3-sys-color-on-surface);
- width: 2.75rem;
- height: 2.75rem;
- padding: 0.35rem;
- cursor: pointer;
- display: grid;
- place-items: center;
-}
-.qr-pattern-btn:hover {
- border-color: var(--k3-sys-color-outline-variant);
-}
-.qr-pattern-btn[aria-selected='true'] {
- border-color: var(--k3-sys-color-primary);
- background: var(--k3-sys-color-primary-container);
-}
-.qr-pattern-btn svg,
-.qr-pattern-btn img {
- width: 100%;
- height: 100%;
- display: block;
- object-fit: contain;
- pointer-events: none;
-}
-
-/* MD2 500 swatches under body / eye / ball */
-.qr-md2-swatches {
- display: flex;
- flex-wrap: wrap;
- align-items: center;
- gap: var(--k3-sys-spacing-space100, 0.5rem);
- margin-block-start: var(--k3-sys-spacing-space100, 0.5rem);
- padding: var(--k3-sys-spacing-space100, 0.5rem);
- border-radius: var(--k3-sys-shape-corner-medium, 0.75rem);
- background: var(--k3-sys-color-surface-container-low);
-}
-.qr-md2-swatches > k3-tooltip {
- flex: 0 0 auto;
-}
-.qr-md2-swatches > k3-tooltip::part(anchor) {
- display: flex;
-}
-.qr-md2-swatch {
- box-sizing: border-box;
- width: 1.75rem;
- height: 1.75rem;
- margin: 0;
- padding: 0;
- border: 0.125rem solid var(--k3-sys-color-outline-variant);
- border-radius: var(--k3-sys-shape-corner-full, 999px);
- background: var(--swatch, var(--k3-sys-color-primary));
- cursor: pointer;
- appearance: none;
-}
-.qr-md2-swatch:hover {
- box-shadow: var(--k3-sys-elevation-level1);
-}
-.qr-md2-swatch[aria-selected='true'] {
- border-color: var(--k3-sys-color-on-surface);
- box-shadow: 0 0 0 0.125rem var(--k3-sys-color-primary);
-}
-
 /* Lazy loading page — replay control above the stacked demo cases */
 .lazy-demo-actions {
  display: flex;
@@ -8921,8 +8799,8 @@ html[data-k3-reduce-motion].a11y-preview {
 :is(#page-buttons, #page-buttons-grid, #page-buttons-group, #page-navigation-drawer, #page-toolbar, [data-doc-m3-auto]) {
   /* Viewport chrome: appbar + stuck band (gap + tabs + after) */
   --doc-sticky-chrome: calc(var(--doc-appbar-h, 4rem) + var(--doc-tabs-stuck-band));
-  /* Outboard TOC rail (≥1280) — ~160dp like m3.material.io */
-  --doc-toc-outboard-w: 10rem;
+  /* Outboard TOC rail (≥1280) — room for progress ring, label, and percent */
+  --doc-toc-outboard-w: 13.5rem;
   --doc-toc-outboard-gap: var(--k3-sys-spacing-space500, 2.5rem);
   /* Split hero panes */
   --btn-hero-pane-min: 24rem;

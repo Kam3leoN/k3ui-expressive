@@ -13910,6 +13910,277 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
           </div>
 </article>
 
+        <article class="comp-page" data-page="chart" id="page-chart" hidden>
+          <header class="section-head">
+            <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
+            <h1 data-i18n="doc.chart.title">Charts</h1>
+            <p data-i18n="doc.chart.blurb">
+              Area · line · bar (grouped / stacked, vertical / horizontal) · donut / pie · sparkline.
+            </p>
+            <p class="doc-intro" data-i18n="doc.chart.intro">
+              Charts plot series with native SVG, themed from HCT color roles. One k3-chart covers
+              every variant. Toggle series in the legend, or focus the plot and scrub with the arrow
+              keys. Material shape markers keep series distinct without relying on color alone.
+            </p>
+          </header>
+          <div class="surface surface-flush stack gap-lg" data-doc-examples>
+            <header class="section-head sub">
+              <h2 data-i18n="doc.section.examples">Examples</h2>
+            </header>
+            <header class="section-head sub">
+              <h3 data-i18n="doc.chart.option.area">Area and line</h3>
+              <p data-i18n="doc.chart.option.area.desc">
+                Stacked or overlaid areas, monotone / linear / step curves.
+              </p>
+            </header>
+            <div class="demo-block">
+              <div
+                class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2"
+                data-demo-enhance="off"
+              >
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-chart
+                      id="chart-area"
+                      type="area"
+                      stacked
+                      variant="outlined"
+                      index="month"
+                      aria-label="Monthly revenue and expenses"
+                      data='[{"month":"Jan","revenue":19200,"expenses":11400},{"month":"Feb","revenue":21800,"expenses":12900},{"month":"Mar","revenue":20500,"expenses":11800},{"month":"Apr","revenue":24600,"expenses":13700},{"month":"May","revenue":27100,"expenses":14600},{"month":"Jun","revenue":30900,"expenses":15800}]'
+                      config='{"revenue":{"label":"Revenue","color":"primary","shape":"Circle"},"expenses":{"label":"Expenses","color":"tertiary","shape":"Clover4Leaf"}}'
+                    >
+                      <span slot="title">Revenue vs. expenses</span>
+                      <span slot="description">Toggle series or scrub with arrow keys.</span>
+                    </k3-chart>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-chart
+                      type="line"
+                      variant="outlined"
+                      index="month"
+                      show-dots
+                      marker="shape"
+                      aria-label="Monthly revenue and expenses, line"
+                      data='[{"month":"Jan","revenue":19200,"expenses":11400,"forecast":16800},{"month":"Feb","revenue":21800,"expenses":12900,"forecast":17600},{"month":"Mar","revenue":20500,"expenses":11800,"forecast":18100},{"month":"Apr","revenue":24600,"expenses":13700,"forecast":19400},{"month":"May","revenue":27100,"expenses":14600,"forecast":20800},{"month":"Jun","revenue":30900,"expenses":15800,"forecast":22100}]'
+                      config='{"revenue":{"label":"Revenue","color":"primary","shape":"Circle"},"expenses":{"label":"Expenses","color":"tertiary","shape":"Diamond"},"forecast":{"label":"Forecast","color":"secondary","shape":"Sunny","dashed":true}}'
+                    >
+                      <span slot="title">Line</span>
+                      <span slot="description">Shape markers, including a dashed series.</span>
+                    </k3-chart>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num" aria-hidden="true">1</span>
+                  <span class="variant-label" data-i18n="doc.chart.legend.area">Stacked area</span>
+                </li>
+                <li>
+                  <span class="pill-num" aria-hidden="true">2</span>
+                  <span class="variant-label" data-i18n="doc.chart.legend.line">Line + shapes</span>
+                </li>
+              </ol>
+            </div>
+
+            <header class="section-head sub">
+              <h3 data-i18n="doc.chart.option.bar">Bar</h3>
+              <p data-i18n="doc.chart.option.bar.desc">
+                Grouped and stacked, vertical and horizontal.
+              </p>
+            </header>
+            <div class="demo-block">
+              <div
+                class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2"
+                data-demo-enhance="off"
+              >
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-chart
+                      type="bar"
+                      variant="filled"
+                      index="day"
+                      show-values
+                      aria-label="Weekly sessions, grouped columns"
+                      data='[{"day":"Mon","desktop":365,"mobile":248},{"day":"Tue","desktop":418,"mobile":276},{"day":"Wed","desktop":392,"mobile":301},{"day":"Thu","desktop":455,"mobile":328},{"day":"Fri","desktop":431,"mobile":312}]'
+                      config='{"desktop":{"label":"Desktop","color":"primary","shape":"Circle"},"mobile":{"label":"Mobile","color":"tertiary","shape":"Cookie4Sided"}}'
+                    >
+                      <span slot="title">Grouped · vertical</span>
+                    </k3-chart>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-chart
+                      type="bar"
+                      stacked
+                      variant="filled"
+                      index="day"
+                      show-values
+                      aria-label="Weekly sessions, stacked columns"
+                      data='[{"day":"Mon","desktop":365,"mobile":248},{"day":"Tue","desktop":418,"mobile":276},{"day":"Wed","desktop":392,"mobile":301},{"day":"Thu","desktop":455,"mobile":328},{"day":"Fri","desktop":431,"mobile":312}]'
+                      config='{"desktop":{"label":"Desktop","color":"primary","shape":"Circle"},"mobile":{"label":"Mobile","color":"tertiary","shape":"Cookie4Sided"}}'
+                    >
+                      <span slot="title">Stacked · vertical</span>
+                    </k3-chart>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-chart
+                      type="bar"
+                      layout="horizontal"
+                      variant="filled"
+                      index="day"
+                      aria-label="Weekly sessions, grouped bars"
+                      data='[{"day":"Mon","desktop":365,"mobile":248},{"day":"Tue","desktop":418,"mobile":276},{"day":"Wed","desktop":392,"mobile":301},{"day":"Thu","desktop":455,"mobile":328},{"day":"Fri","desktop":431,"mobile":312}]'
+                      config='{"desktop":{"label":"Desktop","color":"primary","shape":"Circle"},"mobile":{"label":"Mobile","color":"tertiary","shape":"Cookie4Sided"}}'
+                    >
+                      <span slot="title">Grouped · horizontal</span>
+                    </k3-chart>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">3</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-chart
+                      type="bar"
+                      layout="horizontal"
+                      stacked
+                      variant="filled"
+                      index="day"
+                      aria-label="Weekly sessions, stacked bars"
+                      data='[{"day":"Mon","desktop":365,"mobile":248},{"day":"Tue","desktop":418,"mobile":276},{"day":"Wed","desktop":392,"mobile":301},{"day":"Thu","desktop":455,"mobile":328},{"day":"Fri","desktop":431,"mobile":312}]'
+                      config='{"desktop":{"label":"Desktop","color":"primary","shape":"Circle"},"mobile":{"label":"Mobile","color":"tertiary","shape":"Cookie4Sided"}}'
+                    >
+                      <span slot="title">Stacked · horizontal</span>
+                    </k3-chart>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">4</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num" aria-hidden="true">1</span>
+                  <span class="variant-label" data-i18n="doc.chart.legend.bar.gv">Grouped vertical</span>
+                </li>
+                <li>
+                  <span class="pill-num" aria-hidden="true">2</span>
+                  <span class="variant-label" data-i18n="doc.chart.legend.bar.sv">Stacked vertical</span>
+                </li>
+                <li>
+                  <span class="pill-num" aria-hidden="true">3</span>
+                  <span class="variant-label" data-i18n="doc.chart.legend.bar.gh">Grouped horizontal</span>
+                </li>
+                <li>
+                  <span class="pill-num" aria-hidden="true">4</span>
+                  <span class="variant-label" data-i18n="doc.chart.legend.bar.sh">Stacked horizontal</span>
+                </li>
+              </ol>
+            </div>
+
+            <header class="section-head sub">
+              <h3 data-i18n="doc.chart.option.polar">Donut, pie and sparkline</h3>
+              <p data-i18n="doc.chart.option.polar.desc">
+                Gapped slices with a live center readout, plus inline sparklines.
+              </p>
+            </header>
+            <div class="demo-block">
+              <div
+                class="demo-frame demo-frame--cases k3-layout-grid k3-demo-cols-2"
+                data-demo-enhance="off"
+              >
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-chart
+                      type="donut"
+                      variant="outlined"
+                      center-label="Visits"
+                      aria-label="Traffic acquisition mix"
+                      data='[{"name":"Search","value":3180,"key":"search"},{"name":"Direct","value":2140,"key":"direct"},{"name":"Email","value":1260,"key":"email"},{"name":"Social","value":740,"key":"social"}]'
+                      config='{"search":{"label":"Search","color":"primary","shape":"Circle"},"direct":{"label":"Direct","color":"tertiary","shape":"Clover4Leaf"},"email":{"label":"Email","color":"secondary","shape":"Cookie4Sided"},"social":{"label":"Social","color":"error","shape":"Diamond"}}'
+                    >
+                      <span slot="title">Acquisition mix</span>
+                    </k3-chart>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-chart
+                      type="pie"
+                      variant="outlined"
+                      aria-label="Traffic acquisition mix, pie"
+                      data='[{"name":"Search","value":3180,"key":"search"},{"name":"Direct","value":2140,"key":"direct"},{"name":"Email","value":1260,"key":"email"},{"name":"Social","value":740,"key":"social"}]'
+                      config='{"search":{"label":"Search","color":"primary","shape":"Circle"},"direct":{"label":"Direct","color":"tertiary","shape":"Clover4Leaf"},"email":{"label":"Email","color":"secondary","shape":"Cookie4Sided"},"social":{"label":"Social","color":"error","shape":"Diamond"}}'
+                    >
+                      <span slot="title">Pie</span>
+                    </k3-chart>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">2</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num" aria-hidden="true">1</span>
+                  <span class="variant-label" data-i18n="doc.chart.legend.donut">Donut</span>
+                </li>
+                <li>
+                  <span class="pill-num" aria-hidden="true">2</span>
+                  <span class="variant-label" data-i18n="doc.chart.legend.pie">Pie</span>
+                </li>
+              </ol>
+            </div>
+            <div class="demo-block">
+              <div
+                class="demo-frame demo-frame--cases demo-frame--stack k3-layout-grid"
+                data-demo-enhance="off"
+              >
+                <div class="demo-case">
+                  <div class="demo-case-stage">
+                    <k3-chart
+                      type="sparkline"
+                      sparkline-variant="area"
+                      interactive
+                      data="[9,14,11,19,16,23,21]"
+                      aria-label="Active seats trend"
+                    ></k3-chart>
+                    <k3-chart
+                      type="sparkline"
+                      sparkline-variant="line"
+                      interactive
+                      color="tertiary"
+                      data="[61,58,55,57,52,49,47]"
+                      aria-label="Median latency trend"
+                    ></k3-chart>
+                    <k3-chart
+                      type="sparkline"
+                      sparkline-variant="bar"
+                      interactive
+                      color="secondary"
+                      data="[5,7,6,11,9,13,12]"
+                      aria-label="Deployments trend"
+                    ></k3-chart>
+                  </div>
+                  <span class="demo-case-num" aria-hidden="true">1</span>
+                </div>
+              </div>
+              <ol class="variant-guide">
+                <li>
+                  <span class="pill-num" aria-hidden="true">1</span>
+                  <span class="variant-label" data-i18n="doc.chart.legend.spark">Sparkline area · line · bar</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
         <article class="comp-page" data-page="card" id="page-card" hidden>
           <header class="section-head">
             <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
@@ -16899,7 +17170,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                     <td>Design</td>
                     <td>
                       <a class="resource" href="https://m3.material.io" target="_blank" rel="noreferrer"
-                        ><span class="ms">design_services</span>Figma Design Kit (M3)</a
+                        ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="design_services" aria-hidden="true"></span>Figma Design Kit (M3)</a
                       >
                     </td>
                     <td class="end">
@@ -16910,7 +17181,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                     <td rowspan="4">Implementation</td>
                     <td>
                       <a class="resource" href="https://docs.flutter.dev" target="_blank" rel="noreferrer"
-                        ><span class="ms">code</span>Flutter</a
+                        ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="code" aria-hidden="true"></span>Flutter</a
                       >
                     </td>
                     <td class="end">
@@ -16920,7 +17191,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                   <tr>
                     <td>
                       <a class="resource" href="https://github.com/material-components" target="_blank" rel="noreferrer"
-                        ><span class="ms">android</span>Android Views</a
+                        ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="android" aria-hidden="true"></span>Android Views</a
                       >
                     </td>
                     <td class="end">
@@ -16930,7 +17201,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                   <tr>
                     <td>
                       <a class="resource" href="https://developer.android.com/jetpack/compose" target="_blank" rel="noreferrer"
-                        ><span class="ms">widgets</span>Jetpack Compose</a
+                        ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="widgets" aria-hidden="true"></span>Jetpack Compose</a
                       >
                     </td>
                     <td class="end">
@@ -16940,7 +17211,7 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
                   <tr>
                     <td>
                       <a class="resource" href="https://github.com/material-components/material-web" target="_blank" rel="noreferrer"
-                        ><span class="ms">language</span>Web</a
+                        ><span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="language" aria-hidden="true"></span>Web</a
                       >
                     </td>
                     <td class="end">
@@ -16965,8 +17236,18 @@ fav?.addEventListener(&quot;k3-change&quot;, (e) => {
             <k3-table
               variant="filled"
               density="compact"
-              columns="Token, Value"
-              rows='[["row.height","56 dp"],["pad.inline","16 dp"],["shape","medium 12 dp"],["header","surface-container"]]'
+              columns="City, Conditions, High °C"
+              align="start, start, end"
+              rows='[["Bergen","Rain","7"],["Valencia","Clear","26"],["Hanoi","Humid","31"],["Quebec","Snow","-4"],["Muscat","Sunny","34"]]'
+            ></k3-table>
+            <k3-table
+              variant="plain"
+              density="compact"
+              columns="Invoice, Client, Status, Amount"
+              align="start, start, start, end"
+              sortable
+              select="multiple"
+              rows='[["INV-2208","Atelier Nord","Paid","1280.00"],["INV-2207","Maison Lumen","Pending","640.50"],["INV-2206","Café Rivage","Overdue","215.00"],["INV-2205","Studio Mer","Paid","980.25"]]'
             ></k3-table>
 
             <header class="section-head sub">
@@ -18500,84 +18781,6 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
                   >Mixed heights · column-width 160</span
                 >
               </li>
-            </ol>
-          </div>
-        </article>
-
-        <!-- CONTAINMENT: QR CODE -->
-        <article class="comp-page" data-page="qr-code" id="page-qr-code" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.containment">Containment</p>
-            <h1 data-i18n="doc.qr-code.title">QR code</h1>
-            <p data-i18n="doc.qr-code.blurb">
-              Styled QR code — dots · eyes · gradient · logo · frame · PNG/SVG export.
-            </p>
-            <p class="doc-intro" data-i18n="doc.qr-code.intro">
-              QR code renders any text as a scannable code with a zero-dependency encoder (versions
-              1–40, error correction L to H). Style the pattern, the three eyes and the colours, add a
-              logo or a call-to-action frame, then export the exact preview as PNG, SVG, JPEG or WebP.
-            </p>
-            <p class="doc-intro" data-i18n="doc.qr-code.appHint">
-              Need a full content → design → download wizard? It lives outside the library as a sample
-              app: npm run dev:qr → https://k3ui-apps-qr-generator.vercel.app
-            </p>
-          </header>
-          <div class="demo-block">
-            <div class="demo-frame demo-frame--cases items-end k3-layout-grid k3-demo-cols-4" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-qr-code value="https://github.com/Kam3leoN/k3ui-expressive" size="sm"></k3-qr-code>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-qr-code
-                    value="https://github.com/Kam3leoN/k3ui-expressive"
-                    size="sm"
-                    dot-style="circle"
-                    eye-frame-style="circle"
-                    eye-ball-style="circle"
-                    color="#00639b"
-                  ></k3-qr-code>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">2</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-qr-code
-                    value="WIFI:T:WPA;S:K3ui;P:expressive;;"
-                    size="sm"
-                    ecc="H"
-                    dot-style="ellipse"
-                    eye-frame-style="leaf"
-                    eye-ball-style="heart"
-                    gradient="linear"
-                    color="#6750a4"
-                    gradient-color="#00639b"
-                    logo-icon="wifi"
-                  ></k3-qr-code>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">3</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage">
-                  <k3-qr-code
-                    value="https://github.com/Kam3leoN/k3ui-expressive"
-                    size="sm"
-                    dot-style="special-circle"
-                    frame="box"
-                    frame-color="#00639b"
-                  ></k3-qr-code>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">4</span>
-              </div>
-            </div>
-            <ol class="variant-guide">
-              <li><span class="pill-num">1</span><span class="variant-label">Classic</span></li>
-              <li><span class="pill-num">2</span><span class="variant-label">Circle · round eyes</span></li>
-              <li><span class="pill-num">3</span><span class="variant-label">Ellipse · heart · H</span></li>
-              <li><span class="pill-num">4</span><span class="variant-label">Frame · phrase</span></li>
             </ol>
           </div>
         </article>
@@ -20500,178 +20703,6 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
           </div>
         </article>
 
-<!-- CHARTS: BAR -->
-        <article class="comp-page" data-page="charts-bar" id="page-charts-bar" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.charts">Charts</p>
-            <h1 data-i18n="doc.charts-bar.title">Bar charts</h1>
-            <p data-i18n="doc.charts-bar.blurb">
-              Vertical, horizontal, stacked, and grouped bars.
-            </p>
-            <p class="doc-intro" data-i18n="doc.charts-bar.intro">
-              Bar charts map categories to lengths. Use type="bar" on k3-chart; set indexAxis to "y"
-              for horizontal bars, or stack datasets with scales.x/y.stacked. Colours and grids follow
-              K3ui system tokens.
-            </p>
-          </header>
-          <div class="demo-block">
-            <h2 data-i18n="doc.charts-bar.section.demo">Demo</h2>
-            <p data-i18n="doc.charts-bar.section.demo.blurb">
-              Four layouts — vertical, horizontal, stacked, grouped.
-            </p>
-            <div class="demo-frame demo-frame--cases grid-2 demo-frame--charts" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage demo-case-stage--chart">
-                  <k3-chart id="demo-bar-vertical" type="bar"></k3-chart>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage demo-case-stage--chart">
-                  <k3-chart id="demo-bar-horizontal" type="bar"></k3-chart>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">2</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage demo-case-stage--chart">
-                  <k3-chart id="demo-bar-stacked" type="bar"></k3-chart>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">3</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage demo-case-stage--chart">
-                  <k3-chart id="demo-bar-grouped" type="bar"></k3-chart>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">4</span>
-              </div>
-            </div>
-            <ol class="variant-guide">
-              <li><span class="pill-num">1</span><span class="variant-label" data-i18n="doc.charts-bar.guide.vertical">Vertical</span></li>
-              <li><span class="pill-num">2</span><span class="variant-label" data-i18n="doc.charts-bar.guide.horizontal">Horizontal</span></li>
-              <li><span class="pill-num">3</span><span class="variant-label" data-i18n="doc.charts-bar.guide.stacked">Stacked</span></li>
-              <li><span class="pill-num">4</span><span class="variant-label" data-i18n="doc.charts-bar.guide.grouped">Grouped</span></li>
-            </ol>
-          </div>
-        </article>
-
-        <!-- CHARTS: LINE -->
-        <article class="comp-page" data-page="charts-line" id="page-charts-line" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.charts">Charts</p>
-            <h1 data-i18n="doc.charts-line.title">Line charts</h1>
-            <p data-i18n="doc.charts-line.blurb">
-              Line, multi-series, tension, and area fills.
-            </p>
-            <p class="doc-intro" data-i18n="doc.charts-line.intro">
-              Line charts show trends over ordered categories. Use type="line"; enable fill for area
-              charts and tension for smooth curves. Multiple datasets share the same axes.
-            </p>
-          </header>
-          <div class="demo-block">
-            <h2 data-i18n="doc.charts-line.section.demo">Demo</h2>
-            <p data-i18n="doc.charts-line.section.demo.blurb">
-              Four layouts — line, multi-series, smooth, area.
-            </p>
-            <div class="demo-frame demo-frame--cases grid-2 demo-frame--charts" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage demo-case-stage--chart">
-                  <k3-chart id="demo-line-simple" type="line"></k3-chart>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage demo-case-stage--chart">
-                  <k3-chart id="demo-line-multi" type="line"></k3-chart>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">2</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage demo-case-stage--chart">
-                  <k3-chart id="demo-line-smooth" type="line"></k3-chart>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">3</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage demo-case-stage--chart">
-                  <k3-chart id="demo-line-area" type="line"></k3-chart>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">4</span>
-              </div>
-            </div>
-            <ol class="variant-guide">
-              <li><span class="pill-num">1</span><span class="variant-label" data-i18n="doc.charts-line.guide.line">Line</span></li>
-              <li><span class="pill-num">2</span><span class="variant-label" data-i18n="doc.charts-line.guide.multi">Multi-series</span></li>
-              <li><span class="pill-num">3</span><span class="variant-label" data-i18n="doc.charts-line.guide.smooth">Smooth · tension</span></li>
-              <li><span class="pill-num">4</span><span class="variant-label" data-i18n="doc.charts-line.guide.area">Area · fill</span></li>
-            </ol>
-          </div>
-        </article>
-
-        <!-- CHARTS: OTHER -->
-        <article class="comp-page" data-page="charts-other" id="page-charts-other" hidden>
-          <header class="section-head">
-            <p class="comp-category" data-i18n="doc.nav.charts">Charts</p>
-            <h1 data-i18n="doc.charts-other.title">Other charts</h1>
-            <p data-i18n="doc.charts-other.blurb">
-              Pie, doughnut, radar, polar, bubble, and scatter.
-            </p>
-            <p class="doc-intro" data-i18n="doc.charts-other.intro">
-              The remaining chart types wrap the same k3-chart host. Pick type="pie" | "doughnut" |
-              "radar" | "polarArea" | "bubble" | "scatter". Radial charts use the r scale; bubble/scatter
-              use linear x/y.
-            </p>
-          </header>
-          <div class="demo-block">
-            <h2 data-i18n="doc.charts-other.section.demo">Demo</h2>
-            <p data-i18n="doc.charts-other.section.demo.blurb">Six types — pie through scatter.</p>
-            <div class="demo-frame demo-frame--cases grid-3 demo-frame--charts" data-demo-enhance="off">
-              <div class="demo-case">
-                <div class="demo-case-stage demo-case-stage--chart">
-                  <k3-chart id="demo-other-pie" type="pie"></k3-chart>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">1</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage demo-case-stage--chart">
-                  <k3-chart id="demo-other-doughnut" type="doughnut"></k3-chart>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">2</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage demo-case-stage--chart">
-                  <k3-chart id="demo-other-radar" type="radar"></k3-chart>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">3</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage demo-case-stage--chart">
-                  <k3-chart id="demo-other-polar" type="polarArea"></k3-chart>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">4</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage demo-case-stage--chart">
-                  <k3-chart id="demo-other-bubble" type="bubble"></k3-chart>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">5</span>
-              </div>
-              <div class="demo-case">
-                <div class="demo-case-stage demo-case-stage--chart">
-                  <k3-chart id="demo-other-scatter" type="scatter"></k3-chart>
-                </div>
-                <span class="demo-case-num" aria-hidden="true">6</span>
-              </div>
-            </div>
-            <ol class="variant-guide">
-              <li><span class="pill-num">1</span><span class="variant-label" data-i18n="doc.charts-other.guide.pie">Pie</span></li>
-              <li><span class="pill-num">2</span><span class="variant-label" data-i18n="doc.charts-other.guide.doughnut">Doughnut</span></li>
-              <li><span class="pill-num">3</span><span class="variant-label" data-i18n="doc.charts-other.guide.radar">Radar</span></li>
-              <li><span class="pill-num">4</span><span class="variant-label" data-i18n="doc.charts-other.guide.polar">Polar area</span></li>
-              <li><span class="pill-num">5</span><span class="variant-label" data-i18n="doc.charts-other.guide.bubble">Bubble</span></li>
-              <li><span class="pill-num">6</span><span class="variant-label" data-i18n="doc.charts-other.guide.scatter">Scatter</span></li>
-            </ol>
-          </div>
-        </article>
         <!-- FEEDBACK: SOUND FX -->
         <article class="comp-page" data-page="sound-fx" id="page-sound-fx" hidden>
           <header class="section-head">
@@ -20723,8 +20754,6 @@ k3-codeblock[collapsible]:not([expanded])::part(panel) {
 
         <!-- FEEDBACK: AUDIO PLAYER -->
 <!-- FEEDBACK: MUSIC TOGGLE -->
-<!-- FEEDBACK: QR CODE -->
-        
 
         <!-- NAVIGATION: BREADCRUMB -->
         <article class="comp-page" data-page="breadcrumb" id="page-breadcrumb" hidden>
@@ -24463,8 +24492,12 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
         </main>
         </div>
 
-        <k3-bottom-app-bar id="shell-bottom-appbar" class="shell-bottom-appbar" elevated>
-          <div class="shell-bottom-appbar__row">
+        <footer
+          id="shell-footer"
+          class="shell-footer"
+          role="contentinfo"
+        >
+          <div class="shell-footer__row">
             <span class="shell-copy-start"
               >&copy; 2026 <span class="notranslate" translate="no">K3ui</span></span
             >
@@ -24472,7 +24505,7 @@ K3UI_E2E_ALL_BROWSERS=1 npm run test:e2e -w k3ui"></k3-codeblock>
               >Dev par Kam3leoN</span
             >
           </div>
-        </k3-bottom-app-bar>
+        </footer>
       </div>
 
       <!-- Phone &lt;600dp: navigation bar (mirrors rail — modal → standard chrome) -->

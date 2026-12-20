@@ -4,7 +4,7 @@
 
 | | |
 | --- | --- |
-| **npm** | [`@kam3leon/k3ui@2.4.4`](https://www.npmjs.com/package/@kam3leon/k3ui) |
+| **npm** | [`@kam3leon/k3ui@3.0.0`](https://www.npmjs.com/package/@kam3leon/k3ui) |
 | **Demo** | [k3ui-expressive.vercel.app](https://k3ui-expressive.vercel.app/) |
 | **Pack** | [Pack Builder](https://k3ui-expressive.vercel.app/#/pack) — bundle custom avec les composants choisis |
 | **Code** | [`packages/k3ui`](packages/k3ui) |
@@ -37,7 +37,7 @@ await K3UI.init({
 });
 ```
 
-### UX (confetti, charts, QR, holo…)
+### UX (confetti, holo…)
 
 Inclus dans le **même** package — entrée `@kam3leon/k3ui/ux` (hors du bundle CDN `k3ui.js`) :
 

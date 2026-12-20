@@ -4,6 +4,7 @@ dist-playground/
 .temp/
 tmp-ms/
 custom-elements.json
+packages/k3ui/scripts/.skill-ref-sources.json
 
 .vercel/
 *.log

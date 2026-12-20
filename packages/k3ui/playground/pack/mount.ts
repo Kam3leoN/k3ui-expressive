@@ -100,7 +100,6 @@ function textFor(locale: PackLocale) {
       pickers: fr ? 'Sélecteurs' : 'Pickers',
       theme: fr ? 'Thème' : 'Theme',
       animation: fr ? 'Animations' : 'Animation',
-      charts: fr ? 'Graphiques' : 'Charts',
       media: fr ? 'Médias' : 'Media',
     } as Record<string, string>,
   };

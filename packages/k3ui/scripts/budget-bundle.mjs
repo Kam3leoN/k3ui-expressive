@@ -38,7 +38,7 @@ const cssPath = path.join(root, 'dist/k3ui.css');
 
 // Soft budgets — CSS excludes self-hosted fonts (dist/fonts). Do NOT raise ceilings
 // to “make CI green”; shrink entry / move UX to `/ux` or lazy chunks instead.
-/* Chart.js, firework sample audio, QR encoder, masonry, … stay in `@kam3leon/k3ui/ux`
+/* Firework sample audio, masonry, … stay in `@kam3leon/k3ui/ux`
  * + lazy UX catalog (not inlined into dist/k3ui.js). Confetti / SoundFx helpers also
  * ship via `/ux` so the CDN one-file does not pay for engines unused on most pages. */
 const LIMITS = {

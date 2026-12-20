@@ -73,6 +73,7 @@ export const catalog: ComponentDef[] = [
   // containment
   { tag: 'k3-divider', load: () => import('../components/containment/divider.js') },
   { tag: 'k3-dialog', load: () => import('../components/containment/dialog.js') },
+  { tag: 'k3-chart', load: () => import('../components/containment/chart.js') },
   { tag: 'k3-card', load: () => import('../components/containment/card.js') },
   { tag: 'k3-card-set', load: () => import('../components/containment/card-set.js') },
   { tag: 'k3-menu', load: () => import('../components/containment/menu.js') },

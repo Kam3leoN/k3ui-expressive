@@ -75,6 +75,31 @@ describe('k3-table data features', () => {
     expect(el.shadowRoot!.querySelectorAll('tr[aria-selected="true"]').length).toBe(2);
   });
 
+  it('renders Material sort and pager icons as glyphs, not letters', async () => {
+    const rows = JSON.stringify(
+      Array.from({ length: 12 }, (_, i) => [`r${i}`, String(i)]),
+    );
+    const el = await mount(
+      `columns="Name,N" rows='${rows}' sortable page-size="5" align="start,end"`,
+    );
+    const sort = el.shadowRoot!.querySelector('.sort-icon');
+    expect(sort?.getAttribute('data-k3-icon')).toBe('arrow_upward');
+    expect(sort?.textContent?.trim() ?? '').toBe('');
+    const pager = el.shadowRoot!.querySelector('.pager-nav [data-k3-icon]');
+    expect(pager?.getAttribute('data-k3-icon')).toBe('first_page');
+    expect(pager?.textContent?.trim() ?? '').toBe('');
+  });
+
+  it('accepts a plain frame and labelled row selection', async () => {
+    const el = await mount(
+      `variant="plain" columns="Invoice,Amount" rows='[["INV-2208","1280.00"]]' select="multiple" align="start,end"`,
+    );
+    expect(el.variant).toBe('plain');
+    expect(el.getAttribute('variant')).toBe('plain');
+    const box = el.shadowRoot!.querySelector('tbody k3-checkbox');
+    expect(box?.getAttribute('aria-label')).toBe('Select INV-2208');
+  });
+
   it('reflects sticky-header and sticky-cols', async () => {
     const el = await mount(
       `columns="A,B" rows='[["1","2"]]' sticky-header sticky-cols="1"`,

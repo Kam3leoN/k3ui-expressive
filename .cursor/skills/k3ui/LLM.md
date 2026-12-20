@@ -1,7 +1,10 @@
 # k3ui — guide LLM (nouvelles apps / premiers scaffolds)
 
 Charge ce fichier **en premier** pour toute création de projet ou d’écran
-consumer avec `@kam3leon/k3ui`. Complète le skill [`SKILL.md`](SKILL.md).
+consumer avec `@kam3leon/k3ui` / `k3ui`. Complète le skill [`SKILL.md`](SKILL.md).
+
+Pour l’API d’un tag précis, charge **un seul** fichier catégorie sous
+[`references/components/`](references/components.md) (pas tout le dossier).
 
 Source M3 :
 [Breakpoints](https://m3.material.io/foundations/layout/breakpoints) ·
@@ -9,20 +12,6 @@ Source M3 :
 [Navigation rail guidelines](https://m3.material.io/components/navigation-rail/guidelines).
 
 ## Règles dures — première création de projet
-
-0. **`@kam3leon/k3ui` seul (obligatoire)** :
-   - Un package : CSS + JS. UX (`k3-masonry`, charts, confetti, …) est **dans**
-     k3ui (`components: 'auto'` ou `@kam3leon/k3ui/ux`).
-   - Ne pas réinventer en CSS/JS maison ; ne pas ajouter `@kam3leon/k3ux`
-     (déprécié — stub de migration uniquement).
-   ```html
-   <!-- ✅ GOOD -->
-   <link rel="stylesheet" href="/vendor/k3ui/k3ui.css" />
-   <script type="module">
-     import { K3UI } from '/vendor/k3ui/k3ui.js';
-     await K3UI.init({ components: 'auto' });
-   </script>
-   ```
 
 1. **Container + grille layout** sur **toutes** les surfaces de contenu dès le
    premier scaffold :
@@ -110,7 +99,7 @@ Source M3 :
    - le `main` / container a le même inset start ;
    - Compact (`< 600`) : `--k3-shell-rail-inline-size: 0` (défaut) — pad 16dp + nav-bar.
 
-6. **App bar — insets + trailing (obligatoire scaffolds)** :
+6. **App bar — insets horizontaux 16dp (obligatoire scaffolds)** :
    - k3ui suit Compose (`TopAppBarHorizontalPadding` = **4dp**) pour les
      **`k3-icon-button`** ;
    - dès qu’il y a un **titre**, un **lien / icône nue**, ou des **`k3-button`**
@@ -123,13 +112,6 @@ Source M3 :
    - avec rail / drawer : le composant ajoute `--k3-shell-rail-inline-size` /
      `--k3-shell-chrome-inset-start` **au-dessus** du pad-inline (pas de `::part`) ;
    - leading icon-only → préférer `<k3-icon-button slot="leading">`.
-   - **Ne jamais** `max-height` / pad custom qui **écrase** le padding vertical
-     natif de `k3-button` dans le trailing (ex. « Ouvrir le site »).
-   - **Compte utilisateur** dans le trailing : **`k3-avatar` + pseudo** ensemble
-     (pas le pseudo seul).
-   - **Toggle dark/light** (`k3-icon-button` thème) = **toujours le plus à droite**
-     (dernier enfant `slot="trailing"` / `order` max / inline-end) — admin **et**
-     front.
 
 7. **Thème + fond de page (obligatoire)** :
    ```ts
@@ -154,35 +136,7 @@ Source M3 :
 8. **Toujours une app bar** : `<k3-top-app-bar>` (sticky selon le produit) avec
    headline + actions trailing. Aucun premier écran « sans chrome ».
 
-9. **Material Symbols — auto-hébergées dès le premier scaffold (obligatoire)** :
-   - **Jamais** Google Fonts CDN (`fonts.googleapis.com` / `fonts.gstatic.com`)
-     ni `@import` CSS pour les icônes — latence + FOIT (`display=block`) au reload.
-   - Dès le jour 0 : `@font-face` **local** (woff2 complète ou subset projet) +
-     `font-display: swap` + `<link rel="preload" as="font" type="font/woff2" crossorigin>`
-     dans le `<head>` **avant** la feuille qui déclare la face.
-   - Servir le `.woff2` en **même origine** avec
-     `Cache-Control: public, max-age=31536000, immutable` (bust via `?v=`).
-   - Markup Translate-safe : `data-k3-icon` / `<k3-icon>` — pas de ligature brute visible.
-   - Réf. Blog (font complète) : `shared/material-symbols.css` +
-     `shared/fonts/material-symbols-rounded.woff2` · playground K3ui = subset
-     `playground/icons.json` (autre choix, même principe self-host).
-   ```html
-   <!-- ✅ GOOD — preload + CSS local -->
-   <link rel="preload" href="/shared/fonts/material-symbols-rounded.woff2?v=1"
-         as="font" type="font/woff2" crossorigin />
-   <link rel="stylesheet" href="/shared/material-symbols.css?v=1" />
-
-   <!-- ❌ BAD — CDN / @import / display=block -->
-   @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+…&display=block');
-   ```
-
-10. **Live sync (apps type Blog)** — invalidation multi-onglets **et**
-    multi-appareils : **SSE** (`EventSource` → `/api/sync/stream`) branché sur
-    un compteur de génération cache (`bumpBlogCache` → publish). **Pas**
-    `BroadcastChannel` seul (local onglets seulement). Payload minimal
-    `{ generation, reason }` ; anti-écho via `X-K3-Sync-Client`.
-
-11. **Cards par défaut (scaffolds)** :
+9. **Cards par défaut (scaffolds)** :
    - variante **`filled`** — pas `elevated`, pas d’ombre au repos ;
    - média **`media-layout="bleed"`** en vertical **et** horizontal ;
    - **actions** uniquement via `slot="actions"`.
@@ -203,18 +157,14 @@ Source M3 :
 
 ## Checklist scaffold
 
-- [ ] **k3ui + k3ux** branchés en peers (CSS+JS) si le projet les importe — composant = package qui l’exporte
 - [ ] `.k3-container` + `.k3-layout-grid` sur le main
 - [ ] Breakpoints M3 : Compact / Medium / Expanded / Large / Extra-large documentés
 - [ ] Nav : `k3-nav-bar` Compact (`<600`) · `k3-nav-rail layout="modal"` ≥ Medium (`≥600`) — jamais ensemble
 - [ ] `--k3-shell-rail-inline-size` ≥600 (= compact) · 0 en Compact
 - [ ] App bar + banner : inset chrome natif (pas de `::part` rail) · pad 16dp séparé
-- [ ] `--k3-top-app-bar-pad-inline: 1rem` (16dp) · pas de max-height qui clip les `k3-button`
-- [ ] Trailing : avatar + pseudo · **theme toggle en dernier** (inline-end)
+- [ ] `--k3-top-app-bar-pad-inline: 1rem` (16dp)
 - [ ] Fond page = `--k3-sys-color-surface` (pas de canvas hardcodé)
 - [ ] `k3-top-app-bar` présente
 - [ ] Cards : `filled` · bleed · `slot="actions"`
 - [ ] `K3UI.init` → `tonalspot` + `#0099ff`
 - [ ] Fields `outlined` · `.k3-scroll` · icônes `data-k3-icon`
-- [ ] Material Symbols **self-host** (woff2 local + preload + immutable) — **pas** Google CDN / `@import`
-- [ ] Apps multi-clients : sync via **SSE** + generation cache (pas BroadcastChannel seul)

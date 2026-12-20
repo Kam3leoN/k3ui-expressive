@@ -1,20 +1,39 @@
 # k3ui
 
 Material 3 Expressive web components (Lit 3, TypeScript, design tokens).
+Package: `@kam3leon/k3ui` — UI + UX in one package (`components: 'auto'` or `@kam3leon/k3ui/ux`).
 
 ## Install
 
-npm install k3ui
+npm install @kam3leon/k3ui
 
-import { K3UI } from 'k3ui';
-import 'k3ui/k3ui.css';
-await K3UI.init({ locale: 'en', theme: { seed: '#00639B', mode: 'system' } });
+import { K3UI } from '@kam3leon/k3ui';
+import '@kam3leon/k3ui/k3ui.css';
+await K3UI.init({ locale: 'en', theme: { seed: '#0099ff', mode: 'system', variant: 'tonalspot' } });
 
-Lazy: import 'k3ui/lazy' and register only needed tags via K3UI.load or pack builder.
+Lazy: import '@kam3leon/k3ui/lazy' and register only needed tags via K3UI.load or pack builder.
 
 ## Init options (summary)
 
 locale, direction, theme (seed, mode, variant, contrast, motion), motion.reduce, interaction.ripple, overlays.scrollLock, haptic.
+
+## Agent skills / component refs
+
+Skill entry: skills/k3ui/SKILL.md (+ LLM.md scaffolds).
+Generated API refs (load only the category you need):
+
+- skills/k3ui/references/components.md — index
+- skills/k3ui/references/components/actions.md
+- skills/k3ui/references/components/inputs.md
+- skills/k3ui/references/components/pickers.md
+- skills/k3ui/references/components/feedback.md
+- skills/k3ui/references/components/containment.md
+- skills/k3ui/references/components/navigation.md
+- skills/k3ui/references/components/media-and-ux.md
+
+Regenerate: npm run skills:gen · drift check: npm run skills:check
+
+Demo: https://k3ui-expressive.vercel.app/
 
 ## Key components
 
@@ -38,10 +57,11 @@ Never put ligature names in text nodes (Chrome Translate breaks glyphs).
 
 ## IDE / agents
 
-npm run gen:ide — ide/vscode.html-custom-data.json, web-types.json, jsx.d.ts, components-index.json.
+npm run gen:ide — ide/vscode.html-custom-data.json, web-types.json, jsx.d.ts, components-index.json (+ skills:gen).
 custom-elements.json from npm run manifest (CEM).
 
 ## Links
 
 https://github.com/Kam3leoN/k3ui-expressive/tree/main/packages/k3ui
+https://k3ui-expressive.vercel.app/
 https://m3.material.io/

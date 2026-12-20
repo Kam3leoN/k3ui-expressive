@@ -8,10 +8,12 @@ const html = fs.readFileSync(path.join(root, 'playground/index.html'), 'utf8');
 const reveal = fs.readFileSync(path.join(root, 'playground/shell-chrome-reveal.ts'), 'utf8');
 
 describe('shell chrome reveal + footer', () => {
-  it('ships marketing footer and bottom copyright app bar in the shell', () => {
+  it('ships marketing footer and bottom copyright footer in the shell', () => {
     expect(html).toMatch(/class="shell-doc-footer k3-container-breakout"/);
-    expect(html).toMatch(/id="shell-bottom-appbar"/);
-    expect(html).toMatch(/k3-bottom-app-bar/);
+    expect(html).toMatch(/<footer[\s\S]*?id="shell-footer"/);
+    expect(html).toMatch(/class="shell-footer"/);
+    expect(html).not.toMatch(/id="shell-bottom-appbar"/);
+    expect(html).not.toMatch(/<k3-bottom-app-bar[\s\S]*id="shell-/);
     expect(html).toMatch(/&copy; 2026/);
     expect(html).toMatch(/data-i18n="playground\.footer\.devBy"/);
     /* Card ↔ bottom bar gap = side full-gap (not the old 4rem main pad). */
@@ -21,12 +23,27 @@ describe('shell chrome reveal + footer', () => {
     expect(css).toMatch(/\.main\s*\{[\s\S]*?padding-block-end:\s*0/);
   });
 
+  it('paints the copyright footer full-bleed with square corners like the top app bar', () => {
+    expect(css).toMatch(
+      /\.shell-footer\s*\{[\s\S]*?inset-inline:\s*0[\s\S]*?width:\s*100%/,
+    );
+    expect(css).toMatch(/\.shell-footer\s*\{[\s\S]*?border-radius:\s*0/);
+    expect(css).toMatch(/\.shell-footer\s*\{[\s\S]*?min-block-size:\s*4rem/);
+    expect(css).toMatch(
+      /\.shell-footer\s*\{[\s\S]*?--k3-shell-rail-inline-size/,
+    );
+    const footerBlock = css.match(/\.shell-footer\s*\{[^}]+\}/)?.[0] ?? '';
+    expect(footerBlock).not.toMatch(/corner-extra-large/);
+    expect(css).not.toMatch(/\.shell-bottom-appbar/);
+  });
+
   it('toggles top/bottom chrome via data-shell-chrome transforms', () => {
     expect(css).toMatch(/\.app\[data-shell-chrome='bottom'\] \.shell-appbar/);
-    expect(css).toMatch(/\.app\[data-shell-chrome='bottom'\] \.shell-bottom-appbar/);
-    expect(css).toMatch(/\.shell-bottom-appbar\s*\{[\s\S]*?position:\s*absolute/);
+    expect(css).toMatch(/\.app\[data-shell-chrome='bottom'\] \.shell-footer/);
+    expect(css).toMatch(/\.shell-footer\s*\{[\s\S]*?position:\s*absolute/);
     expect(reveal).toMatch(/wireShellChromeReveal/);
     expect(reveal).toMatch(/data-shell-chrome/);
+    expect(reveal).toMatch(/shell-footer/);
   });
 
   it('reveals chrome from scroll direction (up → top, down → bottom)', () => {

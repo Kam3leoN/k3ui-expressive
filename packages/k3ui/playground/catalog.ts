@@ -24,7 +24,6 @@ export const DOC_CATEGORIES = [
   'Actions',
   'Inputs',
   'Feedback',
-  'Charts',
   'Animation',
   'Containment',
   'Navigation',
@@ -222,9 +221,8 @@ export const PAGE_ID_ALIASES: Record<string, string> = {
   /* swap-panel removed — legacy bookmarks → swipe-deck */
   'swap-panel': 'swipe-deck',
   'k3-swap-panel': 'swipe-deck',
-  /* truncate removed — legacy bookmarks → tooltip */
-  truncate: 'tooltip',
-  'k3-truncate': 'tooltip',
+  /* k3-truncate bookmarks resolve to the Helpers truncate page */
+  'k3-truncate': 'truncate',
   /* wheel-picker renamed → scroll-picker */
   'wheel-picker': 'scroll-picker',
   'k3-wheel-picker': 'scroll-picker',
@@ -259,6 +257,14 @@ export const PAGE_ID_ALIASES: Record<string, string> = {
   /* Type scale lives under Styles → Typography (k3-headline demos redundant) */
   headline: 'typography',
   'k3-headline': 'typography',
+  /* Chart.js pages removed — native k3-chart page */
+  'k3-chart': 'chart',
+  'charts-bar': 'chart',
+  'charts-line': 'chart',
+  'charts-other': 'chart',
+  /* qr-code page removed with k3-qr-code */
+  'qr-code': 'overview',
+  'k3-qr-code': 'overview',
 };
 
 /** Canonical page id (applies aliases). */
@@ -898,39 +904,6 @@ export const DOC_COMPONENTS: DocComponent[] = [
     blurbKey: 'doc.photo-stack.blurb',
     product: 'k3ux',
   },
-  {
-    id: 'qr-code',
-    category: 'Feedback',
-    title: 'QR code',
-    titleKey: 'doc.qr-code.title',
-    blurbKey: 'doc.qr-code.blurb',
-    product: 'k3ux',
-  },
-  // Charts — bar / line / other (k3-chart pages) → k3ux
-  {
-    id: 'charts-bar',
-    category: 'Charts',
-    title: 'Bar charts',
-    titleKey: 'doc.charts-bar.title',
-    blurbKey: 'doc.charts-bar.blurb',
-    product: 'k3ux',
-  },
-  {
-    id: 'charts-line',
-    category: 'Charts',
-    title: 'Line charts',
-    titleKey: 'doc.charts-line.title',
-    blurbKey: 'doc.charts-line.blurb',
-    product: 'k3ux',
-  },
-  {
-    id: 'charts-other',
-    category: 'Charts',
-    title: 'Other charts',
-    titleKey: 'doc.charts-other.title',
-    blurbKey: 'doc.charts-other.blurb',
-    product: 'k3ux',
-  },
   // Containment — decorative card effects (holo / lenticular / scratch) live in `k3ux`
   {
     id: 'avatar',
@@ -973,6 +946,13 @@ export const DOC_COMPONENTS: DocComponent[] = [
     title: 'Cover flow',
     titleKey: 'doc.coverflow.title',
     blurbKey: 'doc.coverflow.blurb',
+  },
+  {
+    id: 'chart',
+    category: 'Containment',
+    title: 'Charts',
+    titleKey: 'doc.chart.title',
+    blurbKey: 'doc.chart.blurb',
   },
   {
     id: 'card',

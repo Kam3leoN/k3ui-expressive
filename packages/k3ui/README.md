@@ -49,11 +49,11 @@ await K3UI.init({
 
 | Entry | When |
 | --- | --- |
-| `@kam3leon/k3ui` → `dist/k3ui.js` | CDN / single-file drop-in (UI catalog inlined; **no** Chart.js / QR / firework audio / Confetti helpers) |
+| `@kam3leon/k3ui` → `dist/k3ui.js` | CDN / single-file drop-in (UI catalog inlined; **no** firework audio / Confetti helpers) |
 | `@kam3leon/k3ui/lazy` | Apps that want chunks on demand — default `components: 'auto'` |
 | `@kam3leon/k3ui/components/<tag>` | Bundler apps: import only the tags you use |
 | `@kam3leon/k3ui/es/*` | Deep ES imports (tree-shakeable modules under `dist/es/`) |
-| `@kam3leon/k3ui/ux` | UX extras (confetti presets, SoundFx, charts, QR, masonry, …) |
+| `@kam3leon/k3ui/ux` | UX extras (confetti presets, SoundFx, masonry, …) |
 
 ```ts
 // Bundled app — pay only for what you import
@@ -152,7 +152,7 @@ defines `k3-button` (`src/registry/deps.ts`, kept in sync by
 
 ## On-demand loading
 
-`k3ui` is one file with the **UI** catalog (CDN story). UX-heavy tags (chart, QR, firework,
+`k3ui` is one file with the **UI** catalog (CDN story). UX-heavy tags (firework,
 confetti CE, …) are **not** inlined there — use `k3ui/lazy` + `components: 'auto'`, or
 `@kam3leon/k3ui/ux` for a drop-in / named helpers. `k3ui/lazy` is the shared API split in
 chunks: a base (init, theme, registry, i18n, core helpers) and one chunk per component,
@@ -185,7 +185,7 @@ await init(); // components: 'auto' is the default of this entry
 - Exports that embed component code are only in the full bundle: the Material shapes
   helpers, `K3Coverflow` / `K3CoverflowItem` and the snackbar constants. With `k3ui/lazy`
   take the classes from their entry (`k3ui/components/k3-coverflow`).
-- Confetti presets, SoundFx, Chart.js helpers and QR APIs: `@kam3leon/k3ui/ux` (not the
+- Confetti presets and SoundFx APIs: `@kam3leon/k3ui/ux` (not the
   CDN full entry).
 - `k3ui/components.json` lists every tag with its file, dependencies and gzip size.
 
@@ -268,7 +268,7 @@ to its CSS dot overlay and fires `k3-error`. Any other slotted content keeps tha
 
 ## Animations & UX extras (`@kam3leon/k3ui/ux`)
 
-Decorative / heavy UX (confetti, snow, firework, charts, QR, masonry, rating, holo / scratch /
+Decorative / heavy UX (confetti, snow, firework, masonry, rating, holo / scratch /
 lenticular cards, …) ships in the same package behind **`@kam3leon/k3ui/ux`**, so the CDN
 `dist/k3ui.js` stays a lean UI drop-in. Prefer lazy + `components: 'auto'` when you only need
 custom elements on demand.

@@ -15,9 +15,9 @@ const call = (hook: unknown, ...args: [string, string?]): ReturnType<Hook> =>
   (hook as (...a: unknown[]) => ReturnType<Hook>).call({}, ...args);
 
 describe('registry graph (build scripts)', () => {
-  it('keeps Chart.js / QR / firework out of the CDN main catalog (A5)', () => {
+  it('keeps firework out of the CDN main catalog (A5)', () => {
     const mainTags = new Set(catalog.map((c) => c.tag));
-    const uxHeavy = ['k3-chart', 'k3-qr-code', 'k3-firework', 'k3-confetti', 'k3-sound-fx'];
+    const uxHeavy = ['k3-firework', 'k3-confetti', 'k3-sound-fx'];
     for (const tag of uxHeavy) {
       expect(mainTags.has(tag), `${tag} must stay in ux-catalog only`).toBe(false);
       expect(uxCatalog.some((c) => c.tag === tag), tag).toBe(true);

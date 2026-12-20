@@ -1,18 +1,5 @@
 /* k3ux — UX companion stylesheet.
- * Colour / type / motion tokens come from the peer `k3ui` stylesheet.
- * FOUC placeholders keep layout stable until custom elements upgrade. */
+ * Colour / type / motion tokens come from the peer `k3ui` stylesheet. */
 :root {
   --k3ux-version: 0.1.0;
 }
-
-/*
- * Components upgraded after the first paint keep their space meanwhile —
- * no layout jump. k3-chart reads --k3-chart-height (or its height attribute,
- * where the browser can read it from CSS).
- */
-k3-chart:not(:defined) {
-  display: block;
-  block-size: var(--k3-chart-height, 17.5rem);
-  block-size: attr(height px, var(--k3-chart-height, 17.5rem));
-}
-

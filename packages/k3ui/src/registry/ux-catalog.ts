@@ -2,7 +2,7 @@ import type { ComponentDef } from './catalog.js';
 
 /**
  * Former `@kam3leon/k3ux` tags. Kept out of the main catalog so `dist/k3ui.js`
- * (inlineDynamicImports) does not swallow Chart.js / firework audio.
+ * (inlineDynamicImports) does not swallow firework audio / masonry.
  * Merged at runtime by `mergeUxCatalog()` from lazy + ux entries.
  */
 export const uxCatalog: ComponentDef[] = [
@@ -31,8 +31,6 @@ export const uxCatalog: ComponentDef[] = [
   { tag: 'k3-countdown', load: () => import('../components/feedback/countdown.js') },
   { tag: 'k3-marquee', load: () => import('../components/feedback/marquee.js') },
   { tag: 'k3-sound-fx', load: () => import('../components/feedback/sound-fx.js') },
-  { tag: 'k3-qr-code', load: () => import('../components/media/qr-code.js') },
-  { tag: 'k3-chart', load: () => import('../components/charts/chart.js') },
   { tag: 'k3-rating', load: () => import('../components/inputs/rating.js') },
   { tag: 'k3-thumbs', load: () => import('../components/inputs/thumbs.js') },
   { tag: 'k3-signature', load: () => import('../components/inputs/signature.js') },

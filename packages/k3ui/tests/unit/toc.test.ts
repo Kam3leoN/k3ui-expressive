@@ -2,7 +2,24 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { init } from '../../src/index.js';
 import '../../src/components/navigation/toc.js';
 import type { K3Toc } from '../../src/components/navigation/toc.js';
-import { parseTocItems, tocHrefToId } from '../../src/components/navigation/toc.specs.js';
+import {
+  buildTocRailPath,
+  parseTocItems,
+  pickTocActiveShape,
+  tocHrefToId,
+} from '../../src/components/navigation/toc.specs.js';
+import {
+  isTocPageTopTarget,
+  nextTocStopTransition,
+  spyActiveHref,
+  tocProgressDash,
+  tocRailPoints,
+  tocRailSize,
+  tocReadingProgress,
+  tocScrollTop,
+  tocStopMotionMs,
+  tocStopVisual,
+} from '../../src/components/navigation/toc.state.js';
 
 describe('toc.specs', () => {
   it('parses items JSON with levels', () => {
@@ -19,6 +36,82 @@ describe('toc.specs', () => {
     expect(tocHrefToId('#examples')).toBe('examples');
     expect(tocHrefToId('/docs#states')).toBe('states');
     expect(tocHrefToId('')).toBeNull();
+  });
+
+  it('draws a straight rail through every stop', () => {
+    const d = buildTocRailPath([
+      { x: 10, y: 8 },
+      { x: 10, y: 36 },
+      { x: 10, y: 64 },
+      { x: 10, y: 92 },
+    ]);
+    expect(d).toBe('M 10.00 8.00 L 10.00 36.00 L 10.00 64.00 L 10.00 92.00');
+    expect(d).not.toContain(' C ');
+  });
+
+  it('picks a non-circle active shape and avoids repeating the previous one', () => {
+    const first = pickTocActiveShape(null, () => 0);
+    expect(first).not.toBe('Circle');
+    const second = pickTocActiveShape(first, () => 0);
+    expect(second).not.toBe(first);
+    expect(second).not.toBe('Circle');
+  });
+});
+
+describe('toc.state', () => {
+  it('rounds reading progress and clamps empty scrollports', () => {
+    expect(tocReadingProgress(0, 0)).toBe(0);
+    expect(tocReadingProgress(50, 100)).toBe(50);
+    expect(tocReadingProgress(-10, 100)).toBe(0);
+    expect(tocReadingProgress(200, 100)).toBe(100);
+  });
+
+  it('maps percent onto the progress ring dash', () => {
+    const { ring, dash } = tocProgressDash(25, 8);
+    expect(ring).toBeCloseTo(2 * Math.PI * 8);
+    expect(dash).toBeCloseTo(ring / 4);
+  });
+
+  it('spies the last heading that crossed the marker', () => {
+    expect(spyActiveHref(['#a', '#b', '#c'], [10, 40, 90], 50)).toBe('#b');
+    expect(spyActiveHref(['#a', '#b'], [80, 120], 20)).toBe('#a');
+    expect(spyActiveHref(['#a', '#b'], [null, 40], 10)).toBe('#a');
+  });
+
+  it('re-rolls the active shape and leaves the previous stop', () => {
+    const shape = pickTocActiveShape(null, () => 0);
+    const first = nextTocStopTransition(null, '#a', shape, () => 0);
+    expect(first.enter).toBe(false);
+    expect(first.leavingHref).toBeNull();
+    expect(first.activeShape).not.toBe('Circle');
+    const next = nextTocStopTransition('#a', '#b', first.activeShape, () => 0);
+    expect(next.enter).toBe(true);
+    expect(next.leavingHref).toBe('#a');
+    expect(next.leavingShape).toBe(first.activeShape);
+    expect(next.activeShape).not.toBe(first.activeShape);
+    const visual = tocStopVisual('#b', '#b', '#a', next.leavingShape, next.activeShape, true);
+    expect(visual).toEqual({
+      active: true,
+      leaving: false,
+      enter: true,
+      shape: next.activeShape,
+    });
+    expect(tocStopMotionMs(false)).toBe(350);
+    expect(tocStopMotionMs(true)).toBe(0);
+  });
+
+  it('measures rail points and scroll targets', () => {
+    const pts = tocRailPoints(
+      { left: 0, top: 0 },
+      [{ left: 5, top: 8, width: 10, height: 10 }],
+    );
+    expect(pts).toEqual([{ x: 10, y: 13 }]);
+    expect(tocRailSize({ width: 12, height: 20 }, pts)).toEqual({ width: 20, height: 21 });
+    expect(tocScrollTop(false, 120, 260, 0, 80)).toBe(300);
+    expect(tocScrollTop(true, 300, 40, 0, 80)).toBe(0);
+    const hero = document.createElement('div');
+    hero.classList.add('doc-hero');
+    expect(isTocPageTopTarget(hero)).toBe(true);
   });
 });
 
@@ -48,6 +141,47 @@ describe('k3-toc', () => {
     expect(links.length).toBe(2);
     expect(links[0]!.textContent).toContain('Examples');
     expect(links[1]!.classList.contains('link--level-2')).toBe(true);
+    expect(el.shadowRoot!.querySelector('.progress')).toBeTruthy();
+    expect(el.shadowRoot!.querySelector('.percent')?.textContent).toMatch(/%$/);
+    expect(el.shadowRoot!.querySelector('.stop')).toBeTruthy();
+    expect(el.shadowRoot!.querySelector('.stop[data-active] svg')).toBeTruthy();
+    expect(el.shadowRoot!.querySelector('.stop:not([data-active]) svg')).toBeNull();
+    expect(el.shadowRoot!.querySelector('.stop[data-active]')?.getAttribute('data-shape')).toBeTruthy();
+    expect(
+      el.shadowRoot!.querySelector('.stop[data-active]')?.getAttribute('data-shape'),
+    ).not.toBe('Circle');
+    const firstShape = el.shadowRoot!.querySelector('.stop[data-active]')?.getAttribute('data-shape');
+    el.shadowRoot!.querySelectorAll('a.link')[1]!.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
+    await el.updateComplete;
+    const nextShape = el.shadowRoot!.querySelector('.stop[data-active]')?.getAttribute('data-shape');
+    expect(nextShape).toBeTruthy();
+    expect(nextShape).not.toBe('Circle');
+    expect(nextShape).not.toBe(firstShape);
+    expect(el.shadowRoot!.querySelector('.stop[data-active][data-enter] svg')).toBeTruthy();
+    expect(el.shadowRoot!.querySelector('.stop[data-leaving] svg')).toBeTruthy();
+    expect(el.shadowRoot!.querySelector('.stop:not([data-active]):not([data-leaving]) svg')).toBeNull();
+    expect(el.shadowRoot!.querySelector('.back')).toBeTruthy();
+    expect(el.shadowRoot!.querySelector('.back [data-k3-icon]')?.getAttribute('data-k3-icon')).toBe(
+      'arrow_upward',
+    );
+  });
+
+  it('scrollToTopToc scrolls the configured root', async () => {
+    host.innerHTML = `<div id="toc-top-root" style="height:80px;overflow:auto">
+      <div style="height:400px"></div>
+      <k3-toc scroll-root="#toc-top-root" items='[{"text":"A","href":"#a"}]'></k3-toc>
+    </div>`;
+    const root = host.querySelector('#toc-top-root') as HTMLElement;
+    const el = host.querySelector('k3-toc') as K3Toc;
+    await el.updateComplete;
+    root.scrollTop = 120;
+    root.scrollTo = ((opts?: ScrollToOptions | number) => {
+      root.scrollTop = typeof opts === 'object' ? Number(opts.top ?? 0) : Number(opts ?? 0);
+    }) as typeof root.scrollTo;
+    el.scrollToTopToc();
+    expect(root.scrollTop).toBe(0);
   });
 
   it('uses shared k3-focus-escape so the ring is not clipped by k3-scroll', async () => {
@@ -64,6 +198,51 @@ describe('k3-toc', () => {
     expect(tocSrc).toContain('focusRingEscapeStyles');
     expect(tocSrc).toContain('k3-focus-escape');
     expect(escapeSrc).toMatch(/\.k3-focus-escape:focus-within\s*\{[\s\S]*?overflow:\s*visible/);
+  });
+
+  it('draws idle stops as round metro markers with a theme outline', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const css = fs.readFileSync(
+      path.resolve(__dirname, '../../src/components/navigation/toc.styles.ts'),
+      'utf8',
+    );
+    expect(css).toMatch(
+      /\.stop\s*\{[\s\S]*?border:\s*2px solid var\(--k3-sys-color-outline\)/,
+    );
+    expect(css).toMatch(
+      /\.stop\s*\{[\s\S]*?background:\s*var\(--k3-sys-color-surface-container-highest\)/,
+    );
+    expect(css).toMatch(/\.stop\[data-active\][\s\S]*?border-color:\s*transparent/);
+  });
+
+  it('uses a tonal filled-card shell and emphasized percent type', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const css = fs.readFileSync(
+      path.resolve(__dirname, '../../src/components/navigation/toc.styles.ts'),
+      'utf8',
+    );
+    expect(css).toMatch(
+      /\.panel\s*\{[\s\S]*?background:\s*var\(--k3-sys-color-surface-container-highest\)/,
+    );
+    expect(css).toMatch(
+      /\.percent\s*\{[\s\S]*?font-weight:\s*var\(--k3-sys-typescale-label-medium-emphasized-weight/,
+    );
+  });
+
+  it('spins the active stop a half turn with expressive overshoot', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const css = fs.readFileSync(
+      path.resolve(__dirname, '../../src/components/navigation/toc.styles.ts'),
+      'utf8',
+    );
+    expect(css).toContain('rotate(-180deg)');
+    expect(css).toContain('rotate(180deg)');
+    expect(css).toContain('--k3-sys-motion-easing-spatial-fast');
+    expect(css).toContain('k3-toc-stop-in');
+    expect(css).toContain('prefers-reduced-motion');
   });
 
   it('sets aria-current on the first item by default', async () => {

@@ -28,7 +28,7 @@ declare global {
     'k3-card-set': import('../dist/types/components/containment/card-set.js').default;
     'k3-carousel': import('../dist/types/components/containment/carousel.js').default;
     'k3-carousel-item': import('../dist/types/components/containment/carousel-item.js').default;
-    'k3-chart': import('../dist/types/components/charts/chart.js').default;
+    'k3-chart': import('../dist/types/components/containment/chart.js').default;
     'k3-checkbox': import('../dist/types/components/inputs/checkbox.js').default;
     'k3-chip': import('../dist/types/components/inputs/chip.js').default;
     'k3-chip-set': import('../dist/types/components/inputs/chip-set.js').default;
@@ -94,7 +94,6 @@ declare global {
     'k3-photo-stack': import('../dist/types/components/animation/cards/photo-stack.js').default;
     'k3-pin-field': import('../dist/types/components/inputs/pin-field.js').default;
     'k3-progress': import('../dist/types/components/feedback/progress.js').default;
-    'k3-qr-code': import('../dist/types/components/media/qr-code.js').default;
     'k3-quote': import('../dist/types/components/containment/quote.js').default;
     'k3-radio': import('../dist/types/components/inputs/radio.js').default;
     'k3-rating': import('../dist/types/components/inputs/rating.js').default;
