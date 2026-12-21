@@ -148,6 +148,16 @@ describe('published-urls registry', () => {
     expect(resolvePageId('charts-bar')).toBe('chart');
     expect(linkStatus('qr-code')).toBe(301);
     expect(resolvePageId('qr-code')).toBe('overview');
+    expect(linkStatus('textarea')).toBe(301);
+    expect(resolvePageId('textarea')).toBe('text-field');
+    expect(resolvePageId('k3-textarea')).toBe('text-field');
+    expect(linkStatus('form-field')).toBe(301);
+    expect(resolvePageId('form-field')).toBe('text-field');
+    expect(resolvePageId('k3-form-field')).toBe('text-field');
+    expect(linkStatus('field-group')).toBe(301);
+    expect(resolvePageId('field-group')).toBe('text-field');
+    expect(resolvePageId('k3-field-group')).toBe('text-field');
+    expect(resolvePageId('k3-field-row')).toBe('text-field');
   });
 });
 

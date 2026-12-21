@@ -103,10 +103,14 @@ describe('USAGE_BY_PAGE executable structure', () => {
     expect(snip.html).not.toMatch(/<k3-tab\b/);
   });
 
-  it('form-field snippet is present and valid', () => {
-    const snip = USAGE_BY_PAGE['form-field']!;
-    expect(snip.components).toContain('k3-form-field');
-    expect(snip.html).toContain('k3-form-field');
+  it('text-field snippet documents multiline and field groups', () => {
+    const snip = USAGE_BY_PAGE['text-field']!;
+    expect(snip.components).toContain('k3-text-field');
+    expect(snip.components).toContain('k3-field-group');
+    expect(snip.html).toContain('multiline');
+    expect(snip.html).toContain('k3-field-group');
+    expect(USAGE_BY_PAGE['form-field']).toBeUndefined();
+    expect(USAGE_BY_PAGE['field-group']).toBeUndefined();
     expect(tagsInHtml(snip.html).every((t) => KNOWN_TAGS.has(t))).toBe(true);
   });
 

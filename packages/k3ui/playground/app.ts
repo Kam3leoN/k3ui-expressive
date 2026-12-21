@@ -2988,7 +2988,7 @@ function waitNextPaint(): Promise<void> {
 function showPage(id: string): void {
   const articleId = articlePageId(id);
   /*
-   * Canonicalize alias / legacy hashes (`#/k3-form-field` → `#/form-field`).
+   * Canonicalize alias / legacy hashes (`#/form-field` → `#/text-field`).
    * Preserve doc sub-tabs (`#/buttons/develop`) when the page supports them.
    */
   const rawHash = location.hash.replace(/^#\/?/, '').split('?')[0] || 'home';

@@ -17,9 +17,6 @@ const PAGE_TAGS: Record<string, string[]> = {
   buttons: ['k3-button'],
   'text-field': ['k3-text-field'],
   dialog: ['k3-dialog'],
-  textarea: ['k3-textarea'],
-  'field-group': ['k3-field-group'],
-  'form-field': ['k3-form-field'],
   'pin-field': ['k3-pin-field'],
 
   select: ['k3-select'],
@@ -122,9 +119,6 @@ export const PENDING_PAGES: string[] = CATALOG_IDS.filter(
     id !== 'buttons' &&
     id !== 'text-field' &&
     id !== 'dialog' &&
-    id !== 'textarea' &&
-    id !== 'field-group' &&
-    id !== 'form-field' &&
     id !== 'pin-field' &&
 
     id !== 'select' &&

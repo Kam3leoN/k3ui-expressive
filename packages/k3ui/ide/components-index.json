@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T10:22:29.664Z",
+  "generatedAt": "2026-12-21T14:30:17.354Z",
   "count": 143,
   "components": [
     {
@@ -1373,7 +1373,7 @@
     {
       "tag": "k3-field-group",
       "className": "K3FieldGroup",
-      "description": "Form group — fieldset shell with legend cut into the top border.\r\n\r\nSlot standard K3ui controls (text-field, select, textarea, pin…).\r\nSide-label rows ('k3-field-row') are deferred.",
+      "description": "Form group — fieldset shell with legend cut into the top border.\r\n\r\nA group wraps several controls, so it cannot be a property of one\r\n`k3-text-field`. Slot standard K3ui fields (text-field, select, pin…).\r\nSide-label rows (`k3-field-row`) stay available as children.",
       "module": "src/components/inputs/field-group.js",
       "attributes": [
         "label",
@@ -1449,7 +1449,7 @@
     {
       "tag": "k3-form-field",
       "className": "K3FormField",
-      "description": "Single-control form wrapper — label above, control slot, supporting / error below.\r\n\r\nPrefer this when the control should not carry its own floating label\r\n(or when you want an external label + helper stack).",
+      "description": "Compatibility wrapper — `k3-form-field` stacks an external label, a slotted\r\ncontrol, and supporting / error text.\r\n\r\nPrefer `k3-text-field` (`label`, `supporting-text`, `error`) when the control\r\nalready owns its label. Checkbox and switch expose a slotted label.",
       "module": "src/components/inputs/form-field.js",
       "attributes": [
         "label",
@@ -3416,6 +3416,7 @@
         "variant",
         "multiline",
         "grow",
+        "autosize",
         "mask-preset",
         "rows",
         "disabled",
@@ -3496,12 +3497,11 @@
     {
       "tag": "k3-textarea",
       "className": "K3TextArea",
-      "description": "M3 textarea — multiline 'k3-text-field' (filled · outlined · standard).\r\nSame API; 'multiline' locked on.\r\n\r\n`autosize` is an alias of `grow` (CSS `field-sizing: content`). Prefer either\r\nattribute in markup; both stay synchronized.",
+      "description": "Compatibility alias — `k3-textarea` is a multiline `k3-text-field`.\r\nPrefer `k3-text-field` with `multiline` and `rows=\"4\"`.",
       "module": "src/components/inputs/textarea.js",
       "attributes": [
         "multiline",
         "rows",
-        "autosize",
         "formAssociated",
         "internals",
         "nativeDisabled",
@@ -3513,6 +3513,7 @@
         "type",
         "variant",
         "grow",
+        "autosize",
         "mask-preset",
         "disabled",
         "disabled-interactive",

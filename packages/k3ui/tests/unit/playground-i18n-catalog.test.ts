@@ -64,15 +64,19 @@ describe('playground i18n catalogs', () => {
     expect(missing, `missing pages:\n${missing.join('\n')}`).toEqual([]);
   });
 
-  it('form-field catalog keys resolve in EN and FR (nav must not show raw titleKey)', () => {
-    const entry = DOC_COMPONENTS.find((c) => c.id === 'form-field');
-    expect(entry, 'catalog entry form-field').toBeTruthy();
-    expect(en[entry!.titleKey as keyof typeof en]).toMatch(/form field/i);
-    expect(fr[entry!.titleKey as keyof typeof fr]).toMatch(/champ de formulaire/i);
+  it('text-field catalog keys resolve in EN and FR (nav must not show raw titleKey)', () => {
+    const entry = DOC_COMPONENTS.find((c) => c.id === 'text-field');
+    expect(entry, 'catalog entry text-field').toBeTruthy();
+    expect(en[entry!.titleKey as keyof typeof en]).toMatch(/text field/i);
+    expect(fr[entry!.titleKey as keyof typeof fr]).toMatch(/champs texte/i);
     expect(en[entry!.blurbKey as keyof typeof en]).toBeTruthy();
     expect(fr[entry!.blurbKey as keyof typeof fr]).toBeTruthy();
-    expect(en['doc.form-field.intro' as keyof typeof en]).toBeTruthy();
-    expect(fr['doc.form-field.intro' as keyof typeof fr]).toBeTruthy();
+    expect(en['doc.text-field.intro' as keyof typeof en]).toBeTruthy();
+    expect(fr['doc.text-field.intro' as keyof typeof fr]).toBeTruthy();
+    expect(en['doc.text-field.option.group' as keyof typeof en]).toBeTruthy();
+    expect(fr['doc.text-field.option.group' as keyof typeof fr]).toBeTruthy();
+    expect(DOC_COMPONENTS.some((c) => c.id === 'form-field')).toBe(false);
+    expect(DOC_COMPONENTS.some((c) => c.id === 'field-group')).toBe(false);
   });
 
   it('a11y catalog keys resolve in EN and FR (nav must not show raw titleKey)', () => {

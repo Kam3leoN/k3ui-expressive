@@ -138,7 +138,7 @@ and the modal stays open. Closed panels are `inert`.
 
 ## Forms
 
-`k3-text-field`, `k3-textarea` and `k3-select` are form-associated: their value is in
+`k3-text-field` (including multiline) and `k3-select` are form-associated: their value is in
 `FormData`, and `required` / `pattern` / `type` / length constraints block native submission
 and match `:invalid`. `checkValidity()`, `reportValidity()`, `setCustomValidity()`,
 `validity` and `form.reset()` behave like native inputs.

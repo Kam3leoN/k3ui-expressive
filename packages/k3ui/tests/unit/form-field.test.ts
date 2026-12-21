@@ -4,7 +4,7 @@ import '../../src/components/inputs/form-field.js';
 import '../../src/components/inputs/text-field.js';
 import type { K3FormField } from '../../src/components/inputs/form-field.js';
 
-describe('k3-form-field', () => {
+describe('k3-form-field (compatibility wrapper)', () => {
   let host: HTMLElement;
 
   beforeEach(() => {

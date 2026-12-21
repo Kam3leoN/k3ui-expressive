@@ -53,7 +53,6 @@ const M3_OFFICIAL: ReadonlySet<string> = new Set([
   'fab-extended',
   'fab-menu',
   'text-field',
-  'textarea',
   'select',
   'checkbox',
   'radio',

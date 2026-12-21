@@ -219,23 +219,8 @@ export const COMPONENT_SPECS: Record<string, SpecRow[]> = {
     { token: 'supporting', value: 'body-small · 4 dp below · error replaces' },
     { token: 'affixes', value: 'prefix-text · suffix-text' },
     { token: 'counter', value: 'max-length → n/max' },
-  ],
-  textarea: [
-    { token: 'base', value: 'k3-text-field multiline' },
-    { token: 'variants', value: 'filled · outlined · standard' },
-    { token: 'rows', value: 'default 4' },
-    { token: 'label', value: 'same float / static as text-field' },
-  ],
-  'field-group': [
-    { token: 'shell', value: 'fieldset + legend (cuts top border)' },
-    { token: 'surface', value: 'surface-container-low · outline 2px · no shadow · corner medium' },
-    { token: 'error', value: 'outline + legend → error · still 2px' },
-    { token: 'children', value: 'outlined · filled · standard fields (own labels)' },
-  ],
-  'field-row': [
-    { token: 'status', value: 'deferred — side label layout (not used in field-group demos)' },
-    { token: 'layout', value: 'grid meta | control' },
-    { token: 'supporting', value: 'optional under side label' },
+    { token: 'multiline', value: 'native textarea · wrap · grow · rows' },
+    { token: 'group', value: 'k3-field-group · fieldset + legend (several controls)' },
   ],
   'pin-field': [
     { token: 'cells', value: '2–12 · max 1 char each (any charset)' },

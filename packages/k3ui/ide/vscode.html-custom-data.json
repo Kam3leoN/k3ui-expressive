@@ -4091,7 +4091,7 @@
     },
     {
       "name": "k3-field-group",
-      "description": "Form group — fieldset shell with legend cut into the top border.\r\n\r\nSlot standard K3ui controls (text-field, select, textarea, pin…).\r\nSide-label rows ('k3-field-row') are deferred.",
+      "description": "Form group — fieldset shell with legend cut into the top border.\r\n\r\nA group wraps several controls, so it cannot be a property of one\r\n`k3-text-field`. Slot standard K3ui fields (text-field, select, pin…).\r\nSide-label rows (`k3-field-row`) stay available as children.",
       "attributes": [
         {
           "name": "label",
@@ -4297,7 +4297,7 @@
     },
     {
       "name": "k3-form-field",
-      "description": "Single-control form wrapper — label above, control slot, supporting / error below.\r\n\r\nPrefer this when the control should not carry its own floating label\r\n(or when you want an external label + helper stack).",
+      "description": "Compatibility wrapper — `k3-form-field` stacks an external label, a slotted\r\ncontrol, and supporting / error text.\r\n\r\nPrefer `k3-text-field` (`label`, `supporting-text`, `error`) when the control\r\nalready owns its label. Checkbox and switch expose a slotted label.",
       "attributes": [
         {
           "name": "label",
@@ -10292,11 +10292,15 @@
         },
         {
           "name": "multiline",
-          "description": "Type: boolean — Prefer 'k3-textarea' for multi-line."
+          "description": "Type: boolean — Multiline native `<textarea>` — same chrome as the single-line field."
         },
         {
           "name": "grow",
-          "description": "Type: boolean — Auto-grow multiline via `field-sizing: content`."
+          "description": "Type: boolean — Auto-grow multiline height via `field-sizing: content`."
+        },
+        {
+          "name": "autosize",
+          "description": "Type: boolean — Whether height grows with content (`field-sizing: content`)."
         },
         {
           "name": "mask-preset",
@@ -10304,7 +10308,7 @@
         },
         {
           "name": "rows",
-          "description": "Type: number"
+          "description": "Type: number — Visible rows when `multiline` is set."
         },
         {
           "name": "disabled",
@@ -10577,19 +10581,15 @@
     },
     {
       "name": "k3-textarea",
-      "description": "M3 textarea — multiline 'k3-text-field' (filled · outlined · standard).\r\nSame API; 'multiline' locked on.\r\n\r\n`autosize` is an alias of `grow` (CSS `field-sizing: content`). Prefer either\r\nattribute in markup; both stay synchronized.",
+      "description": "Compatibility alias — `k3-textarea` is a multiline `k3-text-field`.\r\nPrefer `k3-text-field` with `multiline` and `rows=\"4\"`.",
       "attributes": [
         {
           "name": "multiline",
-          "description": "Type: boolean — Prefer 'k3-textarea' for multi-line."
+          "description": "Type: boolean — Multiline locked on for existing `k3-textarea` markup."
         },
         {
           "name": "rows",
-          "description": "Type: number"
-        },
-        {
-          "name": "autosize",
-          "description": "Type: boolean — Whether height grows with content (`field-sizing: content`)."
+          "description": "Type: number — Default visible rows for the alias (text-field default remains 3)."
         },
         {
           "name": "formAssociated",
@@ -10632,7 +10632,11 @@
         },
         {
           "name": "grow",
-          "description": "Type: boolean — Auto-grow multiline via `field-sizing: content`."
+          "description": "Type: boolean — Auto-grow multiline height via `field-sizing: content`."
+        },
+        {
+          "name": "autosize",
+          "description": "Type: boolean — Whether height grows with content (`field-sizing: content`)."
         },
         {
           "name": "mask-preset",

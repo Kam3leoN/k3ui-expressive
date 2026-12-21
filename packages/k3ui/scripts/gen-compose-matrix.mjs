@@ -32,7 +32,6 @@ const tags = [
   'k3-button-grid',
   'k3-button-segmented',
   'k3-text-field',
-  'k3-textarea',
   'k3-field-group',
   'k3-field-row',
   'k3-form-field',

@@ -20,7 +20,7 @@ Tous les `DOC_COMPONENTS` hors catégories `Styles` et `Resources`.
 
 ### Inputs
 
-`textarea`, `field-group`, `pin-field`, `select`, `checkbox`, `radio`, `switch`, `chip`, `autocomplete`, `counter`, `slider`, `date-picker`, `time-picker`  
+`pin-field`, `select`, `checkbox`, `radio`, `switch`, `chip`, `autocomplete`, `counter`, `slider`, `date-picker`, `time-picker`  
 (+ `signature`, `rating`, `scroll-picker` si encore au catalogue produit actif)
 
 ### Buttons

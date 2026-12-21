@@ -506,14 +506,25 @@ export const textFieldStyles = css`
     gap: 0.125rem;
   }
 
+  /*
+   * Wrap inside the parent track. field-sizing:content otherwise sizes the
+   * textarea to the unwrapped line, and a max-content demo stage grows with it.
+   */
+  :host([multiline]) {
+    min-width: 0;
+    contain: inline-size;
+  }
   :host([multiline]) .field {
     align-items: flex-start;
     min-height: calc(var(--k3-tf-h) + 2rem);
     padding-block: 0.75rem;
+    min-width: 0;
   }
   :host([multiline]) .body {
     align-items: stretch;
     padding-block-start: 0.75rem;
+    min-width: 0;
+    max-width: 100%;
   }
   :host([multiline][variant='filled']) .field {
     align-items: stretch;
@@ -709,24 +720,29 @@ export const textFieldStyles = css`
   :host([variant='standard']) .control::placeholder {
     opacity: 1;
   }
-  :host([grow]) textarea.control {
+  :host([grow]) textarea.control,
+  :host([autosize]) textarea.control {
     field-sizing: content;
-    min-height: 3.5rem;
+    overflow-y: hidden;
   }
 
   textarea.control {
-    min-height: 3.5rem;
+    min-height: calc(
+      var(--k3-text-field-rows, 3) * var(--k3-sys-typescale-body-large-line-height, 1.5rem)
+    );
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     field-sizing: content;
-    white-space: pre; /* keep Du/Au on two fixed lines — no soft wrap */
-    overflow-x: auto;
-    overflow-y: hidden;
-    overflow-wrap: normal;
+    white-space: pre-wrap;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overflow-wrap: break-word;
     resize: none;
   }
   /*
-   * rows=2 (date range Du/Au): room for TWO body-large lines.
-   * Previous 2.75rem + overflow-y:hidden clipped the "Au" line when
-   * "From : yyyy-MM-dd" wrapped — never again.
+   * rows=2: two body-large lines, no wrap (compact range / stacked labels).
    */
   :host([multiline][rows='2']) textarea.control {
     min-height: calc(
@@ -734,6 +750,10 @@ export const textFieldStyles = css`
     );
     height: calc(2 * var(--k3-sys-typescale-body-large-line-height, 1.5rem));
     field-sizing: fixed;
+    white-space: pre;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overflow-wrap: normal;
   }
   :host([multiline][rows='2']) .field {
     min-height: calc(

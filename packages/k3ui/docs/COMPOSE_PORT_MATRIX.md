@@ -36,10 +36,10 @@ Regenerate scaffold: `node scripts/gen-compose-matrix.mjs` (overwrites — merge
 | `k3-button-grid` | hygiene | n/a | n/a | yes | — | — | — | |
 | `k3-button-segmented` | m3-port | yes | yes | yes | radiogroup | segmented.* | state | Vague B1 |
 | `k3-text-field` | m3-port | yes | yes | yes | textbox | textfield.* | state | Vague B2 |
-| `k3-textarea` | m3-port | yes | yes | yes | textbox | — | state | Vague B2 |
+| `k3-textarea` | alias of `k3-text-field multiline` | yes | yes | yes | textbox | — | — | Vague B2 |
 | `k3-field-group` | hygiene | n/a | n/a | yes | — | — | — | |
 | `k3-field-row` | hygiene | n/a | n/a | yes | — | — | — | |
-| `k3-form-field` | hygiene | n/a | n/a | yes | — | — | — | |
+| `k3-form-field` | compatibility wrapper — prefer `k3-text-field` label/supporting/error | n/a | n/a | yes | — | — | — | |
 | `k3-pin-field` | hygiene | n/a | n/a | yes | — | — | — | |
 | `k3-date-field` | hygiene | n/a | n/a | yes | — | — | — | |
 | `k3-checkbox` | m3-port | yes | yes | yes | checkbox | checkbox.* | state | Vague B2 |

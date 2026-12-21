@@ -102,9 +102,9 @@ for (let i = 0; i < ENTRIES.length; i += BATCH) {
   });
 }
 
-test('tabs + form-field usage snippets specifically', async ({ page }) => {
+test('tabs + text-field usage snippets specifically', async ({ page }) => {
   await boot(page);
-  for (const pageId of ['tabs', 'form-field'] as const) {
+  for (const pageId of ['tabs', 'text-field'] as const) {
     const snip = USAGE_BY_PAGE[pageId]!;
     const { undefinedTags, errors } = await mountSnippet(page, { page: pageId, snip });
     expect(undefinedTags, pageId).toEqual([]);
@@ -112,18 +112,18 @@ test('tabs + form-field usage snippets specifically', async ({ page }) => {
   }
 });
 
-test('form-field page: alias URL canonicalizes + title is translated', async ({ page }) => {
+test('form-field alias URL redirects to text-field', async ({ page }) => {
   await boot(page);
-  await page.goto('/#/k3-form-field');
+  await page.goto('/?from=form-field#/k3-form-field');
   await page.waitForFunction(
     () =>
       document.documentElement.classList.contains('k3-ready') &&
-      !!document.querySelector('.comp-page[data-page="form-field"]:not([hidden])'),
+      !!document.querySelector('.comp-page[data-page="text-field"]:not([hidden])'),
     undefined,
     { timeout: 20_000 },
   );
-  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/form-field');
-  const h1 = page.locator('.comp-page[data-page="form-field"] h1');
-  await expect(h1).not.toHaveText('doc.form-field.title');
-  await expect(h1).toHaveText(/Form field|Champ de formulaire/i);
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/text-field');
+  const h1 = page.locator('.comp-page[data-page="text-field"] h1');
+  await expect(h1).not.toHaveText('doc.text-field.title');
+  await expect(h1).toHaveText(/Text fields|Champs texte/i);
 });

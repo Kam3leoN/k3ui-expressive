@@ -77,9 +77,6 @@ export const COMPONENT_ITEM_ICONS: Record<string, string> = {
   ripple: 'water_drop',
   'shape-chip': 'shapes',
   'text-field': 'title',
-  textarea: 'notes',
-  'field-group': 'view_list',
-  'form-field': 'title',
   'pin-field': 'grid_on',
 
 

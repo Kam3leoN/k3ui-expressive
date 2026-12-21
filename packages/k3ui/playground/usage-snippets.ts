@@ -218,7 +218,7 @@ document.querySelector("k3-button-pad")?.addEventListener("k3-navigate", (e) => 
 </k3-shape-chip>`,
   },
   'text-field': {
-    components: ['k3-text-field', 'k3-icon-button'],
+    components: ['k3-text-field', 'k3-icon-button', 'k3-field-group'],
     html: `<k3-text-field
   variant="outlined"
   label="Email"
@@ -237,24 +237,16 @@ document.querySelector("k3-button-pad")?.addEventListener("k3-navigate", (e) => 
   <k3-icon-button slot="trailing-icon" variant="standard" size="xs" width="narrow" label="Increase">
     <span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="add" aria-hidden="true"></span>
   </k3-icon-button>
-</k3-text-field>`,
-  },
-  textarea: {
-    components: ['k3-textarea'],
-    html: `<k3-textarea variant="outlined" label="Bio" rows="3"></k3-textarea>`,
-  },
-  'field-group': {
-    components: ['k3-field-group', 'k3-text-field'],
-    html: `<k3-field-group label="Account">
+</k3-text-field>
+
+<!-- Multiline — same field, grows with the text -->
+<k3-text-field variant="outlined" label="Bio" multiline rows="3"></k3-text-field>
+
+<!-- Related fields — fieldset group -->
+<k3-field-group label="Account">
   <k3-text-field label="Email" type="email"></k3-text-field>
   <k3-text-field label="Password" type="password"></k3-text-field>
 </k3-field-group>`,
-  },
-  'form-field': {
-    components: ['k3-form-field', 'k3-text-field'],
-    html: `<k3-form-field label="Email" supporting-text="Work address">
-  <k3-text-field variant="outlined"></k3-text-field>
-</k3-form-field>`,
   },
   'pin-field': {
     components: ['k3-pin-field'],

@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.0.1] — 2026-12-21
+
+### Changed
+
+- Multiline input lives on `k3-text-field` (`multiline`, `rows`, `grow` / `autosize`); the field wraps inside its parent and grows with the text. `k3-textarea` remains a compatibility alias.
+- Related text fields group with `k3-field-group` on the Text fields page. A group holds several controls, so it stays a fieldset wrapper rather than a `k3-text-field` attribute. `k3-form-field` remains a compatibility wrapper; label, supporting text, and error live on `k3-text-field`.
+
+### Removed
+
+- Dedicated Text area playground page (`/#/textarea` redirects to `/#/text-field`)
+- Dedicated Form field and Field group playground pages (`/#/form-field` and `/#/field-group` redirect to `/#/text-field`)
+
 ## [3.0.0] — 2026-12-20
 
 ### Added

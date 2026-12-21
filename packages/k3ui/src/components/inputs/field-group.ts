@@ -8,14 +8,15 @@ import { fieldGroupStyles } from './field-group.styles.js';
 /**
  * Form group — fieldset shell with legend cut into the top border.
  *
- * Slot standard K3ui controls (text-field, select, textarea, pin…).
- * Side-label rows ('k3-field-row') are deferred.
+ * A group wraps several controls, so it cannot be a property of one
+ * `k3-text-field`. Slot standard K3ui fields (text-field, select, pin…).
+ * Side-label rows (`k3-field-row`) stay available as children.
  *
  * @example
  * ```html
- * <k3-field-group label="Form Group">
- *   <k3-text-field variant="outlined" label="Form Field"></k3-text-field>
- *   <k3-select variant="outlined" label="Form Field" value="1">…</k3-select>
+ * <k3-field-group label="Account">
+ *   <k3-text-field variant="outlined" label="Email"></k3-text-field>
+ *   <k3-text-field variant="outlined" label="Password" type="password"></k3-text-field>
  * </k3-field-group>
  * ```
  */

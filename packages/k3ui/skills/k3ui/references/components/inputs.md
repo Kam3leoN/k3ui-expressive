@@ -280,126 +280,6 @@ Focus moves between −, spinbutton, and +. Drag on the centre spinbutton nudges
 | ArrowDown / ArrowLeft | Decrement |
 | Home / End | Min / max when set |
 
-## Field group (`k3-field-group`)
-
-Fieldset + legend — wraps standard K3ui fields (floating labels).
-
-- Tags: `k3-field-group`, `k3-text-field`
-- Import: `import '@kam3leon/k3ui/components/k3-field-group'` (or `K3UI.init({ components: 'auto' })` / lazy / pack)
-- Docs: https://k3ui-expressive.vercel.app/#/field-group
-
-### Usage
-
-```html
-<k3-field-group label="Account">
-  <k3-text-field label="Email" type="email"></k3-text-field>
-  <k3-text-field label="Password" type="password"></k3-text-field>
-</k3-field-group>
-```
-
-### Attributes / Properties
-
-| Name | Type | Default | Description |
-| --- | --- | --- | --- |
-| label | string | '' | Legend (cuts top border) |
-| supporting-text | string | '' | Helper under group |
-| error | string | '' | Error — replaces supporting + error chrome |
-| disabled | boolean | false | Disables fieldset + known children |
-
-### Events
-
-_No custom events — children emit their own_
-
-### Slots
-
-| Name | Description |
-| --- | --- |
-| (default) | k3-text-field · k3-select · k3-checkbox · … |
-
-### CSS parts
-
-| Name | Description |
-| --- | --- |
-| fieldset | Fieldset shell |
-| legend | Legend label |
-| body | Stacked content |
-| supporting | Helper / error |
-
-### Related tags
-
-- `k3-text-field` — M3 text field — filled · outlined · standard.
-
-### Accessibility
-
-Native fieldset + legend. Group error uses role=alert on the supporting row; field-level errors stay on children.
-
-**Focus**
-
-Focus moves to slotted controls. The group itself is not a tab stop.
-
-**Keyboard**
-
-_N/A — No host key handling — children own keyboard_
-
-## Form field (`k3-form-field`)
-
-External label + helper — wraps one control without a floating label.
-
-- Tags: `k3-form-field`, `k3-text-field`
-- Import: `import '@kam3leon/k3ui/components/k3-form-field'` (or `K3UI.init({ components: 'auto' })` / lazy / pack)
-- Docs: https://k3ui-expressive.vercel.app/#/form-field
-
-### Usage
-
-```html
-<k3-form-field label="Email" supporting-text="Work address">
-  <k3-text-field variant="outlined"></k3-text-field>
-</k3-form-field>
-```
-
-### Attributes / Properties
-
-| Name | Type | Default | Description |
-| --- | --- | --- | --- |
-| label | string | '' | External label above the control |
-| supporting-text | string | '' | Helper under the control |
-| error | string | '' | Error — replaces supporting + error chrome |
-| disabled | boolean | false | Disables host + pointer events |
-
-### Events
-
-_No custom events — slotted control emits its own_
-
-### Slots
-
-| Name | Description |
-| --- | --- |
-| (default) | One control (k3-text-field · k3-checkbox · k3-switch · …) |
-
-### CSS parts
-
-| Name | Description |
-| --- | --- |
-| label | External label |
-| control | Slot wrapper |
-| supporting | Helper / error |
-
-### Related tags
-
-- `k3-text-field` — M3 text field — filled · outlined · standard.
-
-### Accessibility
-
-External label + helper/error. Error uses role=alert on the supporting row. The control in the slot keeps its own a11y.
-
-**Focus**
-
-Focus goes to the slotted control. The form-field host is not a tab stop.
-
-**Keyboard**
-
-_N/A — No host key handling — slotted control owns keyboard_
-
 ## PIN field (`k3-pin-field`)
 
 Per-character cells — numeric · alpha · alphanumeric, mask, groups.
@@ -846,88 +726,11 @@ Focus ring centered on the thumb (48×48 state layer).
 | Space / Enter | Toggle selected |
 | Tab | Move focus |
 
-## Text area (`k3-textarea`)
-
-Multiline — outlined · filled · standard, same chrome as text fields.
-
-- Tags: `k3-textarea`
-- Import: `import '@kam3leon/k3ui/components/k3-textarea'` (or `K3UI.init({ components: 'auto' })` / lazy / pack)
-- Docs: https://k3ui-expressive.vercel.app/#/textarea
-
-### Usage
-
-```html
-<k3-textarea variant="outlined" label="Bio" rows="3"></k3-textarea>
-```
-
-### Attributes / Properties
-
-| Name | Type | Default | Description |
-| --- | --- | --- | --- |
-| label | string | '' | Floating / static label |
-| name | string | '' | Form name |
-| value | string | '' | Text |
-| placeholder | string | '' | Placeholder (hidden until floated) |
-| variant | 'filled'\|'outlined'\|'standard' | filled | Chrome |
-| multiline | boolean | true | Locked on (extends text-field) |
-| rows | number | 4 | Visible rows |
-| supporting-text | string | '' | Helper under field |
-| error | string | '' | Error — replaces supporting + error colors |
-| prefix-text | string | '' | Affix before value |
-| suffix-text | string | '' | Affix after value |
-| max-length | number | null | Limit + character counter |
-| clearable | boolean | false | Trailing clear when value non-empty |
-| disabled | boolean | false | Disables |
-| readonly | boolean | false | Read-only |
-| required | boolean | false | Required |
-| no-form | boolean | false | Skip ElementInternals form value |
-
-### Events
-
-| Name | Detail | Description |
-| --- | --- | --- |
-| k3-input | { value } | Each keystroke |
-| k3-change | { value } | Commit |
-| k3-clear | — | Clearable trailing pressed |
-
-### Slots
-
-| Name | Description |
-| --- | --- |
-| leading-icon | 24 dp start icon |
-| trailing-icon | 24 dp end icon (after clear) |
-
-### CSS parts
-
-| Name | Description |
-| --- | --- |
-| container | Field chrome |
-| outline | Outlined fieldset cutout |
-| label | Floating label |
-| input | Native textarea |
-| supporting | Helper / error row |
-| counter | n/max |
-
-### Accessibility
-
-Native textarea with aria-invalid when error is set. Label via aria-label; supporting text linked with aria-describedby.
-
-**Focus**
-
-Focus thickens the outline to primary and floats the label — same behavior as text fields.
-
-**Keyboard**
-
-| Key | Action |
-| --- | --- |
-| Tab | Focus textarea |
-| Enter | Insert newline (native) |
-
 ## Text fields (`k3-text-field`)
 
 Outlined · filled · standard — floating or static label, clear, icons.
 
-- Tags: `k3-text-field`, `k3-icon-button`
+- Tags: `k3-text-field`, `k3-icon-button`, `k3-field-group`
 - Import: `import '@kam3leon/k3ui/components/k3-text-field'` (or `K3UI.init({ components: 'auto' })` / lazy / pack)
 - Docs: https://k3ui-expressive.vercel.app/#/text-field
 
@@ -953,6 +756,15 @@ Outlined · filled · standard — floating or static label, clear, icons.
     <span class="ms notranslate" translate="no" lang="zxx" data-k3-icon="add" aria-hidden="true"></span>
   </k3-icon-button>
 </k3-text-field>
+
+<!-- Multiline — same field, grows with the text -->
+<k3-text-field variant="outlined" label="Bio" multiline rows="3"></k3-text-field>
+
+<!-- Related fields — fieldset group -->
+<k3-field-group label="Account">
+  <k3-text-field label="Email" type="email"></k3-text-field>
+  <k3-text-field label="Password" type="password"></k3-text-field>
+</k3-field-group>
 ```
 
 ### Attributes / Properties
@@ -965,8 +777,10 @@ Outlined · filled · standard — floating or static label, clear, icons.
 | placeholder | string | '' | Placeholder (hidden until floated) |
 | variant | 'filled'\|'outlined'\|'standard' | filled | Chrome |
 | type | 'text'\|…\|'password'\|… | text | Native input type |
-| multiline | boolean | false | Textarea mode (prefer k3-textarea) |
-| rows | number | 3 | Textarea rows when multiline |
+| multiline | boolean | false | Multiline native textarea — same chrome, grows with text |
+| rows | number | 3 | Visible rows when multiline |
+| grow | boolean | false | Auto-grow height with content (field-sizing) |
+| autosize | boolean | false | Alias of grow |
 | supporting-text | string | '' | Helper under field |
 | error | string | '' | Error — replaces supporting + error colors |
 | prefix-text | string | '' | Affix before value |
@@ -1016,19 +830,21 @@ Outlined · filled · standard — floating or static label, clear, icons.
 ### Related tags
 
 - `k3-icon-button` — Material 3 Expressive icon button.
+- `k3-field-group` — Form group — fieldset shell with legend cut into the top border.
 
 ### Accessibility
 
-Native input/textarea with aria-invalid when error is set. Label is exposed via aria-label on the control. Supporting text linked with aria-describedby.
+Native input/textarea with aria-invalid when error is set. Label is exposed via aria-label on the control. Supporting text linked with aria-describedby. Related fields in k3-field-group use a native fieldset and legend; a group error uses role=alert.
 
 **Focus**
 
-Focus thickens the outline to primary and floats the label. Clear / password toggles are keyboard reachable.
+Focus thickens the outline to primary and floats the label. Clear / password toggles are keyboard reachable. A field group is not a tab stop — focus moves through the slotted controls.
 
 **Keyboard**
 
 | Key | Action |
 | --- | --- |
 | Tab | Focus field |
+| Enter | Single-line submits the form; multiline inserts a newline |
 | Escape (clearable) | Does not clear — use clear button |
 

@@ -5,16 +5,15 @@ import { K3Element } from '../../core/index.js';
 import { hostReset } from '../_shared.js';
 
 /**
- * Single-control form wrapper — label above, control slot, supporting / error below.
+ * Compatibility wrapper — `k3-form-field` stacks an external label, a slotted
+ * control, and supporting / error text.
  *
- * Prefer this when the control should not carry its own floating label
- * (or when you want an external label + helper stack).
+ * Prefer `k3-text-field` (`label`, `supporting-text`, `error`) when the control
+ * already owns its label. Checkbox and switch expose a slotted label.
  *
  * @example
  * ```html
- * <k3-form-field label="Email" supporting-text="Work address" error="">
- *   <k3-text-field></k3-text-field>
- * </k3-form-field>
+ * <k3-text-field label="Email" supporting-text="Work address"></k3-text-field>
  * ```
  */
 export class K3FormField extends K3Element {

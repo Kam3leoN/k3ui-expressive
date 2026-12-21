@@ -5,7 +5,7 @@ LLM-oriented summary for agents lives in the published package:
 → packages/k3ui/llms.txt
 
 Packages (same repo):
-- `@kam3leon/k3ui` **3.0.0** — Material 3 Expressive web components + UX (`@kam3leon/k3ui/ux`)
+- `@kam3leon/k3ui` **3.0.1** — Material 3 Expressive web components + UX (`@kam3leon/k3ui/ux`)
 - `k3ui-react` — React wrappers
 - `k3ui-mcp` — MCP / agent catalog stub
 

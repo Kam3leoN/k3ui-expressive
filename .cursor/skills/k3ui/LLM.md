@@ -152,7 +152,7 @@ Source M3 :
 
 ## Champs / formulaires
 
-- `k3-text-field` / `k3-textarea` / `k3-select` → variante **`outlined`** par défaut.
+- `k3-text-field` / `k3-select` → variante **`outlined`** par défaut. Multiline : `k3-text-field multiline`.
 - Pas de filled sauf demande produit.
 
 ## Checklist scaffold

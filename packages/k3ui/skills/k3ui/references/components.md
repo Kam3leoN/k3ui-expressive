@@ -7,7 +7,7 @@ Generated from CEM + playground catalog. **Load only the category file** for the
 | Category | File | Pages |
 | --- | --- | --- |
 | Actions | [components/actions.md](components/actions.md) | 17 |
-| Inputs | [components/inputs.md](components/inputs.md) | 14 |
+| Inputs | [components/inputs.md](components/inputs.md) | 11 |
 | Pickers | [components/pickers.md](components/pickers.md) | 3 |
 | Feedback | [components/feedback.md](components/feedback.md) | 13 |
 | Containment | [components/containment.md](components/containment.md) | 19 |
@@ -60,10 +60,8 @@ Generated from CEM + playground catalog. **Load only the category file** for the
 - [FAB Extended](components/actions.md#fab-extended-k3-extended-fab) — `k3-extended-fab` · `#/fab-extended`
 - [FAB Menu](components/actions.md#fab-menu-k3-fab-menu) — `k3-fab-menu` · `#/fab-menu`
 - [FAB Rail](components/actions.md#fab-rail-k3-fab-rail) — `k3-fab-rail` · `#/fab-rail`
-- [Field group](components/inputs.md#field-group-k3-field-group) — `k3-field-group` · `#/field-group`
 - [Firework](components/media-and-ux.md#firework-k3-firework) — `k3-firework` · `#/firework`
 - [Footer bar](components/navigation.md#footer-bar-k3-footer-bar) — `k3-footer-bar` · `#/footer-bar`
-- [Form field](components/inputs.md#form-field-k3-form-field) — `k3-form-field` · `#/form-field`
 - [Gestures](components/media-and-ux.md#gestures-k3-gestures) — `k3-gestures` · `#/gestures`
 - [Halftone](components/media-and-ux.md#halftone-k3-halftone) — `k3-halftone` · `#/halftone`
 - [Icons burst](components/media-and-ux.md#icons-burst-k3-icons-burst) — `k3-icons-burst` · `#/icons-burst`
@@ -115,7 +113,6 @@ Generated from CEM + playground catalog. **Load only the category file** for the
 - [Table of contents](components/navigation.md#table-of-contents-k3-toc) — `k3-toc` · `#/toc`
 - [Tables](components/containment.md#tables-k3-table) — `k3-table` · `#/table`
 - [Tabs](components/navigation.md#tabs-k3-tabs) — `k3-tabs` · `#/tabs`
-- [Text area](components/inputs.md#text-area-k3-textarea) — `k3-textarea` · `#/textarea`
 - [Text bounce](components/media-and-ux.md#text-bounce-k3-text-bounce) — `k3-text-bounce` · `#/text-bounce`
 - [Text fields](components/inputs.md#text-fields-k3-text-field) — `k3-text-field` · `#/text-field`
 - [Text scramble](components/media-and-ux.md#text-scramble-k3-text-scramble) — `k3-text-scramble` · `#/text-scramble`

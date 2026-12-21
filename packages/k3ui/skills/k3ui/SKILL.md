@@ -109,7 +109,7 @@ Catalog metadata: `k3ui/components.json` (tag → file, deps, gzip).
 Never put raw ligature text as `textContent` without `data-k3-icon`. In the
 playground subset, every new icon must be registered (see contributing ref).
 
-3. **Form controls** (`k3-text-field`, `k3-textarea`, `k3-select`, …) are
+3. **Form controls** (`k3-text-field`, `k3-select`, …) are
    form-associated — native `FormData`, `required`, `checkValidity()`, etc.
 4. **Overlays** — modal dialog/sheet trap focus, Escape closes top-most unless a
    child calls `preventDefault()`. Closed panels are `inert`.

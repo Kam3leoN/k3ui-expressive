@@ -47,7 +47,12 @@ const LABEL_MS = 150;
  * @see https://m3.material.io/components/text-fields/specs
  * @see https://material-web.dev/components/text-field/
  * Deviations: `standard` underline variant; password reveal / clearable are
- *   web affordances.
+ *   web affordances. Multiline (`multiline` · `rows` · `grow`) replaces a
+ *   separate textarea element; `k3-textarea` remains a compatibility alias.
+ *   Related fields group with `k3-field-group` (fieldset + legend) — a group
+ *   holds several controls, so it is not a single-field attribute.
+ *   Label, supporting text, and error live on this element; `k3-form-field`
+ *   remains a compatibility wrapper for older markup.
  */
 export class K3TextField extends K3Element {
   static formAssociated = true;
@@ -79,13 +84,26 @@ export class K3TextField extends K3Element {
   @property() placeholder = '';
   @property() type: TextFieldType = 'text';
   @property({ reflect: true }) variant: TextFieldVariant = 'outlined';
-  /** Prefer 'k3-textarea' for multi-line. */
+  /** Multiline native `<textarea>` — same chrome as the single-line field. */
   @property({ type: Boolean, reflect: true }) multiline = false;
-  /** Auto-grow multiline via `field-sizing: content`. */
+  /** Auto-grow multiline height via `field-sizing: content`. */
   @property({ type: Boolean, reflect: true }) grow = false;
+  /**
+   * Alias of `grow` — auto-expand height via `field-sizing: content`.
+   * Setting `autosize` or `grow` keeps the other in sync (and both attributes).
+   */
+  @property({ type: Boolean, attribute: 'autosize' })
+  set autosize(value: boolean) {
+    this.grow = Boolean(value);
+  }
+  /** Whether height grows with content (`field-sizing: content`). */
+  get autosize(): boolean {
+    return this.grow;
+  }
   /** Mask presets: phone · iban · card · siret */
   @property({ attribute: 'mask-preset', reflect: true }) maskPreset = '';
-  @property({ type: Number }) rows = 3;
+  /** Visible rows when `multiline` is set. */
+  @property({ type: Number, reflect: true }) rows = 3;
   @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true, attribute: 'disabled-interactive' })
   disabledInteractive = false;
@@ -584,6 +602,10 @@ export class K3TextField extends K3Element {
 
   override updated(changed: PropertyValues): void {
     super.updated(changed);
+    /* Keep the autosize attribute mirrored whenever grow changes. */
+    this.toggleAttribute('autosize', this.grow);
+    /* rows drives the multiline min-height (field-sizing:content ignores the native rows box). */
+    this.style.setProperty('--k3-text-field-rows', String(Math.max(1, this.rows || 1)));
 
     const slotsDirty =
       changed.has('type') ||

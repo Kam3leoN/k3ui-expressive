@@ -1,4 +1,4 @@
-/** Shared chrome variants for text-field · textarea · select · pin-field. */
+/** Shared chrome variants for text-field · select · pin-field. */
 export type TextFieldVariant = 'filled' | 'outlined' | 'standard';
 
 export type TextFieldType =

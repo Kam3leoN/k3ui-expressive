@@ -117,8 +117,13 @@ export const PAGE_ID_ALIASES: Record<string, string> = {
   'k3-chip-set': 'chip',
   'card-set': 'card',
   'k3-card-set': 'card',
-  'form-field': 'form-field',
-  'k3-form-field': 'form-field',
+  /* form-field / field-group pages removed — live on text-field */
+  'form-field': 'text-field',
+  'k3-form-field': 'text-field',
+  'field-group': 'text-field',
+  'k3-field-group': 'text-field',
+  'field-row': 'text-field',
+  'k3-field-row': 'text-field',
   /* Nested / child tags → parent page */
   'menu-item': 'menu',
   'k3-menu-item': 'menu',
@@ -265,6 +270,9 @@ export const PAGE_ID_ALIASES: Record<string, string> = {
   /* qr-code page removed with k3-qr-code */
   'qr-code': 'overview',
   'k3-qr-code': 'overview',
+  /* textarea page removed — multiline lives on text-field */
+  textarea: 'text-field',
+  'k3-textarea': 'text-field',
 };
 
 /** Canonical page id (applies aliases). */
@@ -528,27 +536,6 @@ export const DOC_COMPONENTS: DocComponent[] = [
     title: 'Text fields',
     titleKey: 'doc.text-field.title',
     blurbKey: 'doc.text-field.blurb',
-  },
-  {
-    id: 'textarea',
-    category: 'Inputs',
-    title: 'Text area',
-    titleKey: 'doc.textarea.title',
-    blurbKey: 'doc.textarea.blurb',
-  },
-  {
-    id: 'field-group',
-    category: 'Inputs',
-    title: 'Field group',
-    titleKey: 'doc.field-group.title',
-    blurbKey: 'doc.field-group.blurb',
-  },
-  {
-    id: 'form-field',
-    category: 'Inputs',
-    title: 'Form field',
-    titleKey: 'doc.form-field.title',
-    blurbKey: 'doc.form-field.blurb',
   },
   {
     id: 'pin-field',
