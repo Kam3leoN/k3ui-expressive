@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Playground home support CTA (`Paye moi un café` / `Buy me a coffee`) opens `https://buymeacoffee.com/kam3leon`
+
 ## [3.0.1] — 2026-12-21
 
 ### Changed

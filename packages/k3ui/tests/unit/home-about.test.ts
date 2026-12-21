@@ -20,7 +20,7 @@ const HOST_HTML = `
         <span class="home-about__profile-av"><img src="/old.gif" alt="" /></span>
         GitHub
       </a>
-      <a class="home-about__support" href="#/sponsors">Support</a>
+      <a class="home-about__support" href="https://buymeacoffee.com/kam3leon">Buy me a coffee</a>
     </div>
   </div>
 </section>`;
@@ -64,6 +64,25 @@ describe('home-about', () => {
     mountHomeAbout();
     expect(document.querySelectorAll('svg.home-about__defs')).toHaveLength(1);
     expect(document.querySelectorAll('.home-about__photo')).toHaveLength(1);
+  });
+
+  it('sends the home support CTA to Buy Me a Coffee', () => {
+    const html = fs.readFileSync(
+      path.resolve(__dirname, '../../playground/index.html'),
+      'utf8',
+    );
+    expect(html).toMatch(
+      /class="home-about__support"[\s\S]*?href="https:\/\/buymeacoffee\.com\/kam3leon"[\s\S]*?target="_blank"/,
+    );
+    expect(html).not.toMatch(/class="home-about__support"[^>]*href="#\/sponsors"/);
+    const fr = JSON.parse(
+      fs.readFileSync(path.resolve(__dirname, '../../playground/i18n/fr.json'), 'utf8'),
+    ) as Record<string, string>;
+    const en = JSON.parse(
+      fs.readFileSync(path.resolve(__dirname, '../../playground/i18n/en.json'), 'utf8'),
+    ) as Record<string, string>;
+    expect(fr['playground.home.about.support']).toBe('Paye moi un café');
+    expect(en['playground.home.about.support']).toBe('Buy me a coffee');
   });
 
   it('keeps shape-rotate + arrow-shoot hover via descendant selectors', () => {
